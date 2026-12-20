@@ -1,0 +1,29 @@
+{
+  "frame": "unified-v1",
+  "units": "metres, Y up and estimated water level at zero",
+  "operation": "Append directly to unified-v1.glb after high-rock-v1.glb in world coordinates. No further transform. For a single combined buffer add 105214 to these indices using uint32.",
+  "sha256": "e6f673d33269330f31c70480aa035f55179799977c1c1d88dbe85cc3260b084d",
+  "bytes": 669400,
+  "vertices": 18867,
+  "triangles": 30540,
+  "edgeComponents": 182,
+  "bounds": [
+    [
+      -0.49842,
+      -7.48885,
+      1.46368
+    ],
+    [
+      10.13383,
+      -3.59003,
+      6.22671
+    ]
+  ],
+  "combinedVertices": 124081,
+  "combinedTriangles": 200268,
+  "source": "June 27 afternoon outward-lens proxy. 118-view independent fit. Selected depth references from 1278.277 to 1426.425 and 1498.497 to 1588.587 seconds with gaps.",
+  "scope": "Shallow ledge observed in two passes. Provisional placement only. This layer has no direct rock tie to the other meshes.",
+  "placement": "Scale from onboard acceleration over short windows, 0.372 m per local unit. Up from averaged gravity and heading from gyro to the surface sequence. Translation estimated from a suspended square assuming 2.1 m side and a pressure comparison with uncertain camera offset. The frame may move. Position uncertain by metres.",
+  "checks": "Three depth estimates, nearby tracked features, edge limits and masked source and render review. Separate triangulations of 354 repeated tracks with more than four degrees of parallax per pass gave median 0.035 m and p90 0.119 m discrepancy with shared fitted poses. This tests local shape only.",
+  "limits": "Visual reconstruction only. Uncertain depth, heading, placement and color. No new water datum or independently surveyed surface link."
+}
