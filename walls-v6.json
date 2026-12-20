@@ -1,0 +1,251 @@
+{
+  "frame": "unified-v1",
+  "units": "Provisional metres. Y up relative to estimated water level, X along entrance, Z into pool.",
+  "operation": "Append once at identity after walls-v5 at 70c3692. Keep both in the fixed basin frame. No afternoon shelf translation. Use the actual prior vertex count for the index offset.",
+  "sha256": "d7516affb4b3dcfc2440ad69d0501a7130eefb6d7c56fefd49828f8df62f3fb9",
+  "bytes": 398192,
+  "vertices": 11078,
+  "triangles": 18325,
+  "edgeComponents": 32,
+  "bounds": [
+    [
+      -8.59551,
+      -20.6311,
+      5.16086
+    ],
+    [
+      12.91796,
+      -4.83918,
+      12.56845
+    ]
+  ],
+  "surfaceArea": 4.0602,
+  "source": "June 27, 2026. Full elapsed seconds within each recording. Native lens 0 for fit, depth check and color. Both lenses considered for screening. Screened vertex color only.",
+  "scope": "Two partial submerged rock faces. No inferred connections. No extrapolation to the surface, bottom or cave.",
+  "placement": "Same fixed basin frame at 2 m per basin unit. Morning entry camera fit for the first part and joined lower camera fit for the second.",
+  "method": "At each site a local tangent grid with 0.02 m sampling and 101 offsets from -1 to +1 m. Green high-pass normalized by local contrast. Two disjoint six-frame fits average aligned groups of three before patch correlation. Check a third depth peak using a separate pair. Median and bilateral filtering of local depths, local faces only. Reject groups below 55 triangles.",
+  "checks": "Fit peaks within 0.08 m. Separate check-pair peak within 0.06 m morning or 0.10 m afternoon of the median-filtered joint peak before final smoothing. Check-pair parallax above 7 degrees and green patch correlation above 0.775. Near a sparse track within 0.42 m before smoothing. Final vertices over 0.11 m from prior Windows triangles. Source and render screening.",
+  "statistics": "Triples in parts are p10, p50 and p90. Distances are metres measured before final smoothing. Depth differences are along the search direction. Nearby tracks count sparse features with at least four views, over 7 degrees parallax and mean reprojection error under one pixel within 0.12 m of a final vertex. Repeat tracks are the subset spanning at least 60 seconds.",
+  "limits": "Local consistency of selected samples only. Camera poses and calibration shared across fits. Global placement can differ by metres. Sparse islands, uncertain scale, orientation and water level. Illustration only.",
+  "parts": {
+    "morningRock": {
+      "firstVertex": 0,
+      "firstTriangle": 0,
+      "vertices": 2866,
+      "triangles": 4608,
+      "edgeComponents": 13,
+      "bounds": [
+        [
+          -8.596,
+          -7.643,
+          5.161
+        ],
+        [
+          -7.064,
+          -4.839,
+          7.83
+        ]
+      ],
+      "surfaceArea": 0.9581,
+      "source": "morning",
+      "fitFramesSeconds": [
+        [
+          [
+            1003.002,
+            1007.006,
+            1013.012
+          ],
+          [
+            1145.144,
+            1151.15,
+            1157.156
+          ]
+        ],
+        [
+          [
+            1005.004,
+            1009.008,
+            1015.014
+          ],
+          [
+            1147.146,
+            1153.152,
+            1159.158
+          ]
+        ]
+      ],
+      "checkPairSeconds": [
+        1011.01,
+        1155.154
+      ],
+      "colorFrameSeconds": 1007.006,
+      "independentDepthDifference": [
+        0.0,
+        0.02,
+        0.04
+      ],
+      "fitDepthDifference": [
+        0.0,
+        0.02,
+        0.04
+      ],
+      "checkPairDegrees": [
+        35.5223,
+        37.7407,
+        40.4359
+      ],
+      "sparseDistance": [
+        0.0433,
+        0.1228,
+        0.2332
+      ],
+      "previousVertexDistance": [
+        0.2282,
+        0.5834,
+        1.2005
+      ],
+      "heldCorrelation": [
+        0.808,
+        0.867,
+        0.9242
+      ],
+      "nearbyTracks": 61,
+      "repeatTracks60s": 28,
+      "lens": 0,
+      "screeningSecondsByLens": {
+        "0": [
+          998.998,
+          1011.01,
+          1149.148,
+          1155.154
+        ],
+        "1": [
+          1017.016,
+          1167.166,
+          1169.168,
+          1173.172
+        ]
+      },
+      "searchOrigin": [
+        -7.9,
+        -6,
+        6.8
+      ],
+      "searchDirection": [
+        0.882741,
+        -0.130405,
+        0.451402
+      ]
+    },
+    "afternoonStrata": {
+      "firstVertex": 2866,
+      "firstTriangle": 4608,
+      "vertices": 8212,
+      "triangles": 13717,
+      "edgeComponents": 19,
+      "bounds": [
+        [
+          11.659,
+          -20.631,
+          8.132
+        ],
+        [
+          12.918,
+          -17.692,
+          12.568
+        ]
+      ],
+      "surfaceArea": 3.1021,
+      "source": "afternoon",
+      "fitFramesSeconds": [
+        [
+          [
+            1021.02,
+            1025.024,
+            1029.028
+          ],
+          [
+            1045.044,
+            1049.048,
+            1053.052
+          ]
+        ],
+        [
+          [
+            1023.022,
+            1027.026,
+            1031.03
+          ],
+          [
+            1043.042,
+            1047.046,
+            1051.05
+          ]
+        ]
+      ],
+      "checkPairSeconds": [
+        822.822,
+        1039.038
+      ],
+      "colorFrameSeconds": 1039.038,
+      "independentDepthDifference": [
+        0.0,
+        0.04,
+        0.08
+      ],
+      "fitDepthDifference": [
+        0.0,
+        0.02,
+        0.06
+      ],
+      "checkPairDegrees": [
+        11.4455,
+        14.6925,
+        15.8099
+      ],
+      "sparseDistance": [
+        0.071,
+        0.1405,
+        0.2608
+      ],
+      "previousVertexDistance": [
+        0.2994,
+        0.4673,
+        0.6454
+      ],
+      "heldCorrelation": [
+        0.8345,
+        0.9223,
+        0.9672
+      ],
+      "nearbyTracks": 77,
+      "repeatTracks60s": 35,
+      "lens": 0,
+      "screeningSecondsByLens": {
+        "0": [
+          1015.014,
+          1019.018,
+          822.822,
+          828.828,
+          1037.036,
+          1039.038,
+          1041.04,
+          1055.054
+        ],
+        "1": [
+          1099.098
+        ]
+      },
+      "searchOrigin": [
+        12.1,
+        -19.7,
+        10.3
+      ],
+      "searchDirection": [
+        -0.991656,
+        -0.049583,
+        0.118999
+      ]
+    }
+  }
+}
