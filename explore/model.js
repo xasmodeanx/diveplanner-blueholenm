@@ -1,10 +1,11 @@
 // BH-005, BH-011. One right-handed frame. All positions and controls use metres.
 (function (root) {
   'use strict';
-  const digest = '639568c35454f4c61f89d224b8b79d3a6a0d89bf15c86576487ce63207404142';
-  const size = 4617476, vertices = 130594, faces = 210590;
+  const digest = '0d459d6b95bad803282007d704a33ee4666695df290a737001cbef853e639ff2';
+  const size = 4648700, vertices = 131378, faces = 212126;
+  const terrain = 130594, terrainFaces = 210590;
   const land = 97118, original = 100422;
-  const underwater = i => i < 93665 || i >= original;
+  const underwater = i => i < 93665 || (i >= original && i < terrain);
   // A quarter turn about Y for the central cut. Preserve every length and handedness.
   const plan = (x,z) => [z,-x];
 
@@ -21,7 +22,7 @@
     const positions = new Float32Array(buffer, start + indices.byteLength, vertices * 3);
     const colors = new Uint8Array(buffer, start + indices.byteLength + positions.byteLength);
     if (view.getUint32(0,true) !== 0x46546c67 || view.getUint32(4,true) !== 2 ||
-        start !== 892 || colors.length !== vertices * 4 ||
+        start !== 1140 || colors.length !== vertices * 4 ||
         indices.some(i => i >= vertices) || !positions.every(v => Number.isFinite(v) && Math.abs(v) < 40))
       throw Error('Invalid geometry');
     // Rotate a copy. Leave the checked GLB available for independent verification.
@@ -66,7 +67,8 @@
   // Intersect only actual triangle edges. Do not close gaps or bridge adjacent observations.
   function section({positions:p,indices:f}, radius = Infinity) {
     const lines = [];
-    for (let i = 0; i < f.length; i += 3) {
+    // Equipment is clipped with the scene. Gold is reserved for the terrain.
+    for (let i = 0; i < Math.min(f.length,3 * terrainFaces); i += 3) {
       const from = lines.length;
       let u = f[i + 2] * 3;
       for (let j = i; j < i + 3; j++) {
@@ -238,6 +240,26 @@
     return {positions:ground, indices:faces, border};
   }
 
+  // Centerlines of the GLB's two open frames. Each corner begins with twelve
+  // points around a tube. The four floats that follow each frame have 86 each.
+  function equipment(positions) {
+    const rims = [], ties = [];
+    function center(start,count) {
+      const p = [0,0,0];
+      for (let i=start*3; i<(start+count)*3; i++)
+        p[i%3] += positions[i] / count;
+      return p;
+    }
+    for (const base of [terrain,terrain+392]) {
+      for (let i=0; i<4; i++) {
+        const corner=center(base+12*i,12);
+        rims.push(...corner,...center(base+12*((i+1)%4),12));
+        ties.push(...corner,...center(base+48+86*i,86));
+      }
+    }
+    return {rims,ties};
+  }
+
   // Focus on a sampled point central to the deepest 60 cm of visible rock.
   // This is an endpoint for the camera, never a claim about maximum dive depth.
   function lowPoint(p) {
@@ -263,7 +285,7 @@
     return Array.from(p.subarray(index,index+3));
   }
 
-  const api = {lowPoint, surround, extent, guide, decode, digest, size, vertices, faces, underwater, land, original, rim, cx, cz, section};
+  const api = {lowPoint, surround, extent, guide, decode, digest, size, vertices, faces, underwater, land, original, terrain, terrainFaces, equipment, rim, cx, cz, section};
   if (typeof module !== 'undefined') module.exports = api;
   else root.BlueHole = api;
 })(globalThis);
