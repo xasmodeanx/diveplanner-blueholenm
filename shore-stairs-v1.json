@@ -1,0 +1,74 @@
+{
+  "frame": "BHSHORE1",
+  "parent_manifest": "shore-v1.json",
+  "status": "Trial placement of the idealized lower stair section for visual comparison only",
+  "placement": "Apply once to centered local vertices. Column vector output = M @ input + T. M is stored by rows and includes scale.",
+  "units": "One nominal opening width between the two top entry-wall corners in the morning reconstruction. No metric scale.",
+  "transforms": {
+    "BH205STAIRS": {
+      "M": [
+        [
+          0.073402409,
+          0.002137851,
+          0.009133442
+        ],
+        [
+          -0.00195722,
+          0.073956557,
+          -0.001581386
+        ],
+        [
+          -0.009173847,
+          0.001327058,
+          0.073416505
+        ]
+      ],
+      "T": [
+        0.191883124,
+        -0.757654838,
+        -0.353123333
+      ],
+      "centroid": [
+        0.18826,
+        -0.780918,
+        -0.377148
+      ],
+      "vertices": 22,
+      "triangles": 20
+    }
+  },
+  "source": {
+    "date": "2026-06-27",
+    "recording": "morning",
+    "lens": 0,
+    "fit_elapsed_s": [
+      205.205,
+      205.872333
+    ],
+    "check_elapsed_s": [
+      204.204,
+      204.537667,
+      204.871333,
+      205.538667,
+      206.206
+    ]
+  },
+  "checks": {
+    "method": "Air-side masonry tracks constrain the camera above submerged stair edges. Fit uses tread edges and the two lower endpoints in two split-level frames. Check uses the same two endpoints in five other frames. Nearby frames share camera tracking and lens uncertainties.",
+    "width_pixels": 560,
+    "height_pixels": 560,
+    "air_pose_inliers": [
+      41,
+      17
+    ],
+    "endpoint_checks": 10,
+    "median_pixel_difference": 4.898,
+    "maximum_pixel_difference": 9.211,
+    "estimated_rise": 0.073999,
+    "trial_rise_range": [
+      0.06662,
+      0.07577
+    ]
+  },
+  "limits": "Assumes that the bottom left edge approximately meets the wall face, with near-level treads. Approximate underwater lens projection. Only the left section to the divider is fitted. Rail, upper steps and other side omitted. No link to the bottom coordinate frame or absolute depth."
+}
