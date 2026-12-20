@@ -1,0 +1,21 @@
+{
+  "frame": "BHFLOOR",
+  "operation": "Append this layer to floor-v1 in its existing coordinates. Do not recenter. If merging buffers, add 24595 to the new triangle indices using uint32 and use uint32 for the combined mesh.",
+  "axes": "Right-handed, positive Y estimated up. Local arbitrary units, no absolute elevation or north.",
+  "format": "Base64 text, then zlib. No header. Little-endian XYZ int16 divided by 1000, triangle indices uint16 zero-based, RGB565 uint16 sRGB with red high.",
+  "vertices": 48038,
+  "triangles": 73520,
+  "byte_offsets": [
+    0,
+    288228,
+    729348
+  ],
+  "components": 492,
+  "uncompressed_bytes": 825424,
+  "compressed_bytes": 605832,
+  "compressed_sha256": "d20d378ac132f9edf3a9364a44ca469b0db8b5e48e3ba1f9ffeac24816c5b3ea",
+  "file_sha256": "bddb4d630637b63a9a514687024e370e020ca3fd28166e3b807ebd1d2ae8ef0f",
+  "source": "June 27 afternoon, lens 0 proxy. Screened depth references at 764.764 to 781.781 s and 1088.087 to 1127.126 s. Neighboring views support depth. 309 camera poses including 264 fixed from the first fit.",
+  "checks": "Retained nearby support in a second depth estimate, minimum 0.075 unit camera separation, distance under 0.52 units to a low-error tracked feature, image and 3D edge limits. Each component has at least 40 triangles. Render and masked source review completed.",
+  "limits": "Fragmented patches of basin wall and sloping floor. Adjoining edges may overlap or show seams. Colors reflect visibility and light. No fabricated bridges. This file excludes the original floor and all camera data. No reliable position relative to shore. For visual inspection only."
+}
