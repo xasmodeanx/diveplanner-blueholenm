@@ -31,8 +31,29 @@
       if (i % 3 === 2 && (x === f[i - 2] || x === f[i - 1] || f[i - 2] === f[i - 1]))
         throw Error('Repeated corner');
     }
-    return { positions, colors:Uint8Array.from(c), indices: Uint16Array.from(f), width: span[0] * scale };
+    return { positions, scale, center, colors:Uint8Array.from(c), indices: Uint16Array.from(f), width: span[0] * scale };
   }
+  /** Intersect only existing land triangles with whole metres above 1400 m.
+   * Half-open intervals avoid extra intersections at vertices on a contour. */
+  readFragment.contours = function (p, faces, scale, yCenter) {
+    const segments = [];
+    for (let i = 0; i < faces.length; i += 3) {
+      const tri = [faces[i]*3, faces[i+1]*3, faces[i+2]*3];
+      const h = tri.map(v => Math.round((p[v+1] / scale + yCenter) * 100));
+      for (let level = Math.ceil(Math.min(...h)/100)*100; level < Math.max(...h); level += 100) {
+        // A level touching only the lowest corner has no line segment.
+        if (level === Math.min(...h) && h.filter(y => y === level).length === 1) continue;
+        for (let a = 0; a < 3; a++) {
+          const b = (a + 1) % 3;
+          if ((h[a] <= level) === (h[b] <= level)) continue;
+          const t = (level - h[a]) / (h[b] - h[a]);
+          for (let axis = 0; axis < 3; axis++)
+            segments.push((1-t) * p[tri[a]+axis] + t * p[tri[b]+axis]);
+        }
+      }
+    }
+    return segments;
+  };
   if (typeof module !== 'undefined') module.exports = readFragment;
   else root.readFragment = readFragment;
 })(globalThis);

@@ -57,18 +57,19 @@ dialog button{background:#09645e;color:white;font-size:1rem;border-radius:24px;p
   .note,.turn{margin:0}.turn span{text-align:center}.tools{right:0}
 }
 
-nav{display:flex;gap:clamp(12px,4vw,28px);font:bold clamp(1.12rem,5.25vw,2.15rem)/1.25 Georgia,serif;letter-spacing:-.03em}
-nav a{display:grid;align-items:center;min-height:44px;border-bottom:3px solid transparent;color:#bce7ee;text-decoration:none}
-nav a[aria-current]{color:white;border-color:#ffcb74}
-nav a:hover{color:white}
-@media(max-height:540px) and (min-width:540px){nav{font-size:1.03rem;gap:9px}.intro small{font-size:.59rem}}
-
+.picker{flex:1;min-width:0}
+.picker label{font-size:.69rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--foam)}
+.browse{display:flex;align-items:center;gap:8px}
+select{width:min(100%,16rem);min-width:0;min-height:44px;padding:0 4px;cursor:pointer;
+  font:700 clamp(1.12rem,5vw,1.6rem)/1.2 Georgia,serif;background:#063549;
+  border:none;border-bottom:2px solid #ffcb74;border-radius:4px 4px 0 0;color:white}
+#next{font-size:1.85rem;padding-bottom:4px}
+#about{margin:1.5rem 0 0 8px}
+@media(max-height:540px) and (min-width:540px){select{font-size:1.1rem}}
 #sizes{display:flex;flex-wrap:wrap;gap:0 1em;font-size:.84rem;margin-top:7px}
 #sizes span:first-child{color:#98fff6}#sizes span:last-child{color:#ffdf9e}
-nav{font-size:clamp(.91rem,4.48vw,2rem);gap:clamp(9px,3vw,22px)}
 .intro p{font-size:clamp(.77rem,3.35vw,.93rem)}
 @media(max-height:540px) and (min-width:540px){
-  nav{gap:8px;font-size:.87rem}
   main{grid-template-columns:minmax(270px,41%) 1fr;grid-template-rows:auto 1fr auto auto}
   .stage{grid-area:1/2/5/3}
   #controls{grid-row:3}.note{grid-row:4}#sizes{font-size:.72rem}
