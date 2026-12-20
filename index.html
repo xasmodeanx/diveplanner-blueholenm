@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#06354b">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Explore Blue Hole · Santa Rosa, New Mexico</title>
+  <link rel="stylesheet" href="./explore/view.css">
+  <link rel="icon" href="./assets/flag.svg">
+  <script defer src="./vendor/three.min.js"></script>
+  <script defer src="./explore/terrain.js"></script>
+  <script defer src="./explore/size.js"></script>
+  <script defer src="./explore/view.js"></script>
+</head>
+<body>
+  <header>
+    <img src="./assets/flag.svg" width="36" height="30" alt="">
+    <div><small>Santa Rosa, New Mexico</small><h1>Blue Hole</h1></div>
+    <div class="friends" role="img" aria-label="Bubbles and Wink"><i></i><i></i></div>
+  </header>
+  <main>
+    <section class="intro">
+      <div><small>Explore &nbsp; / &nbsp; Terrain preview</small><nav aria-label="Choose a view"><a id="ledges" href="?view=ledges">Ledges</a><a id="slope" href="?view=slope">Slope</a><a id="wall" href="?view=wall">Wall</a><a id="basin" href="?view=basin">Size</a></nav>
+        <p id="scope">Afternoon dive · Scale unknown</p></div>
+      <button id="about" aria-label="About this reconstruction" aria-haspopup="dialog"><em>i</em></button>
+    </section>
+    <div id="sizes" hidden><span>Surface ≈ 80 ft across</span><span>Max depth ≈ 81 ft</span><span>Bottom ≈ 130 ft across</span></div>
+    <div class="stage">
+      <canvas hidden aria-label="Rotate the 3D fragment with arrow keys. Use plus and minus to zoom." tabindex="0"></canvas>
+      <div class="box" id="message" role="status">
+        <p>Loading the terrain…</p>
+        <a href="">Reload</a>
+      </div>
+      <noscript>Enable JavaScript to view this model.</noscript>
+      <div class="tools" hidden>
+        <button id="closer" aria-label="Zoom in">+</button>
+        <button id="farther" aria-label="Zoom out">−</button>
+        <button id="reset" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button>
+      </div>
+    </div>
+    <div id="controls" hidden>
+      <div class="position" hidden>
+        <label for="cut">Slice through fragment</label>
+        <input type="range" id="cut" min="10" max="90" value="50">
+      </div>
+      <div class="turn">
+        <button id="left" aria-label="Rotate left">↶</button>
+        <span>Drag to rotate · Pinch to zoom</span>
+        <button id="right" aria-label="Rotate right">↷</button>
+      </div>
+      <div class="modes" role="group" aria-label="Terrain view">
+        <button data-mode="surface" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="m12 2 10 5v10l-10 5-10-5V7zM2 7l10 5 10-5M12 12v10"/></svg>Rock</button>
+        <button data-mode="mesh" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 4l9 16 9-16M3 12h18m-9-8L3 20m9-16 9 16"/></svg>Mesh</button>
+        <button data-mode="slice" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 4 2 8v12l7-4zM15 8l7-4v12l-7 4zM12 2v20"/></svg>Slice</button>
+      </div>
+    </div>
+    <p class="note" aria-live="polite" id="note">Gaps show missing data. For visual review only.</p>
+  </main>
+  <dialog aria-labelledby="heading">
+    <small id="edition">June 2026 &nbsp; / &nbsp; Blue Hole</small>
+    <h2 id="heading">Three fragments</h2>
+    <div id="notes"><p>Two 360° dives captured the wall in the morning and the ledges and rocky slope in the afternoon. We matched points across frames to reconstruct each fragment. We don’t yet know how they fit together. The far edges of the wall may look stretched.</p>
+    <p id="counts"></p>
+    <p>Rock shows color from the dive with adjusted lighting. Mesh and Slice use illustrative shading. The edges and gaps mark where the reconstruction stops. The slice cuts the model to reveal its shape.</p>
+    <p>We haven’t established the fragments’ size, depth, tilt or position in Blue Hole. Do not use these views to navigate a dive.</p>
+    </div>
+    <div id="history" hidden>
+      <p>The New Mexico Environment Department reported approximate widths and maximum depth in a June 1999 survey. The rings compare those three dimensions at the same scale.</p>
+      <p>We drew circles for comparison. The actual rim, wall profile and floor shape remain unresolved. The rock fragments haven’t been placed in this diagram.</p>
+      <p>Source — Water Quality and Biological Assessment Survey of Blue Hole, page 22 of the state assessment report.</p>
+    </div>
+    <button id="close">Back to Explore</button>
+  </dialog>
+</body>
+</html>
