@@ -13,7 +13,7 @@
 | S2 | Visitor studying the site from outside | May struggle to relate a small surface opening to the space below | The original rim, central cut and intact site. A cut face can resemble a real opening. | Compare recognizable landmarks and distinguish the illustrative cut from a restricted boundary. |
 | S3 | Local diver, technical reviewer and people captured on camera | The person who filmed the dive knows when and where they recorded it. Bystanders may know nothing of the project. | Reviewers need dated support and uncertainty. Visitors need context for the illustration. | Challenge a claim without publishing recordings, identities or share links. |
 | S4 | Visitor without access to external services | Has the site files available | Views and guidance should be complete even when imagery providers cannot be reached. | Explore independently. A deliberately followed reference may need its own connection. |
-| S5 | Phone reviewer | May see the preview before a full model exists | Separate video fragments, fitted stairs, survey gaps and a historical size comparison | Inspect a surface or its triangles, make an artificial cut and ask about evidence. |
+| S5 | Phone reviewer | May see the preview before a full model exists | Separate video fragments, provisional bottom alignment, fitted stairs, survey gaps and a historical size comparison | Inspect a surface or its triangles, make an artificial cut and ask about evidence. |
 
 ### Future journeys
 

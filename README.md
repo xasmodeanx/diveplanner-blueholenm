@@ -2,7 +2,7 @@
 
 [**Explore Blue Hole in 3D**](https://xasmodeanx.github.io/diveplanner-blueholenm/) · [Local preview and checks](tests/qa-browser/blue-hole/QA_PLAN.md)
 
-The preview presents [five video surfaces, a fitted stair section, historical land survey and size diagram](docs/BLUE-HOLE-TERRAIN.md). The full planner is in development. Start with the [engineering guide](docs/engineering/index.md), [first visit](docs/engineering/CONOPS.md#scenarios) and [open evidence questions](docs/engineering/VERIFICATION.md#findings-and-gaps).
+Start at Dive floor. Drag to turn, use two fingers to pan or zoom and tap Reset to recover the starting view. The preview presents [video surfaces, a trial bottom alignment, a fitted stair section, historical land survey and size diagram](docs/BLUE-HOLE-TERRAIN.md). The full planner is in development. Start with the [engineering guide](docs/engineering/index.md), [first visit](docs/engineering/CONOPS.md#scenarios) and [open evidence questions](docs/engineering/VERIFICATION.md#findings-and-gaps).
 
 ## Inherited application · Juniper Breaks, Lake Pueblo
 

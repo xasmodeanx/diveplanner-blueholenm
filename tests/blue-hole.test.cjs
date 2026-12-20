@@ -17,7 +17,7 @@ test('BH-010 rejects damaged, mismatched and unexpected data before display', ()
 });
 test('BH-010 verified exports preserve their own topology', () => {
   for (const [name,points,faces] of [['rock-ledges',10269,17830],['rock-slope',11587,20575],['morning-wall',7123,12025],
-    ['exit-rim',1949,3295],['entry-rim',1482,2532],['steps',22,20],['land',3304,6246]]) {
+    ['exit-rim',1949,3295],['entry-rim',1482,2532],['steps',22,20],['land',3304,6246],['floor',24595,42963]]) {
     const parsed = read(require('../explore/' + name + '.json'));
     assert.equal(parsed.positions.length,3*points);
     assert.equal(parsed.indices.length,3*faces);
@@ -58,4 +58,57 @@ test('BH-005 land contours interpolate within faces and stop at gaps', () => {
     const metres=lines[i]/d.scale + d.center[1];
     assert(Math.abs(metres-Math.round(metres)) < .00001);
   }
+});
+
+test('BH-010 sparse samples have no faces and a section can be empty', () => {
+  const data={positions:[-1,0,0,0,0,0,1,0,0]};
+  const points=read(data,'points');
+  assert.equal(points.indices,undefined);
+  assert.deepEqual(read.band(points.positions,0,.4),[1]);
+  assert.deepEqual(read.band(points.positions,.5,.5),[1,2]);
+  assert.deepEqual(read.band(points.positions,.5,.49),[]);
+  for (const bad of [triangle,{...data,positions:[0,0,Infinity,...data.positions.slice(3)]},
+    {...data,colors:Array(9).fill(200)},{...data,indices:[]}])
+    assert.throws(()=>read(bad,'points'));
+  assert.throws(()=>read(data));
+  const bottom=read(require('../explore/bottom.json'),'points');
+  assert.equal(bottom.positions.length,3*2021);
+});
+
+test('BH-010 both trial placements use the common point frame without reflecting axes', () => {
+  const cloud=read(require('../explore/bottom.json'),'points');
+  const samples = {"ledges":[[0,-0.74749,0.356679,-1.688534],[2053,-1.383172,0.028792,-0.772325],[5134,-1.349402,-0.06974,-0.671745],[10268,-0.76103,-0.069703,-0.461183]],"slope":[[0,2.001986,0.376495,1.346026],[2317,0.755327,-0.337202,1.489414],[5793,0.651377,-0.525807,2.202796],[11586,0.290589,-0.594176,2.481697]]};
+  for (const [key,anchors] of Object.entries(samples)) {
+    const mesh=read(require('../explore/rock-'+key+'.json'));
+    const placed=read.place(mesh,key,cloud.center,cloud.scale);
+    for (const [i,...xyz] of anchors)
+      xyz.forEach((v,k)=>assert(Math.abs(placed[3*i+k]/cloud.scale+cloud.center[k]-v)<.000002));
+    const mean=[0,0,0];
+    placed.forEach((v,i)=>{ mean[i%3]+=v; });
+    mean.forEach((v,k)=>assert(Math.abs(v*3/placed.length/cloud.scale + cloud.center[k]
+      - read.placements[key].vertexMean[k])<.000002));
+  }
+});
+
+test('BH-010 denser floor preserves upward faces, short edges and 13 open pieces', () => {
+  const {positions:p,indices:f}=require('../explore/floor.json');
+  const parent=Array.from({length:f.length/3},(_,i)=>i);
+  function root(i) {
+    while (parent[i]!==i) i=parent[i]=parent[parent[i]];
+    return i;
+  }
+  const edges=new Map();
+  for (let i=0;i<f.length;i+=3) {
+    const tri=f.slice(i,i+3);
+    const [a,b,c]=tri.map(n=>p.slice(3*n,3*n+3));
+    assert((b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2])>0);
+    for (let j=0;j<3;j++) {
+      const l=tri[j], r=tri[(j+1)%3];
+      const edge=Math.min(l,r)*65536+Math.max(l,r);
+      assert(Math.hypot(...[0,1,2].map(k=>p[3*l+k]-p[3*r+k]))<.104);
+      if (edges.has(edge)) parent[root(i/3)] = root(edges.get(edge));
+      else edges.set(edge,i/3);
+    }
+  }
+  assert.equal(new Set(parent.map((_,i)=>root(i))).size,13);
 });

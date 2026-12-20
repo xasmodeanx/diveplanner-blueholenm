@@ -70,9 +70,15 @@ Both original lens tracks place the final hold at the grate around 15:30.6–15:
 
 The first zero after ascent maps to about 27:13. The diver’s head reaches the waterline around 27:20–27:22 and the lens briefly emerges around 27:24. The exact wrist crossing is hidden. Keep this discrepancy visible. A zero reading, head surfacing and a lens breach are separate events. Revisit the offset if a readable display or other independently timed reference becomes available.
 
+### Other timing checks
+
+The morning recording needs a separate offset. A first search based on the difference between the two clocks in the afternoon puts descent and return near visible transitions in the morning recording. The lens crosses the surface before the diver. Keep the offset provisional.
+
+Two afternoon platform passes support a scale experiment. A horizontal square fit to the outline depends on face projection, image cropping, sensor timing, hand changes and the assumed range to the right wrist. Equiangular rays reduced median outline residuals relative to rectilinear rays in these samples. The same windows informed the timing estimate. Keep the fitted dimensions and positions out of the public model.
+
 ### Terrain preview limits
 
-The morning and afternoon recordings cover different areas. The public preview shows local surfaces built from overlapping video frames. Estimated optics, gaps and uncertain camera placement limit interpretation. The rock colors are adjusted samples at individual vertices. No footage, identifiable subjects, private filenames or logs belong in the published payload. Do not join fragments until shared controls establish their relationship.
+The morning and afternoon recordings cover different areas. The public preview shows local surfaces built from overlapping video frames. Estimated optics, gaps and uncertain camera placement limit interpretation. The rock colors are adjusted samples at individual vertices. No footage, identifiable subjects, private filenames or logs belong in the published payload. A [trial alignment](../BLUE-HOLE-TERRAIN.md#bottom-alignment-trial) may illustrate matches with uncertainty visible. Do not merge the surfaces or treat the placement as measured. Two fits disagree on which surface is higher.
 
 The [2016 USGS study](../BLUE-HOLE-TERRAIN.md) establishes historic land elevations only. A level cluster across the pool carries a ground label. Exclude low returns and long edges. The resulting opening can include dry ground. Do not trace a current shoreline from it. The five stair rises assume equal dimensions and have no measured scale.
 

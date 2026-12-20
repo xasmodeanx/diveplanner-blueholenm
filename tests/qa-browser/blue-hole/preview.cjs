@@ -33,6 +33,8 @@ async function run() {
     await page.goto(home.href);
     await canvas.waitFor();
     await shot('phone');
+    assert.equal(await page.inputValue('#views'),'floor');
+    await choose('ledges');
     await page.tap('#about');
     assert.match(await page.innerText('#counts'),/10,269 points/);
     await page.tap('#close');
@@ -118,6 +120,100 @@ async function run() {
     await page.goForward();
     await canvas.waitFor();
     assert.equal(await page.inputValue('#views'),'land');
+    await choose('floor');
+    await canvas.waitFor();
+    await turnAndZoom();
+    await shot('floor-landscape');
+    assert.equal(await page.textContent('#counts'),'24,595 points · 42,963 triangles');
+    await page.setViewportSize({width:320,height:568});
+    await shot('floor-small');
+    await page.setViewportSize({width:390,height:844});
+    await shot('floor');
+    const unpanned = await pixels();
+    await canvas.press('Shift+ArrowDown');
+    assert(!unpanned.equals(await pixels()));
+    await page.tap('#reset');
+    const box=await canvas.boundingBox();
+    const cdp=await page.context().newCDPSession(page);
+    const coords=()=>page.locator('.patch').first().evaluate(el=>parseFloat(el.style.left));
+    const originalX=await coords();
+    for (const dx of [0,18,35]) {
+      await cdp.send('Input.dispatchTouchEvent',{type:dx?'touchMove':'touchStart',
+        touchPoints:[-35,35].map((offset,id)=>({id,x:box.x+box.width/2+offset+dx,y:box.y+box.height/2}))});
+    }
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await page.waitForTimeout(120);
+    assert(Math.abs(await coords()-originalX)>10,'two fingers pan the survey');
+    const pannedX=await coords();
+    const spacing=()=>page.locator('.patch').evaluateAll(nodes=>Math.abs(
+      parseFloat(nodes[0].style.left)-parseFloat(nodes[1].style.left)));
+    const beforePinch=await spacing();
+    for (const d of [35,40,45]) {
+      await cdp.send('Input.dispatchTouchEvent',{type:d===35?'touchStart':'touchMove',
+        touchPoints:[-d,d].map((offset,id)=>({id,x:box.x+box.width/2+offset,y:box.y+box.height/2}))});
+    }
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await page.waitForTimeout(160);
+    assert(await spacing()>beforePinch*1.1,'pinch changes distance');
+    await page.tap('#closer');
+    await page.tap('#farther');
+    await page.setViewportSize({width:640,height:360});
+    await shot('panned-landscape');
+    await page.setViewportSize({width:390,height:844});
+    await page.waitForTimeout(180);
+    assert(Math.abs(await coords()-originalX)>10 && Math.abs(await coords()-pannedX)<30);
+    await page.tap('#reset');
+    assert(Math.abs(await coords()-originalX)<1,'reset restores the center');
+    await page.tap('[data-mode="slice"]');
+    await page.locator('#cut').press('Home');
+    await shot('floor-section');
+    await page.tap('#reset');
+    await choose('bottom');
+    await turnAndZoom();
+    await shot('bottom-wide');
+    await page.setViewportSize({width:390,height:844});
+    await shot('bottom');
+    assert.equal(await page.locator('.patch:visible').count(),2);
+    assert.equal(await page.textContent('#counts'),'2,021 points');
+    assert.match(await page.textContent('#scope'),/Scale unknown/);
+    const fine = await pixels();
+    let release;
+    const hold = new Promise(resolve=>{release=resolve});
+    const delayed = '**/explore/rock-ledges.json';
+    await page.route(delayed,async route=>{await hold; await route.continue()});
+    const started=page.waitForRequest(delayed);
+    await page.tap('text=Rocks');
+    await started;
+    await page.tap('text=Slice');
+    release();
+    await page.unroute(delayed);
+    await page.waitForLoadState('networkidle');
+    assert.equal(await page.getAttribute('[data-mode="slice"]','aria-pressed'),'true');
+    assert.match(await page.textContent('#note'),/band/);
+    await page.reload();
+    await canvas.waitFor();
+    bad='rock-slope.json';
+    await page.tap('text=Rocks');
+    await page.waitForFunction(()=>document.querySelector('#note').textContent.includes('retry'));
+    assert.equal(await page.getAttribute('[data-mode="surface"]','aria-pressed'),'true');
+    bad='';
+    await page.tap('text=Rocks');
+    await page.waitForFunction(()=>document.querySelector('#note').textContent.includes('Trial fit'));
+    await shot('together');
+    assert(!fine.equals(await pixels()));
+    await page.setViewportSize({width:320,height:568});
+    await shot('bottom-narrow');
+    await page.tap('text=Slice');
+    assert.equal(await page.locator('.patch:visible').count(),0);
+    const section = await pixels();
+    await page.locator('#cut').press('Home');
+    assert(!section.equals(await pixels()));
+    await shot('bottom-slice');
+    await page.locator('#cut').press('End');
+    await page.tap('#reset');
+    assert.equal(await page.getAttribute('[data-mode="surface"]','aria-pressed'),'true');
+    await choose('land');
+    await page.setViewportSize({width:640,height:360});
     await page.tap('#next');
     await page.waitForURL('**/?view=basin');
     await canvas.waitFor();
@@ -131,7 +227,7 @@ async function run() {
     await page.setViewportSize({width:390,height:844});
     await page.tap('#reset');
     await shot('size');
-    for(const fault of ['rock-ledges.json','three.min.js','OrbitControls.js']) {
+    for(const fault of ['floor.json','three.min.js','OrbitControls.js']) {
       bad=fault;
       await page.goto(home.href);
       await page.waitForFunction(()=>document.querySelector('#message p').textContent.includes('eload'));
@@ -141,18 +237,29 @@ async function run() {
       await page.tap('#message a');
       await canvas.waitFor();
     }
+    for (const corrupt of [false,true]) {
+      const pattern='**/explore/bottom.json';
+      await page.route(pattern,route=>corrupt ? route.fulfill({body:'{}'}) : route.abort());
+      await page.goto(home.href+'?view=bottom&edition=3');
+      await page.waitForFunction(()=>document.querySelector('#message p').textContent.includes('eload'));
+      assert(await canvas.isHidden());
+      await page.unroute(pattern);
+      await page.tap('#message a');
+      await canvas.waitFor();
+      assert.equal(await page.inputValue('#views'),'bottom');
+    }
     await page.route('**/?old',route=>route.fulfill({contentType:'text/html',
       body:'<canvas></canvas><div id="message"><p></p><a>Reload</a></div><script src="./explore/view.js"></script>'}));
     await page.goto(home.href+'?old');
     await page.getByText('Explore was updated.',{exact:false}).waitFor();
     await page.tap('#message a');
     await canvas.waitFor();
-    assert.equal(await page.inputValue('#views'),'ledges');
+    assert.equal(await page.inputValue('#views'),'floor');
     await page.setViewportSize({width:1280,height:820});
     await shot('desktop');
     assert.deepEqual(errors,[]);
     assert.deepEqual(outside,[]);
-    console.log('PASS',home.href,'touch, keyboard, zoom, modes, reset, seven exports, diagram, failures, retry, local assets');
+    console.log('PASS',home.href,'touch, keyboard, zoom, modes, reset, eight surfaces, bottom points, diagram, failures, retry, local assets');
   } finally {await browser.close()}
 }
 run().catch(e=>{ console.error(e); process.exitCode=1 });
