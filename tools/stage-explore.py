@@ -1,0 +1,48 @@
+"""Stage only the standalone Blue Hole preview. Refuse to overwrite an existing site."""
+from pathlib import Path
+from shutil import copyfile
+import argparse
+import hashlib
+import json
+
+ROOT = Path(__file__).resolve().parent.parent
+FILES = (
+    "LICENSE", "assets/divers.webp", "assets/flag.svg",
+    "vendor/three.min.js", "vendor/OrbitControls.js", "vendor/three-LICENSE.txt",
+    "explore/view.css", "explore/view.js", "explore/size.js", "explore/terrain.js",
+    "explore/morning-wall.json", "explore/rock-ledges.json", "explore/rock-slope.json",
+)
+
+
+def stage(folder, check):
+    """Copy an explicit asset set into a new folder, or verify every path and byte."""
+    sources = {name: ROOT / name for name in FILES}
+    sources["index.html"] = ROOT / "explore.html"
+    for path in sources.values():
+        if not path.is_file() or path.resolve() != path:
+            raise ValueError(f"Missing or linked input {path.name}")
+    if not check:
+        folder.mkdir()
+        for name, src in sources.items():
+            target = folder / name
+            target.parent.mkdir(exist_ok=True)
+            copyfile(src, target)
+        (folder / ".nojekyll").touch()
+    files = {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file()}
+    if folder.is_symlink() or any(p.is_symlink() for p in folder.rglob("*")):
+        raise ValueError("Unexpected link")
+    if files != set(sources) | {".nojekyll"} or (folder / ".nojekyll").stat().st_size:
+        raise ValueError("Unexpected preview inventory")
+    for name, src in sources.items():
+        if src.read_bytes() != (folder / name).read_bytes():
+            raise ValueError(f"Stale preview asset {name}")
+    print(json.dumps({n: hashlib.sha256((folder / n).read_bytes()).hexdigest()
+                      for n in sorted(files)}, indent=2))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    stage(args.folder, args.check)

@@ -1,12 +1,12 @@
 # Maintaining Juniper Breaks
 
-**Plan 4a.** Start with the [accepted baseline](engineering/VERIFICATION.md#owner-acceptance). Record actual device, code recognition and guide observations separately as they arrive. Keep [production and beta](RELEASE.md) distinct. Recheck JB-196–204 when the writer, equipment, parameters, training edition or credits change. Preserve separate tests for the current writer and the more permissive reader. Recount the documented aggregate inputs before changing comparison claims. Run the standalone synthetic comparison without publishing personal traces.
+**Plan 4a.** Start with the [accepted baseline](juniper-4a/VERIFICATION.md#owner-acceptance). Record actual device, code recognition and guide observations separately as they arrive. Keep [production and beta](RELEASE.md) distinct. Recheck JB-196–204 when the writer, equipment, parameters, training edition or credits change. Preserve separate tests for the current writer and the more permissive reader. Recount the documented aggregate inputs before changing comparison claims. Run the standalone synthetic comparison without publishing personal traces.
 
 The maintainer owns build integrity, privacy, regression tests and rollback. A local guide owns field observations, access and the spoken briefing. A qualified reviewer owns acceptance of operational claims. The repository owner decides whether a tested candidate reaches production.
 
 ## Current findings
 
-Read [the findings and retests](engineering/VERIFICATION.md#findings-and-gaps) before relying on a historical pass. Review changes to the form, speaker, unit display and guest copy together. Match every retained diver after removal and every threshold in its original units. Inspect the final clipboard destination across tabs.
+Read [the findings and retests](juniper-4a/VERIFICATION.md#findings-and-gaps) before relying on a historical pass. Review changes to the form, speaker, unit display and guest copy together. Match every retained diver after removal and every threshold in its original units. Inspect the final clipboard destination across tabs.
 
 ## Change impact
 
@@ -37,4 +37,4 @@ Inspect the staged manifest against [stage.py](../tools/stage.py). Runtime libra
 
 ## Recover on a new machine
 
-Clone the source repository, inspect the PR and its exact head, then follow the [local setup](../README.md). A clean checkout is sufficient to rebuild the public candidate. Private evidence is unnecessary for the shipped examples. For a fresh terrain extraction, follow the [data procedure](TERRAIN.md). Reconstruct no personal history from URLs or old browser tabs. Use [the backlog](engineering/ROADMAP.md) to resume work.
+Clone the source repository, inspect the PR and its exact head, then follow the [local setup](../README.md). A clean checkout is sufficient to rebuild the public candidate. Private evidence is unnecessary for the shipped examples. For a fresh terrain extraction, follow the [data procedure](TERRAIN.md). Reconstruct no personal history from URLs or old browser tabs. Use [the backlog](juniper-4a/ROADMAP.md) to resume work.

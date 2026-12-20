@@ -39,7 +39,7 @@ Under **In case of emergency** at the end of Plan, open **Emergency Information*
 
 **Settings → Enable Pro Mode** opens Create Plan. Keep the tab private. A new message can hide your edits, but anyone who turns Pro back on in this tab can see them. Closing the tab or reloading clears the editable plan. Use fictional details for tests.
 
-**Check the diver number.** Removing a diver leaves the other numbers in place. Match each turn and surface reading to the same row. If a field needs attention, correct it and check the result again. Keep [qualified review](engineering/CONSTRAINTS.md#constraints) in place for calculations and spoken guidance.
+**Check the diver number.** Removing a diver leaves the other numbers in place. Match each turn and surface reading to the same row. If a field needs attention, correct it and check the result again. Keep [qualified review](juniper-4a/CONSTRAINTS.md#constraints) in place for calculations and spoken guidance.
 
 1. **Meet the group.** Set the date, Mountain time and meeting place. Add a name and welcome if needed. Changing the date, time or meeting place unchecks the welcome and buddy options. Review the retained entries and confirm permission again before including them.
 2. **Route.** Choose a dive objective. You can bring in a received proposal and check the values again.

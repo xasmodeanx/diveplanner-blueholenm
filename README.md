@@ -1,8 +1,16 @@
-# Juniper Breaks · Lake Pueblo
+# Blue Hole · Santa Rosa, New Mexico
+
+[**Explore Blue Hole in 3D**](https://xasmodeanx.github.io/diveplanner-blueholenm/) · [Local preview and checks](tests/qa-browser/blue-hole/QA_PLAN.md)
+
+The preview presents three independent terrain fragments and a historical size diagram. The full planner is in development. Start with the [engineering guide](docs/engineering/index.md), [first visit](docs/engineering/CONOPS.md#scenarios) and [open evidence questions](docs/engineering/VERIFICATION.md#findings-and-gaps).
+
+## Inherited application · Juniper Breaks, Lake Pueblo
+
+The running application, links and local setup below belong to Juniper Breaks Plan 4a. Use the separate preview above for Blue Hole.
 
 [**Open Juniper Breaks**](https://xasmodeanx.github.io/diveplanner/) · [Start the adventure](https://xasmodeanx.github.io/diveplanner/#adventure) · [Read the guide](docs/GUIDE.md)
 
-Look for **Plan 4a** on the welcome screen. See the [release decisions](docs/engineering/ROADMAP.md) and [Plan 4 checks](docs/engineering/VERIFICATION.md#owner-acceptance).
+Look for **Plan 4a** on the welcome screen. See the [release decisions](docs/juniper-4a/ROADMAP.md) and [Plan 4 checks](docs/juniper-4a/VERIFICATION.md#owner-acceptance).
 
 Meet Bubbles and Wink at the pullout, follow those red and white fins into the cove, then take the controls and look around for yourself. Sharing the cove with an Open Water class? Send everyone the same site address. Plan shows an example. For a particular outing, open the link your guide sent to review the details they included.
 
@@ -13,13 +21,13 @@ Meet Bubbles and Wink at the pullout, follow those red and white fins into the c
 | Plan | Pack for the dive, check park entry and parking, then review the meeting and dive. Open MySSI QR codes on return and Emergency Information at the end. |
 | Settings → Enable Pro Mode | Create one complete dive in this tab, proofread the guest Plan and copy its link. Rehearse with Briefing and use Tools for calculations. |
 
-Use the public address above for classes and outings. Reserve the [beta site](https://xasmodeanx.github.io/diveplanner-beta/) for testing. The model illustrates the site and sample dives. See [operating constraints](docs/engineering/CONSTRAINTS.md) for the scope of the calculations and field observations.
+Use the public address above for classes and outings. Reserve the [beta site](https://xasmodeanx.github.io/diveplanner-beta/) for testing. The model illustrates the site and sample dives. See [operating constraints](docs/juniper-4a/CONSTRAINTS.md) for the scope of the calculations and field observations.
 
 ## Before you share
 
 An invitation is a snapshot. Anyone who receives the link can read it, make a changed copy or forward it. Use invented names and contact details for tests. For changed arrangements, create a fresh link and send it directly. Tell the group about cancellations yourself. Opening an older message still shows its own copy. Keep the original message to reopen it. Reloading clears private work.
 
-[Guest and guide instructions](docs/GUIDE.md) · [Release notes](CHANGELOG.md) · [Release decisions](docs/engineering/ROADMAP.md)
+[Guest and guide instructions](docs/GUIDE.md) · [Release notes](CHANGELOG.md) · [Release decisions](docs/juniper-4a/ROADMAP.md)
 
 ## Run a local copy
 
@@ -38,17 +46,17 @@ Open [the staged site](http://127.0.0.1:8000/). Keep the server bound to loopbac
 
 ## Engineering guide
 
-[Start with the engineering index](docs/engineering/index.md) · [Follow the first scenario](docs/engineering/CONOPS.md#scenarios) · [Review open findings](docs/engineering/VERIFICATION.md#findings-and-gaps)
+[Start with the engineering index](docs/juniper-4a/index.md) · [Follow the first scenario](docs/juniper-4a/CONOPS.md#scenarios) · [Review open findings](docs/juniper-4a/VERIFICATION.md#findings-and-gaps)
 
-**Guide checks.** Plan 4a keeps the diver number beside each result and distinguishes close limits. Open a pasted invitation before sending. [Qualified and field review](docs/engineering/CONSTRAINTS.md#constraints) remains outstanding.
+**Guide checks.** Plan 4a keeps the diver number beside each result and distinguishes close limits. Open a pasted invitation before sending. [Qualified and field review](docs/juniper-4a/CONSTRAINTS.md#constraints) remains outstanding.
 
 | Question | Start here |
 | --- | --- |
-| Who uses it, and where? | [Concept of operations](docs/engineering/CONOPS.md) · [Operating constraints](docs/engineering/CONSTRAINTS.md) · [Audience](docs/engineering/AUDIENCE.md) |
-| What must keep working? | [Current requirements](docs/engineering/REQUIREMENTS.md) · [Individual checks](docs/engineering/VERIFICATION.md#verification-matrix) |
-| Where does a change belong? | [Architecture and contracts](docs/engineering/ARCHITECTURE.md) · [Historical decisions](docs/DESIGN.md) · [Maintenance](docs/SUSTAINMENT.md) |
-| What shapes the experience? | [Adventure](docs/ADVENTURE.md) · [Voice](docs/engineering/VOICE.md) · [Terrain and data sources](docs/TERRAIN.md) |
-| What evidence is required? | [Verification](docs/engineering/VERIFICATION.md) · [Browser plans](tests/qa-browser/README.md) · [Field trial sequence](docs/engineering/VERIFICATION.md#participant-procedure) |
+| Who uses it, and where? | [Concept of operations](docs/juniper-4a/CONOPS.md) · [Operating constraints](docs/juniper-4a/CONSTRAINTS.md) · [Audience](docs/juniper-4a/AUDIENCE.md) |
+| What must keep working? | [Current requirements](docs/juniper-4a/REQUIREMENTS.md) · [Individual checks](docs/juniper-4a/VERIFICATION.md#verification-matrix) |
+| Where does a change belong? | [Architecture and contracts](docs/juniper-4a/ARCHITECTURE.md) · [Historical decisions](docs/DESIGN.md) · [Maintenance](docs/SUSTAINMENT.md) |
+| What shapes the experience? | [Adventure](docs/ADVENTURE.md) · [Voice](docs/juniper-4a/VOICE.md) · [Terrain and data sources](docs/TERRAIN.md) |
+| What evidence is required? | [Verification](docs/juniper-4a/VERIFICATION.md) · [Browser plans](tests/qa-browser/README.md) · [Field trial sequence](docs/juniper-4a/VERIFICATION.md#participant-procedure) |
 | How do we ship or recover? | [Release and rollback](docs/RELEASE.md) · [Contribution guide](AGENTS.md) |
 
 The hosted page loads optional graphics with native JavaScript imports. A developer can open local project files using the classic scripts. Guests need a connection to open an invitation. The site provides no downloadable offline guide. See [survey attribution and model limits](docs/TERRAIN.md). The included Three.js r128 and matching OrbitControls are the same bytes as the checkpoint's integrity-pinned scripts. See [Three.js license](vendor/three-LICENSE.txt). Selected Lucide 1.8.0 paths are bundled with their [license](vendor/lucide-LICENSE.txt). The QR encoder is [qrcode-generator 1.4.4](vendor/qrcode-LICENSE.txt) with line endings and trailing whitespace normalized. The local QR reader uses [jsQR 1.4.0](vendor/jsQR-LICENSE.txt). The lake artwork is an original illustration. See [project license](LICENSE).

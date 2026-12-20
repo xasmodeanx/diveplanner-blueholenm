@@ -1,9 +1,11 @@
 # Browser regression plans
 
-For Plan 4a run the [browser filter and current commands](../../docs/engineering/VERIFICATION.md#browser-replay). Use the Plan 4a exercise for current Pro behavior. Previous partial invitations, speaker handoffs, question notes and scenario selectors belong to historical checks. Use the current staged workshop and standalone comparison scripts.
+[Blue Hole · Terrain preview](blue-hole/QA_PLAN.md) covers the new phone entry point. The remaining plans apply to Juniper.
+
+For Plan 4a run the [browser filter and current commands](../../docs/juniper-4a/VERIFICATION.md#browser-replay). Use the Plan 4a exercise for current Pro behavior. Previous partial invitations, speaker handoffs, question notes and scenario selectors belong to historical checks. Use the current staged workshop and standalone comparison scripts.
 
 **[Plan 4a · One visit](explore/QA_PLAN.md)** · The current phone sequence covers packing, park entry, emergency contacts, guest arrival, the cove, Free swim and one Pro plan. Run [delivery](delivery.cjs) against the staged root. Use `413fa58` for the prior draft, old URLs and earlier test selectors.
 
-Run [the focused checks](critical.cjs) in a disposable browser with Playwright available to Node. The test intercepts requests locally and substitutes a shared destination. Check the [expected observations and recovery](../../docs/engineering/VERIFICATION.md#correction-replay). The older suite names keep their original Plan 4 filter for repeatability.
+Run [the focused checks](critical.cjs) in a disposable browser with Playwright available to Node. The test intercepts requests locally and substitutes a shared destination. Check the [expected observations and recovery](../../docs/juniper-4a/VERIFICATION.md#correction-replay). The older suite names keep their original Plan 4 filter for repeatability.
 
 For retired workflows use the [original test index](../../docs/HISTORY.md#browser-exercises) with the corresponding source revision. The unfiltered outing file includes retired selectors.

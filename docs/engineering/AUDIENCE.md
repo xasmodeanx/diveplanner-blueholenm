@@ -1,24 +1,20 @@
-# Juniper Breaks · Audience
+# Blue Hole · Audience
 
-- **Scope** Plan 4a · People who see, hear or receive a copy.
+- **Scope** Discovery · People who encounter the views and the evidence behind them.
 - **Status** current
-- **Basis** [prior audience](../HISTORY.md#docs-audience) and [scenarios](CONOPS.md#scenarios).
+- **Basis** [Blue Hole scenarios](CONOPS.md#scenarios) and [operating limits](CONSTRAINTS.md).
 - **Format** 1
 
 ## Audiences
 
 | Scenario ID | Person or role | What they know | What they can observe | What they can do |
 | --- | --- | --- | --- | --- |
-| S1 | Instructor and later recipient | The instructor knows which invitation applies. A forwarded copy carries no update signal. | The guest sees one snapshot and the organizer’s chosen fields. | Send a replacement directly and confirm which message to open. |
-| S1 | Buddy named in a forwarded link | May never see the invitation or know later recipients | A forwarded code exposes the included identity fields to others. | The buddy can grant or decline permission. The organizer asks before sharing. A forwarded snapshot cannot be recalled. |
-| S2 | First visitor, invited diver and driver | A class may have no scheduled trip. A driver may need equipment before entering the park. | The example or actual meeting, packing, passes, lake parking and codes | Choose an entry, skip the story, find the right place and check with the guide. |
-| S3 | Silent third diver or independent swimmer | Bubbles and Wink know the cove. The guest may never have dived here. | Buddy movement, story progress, lens position and a distinct personal gauge | Pause, resume, measure, inspect and leave the swim. |
-| S4 | Professional proofreading, then guest receiving the link | The professional knows the team and consent. A recipient knows only the copy. | The guide sees stable diver numbers with each result and beside a focused row error. Team data stays private. Selected meeting, limits and optional identity in guest view. | The organizer corrects, proofreads and copies on a private device. The guest opens the message separately. |
-| S5 | Guide, listening divers and evaluator | The guide owns safety decisions. The group hears the spoken parts. | Speaker sees scoring prompts and cues. Divers hear a plan before entry and discuss what happened afterwards. | Resume privately, brief and debrief. Keep special cases with the trained professional. |
-| S6 | Interrupted reader, keyboard or assistive technology user | The last loaded view may be the only available one. | Text, focus, live notices and reachable emergency information. A delayed result belongs to the sender. | Use the original message or manual copy. Reconnect for a new visit. |
-| S7 | Curious visitor, numerical reviewer and field observer | The illustrated location and a live measurement have different provenance. | About, survey basis, example parameters, original units and aggregate comparison | Question a claim, trace its source and request qualified evidence. |
-| S8 | Maintainer and returning visitor | The maintainer knows the target build. A returning visitor may have cached files. | Edition, route and visible content. Maintainers also inspect hashes. | Report a mismatch, verify both paths and use the authorized recovery process. |
+| S1 | Guest diving alongside the two buddies | May never have seen a cenote or know the term | Their own point of view, divers below, the platforms and bottom. A description can give the same spatial relationships. | Look down and form their own impression. The guest has no scripted memories. |
+| S2 | Visitor studying the site from outside | May struggle to relate a small surface opening to the space below | The original rim, central cut and intact site. A cut face can resemble a real opening. | Compare recognizable landmarks and distinguish the illustrative cut from a restricted boundary. |
+| S3 | Local diver, technical reviewer and people captured on camera | The person who filmed the dive knows when and where they recorded it. Bystanders may know nothing of the project. | Reviewers need dated support and uncertainty. Visitors need context for the illustration. | Challenge a claim without publishing recordings, identities or share links. |
+| S4 | Visitor without access to external services | Has the site files available | Views and guidance should be complete even when imagery providers cannot be reached. | Explore independently. A deliberately followed reference may need its own connection. |
+| S5 | Phone reviewer | May see the preview before a full model exists | Separate rock fragments, holes in the reconstruction and a historical size comparison | Inspect a surface or its triangles, make an artificial cut and ask about evidence. |
 
-### Check the handoff
+### Future journeys
 
-Match each role to [communication](VOICE.md) and [validation](VERIFICATION.md#validation-cases). A guest opening a link on another device and a person holding the guide’s unlocked phone have different access. Never promise privacy by merely hiding a control.
+The [inherited audiences](../juniper-4a/AUDIENCE.md) include invitation recipients, guides, drivers and listeners. Keep them in the reuse inventory. Confirm their Santa Rosa tasks before carrying over any personal fields, meeting arrangements or instructions. See [voice](VOICE.md) and [validation](VERIFICATION.md#validation-cases).

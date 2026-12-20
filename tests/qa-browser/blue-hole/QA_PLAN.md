@@ -1,0 +1,17 @@
+# Review the Blue Hole terrain preview
+
+BH-010 covers phone inspection of unregistered fragments. Run Node.js 24 with Playwright available to Node and a local Chrome executable. From the checkout root run the following in a POSIX shell, then use a second shell for the browser replay. The staging folder must be new. Keep captures outside Git.
+
+```sh
+node --test tests/blue-hole.test.cjs
+out=$(mktemp -d)
+python3 tools/stage-explore.py "$out/diveplanner-blueholenm"
+python3 tools/stage-explore.py "$out/diveplanner-blueholenm" --check
+python3 -m http.server 8000 --bind 127.0.0.1 --directory "$out"
+```
+
+```sh
+CHROME_PATH=/usr/bin/google-chrome node tests/qa-browser/blue-hole/preview.cjs http://127.0.0.1:8000/diveplanner-blueholenm/
+```
+
+Repeat on the deployed Pages URL. Compare the manifest from staging to the served bytes. On a phone, drag to turn and pinch to zoom. Try an arrow key with the canvas focused, the visible controls and reset. Inspect Ledges, Slope and Wall from several angles. Switch from Rock to Mesh to Slice and move the slider. A highlighted band marks an artificial cut. Return to Rock and confirm all faces return. Check that gaps cannot be read as passages. Size shows a separate historical diagram. Check 320 CSS px and landscape for reachable controls, missing files for recovery and the network log for outside requests. Inspect the raster output as well as event handling. Keep human and field acceptance separate.

@@ -1,30 +1,28 @@
-# Juniper Breaks · Concept of operations
+# Blue Hole · Concept of operations
 
-- **Scope** Plan 4a · S1–S8 at Lake Pueblo, before the visit through return and maintenance.
+- **Scope** Santa Rosa, New Mexico · First visit, spatial orientation and source review.
 - **Status** current
-- **Basis** [release record](../RELEASE.md) and [prior conops](../HISTORY.md#docs-conops)
+- **Basis** Owner's clear-day dive account and [discovery decisions](ROADMAP.md#decision-record).
 - **Format** 1
 
 ## Purpose and limits
 
 | Goal | Scope | Exclusions |
 | --- | --- | --- |
-| Help a guest picture the dive and arrive prepared | Ordinary class address or a single invitation. The story follows the wall in low visibility and ends at the V. | No roster, underwater phone use, live conditions or guarantee of a wreck sighting. |
-| Help a professional prepare and lead one outing | Private plan checks, proofreading, briefing and debrief | No authentication, remote revocation, automatic updates, individual logging or authority to dive. See [operating constraints](CONSTRAINTS.md). |
+| Let a guest picture diving a cenote | Meet Bubbles and Wink. Look down from the surface and experience the apparent suspension above other divers. | A clear-day illustration says nothing about today's visibility or the guest's permitted depth. |
+| Understand a small opening and the space beneath it | Compare the intact site with a central section from the rim to the bottom. | No cave entry, navigational clearance or invented passages. |
+| Preserve the planner while changing sites | Keep the Juniper capabilities available for [reuse review](ARCHITECTURE.md#inheritance). | The current app still depicts Pueblo. Blue Hole outings, Pro limits and briefing content remain undecided. |
 
 ## Scenarios
 
 | Scenario ID | Actor | Conditions | Action | Observable result | Failure and recovery |
 | --- | --- | --- | --- | --- | --- |
-| S1 | Instructor and invited diver | A class is curious, or a specific outing has been arranged. | Share the ordinary address with a class. For an outing send the reviewed link. Replace changes directly in a new message. | The recipient opens the intended meeting in one tap. A previous message keeps its own meaning. | If two copies differ, check with the organizer. Communicate cancellations directly. |
-| S2 | First visitor or returning guest | Ordinary entry or a received message | Choose Adventure, independent Explore or Read the plan. Find equipment, passes, the meeting, lake parking and restroom. | Identify a discovery and distinguish the example from the invitation. Return to the V and find codes and emergency contacts. | Skip or resume Adventure. Confirm missing arrangements before setting out. |
-| S3 | Guest as the third diver or independent swimmer | Facing the cove with touch or keyboard | Pause the story, open the guide, compare seasons, measure, enter Free swim, steer and release. | Identify the V, cliff and East wall. Distinguish a map reading from the swimmer’s own gauge. Exit to any mode. | Use the map’s house button, Return to cove overview. Juniper Breaks home is a separate reload action. With no graphics use the text guide. A new swim starts fresh. |
-| S4 | Professional preparing an outing | One tab, private equipment and an agreed meeting | Work through meeting, route, dive and optional MySSI information. Check each guest section. Review the complete plan before copying. | Complete time and pressure limits pass the model for each diver. The guest receives the chosen details only. | Back up and correct the input. Recheck the full plan after edits. After removal, match the remaining diver numbers to the summary and focused error. Correct the rate, then recheck both thresholds. |
-| S5 | Guide and listening group | At the pullout with the emergency plan and working oxygen in the vehicle | Use Pre-Dive in private. Resume after questions. Check the final reminder. After return use Post-Dive with actual observations. | The guide speaks from the validated plan or original example. The audience hears the briefing only. Logging stays external. | Recheck the selected plan after interruption. The guide handles changes and missed sightings. No dive without the emergency equipment. |
-| S6 | Guest or organizer | Connectivity, rendering or a message fails | Read already loaded details, reopen the source message or use manual selection on the originating preview. | A bad link is identified as such and the example remains distinct. No previous person’s edit or copy prompt appears in the guest view. | A fresh load needs service. A reload can lose unsent work. Without coordinated copying, select the address manually. Open the pasted link and check the meeting before sending. |
-| S7 | Diver or qualified reviewer | A sighting, number or comparison is questioned | Trace the source, unit, pressure reference, sample time and model in About and the comparison. | Separate a surveyed position, an inference, a projection and a logged observation. | Keep unsupported claims open. Return to the original data and seek qualified review. |
-| S8 | Tester and maintainer | A candidate or returning tab may contain different editions | Build in isolation. Check welcome, comparison, inventory, old tab and current synthetic link. | Edition and file hashes agree. Only the approved production revision is served. | Stop on divergence. Preserve evidence and follow the reviewed rollback procedure with authorization. |
+| S1 | First-time guest | Looking into the water on a very clear example day | Join Bubbles and Wink as the third diver and look down. | The guest sees the bottom, training platforms and other divers below in the same scene and can describe the sense of space. | If motion or imagery is unavailable, describe the relative positions. Record visual acceptance separately. |
+| S2 | Explorer | The small surface opening makes the space below hard to picture | Inspect the full 3D site, examine the section through the middle and relate a feature back to the intact view. | The visitor can explain how the rim, walls and floor relate and recognizes any depicted cave boundary as restricted. | If orientation is lost, use the rim and waterline to locate the section again. A drawing cannot establish a swimming route. |
+| S3 | Reviewer and local diver | A shape, rock type, platform or image is disputed | Trace the evidence, date, reference frame and limits of each claim. Compare with an independent observation. | The reviewer can say which details have support and which remain unknown. | Withhold disputed precision and identify the missing check. Keep private footage outside the project. |
+| S4 | Visitor opening the planner | Only the site's own static files are reachable, with an empty cache | Start the visit and inspect both views and the guide. | No external provider is needed to supply the experience. | Distinguish a missing local asset from unavailable third-party service. Text alone cannot pass a view check. |
+| S5 | Reviewer on a phone | Opens the Blue Hole Pages preview | Choose a fragment, rotate, zoom, inspect triangles, move a slice and reset. Compare historical dimensions separately. | The reviewer can distinguish missing coverage from an opening and the size diagram from reconstructed rock. | Offer controls alongside gestures, preserve context on load failure and allow reload. |
 
-### Follow the person
+### Following the visit
 
-Use the same S number in [Audiences](AUDIENCE.md), [Communication](VOICE.md) and [Validation cases](VERIFICATION.md#validation-cases). Start an unaided visit with the ordinary address. Give the visitor room to decline the outing. Keep a separate invitation exercise. Never place an emergency call during a test. The phone stays with the guide on shore.
+Follow S1–S5 through [audiences](AUDIENCE.md), [experience direction](VOICE.md) and [validation](VERIFICATION.md#validation-cases). [Juniper S1–S8](../juniper-4a/CONOPS.md#scenarios) remain a separate baseline. Neither scenario numbers nor permissions carry across sites.

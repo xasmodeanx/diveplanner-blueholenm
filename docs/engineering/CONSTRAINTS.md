@@ -1,29 +1,83 @@
-# Juniper Breaks · Operating limits
+# Blue Hole · Operating limits and evidence
 
-- **Scope** Plan 4a · Guest visits, Pro checks, data and deployment.
+- **Scope** Discovery · Santa Rosa basin, reference material and standalone delivery.
 - **Status** current
-- **Basis** [release record](../RELEASE.md) and [prior constraints](../HISTORY.md#docs-constraints)
+- **Basis** [Decisions](ROADMAP.md#decision-record), firsthand observations and the dated sources below.
 - **Format** 1
 
 ## Constraints
 
 | ID | Limit and applicability | Basis | Affected work | Recheck |
 | --- | --- | --- | --- | --- |
-| JB-C1 | The only action a recipient can be counted on to take is opening the address. A class can receive one ordinary address before an outing exists. No file exchange. | Operator’s Open Water class and message workflow | S1, S2, S6 · JB-054, JB-057, JB-G14, JB-L5, JB-125 | Distribution channel or entry requirements change |
-| JB-C2 | The professional creates and distributes each outing link independently and communicates cancellations directly. A guest chooses which message to open. | Operator’s fresh-link decision | S1, S2, S4, S5 · JB-004, JB-005, JB-042, JB-064, JB-126, JB-132, JB-197 | Responsibility for trip status or selection changes |
-| JB-C3 | The phone stays with the guide. No outward display, illustrated teaching material, notes or special-case workflows in Briefing. Keep the EAP and working oxygen in the vehicle at the pullout. No dive without them. | Owner’s operating practice | S4/S5 · JB-196–203 | Course or operating procedure changes |
-| JB-C4 | The activity is diving. The guest returns at the V, the guide leads the debrief and personal logging stays external. | Operator’s dive and return decisions | S1–S5 · JB-008, JB-120, JB-127–128, JB-130, JB-137 | Outing scope, site or external code contract changes |
-| JB-C5 | Lake level and visibility vary. Terrain and firsthand sightings cannot establish a live depth, visibility or verified wreck position. | [Survey and field evidence](../TERRAIN.md) | S2, S3, S7 · JB-021, JB-025, JB-045, JB-L1 | New observations, survey, water datum or site |
-| JB-C6 | Separate qualified review is required before operational reliance on calculations and spoken guidance. | [Owner decision and its limits](VERIFICATION.md#owner-acceptance) and [release procedure](../RELEASE.md) | S3, S4, S5, S7 · JB-021–023, JB-109, JB-131, JB-166–169, JB-198–203 | Model, use, inputs, training guidance or field conditions change |
-| JB-C7 | The single trial destination and the public site have separate release authority. Use one beta root. Retire earlier paths. | [Retired addresses](../RELEASE.md#retired-addresses) | S8 · JB-053, JB-124, JB-188, JB-139, JB-147 | Host, path, reader, build or rollback policy changes |
-| JB-C8 | Keep guest entry separate from Pro. Use About for the original disclaimer and methods. Leave alerts, identity, units and source visible. Preserve the ordinary and Adventure addresses, the overview, and the guide without graphics. | [Guest direction](../HISTORY.md#docs-constraints) and [voice](VOICE.md) | S2–S3 · JB-158–188. The 500 and 200 psi events and fresh reset apply to Free swim only. | Audience, camera, water rendering, gesture or simulation changes |
+| BH-C1 | The clear-day sightline is an example. No guarantee, minimum visibility or current conditions are established. | Owner's firsthand observation | S1 · BH-001 | Before attaching a number or condition to the scene |
+| BH-C2 | Establish site date, units, orientation, waterline and evidence quality before accepting distances or shapes. Separate observed, measured, inferred and unknown features. | Historical dimensions and site change below | S1–S3 · BH-004, BH-005, BH-006, BH-009 | New survey, footage, imagery, wall change or moved platform |
+| BH-C3 | The cave is out of bounds. An illustration of the basin cannot define a dive limit or authorize a route. Preserve qualified review for calculations and briefings. | Owner's boundary and [inherited field hold](../juniper-4a/CONSTRAINTS.md#constraints) | S2–S3 · BH-007 | Before representing access or enabling any planning policy |
+| BH-C4 | Distribute the data and assets needed by the planner with the site. Do not depend on external providers at runtime. | Owner's standalone requirement and report of stale Esri imagery | S4 · BH-008 | Any new asset or service, including maps, fonts, libraries and fallbacks |
+| BH-C5 | Keep source recordings, private links, identities and personal dive logs out of the repository and site. Check provenance, date and redistribution rights for every proposed public derivative. | [Project guidance](../../AGENTS.md) and [audiences](AUDIENCE.md) | S3–S4 · BH-005, BH-006, BH-008, BH-009 | Before importing material or distributing derived assets |
 
-### Interpretation
+### What the public evidence supports
 
-A new outing needs a Mountain meeting time, a route and complete time and pressure limits. No previous links or private drafts require migration. The current writer defines support. Anyone in the same document may re-enable Pro. Keep the organizer’s phone private. Treat a copied link as forwardable. An optional local JPEG, PNG or WebP must meet the 12 MiB and 24 megapixel checks. Browser decode can allocate memory before the pixel check. Scanning caps the long side at 1280 pixels. Smaller images retain their dimensions. Check consent, identity and exact field order, including leading zeroes. Allow manual entry.
+- New Mexico Environment Department, June 1999 survey, page 22 (<https://www.env.nm.gov/wp-content/uploads/sites/25/2019/10/LakeWaterQualityAssessments2001.pdf#page=22>) reports approximate diameters of 80 ft at the surface and 130 ft at the bottom, and a maximum depth of 81 ft. These historical figures constrain the general scale. They do not fix a profile, symmetry, platform positions or present-day bottom.
+- New Mexico Bureau of Geology and Mineral Resources (<https://geoinfo.nmt.edu/hazards/sinkholes/home.html>) identifies a limestone-karst cenote. Its 200 ft description leaves the endpoint unclear. Keep that discrepancy open. Do not assign it to the basin floor or infer local bedding from a general description.
+- Reporting on the 2024 closure (<https://www.route66news.com/2024/08/22/blue-hole-in-santa-rosa-to-reopen-on-aug-30-for-scuba-and-free-diving/>) describes a west-wall collapse and inspection. Check for a dated inspection record. Separate observations before and after that change.
+- Santa Rosa visitor information (<https://visitsantarosanm.com/things-do/water-sports-activities/>) distinguishes two underwater training platforms and a boat simulator. The earlier visualization labels three platforms. Resolve their identity, location and date before placing them.
 
-The owner accepted Plan 4 and confirmed the dive review. Keep JB-C6 in effect for Plan 4a. The corrections change presentation and coordination only. They add no ascent policy, clinical claim or field approval. See [calculation boundaries](ARCHITECTURE.md#calculation-boundaries) and [open findings](VERIFICATION.md#findings-and-gaps). Reopen affected claims before relying on changes to equipment, use, training guidance, source measurements or the model. Keep personal logs, course files and images out of the repository and served package.
+### The 2026 recording
 
-### Field observations
+The original media name and the sharing service’s capture timestamp agree on late June 2026 in Santa Rosa, after the reported 2024 wall change. Keep exact personal dive times and source identifiers in the private evidence record. Use this recording as primary visual evidence of the appearance of Blue Hole during that visit. The owner reports reaching the bottom and looking at the restricted cave boundary.
 
-The lake example uses local visibility reports of 2–20 ft. Winter's 59°F (15°C) is an editorial choice two Fahrenheit degrees below late fall, with no measured winter profile supplied. Revisit with local observations. A count of distinct terrain positions includes land and counts overlapping coordinates once. See [survey sources](../TERRAIN.md) and the [earlier evidence and assumptions](../HISTORY.md#docs-constraints). The professional confirms local conditions, emergency access and equipment before the visit. No example establishes a live value.
+On 2026-12-20 a reviewer inspected selected frames from the private playback stream. Approximate elapsed times below use the video timeline. These observations describe visible features without assigning surveyed positions.
+
+- **00:00 and 33:01** — The camera meets the waterline with the rim visible above it. The views cover parts of the shore. They cannot establish a complete overhead outline.
+- **09:31** — Two bright rectangular outlines appear below the surface in one view. Identify the structures and check depth separately. A single view cannot establish the total number of platforms.
+- **13:40 and 14:28** — Slabs, loose material and a line meeting a round weight appear near the floor. Use as potential landmarks. The rock type and the origin of broken material remain open.
+- **15:15–15:36** — The diver identifies the grate at the restricted boundary. The camera extended beyond the bars. The diver recalls its deepest position just before withdrawal. Keep that camera movement separate from the diver’s position and the allowed swimming area.
+- **26:29** — Sunlight reaches an irregular ledge. Its compass bearing and dimensions remain unknown.
+
+### Reading the full sphere
+
+Review each instant in all directions, including overhead, below and behind the camera. Features cut by an edge can continue on another face. Count a feature spanning a seam only once. Look for overlap from other camera positions before inferring depth. Turning the view within one frame supplies no new baseline for triangulation.
+
+The reviewed stream packs six 1088 × 1088 faces into a 3264 × 2176 frame. Comparing image intensity along adjacent edges in two separate sets of nine samples recovered the same 12 edge pairings, including reversed edges. That supports the layout for inspection. It does not establish the angular projection within a face, compass north, scale or underwater optical accuracy. Retain the whole sphere when reviewing any apparent gap, occlusion or landmark count.
+
+### Camera position
+
+The diver confirms using the standard 114 cm Insta360 Invisible Selfie Stick at full extension during the afternoon dive. Use 1.14 m as the nominal pole length. The vertical distance between the dive computer and the camera depends on the grip, mount, pole angle and position of the wrist wearing the computer. Check those relationships for each observation before estimating camera depth. Independent references are still needed to scale the site.
+
+The diver changes hands. These are selected observations from the full afternoon recording, timed from the start of the untrimmed video. Left and right refer to the diver.
+
+- **14:29–14:31** The pole passes from right to left.
+- **15:14** On approach to the grate, the left hand holds the pole and the right holds the light.
+- **15:30.8** The grate and glare obscure the wrists during the final hold. The surrounding views suggest a left grip here.
+- **15:35** After withdrawal the pole is in the left hand and the light in the right.
+- **15:50–15:56** Both hands touch the pole during the transfer back to the right.
+- **16:04–16:05** The pole passes to the left again.
+- **16:23–16:24** The right hand takes the pole again.
+
+Both original lens tracks and the separate playback rendition support the grip on either side of the grate sequence. After reviewing stills at 00:02.08 and 32:58.85, the diver confirmed that the Shearwater dive computer was on the right wrist. The left sleeve shows a drysuit logo and an attachment loop. No instrument was worn there.
+
+Compare the depth log with the right wrist throughout the dive. At the grate the diver could move the camera with the left hand while aiming the light with the right. The vertical separation between the two hands at the final hold is unknown. Do not apply a fixed 1.14 m correction to the logged depth.
+
+### Checking timing
+
+For playback review of this dive, add **9 seconds** to the nominal elapsed time of each two-second log sample to locate it in the full recording. Add **6 seconds** for a copy missing the first three seconds. Subtract the same amount to look up a frame in the log. Allow roughly two seconds either way when searching for an event and widen the search when the wrist is obscured. This is a working estimate for the June recording. The sample origin may differ from the timer displayed on the computer.
+
+On 2026-12-20 the reviewer compared depth changes with movement in three video intervals. For the two platform passes, the reviewer tracked the upper edge of the bright outline relative to its apparent width. Near the end, the reviewer tracked the diver’s shoulder relative to the suspended bar. The best matches over whole seconds were approximately +8 s at 00:54–01:23, +10 s at 06:53–07:24 and +9 s near 25:50–26:12. Perspective, pole motion and body position affect all three comparisons. The spread gives a practical search window. It does not measure clock drift.
+
+The original lenses and separate playback stream show the right hand reaching low beside the chest around 13:51–13:52 and lifting clear by 13:53. The local maximum in wrist depth at log 13:42 maps to video 13:51. The next sample is shallower, consistent with the lift.
+
+Both original lens tracks place the final hold at the grate around 15:30.6–15:30.9, sustained withdrawal around 15:30.9–15:31.1 and clearance around 15:32.0–15:32.5. The diver recalls this hold as the deepest camera position. With the working alignment, the repeated deepest wrist samples fall around 15:21–15:27 and the wrist stays close to that depth during withdrawal. Forcing the two maxima to coincide fits the platform and bar movements less well.
+
+The first zero after ascent maps to about 27:13. The diver’s head reaches the waterline around 27:20–27:22 and the lens briefly emerges around 27:24. The exact wrist crossing is hidden. Keep this discrepancy visible. A zero reading, head surfacing and a lens breach are separate events. Revisit the offset if a readable display or other independently timed reference becomes available.
+
+### Terrain preview limits
+
+The morning and afternoon recordings cover different areas. The public preview shows local surfaces built from overlapping video frames. Estimated optics, gaps and uncertain camera placement limit interpretation. The rock colors are adjusted samples at individual vertices. No footage, identifiable subjects, private filenames or logs belong in the published payload. Do not join fragments until shared controls establish their relationship.
+
+The separate size diagram compares only the three approximate 1999 dimensions. The rings and center axis are graphic conventions. No center location, circular shoreline, wall profile or physical placement of the fragments follows from that diagram.
+
+### What remains to establish
+
+The initial search on 2026-12-20 found no current controlled bathymetric surface. Verify the projection and stitching before interpreting directions. A private dive profile matches the site and recording window. Aligning the two clock readings directly pairs an above-water view of the shore with a gauge sample still well below the surface. Use the [working timing estimate](#checking-timing) to find wrist samples. Establish the camera’s vertical distance from the wrist separately before assigning frame depths. Establish overlap, orientation, housing and independent scale references. Underwater camera calibration research (<https://pmc.ncbi.nlm.nih.gov/articles/PMC4721751/>) explains why measurements need optical checks. Use observations independent of fitting to test any reconstruction.
+
+The earlier viewer generated a bell shape and used online imagery. A plausible curve and an old image cannot establish the site. Use source dates and recognizable features to check any replacement. Whether the final site uses aerial photography remains open.

@@ -1,51 +1,44 @@
-# Juniper Breaks · Engineering guide
+# Blue Hole · Engineering guide
 
-- **Scope** Plan 4a · Static browser guide, local tools and release checks with Plan 4 as the comparison point.
+- **Scope** Santa Rosa, New Mexico · Terrain preview. The inherited planner still runs Juniper Breaks Plan 4a.
 - **Status** current
-- **Basis** [Owner decisions](ROADMAP.md) and [verification](VERIFICATION.md).
+- **Basis** [Blue Hole decisions](ROADMAP.md#decision-record) and [inherited Juniper records](../juniper-4a/index.md).
 - **Format** 1
 
 ## Start here
 
 | Task | Actor | First scenario |
 | --- | --- | --- |
-| Share the cove or an outing | Instructor or organizer | [S1 · Sharing](CONOPS.md#scenarios) |
-| Visit the site or return from a message | Guest | [S2 · First visit and return](CONOPS.md#scenarios) |
-| Follow Bubbles or swim independently | Guest | [S3 · Explore](CONOPS.md#scenarios) |
-| Check a plan or brief privately | Professional | [S4–S5 · Preparation and briefing](CONOPS.md#scenarios) |
-| Recover a lost visit | Recipient | [S6 · Interruption](CONOPS.md#scenarios) |
-| Question a number or check a build | Reviewer or maintainer | [S7–S8 · Evidence and delivery](CONOPS.md#scenarios) |
+| Inspect reconstructed terrain on a phone | Reviewer | [S5 · Explore preview](CONOPS.md#scenarios) and [replay](../../tests/qa-browser/blue-hole/QA_PLAN.md) |
+| Experience clear water from the surface | Guest with Bubbles and Wink | [S1 · First look](CONOPS.md#scenarios) |
+| Relate the central cutaway to the intact site | Explorer | [S2 · Basin shape](CONOPS.md#scenarios) |
+| Question a dimension or geological detail | Local diver or reviewer | [S3 · Evidence](CONOPS.md#scenarios) |
+| Check independence from outside services | Visitor or maintainer | [S4 · Standalone use](CONOPS.md#scenarios) |
 
-### Before relying on a result
+### Which site am I reading about?
 
-Read the [assurance summary](VERIFICATION.md#assurance-by-obligation) and [open findings](VERIFICATION.md#findings-and-gaps) first. Plan 4a corrects diver attribution, limit presentation and copy coordination. Preserve [JB-C6](CONSTRAINTS.md#constraints). The owner's Plan 4 acceptance applies to that edition. See [the visitor guide](../GUIDE.md) and [decision history](../HISTORY.md).
+These nine pages describe the intended Blue Hole experience. The [archived engineering guide](../juniper-4a/index.md) preserves the Juniper documents from revision `3615369` with their original status labels. The root planner, visitor manuals and original tests still refer to that baseline. [Explore](../../explore.html) has its own [staging inventory](../../tools/stage-explore.py). Use its [checks](../juniper-4a/VERIFICATION.md) for Juniper. No Pueblo operating assumptions, destinations or release approvals transfer to Blue Hole.
 
 ## Commands
 
 | Directory | Prerequisites | Action | Expected signal | Failure and recovery |
 | --- | --- | --- | --- | --- |
-| Repository root | Clean tracked source, Node.js 24 and Python 3 | Run `node --test tests/*.test.cjs`. See [observations](VERIFICATION.md#results-and-evidence). | Read counts and individual assertions. The intake ran 124 tests. | Preserve a failure with its inputs before retrying. Do not infer browser coverage. |
-| Repository root | POSIX shell and fresh directory outside the project | Use [the local recipe](../../AGENTS.md#try-a-change-locally), including comparison generation, byte comparison, stage and check. | Two identical manifest hashes, then a loopback site with three choices. | If the tracked comparison differs, stop and follow [release and rollback](../RELEASE.md). Never overwrite a human edit. |
-| Repository root | Playwright and Chrome, synthetic data | Run [browser checks](VERIFICATION.md#browser-replay) and the [phone sequence](../../tests/qa-browser/explore/QA_PLAN.md). | Read actual guest output and observe recovery. Inspect every failure. | A fallback confirms only its path. Isolate and repeat an interrupted case, retaining both results. |
-| Repository root | Any text editor | Find a JB ID under [requirements](REQUIREMENTS.md), then its [matrix row](VERIFICATION.md#verification-matrix), case, result and findings. | One stable ID points to its purpose, component, procedure and limits. | For an old ID read [History](REQUIREMENTS.md#history) and check each successor individually. |
-
-### Reading the records
-
-Start with a scenario. Compare the actor’s observable result with the obligation and its individual case. A suite name or a source annotation alone supplies no pass. Search for the case ID in Results and evidence. For a changed rule trace callers and check the original counterexample too. Record the build and outstanding gaps before relying on earlier results.
+| Repository root | Git | Run `git status --short --branch` | Identify the branch and every changed path before work. | Reconcile unexpected edits before continuing. |
+| Repository root | Text editor | Find BH-005 in [requirements](REQUIREMENTS.md), follow [its case](VERIFICATION.md#verification-matrix) and locate BH-F1. | A dated shape claim needs independent checks. Explore has its own preview checks. | If a trace is missing, leave the claim open and repair the link. |
+| Repository root | Node.js 24 and Python 3 for Juniper | Follow the [baseline recipe](../../AGENTS.md#try-a-change-locally) when checking the inherited application. | The resulting site identifies Juniper. | Use [Plan 4a recovery instructions](../juniper-4a/index.md#commands). Keep results with that edition. |
 
 ## Map
 
 | Task | Authority | Implementation | Check |
 | --- | --- | --- | --- |
-| Choose the supported journey | [Scenarios](CONOPS.md) and [limits](CONSTRAINTS.md) | [Entry](../../index.html) and [controller](../../src/app.js) | [Participant tasks](VERIFICATION.md#validation-cases) |
-| Design a message or control | [Audience](AUDIENCE.md) and [voice](VOICE.md) | [Guest copy](../../src/guide.js) and [private prompts](../../src/presenter.js) | [Check the recipient](VERIFICATION.md#validation-cases) |
-| Change a promise or review a number | [Requirements](REQUIREMENTS.md) and [architecture](ARCHITECTURE.md) | [Clearance](../../src/clearance.js), [terrain evidence](../TERRAIN.md) and linked components | [Verification](VERIFICATION.md) |
-| Plan maintenance or release | [Roadmap](ROADMAP.md) and [sustainment](../SUSTAINMENT.md) | [Packager](../../tools/stage.py) and [release procedure](../RELEASE.md) | [Evidence](VERIFICATION.md#results-and-evidence) and [release notes](../../CHANGELOG.md) |
+| Understand the guest's first look | [Scenarios](CONOPS.md), [audience](AUDIENCE.md) and [voice](VOICE.md) | [Character and view boundaries](ARCHITECTURE.md#components-and-interfaces) | [Participant tasks](VERIFICATION.md#validation-cases) |
+| Assess the model and data | [Constraints and sources](CONSTRAINTS.md) | [Architecture decisions](ARCHITECTURE.md#decisions) | [Individual cases](VERIFICATION.md#verification-cases) |
+| Trace what is agreed | [Requirements](REQUIREMENTS.md) and [roadmap](ROADMAP.md) | [Reuse inventory](ARCHITECTURE.md#inheritance) | [Assurance](VERIFICATION.md#assurance-by-obligation) |
 
 ## Open work
 
 | Open item | Impact | Next check |
 | --- | --- | --- |
-| [Gas and unit labels](VERIFICATION.md#correction-replay) | A guide must match each diver to the right result. | Check row removal and recovery on a real phone with an assistive reader. |
-| [Copy interruption](VERIFICATION.md#correction-replay) | An external clipboard can change after a browser tab closes. | Check the pasted invitation in a fresh tab before sending. |
-| [Operating and field limits](ROADMAP.md#open-work) | A successful build cannot verify a location, equipment model or a person's comprehension. | Obtain separate qualified and field observations. |
+| Shape, geology and platform references | Historic scale cannot establish current placement. | [Check dates and independent evidence](CONSTRAINTS.md#what-remains-to-establish). |
+| Clear-water experience and standalone operation | A convincing image can still fail the visitor. | [Review open findings](VERIFICATION.md#findings-and-gaps) before design. |
+| Planner workflows | Current Pro and invitation behavior assumes Pueblo. | [Follow the discovery plan](ROADMAP.md#open-work). |

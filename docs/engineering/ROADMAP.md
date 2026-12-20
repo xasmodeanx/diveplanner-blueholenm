@@ -1,30 +1,31 @@
-# Juniper Breaks · Release decisions
+# Blue Hole · Roadmap
 
-- **Scope** Plan 4a · Corrections following the owner-approved Plan 4 release.
+- **Scope** Santa Rosa, New Mexico · Discovery and requirements.
 - **Status** current
-- **Basis** [Previously accepted work](../HISTORY.md#roadmap) and [release evidence](VERIFICATION.md#owner-acceptance).
+- **Basis** Owner's decisions on 2026-12-20 and the [first evidence review](CONSTRAINTS.md#what-the-public-evidence-supports).
 - **Format** 1
 
 ## Where we are
 
 | Goal | Phase | Exit check | Evidence | Next action |
 | --- | --- | --- | --- | --- |
-| Guests can picture the dive and arrive prepared. Professionals can prepare, share and brief privately. | Sustainment · Plan 4a | Preserve the working controls, reconcile all original obligations, compare the reviewed merge with the public build and keep field holds explicit. | [Assurance by obligation](VERIFICATION.md#assurance-by-obligation) and [release procedure](../RELEASE.md) | Verify deployed identity against the merge and confirm the invitation in a clean and returning tab. Resolve the qualified review separately. |
+| Inspect reconstructed Blue Hole terrain on a phone | Explore preview · BH-010 | Open the Pages link, rotate the real fragments on a narrow screen and check limits and recovery. Full coverage remains open. | [Initial requirements](REQUIREMENTS.md) and [unverified checks](VERIFICATION.md#assurance-by-obligation) | Use the [working playback alignment](CONSTRAINTS.md#checking-timing) to compare wrist and camera movement. Follow landmarks around the [full sphere](CONSTRAINTS.md#reading-the-full-sphere) and compare separate camera positions. |
 
 ## Open work
 
 | Priority | Item | Backlog link | Impact | Status | Owner | Next check |
 | --- | --- | --- | --- | --- | --- | --- |
-| Now | F01–F04 · Interpreting results | [Correction replay](VERIFICATION.md#correction-replay) | A guide can mistake a pressure or diver identity | Software counterexamples corrected. Operational reliance still held. | Qualified reviewer and guide | Recheck the calculation assumptions and readout on site. Include a screen reader and enlarged text. |
-| Now | F05–F06 · Interruptions and privacy | [Copy controls](VERIFICATION.md#correction-replay) | Wrong link or access on a borrowed device | Participating tabs checked. Hard interruption and unlocked-device limits remain. | Organizer and maintainer | Use two real pages and the native clipboard. Close one tab mid-write. Check pasted contents and a separate recipient. |
-| Now | F07 · Qualified review | [Binding limits](CONSTRAINTS.md#constraints) | Reliance beyond the evidence | JB-C6 remains in effect | Qualified reviewer and guide | Check projection, gas, ascent, training criteria, local access and field controls before renewed reliance. |
-| Next | F08–F10 · Reader, field and proof tasks | [Validation cases](VERIFICATION.md#validation-cases) | Older trials cannot settle current comprehension or shared context | Open | Facilitator and device testers | Record independent phone, message client, QR and assistive results with actual conditions. |
-| Next | F12 · Specific earlier gaps | [Outstanding checks](VERIFICATION.md#findings-and-gaps) | False confidence from partial numerical or visual evidence | Open | Reviewer and facilitator | Close each targeted comparison on its own evidence. |
-| Next | F11 · Browser repeatability | [Current commands](VERIFICATION.md#browser-replay) | Timeouts may obscure a regression | Timeouts also occurred at night entry and Adventure in Plan 4a. Isolated retries passed. | Test maintainer | Repeat the complete sequence and investigate readiness if it recurs. |
-| Later | Changed surveys, local guidance or use | [Maintenance](../SUSTAINMENT.md) | New inputs can invalidate observations | Reopen on change | Local guide and maintainer | Revisit the affected requirements, field evidence and review thresholds. |
+| Now | Publish the mobile terrain preview | [BH-010](VERIFICATION.md#verification-cases) | Early inspection from a phone | Independent fragments in review | Maintainer | Verify the served inventory and exercise the public link. |
+| Now | Establish shape and geology | [BH-F1](VERIFICATION.md#findings-and-gaps) | Controls the accuracy of both views | June 2026 playback aligned approximately, camera depth and site scale open | Site reviewer | Estimate [camera height relative to the right wrist](CONSTRAINTS.md#camera-position) where the grip is visible. Check sensitivity to timing, seek inspection material and reserve independent measurements to test the reconstruction. |
+| Now | Define the first look and restricted boundary | [BH-F2 and BH-F4](VERIFICATION.md#findings-and-gaps) | Preserve wonder and orientation without implying access | Direction agreed, treatment open | Experience designer | Compare a proposed section and intact view against the same scene. |
+| Next | Confirm the field workflow | [Inheritance](ARCHITECTURE.md#inheritance) | Decide which planning assumptions apply | Open | Guide | Trace a real arrival, invitation, dive and return. Review pressures and limits separately. |
+| Next | Identify locally distributable resources | [BH-F3](VERIFICATION.md#findings-and-gaps) | Stale or unavailable imagery can mislead | Standalone requirement agreed | Maintainer | Verify acquisition dates, permissions and package dependencies. |
+| Later | Validate the experience | [Participant tasks](VERIFICATION.md#validation-cases) | A correct drawing may still leave a visitor disoriented | Awaiting design and implementation | Reviewer | Observe independent visitors and reconcile qualified field evidence. |
 
-### Decision history
+### Decision record
 
-Plan 4a corrects confirmed interpretation and stale copy defects within the existing purpose. This maintenance change leaves the invitation format, model, story and beta site alone. The [earlier record](../HISTORY.md) preserves the reviewed examples and original decisions. Revisit F07 first before relying on the calculations in the field.
+On 2026-12-20 the owner selected the clear-water cenote experience for Blue Hole while retaining Juniper's creative language, characters, reusable functionality and engineering discipline. On a clear day, looking down from the surface, the owner saw the bottom, training platforms and divers below and felt as if flying.
 
-The owner accepted Plan 4 after Adventure and Explore review, guest itinerary revisions, Pro gating and private briefing changes. See [prior milestones](../HISTORY.md#roadmap), the [requirement history](REQUIREMENTS.md#history) and [earlier roadmap](../HISTORY.md#docs-history-roadmap). Preserve the welcome, full overview, chronological guest flow and manual guide control. A new site or technical diving would require its own decisions and evidence. No further publication, migration or product change follows from this record.
+The site needs an accurate shape and geology, a full 3D view and an explanatory cut through the middle. Prioritize the owner's 2026 footage as primary visual evidence alongside the search for bathymetry. Distinguish appearance from measured geometry. The previous viewer used imagery the owner identified as too old. The planner must run independently of third-party data services.
+
+[Juniper Plan 4a](../juniper-4a/ROADMAP.md) remains the software baseline. On 2026-12-20 the owner requested reconstruction using both recordings and a public mobile Explore preview on the Blue Hole repository’s Pages site. Only reviewed terrain, rock colors and public presentation assets belong on Pages. Keep unregistered samples independent and display the historical dimensions separately. The requested destination is a full Blue Hole counterpart to Juniper Breaks. Carry forward the buddies and planning workflow. Basin coverage, site-specific policy and field acceptance remain open.

@@ -1,5 +1,7 @@
 # Release and rollback
 
+> This procedure and its destinations apply only to Juniper Breaks. The separate [Blue Hole terrain preview](https://xasmodeanx.github.io/diveplanner-blueholenm/) uses only the verified output of [stage-explore.py](../tools/stage-explore.py) on the Blue Hole repository’s gh-pages root. Run the [phone checks](../tests/qa-browser/blue-hole/QA_PLAN.md), review the source PR, verify every staged file and compare live hashes. Keep main and Juniper untouched. To withdraw a first preview disable its Pages deployment. On updates republish the previous checked tree with a new commit.
+
 There is one [test site](https://xasmodeanx.github.io/diveplanner-beta/). The [production site](https://xasmodeanx.github.io/diveplanner/) changes when the source repository’s main branch publishes. Opening a pull request keeps production unchanged. Candidate review and authorization to promote are separate decisions.
 
 | Repository | Pages source | Intended contents |
@@ -28,11 +30,11 @@ When intentionally regenerating after an edit, inspect the difference, copy the 
 
 ## Identify the build under test
 
-The maintenance build uses **Plan 4a** and asset key **Plan4a**. Production publishes the main root automatically. This change uses the reviewed source PR only. Keep the beta at its earlier revision. The previous production source is `0d0a64ac2109ad5566da63f70adcd6a43be1460c` with homepage SHA-256 `b40ec48aefb5dda6645496eaa00648c2408fcd090e40b5484bb115bff984d1f3`. See the [correction replay](engineering/VERIFICATION.md#correction-replay). Confirm the live build and rollback authority before intervening.
+The maintenance build uses **Plan 4a** and asset key **Plan4a**. Production publishes the main root automatically. This change uses the reviewed source PR only. Keep the beta at its earlier revision. The previous production source is `0d0a64ac2109ad5566da63f70adcd6a43be1460c` with homepage SHA-256 `b40ec48aefb5dda6645496eaa00648c2408fcd090e40b5484bb115bff984d1f3`. See the [correction replay](juniper-4a/VERIFICATION.md#correction-replay). Confirm the live build and rollback authority before intervening.
 
-The earlier approved release uses *Plan 4* and asset key *Plan4*. The owner authorized [PR #1](https://github.com/xasmodeanx/diveplanner/pull/1) on 19 December 2026. See [the reviewed source, preview and manifest](engineering/VERIFICATION.md#owner-acceptance). Preserve the existing indexing policy. For that promotion the rollback reference is main `9f97ccaa758f990cc02738069677ff44100d2b2a` with homepage SHA-256 `ef451d0d68b4b6ea4ba21522d71d71db3233d1432c2e5ae0d466ee830b461092`.
+The earlier approved release uses *Plan 4* and asset key *Plan4*. The owner authorized [PR #1](https://github.com/xasmodeanx/diveplanner/pull/1) on 19 December 2026. See [the reviewed source, preview and manifest](juniper-4a/VERIFICATION.md#owner-acceptance). Preserve the existing indexing policy. For that promotion the rollback reference is main `9f97ccaa758f990cc02738069677ff44100d2b2a` with homepage SHA-256 `ef451d0d68b4b6ea4ba21522d71d71db3233d1432c2e5ae0d466ee830b461092`.
 
-The historical [Plan 4 deployment](https://github.com/xasmodeanx/diveplanner/actions/runs/50543997387) completed at merge `0d0a64a`. The release check recorded 67 matching public files across 122 URLs, nine excluded paths absent and a guest proof match with aligned display settings. See [later findings](engineering/VERIFICATION.md#findings-and-gaps) before reusing the evidence.
+The historical [Plan 4 deployment](https://github.com/xasmodeanx/diveplanner/actions/runs/50543997387) completed at merge `0d0a64a`. The release check recorded 67 matching public files across 122 URLs, nine excluded paths absent and a guest proof match with aligned display settings. See [later findings](juniper-4a/VERIFICATION.md#findings-and-gaps) before reusing the evidence.
 
 For a future authorized promotion record the merge revision, Pages build status, observed public file hashes and invitation result together. The [production deployment history](https://github.com/xasmodeanx/diveplanner/deployments/github-pages) identifies the published revision. Check that the deployed tree matches the tested merge before closing the release.
 
@@ -42,7 +44,7 @@ For the original RC1 only, keep its historical expectations. Before testing a su
 
 When working branch and beta publication are authorized, push every checked working branch commit and update beta for phone review. Verify the live build before calling it ready. If the site files are identical, verify the existing deployment against the new package and record the matching source revision. Keep production promotion separate.
 
-Run the [current verification steps](engineering/VERIFICATION.md) and the [delivery check](../tests/qa-browser/delivery.cjs) for the identified build. Inspect the exact staged tree, outgoing changes, licenses and private data exclusions. Refresh the preview checkout. Confirm the remote owner and expected parent again. Stop on divergence. Replace only the reviewed tracked site inventory with the contents of `trial/site`, including dotfiles. Exclude the manifest, holding page, test fixtures and tools. Review additions and deletions. Commit the verified tree with the source revision in its message. Push only the intended revision to the preview repository. Never rewrite shared history.
+Run the [current verification steps](juniper-4a/VERIFICATION.md) and the [delivery check](../tests/qa-browser/delivery.cjs) for the identified build. Inspect the exact staged tree, outgoing changes, licenses and private data exclusions. Refresh the preview checkout. Confirm the remote owner and expected parent again. Stop on divergence. Replace only the reviewed tracked site inventory with the contents of `trial/site`, including dotfiles. Exclude the manifest, holding page, test fixtures and tools. Review additions and deletions. Commit the verified tree with the source revision in its message. Push only the intended revision to the preview repository. Never rewrite shared history.
 
 Wait for a successful Pages build for that exact commit. Compare the served home page, entry documents and every visible asset against the manifest. Recheck production independently. In a fresh browser and a returning tab verify the selected edition, the guest proposal, a rejected fragment, Adventure, Free swim, Pro and the synthetic comparison. Retain the old live revision until these checks finish. When a push is interrupted, inspect the remote and build before retrying.
 
@@ -52,7 +54,7 @@ Older trial paths including `beta9/`, `beta10/` and `offline.html` are retired. 
 
 ## Before promoting the source PR
 
-- Verify the actual merge candidate against current main. Repeat full regression, resolve the [release decisions](engineering/ROADMAP.md) and obtain a separate production decision. A branch update changes the PR head and reopens affected evidence.
+- Verify the actual merge candidate against current main. Repeat full regression, resolve the [release decisions](juniper-4a/ROADMAP.md) and obtain a separate production decision. A branch update changes the PR head and reopens affected evidence.
 - Rehearse the production Pages build with compatible Jekyll and GitHub Pages settings. Confirm that application files match the release manifest apart from the packaging-only .nojekyll marker. Check the vendor directory, comparison, license and absence of tools, tests and engineering docs. A static preview cannot prove this build. Investigate unexpected generated pages. Confirm search indexing policy before changing the candidate’s noindex setting.
 - After an approved merge verify the deployed commit, production path and invitation writer against the production URL. Reopen a current synthetic invitation there. Never redirect production visitors to the test host.
 

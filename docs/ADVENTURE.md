@@ -2,9 +2,9 @@
 
 ## Explore 5 · The guest’s point of view
 
-Bubbles stays part of the welcome and the guide. Use the [approved greeting](engineering/VOICE.md). Lake water in Free swim has its own visibility setting. The guide example, Explore water selection and Adventure keep their separate controls.
+Bubbles stays part of the welcome and the guide. Use the [approved greeting](juniper-4a/VOICE.md). Lake water in Free swim has its own visibility setting. The guide example, Explore water selection and Adventure keep their separate controls.
 
-The guest is the third diver. A guide’s greeting belongs to the invitation, while Bubbles and Wink tell the story. The black glove belongs to the guest. Keep the speaking buddy visible when a gesture could confuse their roles. Free swim gives the guest a separate simulated computer. Check the [guest flow](GUIDE.md), [voice](engineering/VOICE.md) and [requirements](engineering/REQUIREMENTS.md) before changing a shot.
+The guest is the third diver. A guide’s greeting belongs to the invitation, while Bubbles and Wink tell the story. The black glove belongs to the guest. Keep the speaking buddy visible when a gesture could confuse their roles. Free swim gives the guest a separate simulated computer. Check the [guest flow](GUIDE.md), [voice](juniper-4a/VOICE.md) and [requirements](juniper-4a/REQUIREMENTS.md) before changing a shot.
 
 ## A pause on the way up
 
@@ -18,7 +18,7 @@ Adventure in the header resumes the story. Exit and Explore show the full map. O
 
 ## Historical layouts and test names
 
-The following records describe prior iterations. Today a valid copy can omit the host, meeting or proposal. The professional communicates changes directly. Use the [current register](engineering/REQUIREMENTS.md) for acceptance.
+The following records describe prior iterations. Today a valid copy can omit the host, meeting or proposal. The professional communicates changes directly. Use the [current register](juniper-4a/REQUIREMENTS.md) for acceptance.
 
 A dive professional shares one link. A guest opening it on a phone should recognize who invited them, what changed and where to meet. Someone arriving without a link should be able to meet both guides and discover the truck just as easily. This is a preview for human testing. Operational planning remains a separate review.
 
@@ -80,7 +80,7 @@ JB-058 overlays the level pose’s original pocket tiles on the four intermediat
 
 The gold index follows the view, including the camera’s turn around the pickup. It appears when the group floats in the V and leaves as the view lifts out of the water. Depth follows the camera and can jump across a cinematic cut. The outing month takes priority over the local month captured at page load. Explore and Free swim share a temporary preview that resets on a new arrival. Adventure keeps the outing month.
 
-The [seasonal examples](../src/conditions.js) interpolate °F at 5, 15, …, 65 ft, hold the ends and round after unit conversion. They draw on local observations in April, July, August, October and November. Values between seasons or beyond sampled depths are illustrative. December through February use 59°F throughout the water column under [JB-C8](engineering/CONSTRAINTS.md). The winter scene keeps its own color and visibility. Summer shows an estimated 25–35 ft transition. A depth range summarizes the steepest part of that example. It cannot distinguish separate layers in any one dive. Late fall illustrates nearly uniform water. Haze is an independent artistic choice. The guide receives no live measurements.
+The [seasonal examples](../src/conditions.js) interpolate °F at 5, 15, …, 65 ft, hold the ends and round after unit conversion. They draw on local observations in April, July, August, October and November. Values between seasons or beyond sampled depths are illustrative. December through February use 59°F throughout the water column under [JB-C8](juniper-4a/CONSTRAINTS.md). The winter scene keeps its own color and visibility. Summer shows an estimated 25–35 ft transition. A depth range summarizes the steepest part of that example. It cannot distinguish separate layers in any one dive. Late fall illustrates nearly uniform water. Haze is an independent artistic choice. The guide receives no live measurements.
 
 A light crosses the guest’s beam and circles twice. The visible caption stays in place when the motion finishes or the guest returns. Turning reveals both guides beside a loose tire on the slope. The mounted wheel and the loose tire are separate objects. The light movement recalls a particular encounter. It teaches no signal. All three divers start with a light underwater. Free swim lets the guest switch their own light off.
 

@@ -1,6 +1,6 @@
 # Juniper Breaks · Historical design record
 
-This historical record preserves engineering rationale. For current procedures use [the engineering guide](engineering/index.md).
+This historical record preserves engineering rationale. For current procedures use [the engineering guide](juniper-4a/index.md).
 
 ## Beta 9.16 · From the logbook to the briefing
 
