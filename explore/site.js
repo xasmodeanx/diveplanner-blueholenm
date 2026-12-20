@@ -3,11 +3,11 @@
   'use strict';
   const get = id => document.getElementById(id);
   const message = get('message');
-  if (!message || document.documentElement.dataset.edition !== '7') {
+  if (!message || document.documentElement.dataset.edition !== '8') {
     if (message) {
       message.hidden = false;
       message.querySelector('p').textContent = 'Explore was updated. Reload for the new model.';
-      message.querySelector('a').href = './?edition=7';
+      message.querySelector('a').href = './?edition=8';
     }
     return;
   }
@@ -134,13 +134,21 @@
       } else home();
     }
     function cutActive() { return cut.getAttribute('aria-pressed') === 'true'; }
+    const fill = get('fill');
+    fill.onclick = () => {
+      fill.setAttribute('aria-pressed', String(fill.getAttribute('aria-pressed') !== 'true'));
+      section(cutActive());
+    };
     function section(active) {
       cut.setAttribute('aria-pressed',String(active));
       cancel();
-      clip(active);
+      const filled = fill.getAttribute('aria-pressed') === 'true';
+      get('gesture').textContent = filled ? 'Drag to rotate · Pinch to zoom' : 'Gaps show missing rock data';
+      clip(active,filled);
       draw();
     }
     function home() {
+      fill.setAttribute('aria-pressed','true');
       cancel();
       orbit.target.set(cx,-10,cz);
       camera.position.set(1,.64,.20).setLength(homeDistance).add(orbit.target);
@@ -227,8 +235,13 @@
   async function start() {
     if (!window.THREE || !window.BlueHole || !window.buildBasin)
       return fail('The 3D viewer couldn’t load. Reload to try again.');
-    try { await import('../vendor/OrbitControls.js'); }
-    catch { return fail('Rotation controls couldn’t load. Reload to try again.'); }
+    let timer;
+    try {
+      await Promise.race([import('../vendor/OrbitControls.js'),new Promise((_,reject) => {
+        timer = setTimeout(reject,30000);
+      })]);
+    } catch { return fail('Rotation controls couldn’t load. Reload to try again.'); }
+    finally { clearTimeout(timer); }
     let data;
     try { data = await load(window.BlueHole); }
     catch { return fail('The model couldn’t load. Reload to try again.'); }

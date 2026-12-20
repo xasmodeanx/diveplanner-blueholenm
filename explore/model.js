@@ -1,9 +1,9 @@
 // BH-005, BH-011. One right-handed frame. All positions and controls use metres.
 (function (root) {
   'use strict';
-  const digest = '0d459d6b95bad803282007d704a33ee4666695df290a737001cbef853e639ff2';
-  const size = 4648700, vertices = 131378, faces = 212126;
-  const terrain = 130594, terrainFaces = 210590;
+  const digest = '559295c94e2687aa0fc4a7ef89f9d26ab28a70b30cb519a97c25481a35ad9667';
+  const size = 5482116, vertices = 156195, faces = 248488;
+  const terrain = 155411, terrainFaces = 246952;
   const land = 97118, original = 100422;
   const underwater = i => i < 93665 || (i >= original && i < terrain);
   // A quarter turn about Y for the central cut. Preserve every length and handedness.
