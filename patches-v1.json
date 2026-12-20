@@ -1,0 +1,29 @@
+{
+  "frame": "unified-v1",
+  "units": "metres, Y up and estimated water level at zero",
+  "operation": "Append directly to unified-v1.glb after high-rock-v1.glb and ledge-v1.glb in world coordinates. No further transform. For a single combined buffer add 124081 to these indices using uint32.",
+  "sha256": "87235290ee7c3fec4cd80c46ff4fb77661925bf101e52893f1eac8a8282c6777",
+  "bytes": 229116,
+  "vertices": 6513,
+  "triangles": 10322,
+  "edgeComponents": 75,
+  "bounds": [
+    [
+      -9.28808,
+      -22.93306,
+      3.72058
+    ],
+    [
+      10.10445,
+      -5.98465,
+      16.08909
+    ]
+  ],
+  "combinedVertices": 130594,
+  "combinedTriangles": 210590,
+  "source": "June 27 outward-lens proxies. Morning references 1150.149 to 1164.163 s and 1289.288 to 1297.296 s, afternoon 854.854 to 864.864 s, with gaps.",
+  "scope": "Additional irregular rock below the entry side and small areas of upper rock and floor. Does not fill unobserved gaps.",
+  "placement": "Shared BHFLOOR reconstruction with the same transform as unified-v1, already applied. No independent improvement to absolute placement.",
+  "checks": "At least three nearby depth estimates, a tracked feature within 0.55 model metres, short edges and at least 40 faces per component. 130 tracked features over 0.4 m from the earlier model vertices are within 0.2 m of this addition. This is an internal check. Source masks and render reviewed.",
+  "limits": "Visual reconstruction only. Uncertain depth, heading, placement and color. No new water datum or independently surveyed surface link."
+}
