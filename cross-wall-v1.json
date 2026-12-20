@@ -1,0 +1,21 @@
+{
+  "frame": "BHFLOOR",
+  "operation": "Append this layer after floor-v1 and wall-add-v1 in its existing coordinates. Do not recenter. If merging buffers, add 72633 to the new triangle indices using uint32 and use uint32 for the combined mesh.",
+  "axes": "Right-handed, positive Y estimated up. Local arbitrary units, no absolute elevation or north.",
+  "format": "Base64 text, then zlib. No header. Little-endian XYZ int16 divided by 1000, triangle indices uint16 zero-based, RGB565 uint16 sRGB with red high.",
+  "vertices": 12477,
+  "triangles": 19195,
+  "byte_offsets": [
+    0,
+    74862,
+    190032
+  ],
+  "components": 133,
+  "uncompressed_bytes": 214986,
+  "compressed_bytes": 158113,
+  "compressed_sha256": "875c20f3eebe972118a7b885efa98da7bc2abce444173b3a2179409a3efee945",
+  "file_sha256": "bbeadc92fdea7020f7048b95f21aa9265c6cd049e63fa2e05b1b7138029d5c39",
+  "source": "June 27 morning, lens 0 proxy. Depth reference times from 1062.061 to 1072.071 s, 1231.230 to 1283.282 s, 1311.310 s and 1331.330 to 1339.338 s with gaps. Depth support drawn from the joint reconstruction. 140 morning and 15 further afternoon views registered with 309 previous afternoon poses fixed.",
+  "checks": "Retained nearby support in a second depth estimate, minimum 0.075 unit camera separation, distance under 0.52 units to a low-error tracked feature, image and 3D edge limits. Each component has at least 40 triangles. Render and masked source review completed. With poses from the joint fit, separate triangulations on 73 shared features with more than 4 degrees of parallax per dive gave a median difference of 0.053 local units and 90th percentile 0.167.",
+  "limits": "Fragmented patches of basin wall and sloping floor. Adjoining edges may overlap or show seams. Colors reflect visibility and light. No fabricated bridges. Morning motion suggests roughly 10 percent larger scale than afternoon. Keep the shared coordinates unchanged. This file excludes the original floor and all camera data. No reliable position relative to shore. For visual inspection only."
+}
