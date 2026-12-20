@@ -3,7 +3,7 @@
   const message = document.getElementById('message');
   if (!message || !document.getElementById('views')) return;
   const retry = document.createElement('a');
-  retry.href = './?edition=6';
+  retry.href = './?edition=7';
   retry.textContent = 'Open Blue Hole in 3D';
   message.replaceChildren(retry);
   message.hidden = false;

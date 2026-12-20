@@ -1,4 +1,4 @@
-// BH-004, BH-010, BH-011 · Run against the staged Pages subpath or its public URL.
+// BH-004, BH-009, BH-010, BH-011 · Run against the staged Pages subpath or its public URL.
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -19,6 +19,11 @@ function observe() {
         const rock = scene.getObjectByName('Blue Hole');
         const geometry = rock.geometry, position = geometry.getAttribute('position');
         const first = window.audit = {count:(window.audit?.count||0)+1,renders:0,stable:true};
+        const tags = geometry.getAttribute('pigment');
+        first.equipment = [tags.getW(130593),tags.getW(130594),tags.getW(131377)];
+        const rims = scene.getObjectByName('Training frame outlines');
+        const ties = scene.getObjectByName('Estimated float connections');
+        first.landmarks = [rims.geometry.index.count, ties.geometry.getAttribute('position').count];
         let eye;
         scene.onBeforeRender = (renderer,s,camera) => {
           eye ||= camera;
@@ -28,6 +33,11 @@ function observe() {
           first.pose = [camera.position.toArray(),camera.quaternion.toArray()];
           first.geometry = [position.count,geometry.index.count];
           first.cut = rock.material.uniforms.cut.value;
+          const planes = ties.material.clippingPlanes;
+          first.stable &&= rims.parent===scene && ties.parent===scene &&
+            rims.material.uniforms.cut===rock.material.uniforms.cut &&
+            rims.material.uniforms.plane.value===args[1].cx && planes.length===first.cut &&
+            (!first.cut || (planes[0].normal.x===-1 && planes[0].constant===args[1].cx));
         };
         return clip;
       };
@@ -75,9 +85,18 @@ async function run() {
     const state=()=>page.evaluate(()=>window.audit);
     const models=()=>requests.filter(s=>s.endsWith('.glb')||s.endsWith('.json'));
     // Exclude the keyboard focus ring and the overlaid touch buttons from pixel comparison.
-    const pixels=async()=>{
+    const sampleArea=async()=>{
       const {x,y,width,height}=await canvas.boundingBox();
-      return page.screenshot({clip:{x:x+6,y:y+6,width:width-12,height:height-74}});
+      // In landscape both toolbars overlay the sides. Escape can leave the focus
+      // ring on About. Keep the whole center and the exact rendered pixels there.
+      const cut=await page.locator('#cut').boundingBox();
+      const zoom=await page.locator('#in').boundingBox();
+      if(cut.y>=y) {
+        const left=Math.ceil(cut.x+cut.width)+6;
+        assert(zoom.x-left>width*.52);
+        return {x:left,y:y+6,width:Math.floor(zoom.x)-left-6,height:height-12};
+      }
+      return {x:x+6,y:y+6,width:width-12,height:height-74};
     };
     const tap=id=>page.tap('#'+id);
     const travel=async(id,expected)=>{
@@ -91,19 +110,26 @@ async function run() {
       await page.waitForFunction(()=>window.audit?.renders>0);
       assert.equal(await page.locator('select,#next').count(),0);
       assert.equal((await state()).count,1);
-      assert.deepEqual((await state()).geometry,[130594,631770]);
+      assert.deepEqual((await state()).geometry,[131378,636378]);
+      assert.deepEqual((await state()).landmarks,[48,16]);
+      assert((await state()).equipment.every((value,i)=>i===0 ? value===0 : value>0));
       assert.match(await page.textContent('#limit'),/Approximate scale and depth/);
     }
     async function roundtrip(label) {
+      // A pressed button shrinks slightly. Compare the same region for every tap.
+      const clip=await sampleArea(), pixels=()=>page.screenshot({clip});
       const before=await pixels(), pose=(await state()).pose;
       await tap('cut');
       assert.equal((await state()).cut,0);
+      assert.match(await canvas.getAttribute('aria-label'),/Cutaway hides the deeper of two estimated training platforms/);
+      assert.equal(await page.getAttribute('#cut','aria-pressed'),'false');
       assert.deepEqual((await state()).pose,pose);
       const intact=await pixels();
       assert(!intact.equals(before),'cut must change pixels '+label);
       if (label==='opening') await shot('intact');
       await tap('cut');
       assert.equal((await state()).cut,1);
+      assert.equal(await page.getAttribute('#cut','aria-pressed'),'true');
       assert.deepEqual((await state()).pose,pose);
       assert(before.equals(await pixels()),'same section after toggle '+label);
     }
@@ -134,6 +160,8 @@ async function run() {
     await travel('floor','100');
     assert.deepEqual((await state()).pose[1].map(v=>v.toFixed(6)),initial.pose[1].map(v=>v.toFixed(6)));
     await tap('in'); await tap('in');
+    assert.equal(await page.textContent('#level'),' · ≈26 m');
+    assert.equal(await page.getAttribute('#focus','aria-valuetext'),'Near the lowest captured rock, about 26 metres below the surface');
     await shot('floor');
     await canvas.press('Shift+ArrowRight');
     await roundtrip('floor after pan');
@@ -149,6 +177,7 @@ async function run() {
     await page.waitForTimeout(660);
     assert.equal(await page.inputValue('#focus'),'38');
     await travel('surface','0');
+    assert.equal(await page.textContent('#level'),' · 0 m');
     await tap('cut');
     for(let i=0;i<5;i++) await canvas.press('ArrowUp');
     await tap('in');
@@ -179,12 +208,24 @@ async function run() {
       const close=page.locator('#close');
       assert(await close.evaluate(b=>b.getBoundingClientRect().top>=0 && b.getBoundingClientRect().bottom<=innerHeight));
       assert.match(await page.textContent('dialog'),/several metres/);
+      assert.match(await page.textContent('dialog'),/white floats.*red floats/);
       if (width===320) await shot('notes');
       await page.locator('dialog').evaluate(d=>{d.scrollTop=d.scrollHeight;});
       assert(await close.evaluate(b=>b.getBoundingClientRect().top>=0));
       if(width===640) await page.keyboard.press('Escape'); else await tap('close');
       await page.waitForFunction(()=>document.activeElement?.id==='about');
       assert.deepEqual((await state()).pose,pose);
+      if (width===320 || width===640) {
+        await roundtrip('narrow '+width);
+        await travel('surface','0');
+        for(let i=0;i<5;i++) await canvas.press('ArrowUp');
+        await tap('in');
+        await tap('cut');
+        await shot('above-'+width);
+        await tap('cut');
+        await roundtrip('overhead '+width);
+        await tap('reset');
+      }
     }
     assert.equal((await state()).stable,true);
     assert.equal((await state()).count,1);
@@ -229,6 +270,16 @@ async function run() {
       await page.tap('#message a');
       await canvas.waitFor();
       assert.equal(await page.locator('#views').count(),0);
+      await page.unroute(old);
+    }
+    if (process.env.PRIOR_EDITION) {
+      const old=base.href+'?stale=edition';
+      await page.route(old,route=>route.fulfill({contentType:'text/html',body:fs.readFileSync(process.env.PRIOR_EDITION)}));
+      await page.goto(old);
+      await page.getByText(/Explore was updated/).waitFor();
+      await page.tap('#message a');
+      await canvas.waitFor();
+      assert.equal((await state()).count,1);
       await page.unroute(old);
     }
     if (base.hostname==='127.0.0.1') {

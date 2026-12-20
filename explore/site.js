@@ -3,11 +3,11 @@
   'use strict';
   const get = id => document.getElementById(id);
   const message = get('message');
-  if (!message || document.documentElement.dataset.edition !== '6') {
+  if (!message || document.documentElement.dataset.edition !== '7') {
     if (message) {
       message.hidden = false;
       message.querySelector('p').textContent = 'Explore was updated. Reload for the new model.';
-      message.querySelector('a').href = './?edition=6';
+      message.querySelector('a').href = './?edition=7';
     }
     return;
   }
@@ -96,10 +96,11 @@
       focus.value = 100*orbit.target.y/end[1];
       const depth = Math.round(-orbit.target.y);
       const percent = +focus.value;
+      get('level').textContent = depth ? ' · ≈'+depth+' m' : ' · 0 m';
       const level = depth ? 'about ' + depth + (depth === 1 ? ' metre' : ' metres') + ' below the surface' :
         'near the surface';
       focus.setAttribute('aria-valuetext',percent === 0 ? 'Near the surface' :
-        percent === 100 ? 'Near the lowest captured rock' : percent + '% down, ' + level);
+        percent === 100 ? 'Near the lowest captured rock, ' + level : percent + '% down, ' + level);
       // World-anchored depth ticks. Suppress them if they would cross or sit behind the hill.
       const {width:w,height:h} = canvas.getBoundingClientRect();
       let top = -Infinity;

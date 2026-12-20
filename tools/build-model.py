@@ -1,7 +1,8 @@
-"""Join the reviewed Blue Hole GLBs without rescaling or welding any surface."""
+"""Preserve each surveyed or filmed surface and add the two estimated training frames."""
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 import struct
 
@@ -48,18 +49,83 @@ def chunks(source, stamp, count, faces):
     return out
 
 
+# BH-009. Dated estimates, kept out of the rock interpolation and section marks.
+# X,Y,Z at the center, angle of one side from +Z toward +X, RGB of the float group.
+FRAMES = (
+    (-1.19, -6.4, 11.05, 42, (250, 47, 39)),
+    (5.68, -8.3, 18.71, 18, (251, 250, 236)),
+)
+
+
+def training_frames():
+    """Illustrate two open square rims and their surface floats in the same site frame."""
+    points, colors, triangles = [], bytearray(), []
+    n, levels = 12, 8
+
+    def point(x, y, z, color):
+        colors.extend((*color, 255))
+        points.append((x, y, z))
+        return len(points) - 1
+
+    def join(a, b):
+        for i in range(n):
+            j = (i + 1) % n
+            triangles.extend(((a+i, b+i, b+j), (a+i, b+j, a+j)))
+
+    def buoy(x, z, color):
+        radius, center = .21, .035
+        low = point(x, center-radius, z, color)
+        for j in range(1, levels):
+            lat = math.pi * (j / levels - .5)
+            r = radius * math.cos(lat)
+            ring = len(points)
+            for i in range(n):
+                a = math.tau * i / n
+                point(x + r*math.cos(a), center + radius*math.sin(lat), z + r*math.sin(a), color)
+            if j > 1:
+                join(ring-n, ring)
+        high = point(x, center+radius, z, color)
+        for i in range(n):
+            j = (i + 1) % n
+            triangles.append((low, low+1+i, low+1+j))
+            triangles.append((high, high-n+j, high-n+i))
+
+    for x, y, z, angle, color in FRAMES:
+        # Each sign is one metre from the center along that local axis.
+        a = math.radians(angle)
+        c, s = math.cos(a), math.sin(a)
+        corners = [(u*c+v*s, v*c-u*s) for u,v in ((-1,-1), (-1,1), (1,1), (1,-1))]
+        base = len(points)
+        for dx, dz in corners:
+            # Mitred tube. The profile and float sizes are visual approximations.
+            for i in range(n):
+                b = math.tau * i / n
+                r = 1 + .04*math.cos(b)
+                point(x+dx*r, y+.04*math.sin(b), z+dz*r, (138, 233, 245))
+        for i in range(4):
+            join(base + i*n, base + ((i+1) % 4)*n)
+        for dx, dz in corners:
+            buoy(x+dx, z+dz, color)
+    return (b''.join(struct.pack('<III', *f) for f in triangles),
+            b''.join(struct.pack('<fff', *p) for p in points), bytes(colors))
+
+
 def combine(folder):
     """Emit one primitive with uint32 indices, float32 positions and normalized RGBA."""
     data = [bytearray() for _ in range(3)]
     base = faces = 0
-    for name, stamp, count, nf in SOURCES:
-        idx, xyz, colors = chunks(folder / (name + '.glb'), stamp, count, nf)
+    def parts():
+        for name, stamp, count, nf in SOURCES:
+            yield chunks(folder / (name + '.glb'), stamp, count, nf)
+        yield training_frames()
+
+    for idx, xyz, colors in parts():
         for i, in struct.iter_unpack('<I', idx):
             data[0].extend(struct.pack('<I', base + i))
         data[1].extend(xyz)
         data[2].extend(colors)
-        base += count
-        faces += nf
+        base += len(xyz) // 12
+        faces += len(idx) // 12
     bounds = list(zip(*struct.iter_unpack('<fff', data[1])))
     material = {'doubleSided': True, 'pbrMetallicRoughness': {'metallicFactor': 0, 'roughnessFactor': .95}}
     part = {'attributes': {'POSITION': 1, 'COLOR_0': 2}, 'indices': 0, 'mode': 4, 'material': 0}
@@ -71,7 +137,10 @@ def combine(folder):
         {'componentType': 5126, 'type': 'VEC3', 'bufferView': 1, 'count': base,
          'min': list(map(min, bounds)), 'max': list(map(max, bounds))},
         {'componentType': 5121, 'normalized': True, 'type': 'VEC4', 'bufferView': 2, 'count': base}]
-    spec = {'asset': {'version': '2.0'}, 'scene': 0, 'scenes': [{'nodes': [0]}],
+    info = {'units': 'metres', 'use': 'Provisional visual reconstruction. Unsuitable for diving decisions.',
+            'terrainVertices': 130594, 'terrainTriangles': 210590,
+            'equipment': 'Estimated June 2026 training frames and floats. Positions and sizes may vary.'}
+    spec = {'asset': {'version': '2.0', 'extras': info}, 'scene': 0, 'scenes': [{'nodes': [0]}],
             'nodes': [{'mesh': 0}], 'meshes': [{'primitives': [part]}], 'materials': [material],
             'accessors': attrs, 'buffers': [{'byteLength': len(buf)}], 'bufferViews': views}
     header = json.dumps(spec, separators=(',', ':'), allow_nan=False).encode('ascii')
