@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-edition="6">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -7,12 +7,12 @@
   <meta name="robots" content="noindex">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Explore Blue Hole · Santa Rosa, New Mexico</title>
-  <link rel="stylesheet" href="./explore/view.css?edition=4">
+  <link rel="stylesheet" href="./explore/site.css?edition=6">
   <link rel="icon" href="./assets/flag.svg">
   <script defer src="./vendor/three.min.js"></script>
-  <script defer src="./explore/terrain.js?edition=4"></script>
-  <script defer src="./explore/size.js"></script>
-  <script defer src="./explore/view.js?edition=4"></script>
+  <script defer src="./explore/model.js?edition=6"></script>
+  <script defer src="./explore/scene.js?edition=6"></script>
+  <script defer src="./explore/site.js?edition=6"></script>
 </head>
 <body>
   <header>
@@ -21,82 +21,61 @@
     <div class="friends" role="img" aria-label="Bubbles and Wink"><i></i><i></i></div>
   </header>
   <main>
-    <section class="intro">
-      <div class="picker">
-        <label for="views">Explore Blue Hole</label>
-        <div class="browse">
-          <select id="views">
-            <optgroup label="Underwater · 2026">
-              <option value="floor">Dive floor</option>
-              <option value="ledges">Rock ledges</option>
-              <option value="bottom">Bottom points</option>
-              <option value="slope">Rocky slope</option>
-              <option value="wall">Morning wall</option>
-            </optgroup>
-            <optgroup label="At the rim · 2026">
-              <option value="shore">Rim overview</option>
-              <option value="outcrop">Outcrop</option>
-              <option value="masonry">Stonework</option>
-              <option value="steps">Stairs</option>
-            </optgroup>
-            <optgroup label="Historical references">
-              <option value="land">Land survey</option>
-              <option value="basin">Basin size</option>
-            </optgroup>
-          </select>
-          <button id="next" aria-label="Next view">›</button>
-        </div>
-        <p id="scope">2026 video · Scale unknown</p>
-      </div>
-      <button id="about" aria-label="About this reconstruction" aria-haspopup="dialog"><em>i</em></button>
-    </section>
-    <div id="sizes" hidden><span>Surface ≈ 80 ft across</span><span>Max depth ≈ 81 ft</span><span>Bottom ≈ 130 ft across</span></div>
+    <div class="bar">
+      <button id="cut" aria-pressed="true" disabled><span class="switch"></span>Cutaway</button>
+      <button id="reset" disabled><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 1.4 6"/></svg>Reset</button>
+      <button id="about" aria-label="About this model" aria-haspopup="dialog"><em>i</em></button>
+    </div>
     <div class="stage">
-      <canvas hidden aria-label="Rotate the 3D fragment with arrow keys. Use plus and minus to zoom." tabindex="0"></canvas>
+      <canvas hidden tabindex="0" aria-label="Blue Hole in 3D. Arrows rotate, Shift and arrows pan, plus and minus zoom. Home resets." aria-describedby="key limit"></canvas>
       <div class="box" id="message" role="status">
-        <p>Loading the terrain…</p>
-        <a href="">Reload</a>
+        <p>Loading Blue Hole…</p>
+        <noscript>Enable JavaScript for 3D.</noscript>
+        <a href="./?edition=6">Reload</a>
       </div>
-      <noscript>Enable JavaScript to view this model.</noscript>
-      <div class="tools" hidden>
-        <button id="closer" aria-label="Zoom in">+</button>
-        <button id="farther" aria-label="Zoom out">−</button>
-        <button id="reset" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button>
+      <div id="rail" hidden aria-hidden="true">
+        <span>0 m</span><span>≈10 m</span><span>≈20 m</span>
+      </div>
+      <div class="zoom" hidden>
+        <div class="tilt">
+          <button id="up" aria-label="Look down from above"><svg viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></svg></button>
+          <button id="down" aria-label="Look up from below"><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button>
+        </div>
+        <button id="in" aria-label="Zoom in">+</button>
+        <button id="out" aria-label="Zoom out">−</button>
       </div>
     </div>
-    <div id="controls" hidden>
-      <div class="position" hidden>
-        <label for="cut">Slice through fragment</label>
-        <input type="range" id="cut" min="10" max="90" value="50">
-      </div>
+    <section class="tools" aria-label="Explore the model" hidden>
       <div class="turn">
-        <button id="left" aria-label="Rotate left">↶</button>
-        <span>Drag to rotate · Pinch to zoom</span>
-        <button id="right" aria-label="Rotate right">↷</button>
+        <button id="left" aria-label="Turn left">↶</button>
+        <div><span id="gesture">Drag to rotate · Pinch to zoom</span>
+        <p id="key"><span class="sample"></span>From video <span class="sample hatch"></span>Estimated</p></div>
+        <button id="right" aria-label="Turn right">↷</button>
       </div>
-      <div class="modes" role="group" aria-label="Terrain view">
-        <button data-mode="surface" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="m12 2 10 5v10l-10 5-10-5V7zM2 7l10 5 10-5M12 12v10"/></svg>Rock</button>
-        <button data-mode="mesh" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 4l9 16 9-16M3 12h18m-9-8L3 20m9-16 9 16"/></svg>Mesh</button>
-        <button data-mode="slice" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 4 2 8v12l7-4zM15 8l7-4v12l-7 4zM12 2v20"/></svg>Slice</button>
+      <div class="depth">
+        <button id="surface">Surface</button>
+        <label for="focus">Move focus</label>
+        <input type="range" id="focus" aria-label="Move the focus from surface to floor" min="0" max="100" step="1" value="38">
+        <button id="floor">Floor</button>
       </div>
-    </div>
-    <p class="note" aria-live="polite" id="note">Gaps show missing data. For visual review only.</p>
+    </section>
+    <p id="limit">Approximate scale and depth · Visual use only</p>
   </main>
   <dialog aria-labelledby="heading">
-    <small id="edition">June 2026 &nbsp; / &nbsp; Blue Hole</small>
-    <h2 id="heading">Terrain preview</h2>
-    <div id="notes">
-      <p id="origin"></p>
-      <p id="counts"></p>
-      <p id="appearance">Rock shows color sampled from video with adjusted lighting. Mesh and Slice use illustrative shading. The gaps and edges mark where the reconstruction stops.</p>
-      <p id="limits">The size, depth, tilt and position of this surface are still unknown. Each fragment is shown separately. Do not use these views to navigate a dive.</p>
-    </div>
-    <div id="history" hidden>
-      <p>The New Mexico Environment Department reported approximate widths and maximum depth in a June 1999 survey. The rings compare those three dimensions at the same scale.</p>
-      <p>We drew circles for comparison. The actual rim, wall profile and floor shape remain unresolved. The rock fragments haven’t been placed in this diagram.</p>
-      <p>Source — Water Quality and Biological Assessment Survey of Blue Hole, page 22 of the state assessment report.</p>
-    </div>
-    <button id="close">Back to Explore</button>
+    <div class="title"><small>Blue Hole &nbsp; / &nbsp; Santa Rosa</small><button id="close" aria-label="Close model notes">×</button></div>
+    <h2 id="heading">Inside the spring</h2>
+    <p>On a clear day, you can look down through the training platforms to the bottom. Drag the slider to follow the rock down. The cut keeps the entry side. Turn it off to bring the other half back.</p>
+    <h3>Reading the model</h3>
+    <p>The solid underwater patches come from two 360° dives in June 2026. Color comes from the rock in the recordings, adjusted for lighting. Gold lines show where the cut meets reconstructed rock. The other patches sit behind the cut. The positions of all filmed surfaces are approximate.</p>
+    <p>The striped surface and dashed edge are estimates across missing rock. The brown cut face is a drawing. Its straight edges frame the section. A gap in the footage can look like an opening. The cave is closed to entry. Its interior and the platforms are omitted.</p>
+    <p>The land around the rim comes from a 2016 USGS survey. Stripes fill gaps in those old measurements too. The waterline is approximate. The entry, steps and opposite outcrop use video from 2026. A wall changed between those dates.</p>
+    <h3>How the opening formed</h3>
+    <p>Water dissolved carbonate rock below Santa Rosa. Collapse worked its way upward through the sandstone, leaving the opening you see today. The depths of those rock layers here are unknown.</p>
+    <p class="source">Geology · Stafford and colleagues, 2009, <cite>The Pecos River Hypogene Speleogenetic Province</cite>.</p>
+    <h3>How close is the fit?</h3>
+    <p>Each model unit represents one metre in every direction. We estimated distances from camera movement, dive depths and landmarks. The rock may be several metres out of place. The depth marks are approximate. Do not use this model to plan or navigate a dive.</p>
+    <p class="source">Drag with one finger to rotate. Use two to pinch or pan. With a keyboard, focus the model. Use arrows to rotate, Shift + arrows to pan and + or − to zoom. Home resets.</p>
+    <button id="back">Back to Blue Hole</button>
   </dialog>
 </body>
 </html>
