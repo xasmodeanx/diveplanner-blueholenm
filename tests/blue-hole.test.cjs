@@ -189,7 +189,7 @@ test('BH-010 floor and rising rock share one frame and three index buffers', () 
   }
 });
 
-for (const [name,count,groups,down,flat] of [['rising-rock',48038,492,8845,57],['cross-wall',12477,133,2938,31]]) {
+for (const [name,count,groups,down,flat] of [['rising-rock',48038,492,8845,57],['cross-wall',12477,133,2938,31],['upper-wall',8555,45,3007,67]]) {
   test('BH-010 '+name+' keeps overhangs and stops at the observed edges', () => {
     const {positions:p,indices:f}=require('../explore/'+name+'.json');
     assert.equal(new Set(f).size,count);
@@ -217,7 +217,7 @@ for (const [name,count,groups,down,flat] of [['rising-rock',48038,492,8845,57],[
     const sizes=new Map();
     for (let i=0;i<parent.length;i++) sizes.set(root(i),(sizes.get(root(i))||0)+1);
     assert.equal(sizes.size,groups);
-    assert.equal(Math.min(...sizes.values()),40);
+    assert.equal(Math.min(...sizes.values()),name==='upper-wall' ? 46 : 40);
     // Integer source coordinates avoid classifying exact verticals by round-off.
     assert.deepEqual([tilted,vertical],[down,flat]);
   });

@@ -19,10 +19,11 @@
 | BH-008 | The planner shall operate using only resources distributed with the site. | A visitor can use the planner without live imagery, data or software from other providers. | An external provider can fail or silently change the place shown. |
 | BH-009 | Each depicted training platform shall occupy a position supported by dated site evidence in both views. | Relate each platform in the intact site to its position relative to the cut. | A misplaced platform changes the diver’s sense of depth and orientation. |
 | BH-010 | A reviewer shall be able to inspect each published Blue Hole terrain fragment from multiple angles on a phone. | Rotate and zoom the reconstruction from the shared link. | Check early geometry while full basin coverage is still open. |
+| BH-011 | An explorer shall be able to move from the water surface to the lowest reconstructed rock and inspect the central cut without leaving a single proportionally scaled model. | Travel, rotate and zoom in one place. The cut preserves the camera and the relative positions of landmarks. | Separate displays gave no continuous sense of where the rim and floor belonged. |
 
 ### Reading the register
 
-The clear day is a particular illustrated visit. The feeling of flying is a [human validation question](VERIFICATION.md#validation-cases). A recognizable section through the middle needs a documented plan center. The center definition, bearing, reference date, feature tolerances and vertical datum remain open. The target is a 1:1 reconstruction in real dimensions. A consistent physical scale and a demonstrated bound on error are separate checks. The separate estimates for the rim and the floor permit visual comparisons within each reconstruction. Independent accuracy checks for the basin remain open.
+The clear day is a particular illustrated visit. The feeling of flying is a [human validation question](VERIFICATION.md#validation-cases). A recognizable section through the middle needs a documented plan center. The preview uses the [area centroid of an estimated opening](../BLUE-HOLE-TERRAIN.md#one-model-in-metres). The date-specific shoreline, independent section, feature tolerances and current water datum remain open. The target is a 1:1 reconstruction in real dimensions. A consistent physical scale and a demonstrated bound on error are separate checks. Use one metre per unit along all three axes, with no vertical exaggeration. Registration is provisional. Independent accuracy checks for the basin remain open.
 
 Standalone use starts with the site's files available. A remote data provider cannot be a prerequisite. Opening an external link deliberately and launching a hosted site for the first time without service are separate questions. See [individual checks](VERIFICATION.md#verification-matrix).
 
@@ -32,6 +33,7 @@ Standalone use starts with the site's files available. A remote data provider ca
 | --- | --- | --- | --- | --- |
 | Discovery · 2026-12-20 | Initial BH register | No earlier Blue Hole register | Record the clear-day encounter, site fidelity, two views, restricted boundary and standalone operation. | [Decision record](ROADMAP.md#decision-record) |
 | Preview · 2026-12-20 | BH-010 | New phone review task | The owner requested an interactive Pages preview of reconstructed terrain. | [Preview scope](ROADMAP.md#decision-record) |
+| Unification · 2026-12-20 | BH-011 | New continuity obligation | The owner prioritized one persistent 1:1 model from bottom to top. Keep earlier studies for regression only. | [Decision record](ROADMAP.md#decision-record) |
 
 ### Inherited obligations
 

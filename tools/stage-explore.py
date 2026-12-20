@@ -6,9 +6,14 @@ import hashlib
 import json
 
 ROOT = Path(__file__).resolve().parent.parent
-FILES = (
+COMMON = (
     "LICENSE", "assets/divers.webp", "assets/flag.svg",
     "vendor/three.min.js", "vendor/OrbitControls.js", "vendor/three-LICENSE.txt",
+)
+FILES = COMMON + (
+    "explore/site.css", "explore/site.js", "explore/model.js", "explore/scene.js", "explore/blue-hole.glb",
+)
+STUDIES = COMMON + (
     "explore/view.css", "explore/view.js", "explore/size.js", "explore/terrain.js",
     "explore/exit-rim.json", "explore/entry-rim.json", "explore/steps.json", "explore/land.json",
     "explore/bottom.json", "explore/floor.json", "explore/rising-rock.json", "explore/cross-wall.json",
@@ -16,10 +21,13 @@ FILES = (
 )
 
 
-def stage(folder, check):
+def stage(folder, check, studies=False):
     """Copy an explicit asset set into a new folder, or verify every path and byte."""
-    sources = {name: ROOT / name for name in FILES}
-    sources["index.html"] = ROOT / "explore.html"
+    inventory = STUDIES if studies else FILES
+    sources = {name: ROOT / name for name in inventory}
+    if not studies:
+        sources["explore/view.js"] = ROOT / "explore/reload.js"
+    sources["index.html"] = ROOT / ("tests/qa-browser/blue-hole/studies.html" if studies else "explore.html")
     for path in sources.values():
         if not path.is_file() or path.resolve() != path:
             raise ValueError(f"Missing or linked input {path.name}")
@@ -46,5 +54,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--studies", action="store_true", help="Local regression fixture only")
     args = parser.parse_args()
-    stage(args.folder, args.check)
+    stage(args.folder, args.check, args.studies)

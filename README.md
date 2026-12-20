@@ -1,8 +1,12 @@
 # Blue Hole · Santa Rosa, New Mexico
 
-[**Explore Blue Hole in 3D**](https://xasmodeanx.github.io/diveplanner-blueholenm/) · [Local preview and checks](tests/qa-browser/blue-hole/QA_PLAN.md)
+[**Explore Blue Hole in 3D**](https://xasmodeanx.github.io/diveplanner-blueholenm/?edition=6) · [Local preview and checks](tests/qa-browser/blue-hole/QA_PLAN.md)
 
-Open Floor + wall for a partial reconstruction from both dives. Choose Dive floor to isolate the initial study. Drag to turn, use two fingers to pan or zoom and tap Reset to recover the starting view. In [Rim overview](https://xasmodeanx.github.io/diveplanner-blueholenm/?view=shore&edition=5), choose Entry or Outcrop for a closer look at two areas in the same approximate scale. The preview presents [video surfaces, a trial bottom alignment, a fitted stair section, historical land survey and size diagram](docs/BLUE-HOLE-TERRAIN.md). The full planner is in development. Start with the [engineering guide](docs/engineering/index.md), [first visit](docs/engineering/CONOPS.md#scenarios) and [open evidence questions](docs/engineering/VERIFICATION.md#findings-and-gaps).
+One 3D model takes you from the surface to the deepest reconstructed rock. Drag to turn, use two fingers to pan or pinch, and move the focus between **Surface** and **Floor**. Toggle **Cutaway** to see the other half of the site without moving the camera. **Reset** returns to the starting section.
+
+The [shared model](docs/BLUE-HOLE-TERRAIN.md#one-model-in-metres) combines two dives from June 2026 with historical ground elevations. One unit represents one metre in all directions. Stripes show estimates where coverage runs out. The filmed rock may be several metres out of place. Use the model for visual exploration only.
+
+Start with the [engineering guide](docs/engineering/index.md), [first visit](docs/engineering/CONOPS.md#scenarios) and [open evidence questions](docs/engineering/VERIFICATION.md#findings-and-gaps). The full Blue Hole planner remains in development.
 
 ## Inherited application · Juniper Breaks, Lake Pueblo
 

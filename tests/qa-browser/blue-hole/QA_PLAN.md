@@ -1,21 +1,33 @@
-# Review the Blue Hole terrain preview
+# Blue Hole · One model from surface to floor
 
-BH-010 covers phone inspection of individual fragments and trial placements. Run Node.js 24 with Playwright available to Node and a local Chrome executable. From the checkout root run the following in a POSIX shell, then use a second shell for the browser replay. The staging folder must be new. Keep captures outside Git.
+Use a fresh directory outside the checkout. Python 3, Node.js 24, Playwright for Node and Chromium are required. Make Playwright resolvable from the test script. Set `CHROME_PATH` for an installed browser, or use the Playwright browser. The page requires WebGL and a secure context such as HTTPS or localhost.
+
+## Stage and run
 
 ```sh
-node --test tests/blue-hole.test.cjs
+set -eu
 out=$(mktemp -d)
-python3 tools/stage-explore.py "$out/diveplanner-blueholenm"
-python3 tools/stage-explore.py "$out/diveplanner-blueholenm" --check
-python3 -m http.server 8000 --bind 127.0.0.1 --directory "$out"
+node --test tests/blue-hole*.test.cjs
+python3 tools/stage-explore.py "$out/diveplanner-blueholenm" > "$out/hashes"
+python3 tools/stage-explore.py "$out/diveplanner-blueholenm" --check | cmp - "$out/hashes"
+python3 -m http.server 8000 --bind 127.0.0.1 --directory "$out" &
+server=$!
+trap 'kill "$server"' EXIT
+CAPTURES="$out/shots" node tests/qa-browser/blue-hole/preview.cjs http://127.0.0.1:8000/diveplanner-blueholenm/
 ```
 
-```sh
-CHROME_PATH=/usr/bin/google-chrome node tests/qa-browser/blue-hole/preview.cjs http://127.0.0.1:8000/diveplanner-blueholenm/
-```
+To test the actual previous HTML, also export `PREVIOUS_HTML` pointing to a temporary file containing `git show c50d9f4:index.html` from the earlier Pages history. Run the [geometry rebuild](../../../docs/BLUE-HOLE-TERRAIN.md#rebuild-the-published-glb) before changing a source. Node tests verify coordinates, proportional scaling, cross sections, array identity for all four approved exports, input corruption and the entry recess.
 
-Start at Floor + wall. Check the three numerical inputs and 85,110 points. Look for the rising rock on the right. Compare the 30 m estimate for all the visible patches along the cut direction with the 20 m estimate for the original floor. Neither is a basin width. In Slice, check both endpoints and the midpoint. A gold edge follows the same plane through the layers. At the midpoint the morning patch lies entirely on the discarded side. Move back toward the start to reveal it. Confirm labels return on reset. Block each member separately, corrupt a response and leave for Dive floor while the wall is still loading. No partial assembly may appear. Confirm the old floor and Morning wall links still work on their own.
+## Exercise the shared scene
 
-Choose Rim overview, then Entry and Outcrop. The estimated horizontal span belongs only to the overview. Entry shows labeled stonework and five fitted stair rises. The gap must stay visible. Pan, rotate, zoom, turn the phone and reset to the overview. Compare against individual views. The three geometry requests must succeed together. Try one corrupt and two blocked files separately. Check that reloading after recovery restores the rim. Leave for the Stairs view with stonework still loading. A late completion must leave Stairs unchanged.
+- **BH-010.** Start at 390 × 844. Turn, tilt, drag, pinch, pan with two fingers and operate the same controls with keys. Shift + arrows pan. Test 320 × 568, 640 × 360, 844 × 390 and desktop. Open About, scroll, close and check focus returns. Try reduced motion, a stalled model, blocked graphics, missing and damaged bytes, reload and an earlier bookmark. No normal request may leave the site. Missing rock must never leave the illustrative estimate on its own.
+- **BH-011.** Observe the actual renderer during the visit. One model download, one mesh and one camera must survive movement, rotation and cuts. Go to Floor, zoom and pan, toggle twice, turn through 180° and repeat. Compare pixels away from touch controls and the focus ring. The same entry half must return and the camera pose must stay fixed. Test both ends of the slider. Reset during movement must cancel it.
+- **BH-004 and BH-005.** Inspect solid rock, stripes, depth marks and the gold segment at the actual cut. The dashed profile can depart from the observations. Check sections and contacts against the [model evidence](../../../docs/BLUE-HOLE-TERRAIN.md). Screenshot and transfer checks cannot validate physical dimensions.
 
-Repeat on the deployed Pages URL. Compare the manifest from staging to the served bytes. On a phone, drag to turn and pinch to zoom. Try an arrow key with the canvas focused, the visible controls and reset. Inspect each terrain view from several angles. On Bottom points, inspect the two labels and use Rocks to compare the approximate placement. Check a failed mesh followed by retry. Switch to Slice during loading and verify the late response cannot restore the overlay. Move the slider. Empty intervals need an explanation. Check for 2,021 points. Choose Dive floor, pan with two fingers, zoom and turn the phone. Use Shift and the arrow keys to pan with a keyboard. Reset should recover the full view. Check the 13 edge-connected floor patches with the [rebuild procedure](../../../docs/BLUE-HOLE-TERRAIN.md#dive-floor). Use Next, the grouped picker and back/forward. Check that only the chosen data loads, including two additional files on demand for Rocks, and that its date and units travel with the view. Verify 2016 land contours end at gaps, the key rotates with the terrain and the individual Stairs view shows no measured dimensions. Try a prior page with a new script and follow the recovery link. Switch from Rock to Mesh to Slice and move the slider. A highlighted band marks an artificial cut. Return to the first mode and confirm all faces return. Check that gaps cannot be read as passages. Size shows a separate historical diagram. Check 320 CSS px and landscape for reachable controls, missing files for recovery and the network log for outside requests. Inspect the raster output as well as event handling. Keep human and field acceptance separate.
+## Earlier studies
+
+For local regression only, stage a second directory with `python3 tools/stage-explore.py "$out/studies" --studies`. Check with the same command plus `--check`. Serve it under the temporary root. Run `node tests/qa-browser/blue-hole/studies.cjs http://127.0.0.1:8000/studies/`. The original picker, per-part loading, cross-dive comparison, old size illustration and recovery tests remain available there. Never copy this fixture to Pages.
+
+## Publication
+
+Verify all 14 files in the default stage, including `.nojekyll`, against the Pages tree. Compare all 13 served files with staging and check the deployment revision. Run `node tests/qa-browser/blue-hole/preview.cjs https://xasmodeanx.github.io/diveplanner-blueholenm/` with a fresh profile. The real 30-second stall and constrained WebGL tests run on loopback only. Manual phone and participant trials remain separate. Keep screenshots and personal data out of Git.

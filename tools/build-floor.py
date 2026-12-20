@@ -12,8 +12,9 @@ LAYERS = {
     'floor': ('8939f196a1f70883bbd44dedd443e77e212f3b13527bc341e10c7ec550b092a0', 24595, 42963),
     'wall': ('d20d378ac132f9edf3a9364a44ca469b0db8b5e48e3ba1f9ffeac24816c5b3ea', 48038, 73520),
     'cross': ('875c20f3eebe972118a7b885efa98da7bc2abce444173b3a2179409a3efee945', 12477, 19195),
+    'upper': ('3fc648fc9fd307f310a48508e6fcd34a111551b2830ce6565795f2c77e6083c7', 8555, 14404),
 }
-ENCODED_SIZE = {'floor': 461340, 'wall': 807776, 'cross': 210820}
+ENCODED_SIZE = {'floor': 461340, 'wall': 807776, 'cross': 210820, 'upper': 148732}
 
 
 def decode(blob, layer='floor'):

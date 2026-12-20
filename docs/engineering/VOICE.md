@@ -13,7 +13,7 @@
 | S2 | Illustrated site guide | Explorer | Moving from full 3D to a central cutaway | Explain the basin in one legible natural-history illustration. | Carry the waterline across the cut, keep rock and water distinct and mark any depicted cave boundary as closed. | Can the visitor relate the same feature across views without mistaking the cut for a route? |
 | S3 | Evidence notes | Reviewer or curious guest | A detail looks exact | Use measured language for measured features and name uncertainty at the point of interpretation. | A historical diameter does not locate a particular ledge. | Ask what the evidence actually establishes. |
 | S4 | Site guide | Visitor with restricted connectivity | A view cannot load | Say which local content is missing and keep useful descriptions available. | Describe how the platforms sit between the surface and floor. | Check text independently of motion, color and sound. |
-| S5 | Terrain viewer | Phone reviewer | A partial model is public | Name uncertainty at the point of use. Keep the buddies outside the model. | Gaps show missing data. | Check both orientations, recovery, the slice, trial height disagreement, estimated spans for patches and across the rim, land key, stair fit and size diagram. |
+| S5 | Site guide | Phone reviewer | The current geometry has gaps | Retain the cream masthead, buddies and clear teal water. Give observed rock and estimated links distinct textures. Explain the uncertain alignment. | The filmed rock may be several metres out of place. | Check the key and ticks on a narrow phone, the cut from both directions, a zoomed landmark, keyboard focus, error recovery and a returning bookmark. |
 
 ### The feeling of flying
 

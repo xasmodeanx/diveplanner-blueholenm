@@ -19,6 +19,7 @@
 | BH-008 | S4 · [Discovery](ROADMAP.md#decision-record) | BH-T008 | Static distribution | [BH-R008](#results-and-evidence) |
 | BH-009 | S1 / S2 / S3 · [Discovery](ROADMAP.md#decision-record) | BH-T009 | Landmarks | [BH-R009](#results-and-evidence) |
 | BH-010 | S5 · [Preview](ROADMAP.md#decision-record) | BH-T010 | Explore preview | [BH-R010](#results-and-evidence) |
+| BH-011 | S2 / S5 · [Continuity](ROADMAP.md#decision-record) | BH-T011 | Shared model and camera | [BH-R011](#results-and-evidence) |
 
 ## Verification cases
 
@@ -33,7 +34,8 @@
 | BH-T007 | BH-007 | Inspect each depiction and description of the boundary, including without color. Check any route or movement offered there against BH-C3. If the boundary is absent, record that coverage gap. | Each depiction communicates that entry is forbidden. Absent depictions earn no pass. Check movement exclusions separately under BH-C3. |
 | BH-T008 | BH-008 | Start a clean browser against a fresh staged site. Block and log all other origins. Exercise the guide, clear-day scene, both views and available planning actions. Repeat with a deliberately missing local image. | All normal tasks work with no external resource requests. The missing file is detected without remote substitution. A text fallback earns no visual pass. |
 | BH-T009 | BH-009 | Check each platform against independent depth and lateral references for the selected date, with tolerances set in advance. Shift one in both views and test an off-plane platform. | Supported positions agree within tolerance. A shared displacement fails. An off-plane object is distinguished from a cut intersection. |
-| BH-T010 | BH-010 | Run the [phone replay](../../tests/qa-browser/blue-hole/QA_PLAN.md) against staged and published contents. Rotate with touch, zoom, reset and repeat for each fragment. Check the combined floor, stand-alone parts, shared slice and rim presets. Try missing members, a delayed request and retry. | Each view changes with input. The trial fit warns of the height disagreement and late surfaces cannot override Slice. Each three-part view loads all its pieces or offers recovery. Scale estimates stay within their own coordinate frames. Known geometry loads without third parties. Errors leave a recovery path. |
+| BH-T010 | BH-010 | Run the [phone replay](../../tests/qa-browser/blue-hole/QA_PLAN.md) against staged and published contents. Turn, tilt, zoom, pan, inspect the floor and try Reset. Test lost graphics, missing, corrupt and stalled data, an old link and retry. | Each operation changes the same scene. The notes and recovery link remain available when rendering fails. No request leaves the site. Keep the earlier checks on their own study fixture. |
+| BH-T011 | BH-011 | Check the source coordinates, every triangle index and proportional display transform. On one page travel from surface to floor, change the zoom and target, turn past the section, rotate the phone and toggle Cutaway twice. Inspect the actual rendered scene, camera and request count. Try interrupted travel and a shifted layer. | A single request supplies one mesh. The same camera, scale and coordinates survive the cut and the original image returns. The floor endpoint is near the lowest recorded rock. A shifted layer fails the coordinate comparison. |
 
 ## Validation cases
 
@@ -43,7 +45,7 @@
 | BH-V02 | S2 | Visitor unfamiliar with the site | Show someone how the opening and bottom relate. Relate a platform to the cut. What does the rock tell you? Explain where you could go. | They relate rim, floor and the same platform across views, including its position relative to the cut. They describe a supported geological feature and its limits. They distinguish the cut from the wall and recognize any depicted cave boundary as closed. Repeat with a nonvisual reader. |
 | BH-V03 | S3 | Local diver and independent geological reviewer | Challenge one shape and one geological claim against the evidence. | Each identifies the date, degree of support and an unresolved limit without relying on visual polish. |
 | BH-V04 | S4 | Visitor on a clean device with only the staged origin available | Open the guide, explore both views and use the available planning workflow. | They finish without enabling an outside service. Confirm the actual network requests separately. |
-| BH-V05 | S5 | First-time reviewer using a phone | Show someone the entry, move to the other side and explain what you can tell about the space between them. Find the floor again. | They can return to the overview, distinguish a fitted stair section from sampled rock, interpret the approximate separation horizontally and identify unmapped space. Record their first interpretation before showing the information panel. |
+| BH-V05 | S5 | First-time reviewer using a phone | Show how to look at the rim and the floor, inspect one feature in the section and return to the whole place. Explain the stripes and the depth labels. Recover the starting position. | The reviewer retains their bearings and recognizes estimates, including uncertain positions of the captured rock. |
 
 ## Results and evidence
 
@@ -58,13 +60,14 @@
 | BH-R007 | BH-T007 | Boundary presentation · [procedure](#verification-cases) | Future Blue Hole candidate | [BH-T007](#verification-cases) | No candidate | not-run | Run on first applicable build. Record revision, environment and actual observations. |
 | BH-R008 | BH-T008 | Static distribution · [procedure](#verification-cases) | Future Blue Hole candidate | [BH-T008](#verification-cases) | No candidate | not-run | Run on first applicable build. Record revision, environment and actual observations. |
 | BH-R009 | BH-T009 | Landmarks · [procedure](#verification-cases) | Future Blue Hole candidate | [BH-T009](#verification-cases) | No candidate | not-run | Run on first applicable build. Record revision, environment and actual observations. |
-| BH-R010 | BH-T010 | [Browser test](../../tests/qa-browser/blue-hole/preview.cjs) and [input checks](../../tests/blue-hole.test.cjs) | Blue Hole terrain preview · Chromium phone emulation | [BH-T010](#verification-cases) | First release 566d386 passed locally and on Pages on 2026-12-20. All 14 served files matched. Seven-model follow-up c7549e0 passed locally and on Pages with all 18 served hashes matched. The floor and bottom release abd3ecb passed live replay with all 20 served files matched. The rim release c50d9f4 passed live replay with 20 served hashes matched. A longer test allowance resolved a software rendering timeout. Combined checks cover three terrain layers, both older views and all rim presets, missing and damaged parts, late responses, pan, touch, zoom, keyboard, reset, slice, history, narrow and landscape layouts, stale HTML and retry. | pass | Compare each update to staging and retain physical phone validation separately. |
+| BH-R010 | BH-T010 | [Phone replay](../../tests/qa-browser/blue-hole/preview.cjs) and [study regression](../../tests/qa-browser/blue-hole/studies.cjs) | Edition 6 · Chromium touch emulation | [BH-T010](#verification-cases) | Staged phone and desktop replay passed with touch rotation, two-finger pan, pinch, tilt, keyboard, notes, recovery and Reset. [Earlier public checks](../RELEASE.md) cover releases 566d386, c7549e0, abd3ecb and c50d9f4. | pass | Check the published bytes and retain separate physical phone validation. |
+| BH-R011 | BH-T011 | [Geometry](../../tests/blue-hole-model.test.cjs) and [browser replay](../../tests/qa-browser/blue-hole/preview.cjs) | Edition 6 · Model 639568c35454 · Node.js 24 and Chromium | [BH-T011](#verification-cases) | The checked 130,594 vertices and 210,590 triangles keep one frame. One load, one camera and the same mesh survived cut, orbit, opposite-side turn, resize and travel. Restoring the cut restored the rendered pixels inside the controls. | pass | Repeat on updates. A shared placement error remains possible under BH-005. |
 
 ### Assurance by obligation
 
-For BH-T005, [historical ground checks](../BLUE-HOLE-TERRAIN.md) verified datum, coordinate recovery, uniform scaling and open gaps in the survey mesh. The current basin still lacks independent controls.
+The [model checks](../BLUE-HOLE-TERRAIN.md#one-model-in-metres) verify registered coordinates, metre proportions, a center plane and separation of estimates from the numeric export. The section intersects 1,184 underwater triangles. BH-T003–BH-T006 still need complete coverage, an approved site section and independent control. The text names the restricted cave but the boundary has no verified position. No training platform is drawn. The current site loads its own resources. BH-T008 also covers the future planner.
 
-As of 2026-12-20 the original nine obligations remain unverified. Evaluate BH-010 separately from the complete site. S1–S5 participant observations are pending. The owner's account establishes the desired experience. It cannot validate a future rendering.
+The first nine complete-site obligations remain open. Evaluate BH-010 and BH-011 at preview scope. S1–S5 participant observations are pending. A separate first reading of two phone captures recognized the single model, cut switch and estimated areas. It raised ambiguity about the slider and apparent precision of the depth ticks. The current version labels the focus control and qualifies those ticks. A screenshot reading cannot establish physical or human acceptance.
 
 ### Participant procedure
 
@@ -78,6 +81,7 @@ Use [the tasks above](#validation-cases) without revealing the intended response
 | BH-F2 | BH-007 | High · Misleading access | A section may appear to open a passage. | An illustrative cut removes real material. | Experience reviewer · separate cut and physical boundary | BH-T007, BH-V02 | Check every depiction before accepting it. |
 | BH-F3 | BH-008 | High · Hidden network dependency | A cached remote tile survives an offline demo. | The legacy viewer fetched outside assets. | Maintainer · check distribution | BH-T008 | Inspect requests from a fresh profile. |
 | BH-F4 | BH-001, BH-002, BH-003 | Experience · Loss of depth or recognition | Visibility is high but the scene looks flat. | No scale cues or recognizable companions. | Experience reviewer · observe a new visitor | BH-T001, BH-T002, BH-T003, BH-V01 | Validate on a phone without leading the guest. |
+| BH-F5 | BH-010, BH-011 | Experience · Lost orientation or recovery | A pan put the focus beyond the slider. Reopening a cut after orbit could hide a floor target. Closing notes required reaching an offscreen button. | Unbounded pan, camera-dependent retained side and an exit at the end of the dialog | Maintainer · corrected in Edition 6 | BH-T010, BH-T011 | Repeated turn through 180°, opposite-side round trip, recenter, interruption and visible Close at narrow sizes. Preserve gesture and error tests. |
 
 ### Owner acceptance
 
@@ -85,7 +89,7 @@ Use [the tasks above](#validation-cases) without revealing the intended response
 
 ### Browser replay
 
-[Juniper browser commands](../juniper-4a/VERIFICATION.md#browser-replay) still exercise the inherited application.
+Run the [Blue Hole replay](../../tests/qa-browser/blue-hole/QA_PLAN.md) against a separate stage. [Juniper browser commands](../juniper-4a/VERIFICATION.md#browser-replay) still exercise the inherited application.
 
 ### Correction replay
 
