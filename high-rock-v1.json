@@ -1,0 +1,28 @@
+{
+  "frame": "unified-v1",
+  "units": "metres, Y up and estimated water level at zero",
+  "operation": "Append directly to unified-v1.glb in world coordinates. No further transform. For a single combined buffer add 100422 to these indices using uint32.",
+  "sha256": "675d94a5359a4d25a0d2979d046b10ec0d09ffad753e0701ff209764672644da",
+  "bytes": 168348,
+  "vertices": 4792,
+  "triangles": 7553,
+  "edgeComponents": 59,
+  "bounds": [
+    [
+      4.02979,
+      -9.99694,
+      5.46117
+    ],
+    [
+      10.67072,
+      -5.22964,
+      14.76759
+    ]
+  ],
+  "combinedVertices": 105214,
+  "combinedTriangles": 169728,
+  "source": "June 27 morning outward-lens proxy. Reference views 1221.220 to 1255.254 elapsed seconds with gaps. 568 poses in the fit, 547 earlier poses fixed.",
+  "scope": "Layered upper rock face above and between earlier patches. Terrain only. Same trial placement and uncertainty as the unified model. Gaps remain.",
+  "checks": "Three nearby depth estimates with support from distinct cameras, tracked feature within 0.52 basin units, short triangle edges, components of at least 40 triangles. Masked sources and rendered terrain reviewed. Earlier surface views without sufficient support were excluded.",
+  "limits": "Visual reconstruction only. Uncertain depth, heading, placement and color. No new water datum or independently surveyed surface link."
+}
