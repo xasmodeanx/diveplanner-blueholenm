@@ -1,0 +1,184 @@
+{
+  "site": "Blue Hole, Santa Rosa, New Mexico",
+  "status": "Provisional visual registration, partial open surfaces only. Unsuitable for dive planning, navigation or clearance.",
+  "actualSurvey": false,
+  "origin": "Top left entry-wall corner in plan with estimated water level at Y=0",
+  "axes": "Right-handed. X toward right entry-wall corner as seen from pool, Y up, Z toward pool.",
+  "parts": {
+    "Basin": {
+      "firstVertex": 0,
+      "vertexCount": 93665,
+      "firstTriangle": 0,
+      "triangleCount": 150082,
+      "boundsMetres": [
+        [
+          -16.4143,
+          -26.474,
+          2.1019
+        ],
+        [
+          13.0058,
+          -5.9012,
+          26.3476
+        ]
+      ]
+    },
+    "BH008RIM": {
+      "firstVertex": 93665,
+      "vertexCount": 1482,
+      "firstTriangle": 150082,
+      "triangleCount": 2532,
+      "boundsMetres": [
+        [
+          2.4943,
+          -0.0104,
+          -0.1349
+        ],
+        [
+          5.782,
+          0.9005,
+          0.0086
+        ]
+      ]
+    },
+    "BH1742RIM": {
+      "firstVertex": 95147,
+      "vertexCount": 1949,
+      "firstTriangle": 152614,
+      "triangleCount": 3295,
+      "boundsMetres": [
+        [
+          -1.8115,
+          0.3244,
+          21.6729
+        ],
+        [
+          2.0117,
+          4.3512,
+          25.9021
+        ]
+      ]
+    },
+    "BH205STAIRS": {
+      "firstVertex": 97096,
+      "vertexCount": 22,
+      "firstTriangle": 155909,
+      "triangleCount": 20,
+      "boundsMetres": [
+        [
+          -0.1765,
+          -1.0938,
+          -1.7039
+        ],
+        [
+          1.0924,
+          -0.143,
+          0.0057
+        ]
+      ]
+    },
+    "HistoricalGround": {
+      "firstVertex": 97118,
+      "vertexCount": 3304,
+      "firstTriangle": 155929,
+      "triangleCount": 6246,
+      "boundsMetres": [
+        [
+          -27.2517,
+          0.136,
+          -18.3428
+        ],
+        [
+          30.6337,
+          6.536,
+          37.6955
+        ]
+      ]
+    }
+  },
+  "vertices": 100422,
+  "triangles": 162175,
+  "transformConvention": "Column vector, p in metres = matrix @ local + translation",
+  "BHFLOOR": {
+    "matrix": [
+      [
+        -1.73205081,
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        2.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0,
+        -1.73205081
+      ]
+    ],
+    "translation": [
+      2.2,
+      -22.4,
+      14.4
+    ]
+  },
+  "BHSHORE1": {
+    "matrix": [
+      [
+        2.4,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        2.4,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        2.4
+      ]
+    ],
+    "translation": [
+      0.0,
+      1.2,
+      0.0
+    ]
+  },
+  "ground": {
+    "source": "USGS 3DEP, 13SEU295655, 2016-10-05",
+    "digestSHA256": "b222920a606032e4bba881c51c9aad5cf6acbc3969aab8889a6569020e7824f4",
+    "plan": "Apply XZ matrix to (Easting - 529836.33, Northing - 3866482.01) in NAD83(2011) UTM 13N metres. Y = NAVD88 height - 1401.564.",
+    "matrixXZ": [
+      [
+        -0.98811789,
+        0.15369789
+      ],
+      [
+        0.15369789,
+        0.98811789
+      ]
+    ]
+  },
+  "nodeOrder": [
+    "geometry_0"
+  ],
+  "meshCount": 1,
+  "primitiveCount": 1,
+  "glbSha256": "9f83a81a1c858446afac65eec8403d097b432c8b51f42d32574ef8f412ab58f9",
+  "glbBytes": 3553908,
+  "partOrder": [
+    "Basin",
+    "BH008RIM",
+    "BH1742RIM",
+    "BH205STAIRS",
+    "HistoricalGround"
+  ],
+  "baseIndex": 0,
+  "glbUnits": "metres",
+  "colors": "Linear RGBA8, normalized, opaque. Terrain vertex samples adjusted for light. Steps and historical ground have illustrative colors.",
+  "checks": "Only numeric mesh attributes and triangle indices in binary payload. No images. Unquantized basin fit used before float32 conversion. Historical ground coordinates rotated without scaling.",
+  "placementLimit": "Two suspended squares suggest yaw near -157 degrees. Independent gyro reconstructions disagree by tens of degrees. The provisional -150 degree rotation and horizontal translation carry several metres of uncertainty. Square depths disagree and were not used as a vertical datum. No interpolation or claimed physical boundary across missing areas."
+}
