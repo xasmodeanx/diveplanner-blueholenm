@@ -1,0 +1,259 @@
+{
+  "frame": "unified-v1",
+  "units": "metres, Y up relative to provisional water level. X along entry, Z into pool.",
+  "operation": "Append after walls-v4.glb at cdf842b without further transform. For a single combined buffer add 149123 to indices using uint32.",
+  "sha256": "ee5729f175000bffa9da857ccca227112d1ff8c69d2c9ea8a862085565c815fc",
+  "bytes": 85360,
+  "vertices": 2565,
+  "triangles": 3607,
+  "edgeComponents": 33,
+  "bounds": [
+    [
+      10.0817,
+      -4.48,
+      3.815
+    ],
+    [
+      13.95844,
+      -2.212,
+      17.204
+    ]
+  ],
+  "combinedVertices": 151688,
+  "combinedTriangles": 241115,
+  "source": "June 27, 2026. Both native fisheyes at 2.002 second intervals. Times below are full elapsed seconds. Color samples from outward reference only. Screened source masks and render.",
+  "scope": "Morning only. Shallow natural rock on the positive X wall using submerged views. The water interface, equipment and square structure are excluded. No refracted through-surface rays used.",
+  "placement": "Same BHFLOOR frame as walls-v4. Leave fixed when moving the separate afternoon ledge. rx and rh use the morning outer fit. tz and tx extend it to 52 poses with 18 shared centres, median 0.054 m and p90 0.112 m centre difference. Scale remains 2 m per basin unit.",
+  "checks": "Two disjoint depth sweeps. Agreement within 0.12 m on tz and tx and 0.125 m on rx and rh. At least five additional patch correlations above 0.72, nearby sparse feature within 0.62 m, local triangles only and at least 35 faces per component. Fits share lens models and poses. Separate triangulations of 131 tracks in the 52-view fit give median 0.14 m and p90 0.403 m difference before dense screening.",
+  "limits": "Internal consistency only. All groups share calibration and poses. Narrow regions may be biased by perspective or repeated texture. Placement uncertainty of metres, uncertain orientation and water level. Visual use only. No extrapolation into gaps.",
+  "parts": {
+    "tz": {
+      "firstVertex": 0,
+      "firstTriangle": 0,
+      "vertices": 1394,
+      "triangles": 1994,
+      "components": 14,
+      "bounds": [
+        [
+          11.259,
+          -3.682,
+          3.815
+        ],
+        [
+          13.958,
+          -2.263,
+          12.791
+        ]
+      ],
+      "medianRepeatDistance": 0.04083848609796967,
+      "p90RepeatDistance": 0.0873831782073385,
+      "medianSparseDistance": 0.27086177491029695,
+      "recording": "morning",
+      "sourceGroupsSeconds": [
+        [
+          1285.284,
+          1291.29,
+          958.958,
+          1075.074,
+          1457.456,
+          1465.464,
+          1497.496,
+          1507.506
+        ],
+        [
+          1279.278,
+          1303.302,
+          978.978,
+          1059.058,
+          1455.454,
+          1463.462,
+          1499.498,
+          1505.504
+        ]
+      ],
+      "checkFramesSeconds": [
+        1261.26,
+        1309.308,
+        1237.236,
+        1435.434,
+        1437.436,
+        1461.46,
+        1495.494,
+        1503.502
+      ],
+      "gridMetres": 0.033,
+      "medianCheckCount": 6.0
+    },
+    "tx": {
+      "firstVertex": 1394,
+      "firstTriangle": 1994,
+      "vertices": 235,
+      "triangles": 330,
+      "components": 4,
+      "bounds": [
+        [
+          10.288,
+          -4.384,
+          6.192
+        ],
+        [
+          12.57,
+          -3.51,
+          16.414
+        ]
+      ],
+      "medianRepeatDistance": 0.059952735900878906,
+      "p90RepeatDistance": 0.09693439413930464,
+      "medianSparseDistance": 0.24263750779543494,
+      "recording": "morning",
+      "sourceGroupsSeconds": [
+        [
+          1457.456,
+          1461.46,
+          958.958,
+          1075.074,
+          1279.278,
+          1303.302,
+          1497.496,
+          1507.506
+        ],
+        [
+          1499.498,
+          1503.502,
+          978.978,
+          1059.058,
+          1285.284,
+          1309.308,
+          1435.434,
+          1463.462
+        ]
+      ],
+      "checkFramesSeconds": [
+        1455.454,
+        1465.464,
+        1237.236,
+        1261.26,
+        1291.29,
+        1437.436,
+        1495.494,
+        1505.504
+      ],
+      "gridMetres": 0.038,
+      "medianCheckCount": 6.0
+    },
+    "rx": {
+      "firstVertex": 1629,
+      "firstTriangle": 2324,
+      "vertices": 852,
+      "triangles": 1169,
+      "components": 13,
+      "bounds": [
+        [
+          10.082,
+          -4.48,
+          3.89
+        ],
+        [
+          13.283,
+          -2.212,
+          17.204
+        ]
+      ],
+      "medianRepeatDistance": 0.04306149641051464,
+      "p90RepeatDistance": 0.09143080198684456,
+      "medianSparseDistance": 0.3046890120194124,
+      "recording": "morning",
+      "sourceGroupsSeconds": [
+        [
+          1285.284,
+          1291.29,
+          958.958,
+          978.978,
+          1075.074,
+          1419.418,
+          1435.434,
+          1455.454
+        ],
+        [
+          1279.278,
+          1297.296,
+          974.974,
+          982.982,
+          1087.086,
+          1421.42,
+          1437.436,
+          1237.236
+        ]
+      ],
+      "checkFramesSeconds": [
+        1273.272,
+        1303.302,
+        986.986,
+        1059.058,
+        1079.078,
+        1417.416,
+        1423.422,
+        1309.308
+      ],
+      "gridMetres": 0.042,
+      "medianCheckCount": 6.0
+    },
+    "rh": {
+      "firstVertex": 2481,
+      "firstTriangle": 3493,
+      "vertices": 84,
+      "triangles": 114,
+      "components": 2,
+      "bounds": [
+        [
+          10.145,
+          -4.22,
+          16.008
+        ],
+        [
+          10.651,
+          -3.422,
+          16.654
+        ]
+      ],
+      "medianRepeatDistance": 0.037489712029920914,
+      "p90RepeatDistance": 0.05435602471874384,
+      "medianSparseDistance": 0.3020959622408632,
+      "recording": "morning",
+      "sourceGroupsSeconds": [
+        [
+          1455.454,
+          1435.434,
+          958.958,
+          978.978,
+          1075.074,
+          1279.278,
+          1303.302,
+          1261.26
+        ],
+        [
+          1437.436,
+          1421.42,
+          974.974,
+          982.982,
+          1087.086,
+          1285.284,
+          1315.314,
+          1237.236
+        ]
+      ],
+      "checkFramesSeconds": [
+        1423.422,
+        1417.416,
+        986.986,
+        1059.058,
+        1079.078,
+        1273.272,
+        1291.29,
+        1309.308
+      ],
+      "gridMetres": 0.038,
+      "medianCheckCount": 6.0
+    }
+  }
+}
