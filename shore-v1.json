@@ -1,0 +1,113 @@
+{
+  "frame": "BHSHORE1",
+  "status": "Approximate cross-dive placement for visual comparison only",
+  "units": "One nominal opening width between the two top entry-wall corners in the morning reconstruction. No metric scale.",
+  "axes": "Right-handed. Origin at left entry-wall top corner as viewed from pool. X horizontal toward right corner, Y estimated up, Z toward pool. No north or water datum.",
+  "placement": "Apply once to centered local vertices. Column vector output = M @ input + T. M is stored by rows and includes scale.",
+  "transforms": {
+    "BH008RIM": {
+      "M": [
+        [
+          0.90975879,
+          -0.01563692,
+          -0.092289
+        ],
+        [
+          0.01327859,
+          0.91415037,
+          -0.02399182
+        ],
+        [
+          0.09265771,
+          0.02252588,
+          0.90957681
+        ]
+      ],
+      "T": [
+        1.72625454,
+        -0.31265263,
+        -0.0305262
+      ],
+      "centroid": [
+        1.740045,
+        -0.27589,
+        -0.0376
+      ],
+      "vertices": 1482,
+      "triangles": 2532,
+      "reference_elapsed_s": 8.008
+    },
+    "BH1742RIM": {
+      "M": [
+        [
+          -0.29204644,
+          -0.00562291,
+          0.19597963
+        ],
+        [
+          -0.04617291,
+          0.34369211,
+          -0.05894533
+        ],
+        [
+          -0.19054578,
+          -0.07466507,
+          -0.28609122
+        ]
+      ],
+      "T": [
+        -0.0311915,
+        0.33974491,
+        10.01823849
+      ],
+      "centroid": [
+        0.163817,
+        0.424285,
+        10.085571
+      ],
+      "vertices": 1949,
+      "triangles": 3295,
+      "reference_elapsed_s": 1741.74
+    }
+  },
+  "source": {
+    "date": "2026-06-27",
+    "rig": "Both original lens streams fitted in two separate reconstructions. Shared landmarks use morning lens 0 and afternoon lens 1.",
+    "morning_elapsed_s": [
+      56.056,
+      64.064,
+      76.076,
+      80.08,
+      92.092,
+      96.096,
+      100.1
+    ],
+    "afternoon_elapsed_s": [
+      1689.688,
+      1701.7,
+      1709.708,
+      1717.716,
+      1741.74
+    ],
+    "morning_rig_frames": 31,
+    "afternoon_rig_frames": 41
+  },
+  "checks": {
+    "method": "Joint robust fit using two entry-wall corners, two concrete projections, two sign posts, upper building corner and circular opening. Camera poses fixed within each reconstruction. Approximate gravity constraint.",
+    "landmarks": 8,
+    "observations": 78,
+    "image_pixels": [
+      1600,
+      1000
+    ],
+    "median_error_pixels": 1.071,
+    "p90_error_pixels": 3.041,
+    "outcrop_origin_max_change_in_local_widths": {
+      "omit_one_landmark": 0.1019,
+      "omit_one_view": 0.0444,
+      "omit_one_pair_of_landmarks": 0.1924,
+      "refine_lens_and_rig": 0.1577
+    }
+  },
+  "limits": "The pieces span opposite sides of a gap. Tests measure sensitivity of the fit, not survey accuracy. Vertical placement is less certain. No connection to BHFLOOR, BH205STAIRS or morning wall. No inferred surface between pieces."
+}
