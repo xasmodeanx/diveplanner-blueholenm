@@ -22,7 +22,7 @@
 
 ### Reading the register
 
-The clear day is a particular illustrated visit. The feeling of flying is a [human validation question](VERIFICATION.md#validation-cases). A recognizable section through the middle needs a documented plan center. The center definition, bearing, reference date, feature tolerances and vertical datum remain open. The target is a 1:1 reconstruction in real dimensions. A consistent physical scale and a demonstrated bound on error are separate checks. No numerical accuracy is claimed yet.
+The clear day is a particular illustrated visit. The feeling of flying is a [human validation question](VERIFICATION.md#validation-cases). A recognizable section through the middle needs a documented plan center. The center definition, bearing, reference date, feature tolerances and vertical datum remain open. The target is a 1:1 reconstruction in real dimensions. A consistent physical scale and a demonstrated bound on error are separate checks. The rim estimate permits a visual comparison. Independent accuracy checks for the basin remain open.
 
 Standalone use starts with the site's files available. A remote data provider cannot be a prerequisite. Opening an external link deliberately and launching a hosted site for the first time without service are separate questions. See [individual checks](VERIFICATION.md#verification-matrix).
 

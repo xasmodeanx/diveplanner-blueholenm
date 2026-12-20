@@ -64,10 +64,11 @@ async function run() {
     async function choose(view) {
       if (await page.inputValue('#views') !== view) {
         models.length = 0;
-        await Promise.all([page.waitForURL('**/?view='+view),page.selectOption('#views',view)]);
+        await Promise.all([page.waitForURL('**/?edition=4&view='+view),page.selectOption('#views',view)]);
         await canvas.waitFor();
         assert.equal(await page.inputValue('#views'),view);
-        assert.equal(models.length,view==='basin'?0:1);
+        if (view==='shore') assert.deepEqual(models.sort(),['entry-rim.json','exit-rim.json','steps.json']);
+        else assert.equal(models.length,view==='basin'?0:1);
       }
     }
     await choose('slope');
@@ -106,7 +107,7 @@ async function run() {
       await shot(view+'-small');
       await page.setViewportSize({width:390,height:844});
       await shot(view);
-      assert.match(await page.textContent('#scope'),view==='land'?/2016 lidar/:/Scale unknown/);
+      assert.match(await page.textContent('#scope'),view==='land'?/2016 lidar/:/Unscaled here/);
       await page.tap('#about');
       await shot(view+'-note');
       await page.tap('#close');
@@ -120,6 +121,38 @@ async function run() {
     await page.goForward();
     await canvas.waitFor();
     assert.equal(await page.inputValue('#views'),'land');
+    await choose('shore');
+    assert.equal(await page.textContent('#counts'),'Three pieces · 5,847 triangles');
+    for (const [width,height] of [[640,360],[320,568],[390,844],[1280,820]]) {
+      await page.setViewportSize({width,height});
+      await page.tap('#reset');
+      await shot('shore-'+width);
+      assert.deepEqual((await page.locator('.patch:visible').allTextContents()).sort(),['Entry','Outcrop']);
+      const all = await pixels();
+      await page.tap('button:text-is("Entry")');
+      assert(await page.isHidden('#cut'));
+      await shot('entry-'+width);
+      assert.deepEqual((await page.locator('.patch:visible').allTextContents()).sort(),['Fitted steps','Stonework']);
+      const entry = await pixels();
+      assert(!entry.equals(all));
+      await page.tap('button:text-is("Outcrop")');
+      await shot('look-'+width);
+      assert.equal(await page.locator('.patch:visible').count(),0);
+      const rock = await pixels();
+      assert(!rock.equals(entry) && !rock.equals(all));
+      await canvas.press('Home');
+      assert.equal(await page.getAttribute('button:text-is("Overview")','aria-pressed'),'true');
+    }
+    await page.setViewportSize({width:390,height:844});
+    await page.tap('#about');
+    await shot('shore-notes');
+    await page.tap('#close');
+    await turnAndZoom();
+    await page.tap('button:text-is("Entry")');
+    const detail = await pixels();
+    await canvas.press('Shift+ArrowRight');
+    assert(!detail.equals(await pixels()));
+    await page.setViewportSize({width:640,height:360});
     await choose('floor');
     await canvas.waitFor();
     await turnAndZoom();
@@ -215,7 +248,7 @@ async function run() {
     await choose('land');
     await page.setViewportSize({width:640,height:360});
     await page.tap('#next');
-    await page.waitForURL('**/?view=basin');
+    await page.waitForURL('**/?edition=4&view=basin');
     await canvas.waitFor();
     await shot('diagram');
     await page.tap('text=Side');
@@ -237,10 +270,36 @@ async function run() {
       await page.tap('#message a');
       await canvas.waitFor();
     }
+    const held = '**/explore/entry-rim.json';
+    let resumeRim;
+    const waitForRim = new Promise(resolve=>{resumeRim=resolve});
+    await page.route(held,async route=>{await waitForRim; await route.continue()});
+    const loading = page.waitForRequest(held);
+    await page.goto(home.href+'?view=shore&edition=4');
+    await loading;
+    assert(await canvas.isHidden() && await page.isHidden('#controls'));
+    await choose('steps');
+    resumeRim();
+    await page.unroute(held);
+    await page.waitForLoadState('networkidle');
+    assert.equal(await page.textContent('#heading'),'Stairs');
+    assert.equal(await page.locator('.patch:visible').count(),0);
+    for (const fault of ['entry-rim.json','steps.json','exit-rim.json']) {
+      const path='**/explore/'+fault;
+      await page.route(path,route=>fault==='steps.json'?route.fulfill({body:'{}'}):route.abort());
+      await page.goto(home.href+'?view=shore&edition=4');
+      await page.getByText('This view could not load.',{exact:false}).waitFor();
+      assert(await canvas.isHidden() && await page.isHidden('#controls'));
+      assert.equal(await page.locator('.patch:visible').count(),0);
+      await page.unroute(path);
+      await page.tap('#message a');
+      await canvas.waitFor();
+      assert.equal(await page.inputValue('#views'),'shore');
+    }
     for (const corrupt of [false,true]) {
       const pattern='**/explore/bottom.json';
       await page.route(pattern,route=>corrupt ? route.fulfill({body:'{}'}) : route.abort());
-      await page.goto(home.href+'?view=bottom&edition=3');
+      await page.goto(home.href+'?view=bottom&edition=4');
       await page.waitForFunction(()=>document.querySelector('#message p').textContent.includes('eload'));
       assert(await canvas.isHidden());
       await page.unroute(pattern);
@@ -248,6 +307,16 @@ async function run() {
       await canvas.waitFor();
       assert.equal(await page.inputValue('#views'),'bottom');
     }
+    // A previous picker knows the floor but lacks the rim. Leave its data hidden.
+    const priorPage = await page.evaluate(async()=> (await fetch('./')).text());
+    assert(priorPage.includes('value="shore"'));
+    await page.route('**/?view=shore&old',route=>route.fulfill({contentType:'text/html',
+      body:priorPage.replace('<option value="shore">Rim overview</option>','')}));
+    await page.goto(home.href+'?view=shore&old');
+    await page.getByText('Explore was updated.',{exact:false}).waitFor();
+    await page.tap('#message a');
+    await canvas.waitFor();
+    assert.equal(await page.inputValue('#views'),'shore');
     await page.route('**/?old',route=>route.fulfill({contentType:'text/html',
       body:'<canvas></canvas><div id="message"><p></p><a>Reload</a></div><script src="./explore/view.js"></script>'}));
     await page.goto(home.href+'?old');
@@ -259,7 +328,7 @@ async function run() {
     await shot('desktop');
     assert.deepEqual(errors,[]);
     assert.deepEqual(outside,[]);
-    console.log('PASS',home.href,'touch, keyboard, zoom, modes, reset, eight surfaces, bottom points, diagram, failures, retry, local assets');
+    console.log('PASS',home.href,'touch, keyboard, zoom, modes, reset, eight surfaces, three-piece rim, bottom points, diagram, failures, retry, local assets');
   } finally {await browser.close()}
 }
 run().catch(e=>{ console.error(e); process.exitCode=1 });

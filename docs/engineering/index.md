@@ -17,7 +17,7 @@
 
 ### Which site am I reading about?
 
-The [terrain evidence](../BLUE-HOLE-TERRAIN.md) records each view’s source and units. These nine pages describe the intended Blue Hole experience. The [archived engineering guide](../juniper-4a/index.md) preserves the Juniper documents from revision `3615369` with their original status labels. The root planner, visitor manuals and original tests still refer to that baseline. [Explore](../../explore.html) has its own [staging inventory](../../tools/stage-explore.py). Use its [checks](../juniper-4a/VERIFICATION.md) for Juniper. No Pueblo operating assumptions, destinations or release approvals transfer to Blue Hole.
+The [terrain evidence](../BLUE-HOLE-TERRAIN.md) records each view’s source and units. The [rim comparison](../BLUE-HOLE-TERRAIN.md#rim-overview) estimates a horizontal span. The dive floor remains unscaled. These nine pages describe the intended Blue Hole experience. The [archived engineering guide](../juniper-4a/index.md) preserves the Juniper documents from revision `3615369` with their original status labels. The root planner, visitor manuals and original tests still refer to that baseline. [Explore](../../explore.html) has its own [staging inventory](../../tools/stage-explore.py). Use its [checks](../juniper-4a/VERIFICATION.md) for Juniper. No Pueblo operating assumptions, destinations or release approvals transfer to Blue Hole.
 
 ## Commands
 

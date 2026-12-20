@@ -43,10 +43,18 @@
     ledges:{"M":[[0.1506598,-0.0189872,-0.0108996],[0.0218369,0.1248923,0.0842778],[-0.0015693,-0.0849652,0.1263176]],"T":[-0.991032,0.0937365,-1.106902],"centroid":[-0.92097,0.021292,-0.973151],"vertexMean":[-0.988575,-0.02,-0.764001]},
     slope:{"M":[[0.1742771,0.0185729,-0.0822132],[0.0007648,0.1884736,0.0441995],[0.0842815,-0.0401152,0.1695991]],"T":[0.991032,-0.0937365,1.106902],"centroid":[0.969402,-0.13143,0.94235],"vertexMean":[0.636343,-0.4089,2.003976]}
   };
-  /** Recover source coordinates from the normalized mesh, then apply only
-   * the shared point cloud's display transform to the registered positions. */
-  readFragment.place = function (mesh, key, center, scale) {
-    const {M, T} = readFragment.placements[key];
+  // BHSHORE1 uses its own origin and axes. The lidar and motion comparisons
+  // support a trial horizontal scale. There is no depth datum or floor tie.
+  readFragment.rim = {
+    masonry:{"M":[[0.90975879,-0.01563692,-0.092289],[0.01327859,0.91415037,-0.02399182],[0.09265771,0.02252588,0.90957681]],"T":[1.72625454,-0.31265263,-0.0305262],"centroid":[1.740045,-0.27589,-0.0376]},
+    outcrop:{"M":[[-0.29204644,-0.00562291,0.19597963],[-0.04617291,0.34369211,-0.05894533],[-0.19054578,-0.07466507,-0.28609122]],"T":[-0.0311915,0.33974491,10.01823849],"centroid":[0.163817,0.424285,10.085571]},
+    steps:{"M":[[0.073402409,0.002137851,0.009133442],[-0.00195722,0.073956557,-0.001581386],[-0.009173847,0.001327058,0.073416505]],"T":[0.191883124,-0.757654838,-0.353123333],"centroid":[0.18826,-0.780918,-0.377148]}
+  };
+  readFragment.metresPerOpening = 2.4;
+  /** Recover source coordinates from the normalized mesh, then apply the specified
+   * registration and the common scale for that frame. */
+  readFragment.place = function (mesh, key, center, scale, frame = readFragment.placements) {
+    const {M, T} = frame[key];
     const out = new Float32Array(mesh.positions.length);
     for (let i = 0; i < out.length; i += 3) {
       for (let row = 0; row < 3; row++) {

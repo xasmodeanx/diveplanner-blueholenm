@@ -112,3 +112,46 @@ test('BH-010 denser floor preserves upward faces, short edges and 13 open pieces
   }
   assert.equal(new Set(parent.map((_,i)=>root(i))).size,13);
 });
+
+test('BH-010 the two recordings and fitted steps share one approximate rim scale', () => {
+  // Independent reference vertices in BHSHORE1 before display conversion.
+  const rim = {
+    masonry:['entry-rim', [1.055073,-.131447,-.007985],[2.373852,-.241307,-.046276],[2.106478,-.503893,-.029754]],
+    outcrop:['exit-rim',[.044549,1.193521,10.275167],[-.220712,.228161,9.366834],[.427402,-.364847,10.577396]],
+    steps:['steps',[.000092,-.943595,.002372],[.410142,-.799277,-.448301],[.383675,-.571715,-.708619]]
+  };
+  const cross = ([a,b,c],[x,y,z]) => [b*z-c*y,c*x-a*z,a*y-b*x];
+  const diff = (a,b) => a.map((x,i)=>x-b[i]);
+  const norm = a => Math.hypot(...a);
+  const dot = (a,b) => a.reduce((s,x,i)=>s+x*b[i],0);
+  const centres = {};
+  assert.equal(read.metresPerOpening,2.4);
+  for (const [key,[name,...anchors]] of Object.entries(rim)) {
+    const mesh = read(require('../explore/'+name+'.json'));
+    assert.throws(()=>read.place(mesh,key,[0,0,0],1,read.placements));
+    const p = read.place(mesh,key,[0,0,0],read.metresPerOpening,read.rim);
+    const vertex = i => Array.from(p.slice(i*3,i*3+3),x=>x/2.4);
+    const {M,centroid} = read.rim[key];
+    const [a,b,c] = M;
+    assert(dot(cross(a,b),c)>0);
+    for (const [x,y] of [[a,b],[b,c],[c,a]]) {
+      assert(Math.abs(dot(x,y))<1e-7);
+      assert(Math.abs(norm(x)-norm(y))<1e-7);
+    }
+    [0,Math.floor(p.length/6),p.length/3-1].forEach((idx,i)=>{
+      assert(norm(diff(vertex(idx),anchors[i]))<.000002,key+' anchor '+i);
+    });
+    const weighted = [0,0,0];
+    let total = 0;
+    for (let i=0;i<mesh.indices.length;i+=3) {
+      const [u,v,w] = Array.from(mesh.indices.slice(i,i+3),vertex);
+      const weight = norm(cross(diff(v,u),diff(w,u)));
+      for (let j=0;j<3;j++) weighted[j] += weight*(u[j]+v[j]+w[j])/3;
+      total += weight;
+    }
+    centres[key] = weighted.map(x=>x/total);
+    assert(norm(diff(centres[key],centroid))<.0001);
+  }
+  const [dx,,dz] = diff(centres.masonry,centres.outcrop);
+  assert(Math.abs(Math.hypot(dx,dz)*2.4-24.5884)<.001);
+});

@@ -80,7 +80,9 @@ Two afternoon platform passes support a scale experiment. A horizontal square fi
 
 The morning and afternoon recordings cover different areas. The public preview shows local surfaces built from overlapping video frames. Estimated optics, gaps and uncertain camera placement limit interpretation. The rock colors are adjusted samples at individual vertices. No footage, identifiable subjects, private filenames or logs belong in the published payload. A [trial alignment](../BLUE-HOLE-TERRAIN.md#bottom-alignment-trial) may illustrate matches with uncertainty visible. Do not merge the surfaces or treat the placement as measured. Two fits disagree on which surface is higher.
 
-The [2016 USGS study](../BLUE-HOLE-TERRAIN.md) establishes historic land elevations only. A level cluster across the pool carries a ground label. Exclude low returns and long edges. The resulting opening can include dry ground. Do not trace a current shoreline from it. The five stair rises assume equal dimensions and have no measured scale.
+The [2016 USGS study](../BLUE-HOLE-TERRAIN.md) establishes historic land elevations only. A level cluster across the pool carries a ground label. Exclude low returns and long edges. The resulting opening can include dry ground. Do not trace a current shoreline from it. The five stair rises assume equal dimensions and have no direct measurement.
+
+The [rim fit](../BLUE-HOLE-TERRAIN.md#rim-overview) compares a horizontal scale from four approximate lidar controls with two camera motion estimates. Use 2.4 m per opening for a visual trial only. The checks share camera geometry. They cannot bound error, confirm elevations, establish current access or scale the bottom. Keep the old terrain separate.
 
 The separate size diagram compares only the three approximate 1999 dimensions. The rings and center axis are graphic conventions. No center location, circular shoreline, wall profile or physical placement of the fragments follows from that diagram.
 

@@ -5,6 +5,7 @@
   const canvas = document.querySelector('canvas');
   const surfaces = {
     floor: { title:'Dive floor', file:'floor.json', digest:'966b71c7c30eac3251bd6cd5b1c3295c6f730c34c4ff9ef6b85527db2f408340' },
+    shore: { title:'Rim overview', parts:['masonry','steps','outcrop'] },
     wall: { title:'Morning wall', file:'morning-wall.json', digest:'b90d18ef694914a4a3358c750d7f50b3d7def2059b1f6e53e783b555a5930d89' },
     outcrop: { title:'Outcrop', file:'exit-rim.json', digest:'a45f5ad4cd2a2e06a5f62144c753ee5ec93e9163685d4488fdd3fb4ee31adb36' },
     masonry: { title:'Stonework', file:'entry-rim.json', digest:'5d0e88d49b39fc05861e56fc7ef550859999ba3243870756d559fe5d13551bf6' },
@@ -18,18 +19,20 @@
   const choice = new URLSearchParams(location.search).get('view');
   const id = Object.hasOwn(surfaces, choice) ? choice : 'floor';
   const floor = id === 'floor';
+  const shore = id === 'shore';
+  const canPan = floor || shore;
   const land = id === 'land';
   const basin = id === 'basin';
   const current = surfaces[id];
   const cloud = current.kind === 'points';
   const picker = get('views');
-  if (!picker || !Array.from(picker.options).some(o => o.value === 'floor')) {
+  if (!picker || !Array.from(picker.options).some(o => o.value === 'shore')) {
     // An older cached page may load this script during a Pages update.
     get('message').querySelector('p').textContent = 'Explore was updated. Reload to continue.';
-    get('message').querySelector('a').href = '?edition=3&view=' + id;
+    get('message').querySelector('a').href = '?edition=4&view=' + id;
     return;
   }
-  const navigate = value => { location.search = '?view=' + encodeURIComponent(value); };
+  const navigate = value => { location.search = '?edition=4&view=' + encodeURIComponent(value); };
   picker.value = id;
   window.addEventListener('pageshow', () => { picker.value = id; });
   picker.onchange = () => navigate(picker.value);
@@ -53,20 +56,36 @@
   if (Object.hasOwn(sources, id)) {
     get('origin').textContent = sources[id] + ' We reconstructed the surface by matching points in several frames of 360° video.';
   }
-  if (id === 'masonry' || id === 'outcrop') get('scope').textContent = 'Above water · 2026 · Scale unknown';
+  if (id === 'masonry' || id === 'outcrop') {
+    get('scope').textContent = 'Above water · 2026 · Unscaled here';
+    get('limits').textContent = 'This view shows one fragment. Rim overview estimates its position relative to the opposite shore. Do not use the estimate for navigation.';
+  }
   if (id === 'steps') {
-    get('scope').textContent = '2026 video fit · Scale unknown';
+    get('scope').textContent = '2026 video fit · Unscaled here';
     buttons[0].textContent = 'Surface';
     get('origin').textContent = 'Six visible edges in the morning video helped us fit five rises between the wall and the center rail.';
     get('appearance').textContent = 'The model assumes equal steps. Color is illustrative. The rail, the rest of the stairway and hidden surfaces are omitted.';
-    get('limits').textContent = 'The full width and physical dimensions are unknown. This model cannot establish current access.';
+    get('limits').textContent = 'The actual dimensions remain unverified. Rim overview shows an approximate placement. This model cannot establish current access.';
     hint = 'Five fitted rises · Only part of the stairway is shown.';
     get('note').textContent = hint;
   }
+  if (canPan) {
+    document.querySelector('.turn span').textContent = 'Drag to turn · Two fingers to pan or zoom';
+    canvas.setAttribute('aria-label', current.title + '. Arrow keys rotate, Shift and arrows pan, plus and minus zoom. Home resets.');
+  }
+  if (shore) {
+    get('scope').textContent = '2026 · Approximate scale · No waterline';
+    get('next').setAttribute('aria-label','Next model, separate outcrop');
+    get('origin').textContent = 'Eight shared landmarks put the morning entry and afternoon outcrop in the same view. We estimate about 25 metres horizontally between the centers of the stonework and outcrop.';
+    get('appearance').textContent = 'Stone colors come from the video. The simple staircase shows a fit to five rises on one side of the rail. The model omits the rail, the rest of the steps and the terrain between the shores.';
+    get('limits').textContent = 'Camera motion and a 2016 land survey suggest an entry opening about 2.4 metres wide. The fit is approximate, especially in height. No waterline or link to the dive floor has been established. Do not use this view for navigation.';
+    hint = 'Patch centers ≈ 25 m apart horizontally. Gap unmapped.';
+    get('note').textContent = hint;
+    buttons.forEach((b, i) => { b.textContent = ['Overview','Entry','Outcrop'][i]; });
+    document.querySelector('.modes').setAttribute('aria-label','Rim viewpoints');
+  }
   if (floor) {
     get('scope').textContent = '2026 · Scale unknown';
-    document.querySelector('.turn span').textContent = 'Drag to turn · Two fingers to pan or zoom';
-    canvas.setAttribute('aria-label', 'Partial dive floor. Arrow keys rotate, Shift and arrows pan, plus and minus zoom. Home resets.');
     get('origin').textContent = 'Overlapping views from the afternoon dive revealed 13 parts of the rocky floor. We kept the pieces separate wherever evidence ran out.';
     get('appearance').textContent = 'Rock uses adjusted colors from the recording. Mesh shows the triangles. Slice cuts across them. The labels show approximate areas from the bottom study.';
     get('limits').textContent = 'The relative heights are uncertain. Gaps show missing coverage, including steep surfaces. This is only part of the floor. Do not use it to navigate a dive.';
@@ -123,6 +142,10 @@
   /** Fetch only this edition's numeric asset. Detect mixed revisions or damage. */
   async function load(asset = current) {
     if (asset === surfaces.basin) return {};
+    if (asset.parts) {
+      const parts = await Promise.all(asset.parts.map(async key => [key, await load(surfaces[key])]));
+      return { parts:Object.fromEntries(parts) };
+    }
     const response = await fetch('./explore/' + asset.file);
     if (!response.ok) throw Error('Missing model');
     const bytes = await response.arrayBuffer();
@@ -134,19 +157,36 @@
   }
 
   /** Use one immutable surface for all modes. Render only on interaction or resize. */
-  function show({ positions, indices, width, colors, scale, center }) {
+  function show({ positions, indices, width, colors, scale, center, parts }) {
     const T = window.THREE;
     const renderer = new T.WebGLRenderer({ canvas, antialias:true, alpha:true });
     renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
     renderer.localClippingEnabled = true;
     const scene = new T.Scene();
-    const camera = new T.PerspectiveCamera(38, 1, .01, 80);
+    const camera = new T.PerspectiveCamera(38, 1, .01, shore ? 220 : 80);
     const orbit = new T.OrbitControls(camera, canvas);
-    orbit.enablePan = floor;
+    orbit.enablePan = canPan;
     orbit.maxPolarAngle = Math.PI * .95;
     orbit.minPolarAngle = basin ? .00001 : Math.PI * .05;
-    let select, markPatches;
-    if (basin) {
+    let select, markPatches, rimPose;
+    if (shore) {
+      const rim = readFragment.rim;
+      const frame = buildRim(T, scene, parts);
+      let preset;
+      markPatches = patchLabels(T, camera, readFragment.metresPerOpening, [0,0,0], [
+        ['Entry',rim.masonry.centroid,() => preset === 'surface'],
+        ['Outcrop',rim.outcrop.centroid,() => preset === 'surface'],
+        ['Stonework',rim.masonry.centroid,() => preset === 'mesh'],
+        ['Fitted steps',rim.steps.centroid,() => preset === 'mesh']
+      ]);
+      select = value => {
+        preset = value;
+        rimPose = frame(value);
+        get('note').textContent = value === 'mesh' ? 'Five estimated rises. The gap to the stonework is unmapped.' :
+          value === 'slice' ? 'Afternoon outcrop · Edges mark the end of coverage.' : hint;
+        resize(true);
+      };
+    } else if (basin) {
       scene.add(sizeStudy(T));
       select = value => {
         const pose = value === 'mesh' ? [0,0,1] : value === 'slice' ? [0,1,0] : [.45,.58,1];
@@ -168,17 +208,25 @@
       if (markPatches) markPatches();
     }
     // Keep model-relative zoom through rotation of the phone.
-    let distance;
-    function resize() {
+    let distance, manual = false;
+    if (shore) orbit.addEventListener('start', () => { manual = true; });
+    function resize(reframe = false) {
       if (failed) return;
       const w = canvas.clientWidth, h = canvas.clientHeight;
       if (!w || !h) return;
-      const zoom = distance ? camera.position.distanceTo(orbit.target) / distance : 1;
+      const zoom = distance && reframe !== true ? camera.position.distanceTo(orbit.target) / distance : 1;
       camera.aspect = w / h;
-      distance = (basin ? 3.85 : 3.62) / Math.min(1, camera.aspect);
+      if (shore) {
+        const pose = rimPose(camera.aspect, camera.fov);
+        distance = pose.range;
+        if (reframe === true || !manual) {
+          orbit.target.copy(pose.center);
+          camera.position.copy(pose.direction).add(orbit.target);
+        }
+      } else distance = (basin ? 3.85 : 3.62) / Math.min(1, camera.aspect);
       if (id === 'steps' || id === 'ledges' || cloud || floor) distance = Math.max(distance, 4.2);
-      orbit.minDistance = .7;
-      orbit.maxDistance = Math.max(12, distance * 2);
+      orbit.minDistance = shore ? .4 : .7;
+      orbit.maxDistance = shore ? 140 : Math.max(12, distance * 2);
       camera.position.sub(orbit.target).setLength(distance * zoom).add(orbit.target);
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
@@ -190,10 +238,12 @@
       for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.mode === value));
     }
     function mode(value) {
+      manual = false;
       mark(value);
       select(value);
     }
     function reset() {
+      if (shore) return mode('surface');
       cut.value = '50';
       orbit.target.set(0,0,0);
       const pose = {
@@ -206,6 +256,7 @@
     }
     /** Keyboard and single-tap alternatives to orbit and pinch. */
     function move(turn, tilt = 0, factor = 1) {
+      if (shore) manual = true;
       if (basin && (turn || tilt)) mark('surface');
       const s = new T.Spherical().setFromVector3(camera.position.clone().sub(orbit.target));
       s.theta += turn;
@@ -222,7 +273,8 @@
     canvas.onkeydown = e => {
       if (Object.hasOwn(actions, e.key) && !e.altKey && !e.ctrlKey && !e.metaKey) {
         e.preventDefault();
-        if (floor && e.shiftKey && e.key.startsWith('Arrow')) {
+        if (canPan && e.shiftKey && e.key.startsWith('Arrow')) {
+          manual = true;
           const v = {ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
           const delta = new T.Vector3(...v,0).applyQuaternion(camera.quaternion)
             .multiplyScalar(.05 * camera.position.distanceTo(orbit.target));
@@ -248,46 +300,51 @@
       });
       orbit.addEventListener('end', () => { direction = null; });
     }
-    if (floor) orbit.addEventListener('change', () => {
-      if (orbit.target.length() <= 1.4) return;
-      camera.position.sub(orbit.target);
-      orbit.target.setLength(1.4);
-      camera.position.add(orbit.target);
-    });
+    if (canPan) {
+      const anchor = new T.Vector3(0,0,shore ? 12 : 0);
+      const limit = shore ? 18 : 1.4;
+      orbit.addEventListener('change', () => {
+        if (orbit.target.distanceTo(anchor) <= limit) return;
+        camera.position.sub(orbit.target);
+        orbit.target.sub(anchor).setLength(limit).add(anchor);
+        camera.position.add(orbit.target);
+      });
+    }
     orbit.addEventListener('change', draw);
     get('message').hidden = true;
     canvas.hidden = tools.hidden = get('controls').hidden = false;
     reset();
-    resize();
-    new ResizeObserver(resize).observe(canvas);
+    if (!shore) resize();
+    new ResizeObserver(() => resize()).observe(canvas);
   }
 
   /** Project the estimated patch centers with the same transform as the samples.
    * Keep labels outside the point data and hide them during sectioning. */
-  function patchLabels(T, camera, scale, center) {
-    const patches = [
+  function patchLabels(T, camera, scale, center, labels = [
       ['Ledges', readFragment.placements.ledges.centroid],
       ['Slope', readFragment.placements.slope.centroid]
-    ].map(([title, xyz]) => {
+    ]) {
+    const patches = labels.map(([title, xyz, visible]) => {
       const node = document.createElement('span');
       node.className = 'patch';
       node.textContent = title;
       node.hidden = true;
       canvas.after(node);
       const at = new T.Vector3(...xyz).sub(new T.Vector3(...center)).multiplyScalar(scale);
-      return { node, at };
+      return { node, at, visible };
     });
     return () => {
       const w = canvas.clientWidth, h = canvas.clientHeight;
       const bounds = [];
-      for (const {node, at} of patches) {
+      for (const {node, at, visible} of patches) {
+        if (visible && !visible()) { node.hidden = true; continue; }
         const p = at.clone().project(camera);
         const x = (p.x + 1) * w / 2, y = (1 - p.y) * h / 2;
-        const below = bounds.some(([a,b]) => Math.abs(a-x)<78 && Math.abs(b-y)<50 && y>=b-4);
+        const below = (shore && y < 48) || bounds.some(([a,b]) => Math.abs(a-x)<78 && Math.abs(b-y)<50 && y>=b-4);
         node.classList.toggle('below', below);
         node.hidden = !cut.parentElement.hidden || Math.abs(p.z)>1 ||
-          x < 43 || x > w-43 || y < 48 || y > h-(below?48:8) ||
-          (x>w-102 && y>h-165) || bounds.some(([a,b]) =>
+          x < 47 || x > w-47 || y < (below?8:48) || y > h-(below?48:8) ||
+          (x>w-110 && y>h-(below?195:160)) || bounds.some(([a,b]) =>
             Math.abs(a-x)<14 && Math.abs(b-y)<14 || (!below && Math.abs(a-x)<78 && Math.abs(b-y)<50));
         if (!node.hidden) {
           node.style.left = x + 'px';
@@ -295,6 +352,58 @@
           bounds.push([x,y]);
         }
       }
+    };
+  }
+
+  /** Keep all three pieces in local metres. Only the camera moves between
+   * presets. Fit to the selected bounds and leave room for labels and tools. */
+  function buildRim(T, scene, parts) {
+    const boxes = {};
+    let triangles = 0;
+    for (const [key,mesh] of Object.entries(parts)) {
+      const geo = new T.BufferGeometry();
+      const p = readFragment.place(mesh, key, [0,0,0], readFragment.metresPerOpening, readFragment.rim);
+      geo.setAttribute('position',new T.BufferAttribute(p,3));
+      geo.setIndex(new T.BufferAttribute(mesh.indices,1));
+      geo.computeBoundingBox();
+      geo.computeVertexNormals();
+      boxes[key] = geo.boundingBox;
+      triangles += mesh.indices.length/3;
+      const stairs = key === 'steps';
+      if (!stairs) geo.setAttribute('color',new T.BufferAttribute(Float32Array.from(mesh.colors,x => (x/255)**.72),3));
+      scene.add(new T.Mesh(geo,new T.MeshPhongMaterial({
+        side:T.DoubleSide,vertexColors:!stairs,flatShading:stairs,
+        color:stairs?0xbd8340:0xffffff,specular:0x122f39,shininess:14
+      })));
+    }
+    get('counts').textContent = 'Three pieces · ' + triangles.toLocaleString('en-US') + ' triangles';
+    const day = new T.DirectionalLight(0xfff0df,.70);
+    day.position.set(-3,4,2);
+    const fill = new T.DirectionalLight(0xc1e9ff,.47);
+    fill.position.set(3,1,-3);
+    scene.add(day,fill,new T.HemisphereLight(0xe6fbff,0x658090,.63));
+    const entry = boxes.masonry.clone().union(boxes.steps);
+    const entire = entry.clone().union(boxes.outcrop);
+    return view => (aspect, fov) => {
+      const all = view === 'surface', nearEntry = view === 'mesh';
+      const bounds = all ? entire : nearEntry ? entry : boxes.outcrop;
+      const center = bounds.getCenter(new T.Vector3());
+      const pose = all ? (aspect>1.65 ? [1.3,1,-.16] : [.34,1.7,1]) :
+        nearEntry ? [.08,.74,1] : [-.10,.14,-1];
+      const direction = new T.Vector3(...pose).normalize();
+      const side = new T.Vector3(0,1,0).cross(direction).normalize();
+      const up = direction.clone().cross(side);
+      const tangent = Math.tan(fov*Math.PI/360);
+      let range = 0;
+      for (const x of [bounds.min.x,bounds.max.x])
+        for (const y of [bounds.min.y,bounds.max.y])
+          for (const z of [bounds.min.z,bounds.max.z]) {
+            const d = new T.Vector3(x,y,z).sub(center);
+            range = Math.max(range,d.dot(direction)+Math.max(
+              Math.abs(d.dot(side))/(aspect*(nearEntry && aspect>1 ? .60 : .8)),
+              Math.abs(d.dot(up))/(all ? .84 : .9))/tangent);
+          }
+      return {center,direction,range};
     };
   }
 
