@@ -10,6 +10,7 @@
 | Task | Actor | First scenario |
 | --- | --- | --- |
 | Inspect reconstructed terrain on a phone | Reviewer | [S5 · Explore preview](CONOPS.md#scenarios) and [replay](../../tests/qa-browser/blue-hole/QA_PLAN.md) |
+| Compare the visitor and guide workflows with Juniper | Guest or guide | [S6–S8](CONOPS.md#scenarios) and [BH-012–BH-017](VERIFICATION.md#verification-cases) |
 | Experience clear water from the surface | Guest with Bubbles and Wink | [S1 · First look](CONOPS.md#scenarios) |
 | Relate the central cutaway to the intact site | Explorer | [S2 · Basin shape](CONOPS.md#scenarios) |
 | Question a dimension or geological detail | Local diver or reviewer | [S3 · Evidence](CONOPS.md#scenarios) |

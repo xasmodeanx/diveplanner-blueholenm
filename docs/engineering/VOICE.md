@@ -14,6 +14,9 @@
 | S3 | Evidence notes | Reviewer or curious guest | A detail looks exact | Use measured language for measured features and name uncertainty at the point of interpretation. | A historical diameter does not locate a particular ledge. | Ask what the evidence actually establishes. |
 | S4 | Site guide | Visitor with restricted connectivity | A view cannot load | Say which local content is missing and keep useful descriptions available. | Describe how the platforms sit between the surface and floor. | Check text independently of motion, color and sound. |
 | S5 | Site guide | Phone reviewer | The current geometry has gaps | Retain the cream masthead, buddies and clear teal water. Distinguish filmed rock from hatched fill. Describe which estimated frame the cut hides. Explain the uncertain alignment. | Turn off Cutaway to see both frames. Rock and equipment may be several metres out of place. | Check the key and ticks on a narrow phone, the cut from both directions, a zoomed landmark, keyboard focus, error recovery and a returning bookmark. |
+| S6 | Site and buddies | Returning Juniper visitor | Choosing a way in | Recognize the family and place | Keep the illustrated welcome, flag, typography, order and touch targets. Draw the spring and rim from the visit. | Can the visitor take the same actions without learning a second interface? |
+| S7 | Organizer through the guest copy | Recipient and driver | Opening a message | Identify this meeting and this site | Name each destination where the link is used. Identify the example. | Have the recipient explain where to meet and where to dive. |
+| S8 | Guide | Team or private editor | Reviewing and sharing | Distinguish private inputs from what the group receives | Label the guest view, the active proposal and who should act next. | Check the words after a delayed result, a changed invitation and a reopened briefing. |
 
 ### The feeling of flying
 

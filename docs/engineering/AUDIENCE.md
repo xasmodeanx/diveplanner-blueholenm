@@ -14,7 +14,10 @@
 | S3 | Local diver, technical reviewer and people captured on camera | The person who filmed the dive knows when and where they recorded it. Bystanders may know nothing of the project. | Reviewers need dated support and uncertainty. Visitors need context for the illustration. | Challenge a claim without publishing recordings, identities or share links. |
 | S4 | Visitor without access to external services | Has the site files available | Views and guidance should be complete even when imagery providers cannot be reached. | Explore independently. A deliberately followed reference may need its own connection. |
 | S5 | Phone reviewer | May follow a bookmark for an older fragment and may expect surveyed detail | One stepped rim, a waterline, reconstructed rock, hatched estimates, two approximate training frames and an illustrative section in a common frame | Move from surface to floor, inspect a landmark through the cut, recover orientation and check the basis for a dimension. |
+| S6 | Returning Juniper visitor | Knows the flag, welcome card and three destinations | The same buddies, settings and tool choices with a spring and rim in place of the lake | Choose a story or independent exploration, return home and open Plan. |
+| S7 | Invitation recipient, driver or buddy | May arrive from a forwarded or stale link | The meeting, dive-site destination and intended shared details | Verify the outing and decline a mismatched invitation. |
+| S8 | Organizer and people hearing a briefing | Only the guide sees the equipment workshop | The guide sees a working copy and proof. The audience hears the selected briefing. | Review uncertainty, decide what to share and confirm the active outing after interruption. |
 
-### Future journeys
+### Inherited audiences
 
-The [inherited audiences](../juniper-4a/AUDIENCE.md) include invitation recipients, guides, drivers and listeners. Keep them in the reuse inventory. Confirm their Santa Rosa tasks before carrying over any personal fields, meeting arrangements or instructions. See [voice](VOICE.md) and [validation](VERIFICATION.md#validation-cases).
+Use [Juniper’s audience inventory](../juniper-4a/AUDIENCE.md) to check missing roles. Do not transfer its personal example to Santa Rosa.

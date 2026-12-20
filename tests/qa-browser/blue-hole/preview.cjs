@@ -20,7 +20,7 @@ function observe() {
         const geometry = rock.geometry, position = geometry.getAttribute('position');
         const first = window.audit = {count:(window.audit?.count||0)+1,renders:0,stable:true};
         const tags = geometry.getAttribute('pigment');
-        first.equipment = [tags.getW(130593),tags.getW(130594),tags.getW(131377)];
+        first.equipment = [tags.getW(155410),tags.getW(155411),tags.getW(156194)];
         const rims = scene.getObjectByName('Training frame outlines');
         const ties = scene.getObjectByName('Estimated float connections');
         first.landmarks = [rims.geometry.index.count, ties.geometry.getAttribute('position').count];
@@ -61,6 +61,7 @@ async function run() {
       if (!href.startsWith(base.href)) { outside.push(href); return route.abort(); }
       const part = new URL(href).pathname.split('/').pop();
       requests.push(part);
+      if (part==='OrbitControls.js' && fault==='controls-stall') return pause.then(()=>route.continue().catch(()=>{}));
       if (part==='blue-hole.glb') {
         if(fault==='stall') return pause.then(()=>route.abort().catch(()=>{}));
         if(fault==='missing') return route.abort();
@@ -110,7 +111,7 @@ async function run() {
       await page.waitForFunction(()=>window.audit?.renders>0);
       assert.equal(await page.locator('select,#next').count(),0);
       assert.equal((await state()).count,1);
-      assert.deepEqual((await state()).geometry,[131378,636378]);
+      assert.deepEqual((await state()).geometry,[156195,745464]);
       assert.deepEqual((await state()).landmarks,[48,16]);
       assert((await state()).equipment.every((value,i)=>i===0 ? value===0 : value>0));
       assert.match(await page.textContent('#limit'),/Approximate scale and depth/);
@@ -137,6 +138,18 @@ async function run() {
     assert.deepEqual(models(),['blue-hole.glb']);
     const initial=await state();
     await shot('phone');
+    const area=await sampleArea(), filled=await page.screenshot({clip:area});
+    await tap('fill');
+    assert.equal(await page.getAttribute('#fill','aria-pressed'),'false');
+    assert.deepEqual((await state()).pose,initial.pose);
+    assert(!filled.equals(await page.screenshot({clip:area})));
+    assert.match(await page.textContent('#gesture'),/missing rock data/);
+    await shot('evidence');
+    await roundtrip('evidence');
+    await tap('fill');
+    assert.equal(await page.getAttribute('#fill','aria-pressed'),'true');
+    assert(filled.equals(await page.screenshot({clip:area})));
+    assert.deepEqual(models(),['blue-hole.glb']);
     assert.equal(await page.locator('#rail span:visible').count(),3);
     await roundtrip('opening');
     const cdp=await page.context().newCDPSession(page);
@@ -296,6 +309,21 @@ async function run() {
       await page.waitForTimeout(120);
       assert.equal((await state()).count,1);
       assert(await page.isVisible('canvas'));
+      // A late controls script must not start a stale model request after failure.
+      const loads = models().length;
+      pause = new Promise(resolve=>{release=resolve;});
+      fault = 'controls-stall';
+      await page.goto(base.href+'?controls',{waitUntil:'domcontentloaded'});
+      await failed();
+      assert.match(await page.textContent('#message p'),/Rotation controls/);
+      fault = '';
+      release();
+      await page.waitForTimeout(500);
+      assert.equal(models().length,loads);
+      assert(await canvas.isHidden());
+      await page.tap('#message a');
+      await canvas.waitFor();
+      assert.equal((await state()).count,1);
       // On WebGL 1 a phone may have uint indices but no standard derivatives.
       await page.addInitScript(()=>{
         const original=HTMLCanvasElement.prototype.getContext;

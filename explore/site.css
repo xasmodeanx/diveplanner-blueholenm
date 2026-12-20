@@ -1,13 +1,14 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-:root{--ink:#123634;--paper:#fbfbf5;--foam:#b6f9ea;--line:#8adfe55c;--gap:clamp(12px,3.5vw,36px);font:16px/1.4 system-ui,sans-serif;color:var(--paper);background:#031d32}
+:root{--ink:#123634;--paper:#fbfbf5;--foam:#4be4e2;--line:#8adfe55c;--gap:clamp(12px,3.5vw,36px);font:16px/1.4 Lato,'Segoe UI',system-ui,sans-serif;color:var(--paper);background:#031d32}
 body,p,h1,h2,h3{margin:0}
 body{height:100vh;height:100dvh;min-height:520px;display:flex;flex-direction:column}
 header,.turn,.bar,.depth,button,.friends{display:flex;align-items:center}
-header{color:var(--ink);background:var(--paper);gap:13px;padding:calc(5px + env(safe-area-inset-top)) var(--gap) 6px}
-h1,h2{font:700 clamp(1.95rem,4vw,2.65rem)/1.08 Georgia,serif;letter-spacing:-.04em}
-small{display:block;font-size:.68rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#09645e;margin-bottom:3px}
-.friends{margin-left:auto;align-self:flex-end}
+header,dialog{--ink:#e8f6ff;--paper:#0a1b31;color-scheme:dark}
+header{color:var(--ink);background:var(--paper);gap:9px;padding:calc(5px + env(safe-area-inset-top)) var(--gap) 6px}
+h1,h2{font:700 clamp(1.2rem,3vw,1.75rem)/1.08 Georgia,serif;letter-spacing:-.04em}
+small{display:block;font-size:.68rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#b0c7db;margin-top:2px}
+.friends{margin-left:auto;align-self:flex-end;zoom:.82}
 i{width:48px;height:64px;background:url(../assets/divers.webp) -48px 0 /384px 354px no-repeat;image-rendering:pixelated}
 i+i{background-position:-96px -64.5px;margin-left:-5px}
 main{isolation:isolate;position:relative;flex:1;display:flex;flex-direction:column;padding:0 var(--gap) calc(10px + env(safe-area-inset-bottom));background:linear-gradient(#052e45a8,transparent 20%),radial-gradient(ellipse 66% 75% at 60% -10%,#7af3e780,transparent),linear-gradient(166deg,#086f80,#053650 52%,#031930);overflow:hidden}
@@ -15,7 +16,7 @@ main::before,main::after{content:"";position:absolute;inset:0;z-index:-1;pointer
 main::before{background:repeating-conic-gradient(from 156deg at 71% -80%,#9cfbf81a 0deg,transparent 1.7deg,transparent 5deg,#93ffeb12 6deg);mask-image:linear-gradient(black,transparent 75%)}
 main::after{background:radial-gradient(#a2ded930 .9px,transparent 1.1px) 50% 50%/27px 27px;mask-image:linear-gradient(transparent,black 35%,black 65%,transparent 92%)}
 button,a{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
-button{border:1px solid var(--line);border-radius:28px;justify-content:center;background:#052c40d9;min-width:46px;min-height:46px;gap:8px;padding:0;font-size:1.45rem}
+button{border:1px solid var(--line);border-radius:15px;justify-content:center;background:#0a1b31ea;min-width:46px;min-height:46px;gap:8px;padding:0;font-size:1.45rem}
 @media(hover:hover){button:hover{background:#125166}}
 button:active{transform:scale(.97)}
 :focus-visible{outline:3px solid #ffbb64;outline-offset:2px}
@@ -45,7 +46,10 @@ canvas:focus-visible{outline-offset:-4px}
 .turn,.depth{justify-content:space-between;gap:8px}
 .turn{text-align:center;font-size:.87rem}
 .turn span{font-weight:600}
-#key{display:flex;align-items:center;justify-content:center;color:var(--foam);font-size:.85rem;gap:6px;margin-top:5px}
+#key{display:flex;align-items:center;justify-content:center;color:#e8f6ff;font-size:.85rem;gap:5px;margin-top:3px}
+#fill{font:inherit;font-weight:700;min-height:34px;gap:4px;padding:0 7px 0 2px;border-radius:10px}
+#fill[aria-pressed=true]{border-color:var(--foam);color:var(--foam)}
+#fill[aria-pressed=false] .hatch{background:transparent}
 .sample{display:inline-block;width:20px;height:13px;border-radius:3px;background:linear-gradient(145deg,#88d3dc,#236294);border:1px solid #aeeaf285}
 .sample.hatch{margin-left:6px;background:repeating-linear-gradient(45deg,#4496ac 0 2px,#11495e 2px 5px)}
 .depth{padding:4px 0;position:relative}
@@ -61,14 +65,14 @@ dialog{width:min(92%,505px);border:0;padding:24px;border-radius:19px;max-height:
 dialog::backdrop{background:#021523cd}
 dialog h3{margin-top:18px;font:700 1.23rem Georgia,serif}
 dialog p{margin-top:10px;line-height:1.5}
-.source{color:#305858;font-size:.9rem}
-#back{color:white;background:#086352;margin-top:20px;width:100%}
+.source{color:#b0c7db;font-size:.9rem}
+#back{color:#06172b;background:var(--foam);margin-top:20px;width:100%}
 @media(max-width:370px){
   :root{--gap:9px}
   header{gap:8px}
-  h1{font-size:1.75rem}
+  h1{font-size:1.15rem}
   small{font-size:.59rem}
-  .friends{zoom:.83}
+  .friends{zoom:.75}
   .turn,#key{font-size:.76rem}
   #key{gap:4px}
   .sample{width:15px}
@@ -85,8 +89,8 @@ dialog p{margin-top:10px;line-height:1.5}
 @media(max-height:580px) and (orientation:landscape){
   body{min-height:300px}
   header{padding-block:1px;gap:10px}
-  header div:first-of-type{display:flex;align-items:baseline;gap:1em;flex-direction:row-reverse}
-  h1{font-size:1.6rem}
+  header div:first-of-type{display:flex;align-items:baseline;gap:1em;flex-direction:row}
+  h1{font-size:1.2rem}
   .friends{zoom:.69}
   main{padding-bottom:3px}
   .bar{padding:0;position:absolute;inset:8px var(--gap) auto;flex-direction:column;align-items:start;gap:5px}

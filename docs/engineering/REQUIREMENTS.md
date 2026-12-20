@@ -20,6 +20,13 @@
 | BH-009 | Each depicted training platform shall occupy a position supported by dated site evidence in both views. | Relate each platform in the intact site to its position relative to the cut. | A misplaced platform changes the diver’s sense of depth and orientation. |
 | BH-010 | A reviewer shall be able to inspect each published Blue Hole terrain fragment from multiple angles on a phone. | Rotate and zoom the reconstruction from the shared link. | Check early geometry while full basin coverage is still open. |
 | BH-011 | An explorer shall be able to move from the water surface to the lowest reconstructed rock and inspect the central cut without leaving a single proportionally scaled model. | Travel, rotate and zoom in one place. The cut preserves the camera and the relative positions of landmarks. | Separate displays gave no continuous sense of where the rim and floor belonged. |
+| BH-012 | A visitor familiar with Juniper shall be able to find the adventure, independent exploration, plan and personal display choices at Blue Hole. | Return to familiar controls while recognizing a different place. | The separate viewer hid Juniper’s main journeys. |
+| BH-013 | A guest shall be able to take a reader-paced adventure with both buddies and resume independent inspection of the same basin. | Discover the depth through a buddy’s eyes and look for the same features afterwards. | A second scenic model would undermine continuity. |
+| BH-014 | A visitor shall be able to locate landmarks, change map layers, inspect a distance and swim freely within the illustrated basin. | Use Juniper’s exploration tools at this site. | Free swim and measurement give scale in a small opening. |
+| BH-015 | An invited diver shall be able to identify the Blue Hole outing, meeting, site destination, proposed dive and shared logging information. | Read the current proposal and tell a meeting at the shop from the dive destination. | A correct invitation for another site or time could send someone to the wrong place. |
+| BH-016 | A guide shall be able to prepare, review and share a Blue Hole invitation containing only the intended guest details. | Use Pro Mode without disclosing private equipment, drafts or extra buddy details. | A shared device or an interrupted write can mix outings. |
+| BH-017 | A guide shall be able to review an example or proposed dive with its units, time profile, gas comparisons and briefing, including the limits of those estimates. | Review an outing with the team and discuss changes before sharing. | Juniper’s equipment tools are useful here. Pueblo limits and examples can be misleading. |
+| BH-018 | A reviewer shall be able to distinguish recorded underwater rock from the estimated surface between observations. | Find which areas gain real coverage after processing the two recordings again. | Filling the outline could hide a duplicate patch or a large unobserved sector. |
 
 ### Reading the register
 
@@ -34,6 +41,7 @@ Standalone use starts with the site's files available. A remote data provider ca
 | Discovery · 2026-12-20 | Initial BH register | No earlier Blue Hole register | Record the clear-day encounter, site fidelity, two views, restricted boundary and standalone operation. | [Decision record](ROADMAP.md#decision-record) |
 | Preview · 2026-12-20 | BH-010 | New phone review task | The owner requested an interactive Pages preview of reconstructed terrain. | [Preview scope](ROADMAP.md#decision-record) |
 | Unification · 2026-12-20 | BH-011 | New continuity obligation | The owner prioritized one persistent 1:1 model from bottom to top. Keep earlier studies for regression only. | [Decision record](ROADMAP.md#decision-record) |
+| Sister site · 2026-12-20 | BH-012–BH-018 | New cross-site and evidence obligations | Preserve the familiar journeys and expose gaps in a single model. | [Owner direction](ROADMAP.md#decision-record) |
 
 ### Inherited obligations
 

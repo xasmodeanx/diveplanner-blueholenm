@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-edition="7">
+<html lang="en" data-edition="8">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -7,17 +7,17 @@
   <meta name="robots" content="noindex">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Explore Blue Hole · Santa Rosa, New Mexico</title>
-  <link rel="stylesheet" href="./explore/site.css?edition=7">
+  <link rel="stylesheet" href="./explore/site.css?edition=8">
   <link rel="icon" href="./assets/flag.svg">
   <script defer src="./vendor/three.min.js"></script>
-  <script defer src="./explore/model.js?edition=7"></script>
-  <script defer src="./explore/scene.js?edition=7"></script>
-  <script defer src="./explore/site.js?edition=7"></script>
+  <script defer src="./explore/model.js?edition=8"></script>
+  <script defer src="./explore/scene.js?edition=8"></script>
+  <script defer src="./explore/site.js?edition=8"></script>
 </head>
 <body>
   <header>
-    <img src="./assets/flag.svg" width="36" height="30" alt="">
-    <div><small>Santa Rosa, New Mexico</small><h1>Blue Hole</h1></div>
+    <img src="./assets/flag.svg" width="30" height="25" alt="">
+    <div><h1>Blue Hole</h1><small>Santa Rosa, NM</small></div>
     <div class="friends" role="img" aria-label="Bubbles and Wink"><i></i><i></i></div>
   </header>
   <main>
@@ -31,7 +31,7 @@
       <div class="box" id="message" role="status">
         <p>Loading Blue Hole…</p>
         <noscript>Enable JavaScript for 3D.</noscript>
-        <a href="./?edition=7">Reload</a>
+        <a href="./?edition=8">Reload</a>
       </div>
       <div id="rail" hidden aria-hidden="true">
         <span>0 m</span><span>≈10 m</span><span>≈20 m</span>
@@ -49,7 +49,7 @@
       <div class="turn">
         <button id="left" aria-label="Turn left">↶</button>
         <div><span id="gesture">Drag to rotate · Pinch to zoom</span>
-        <p id="key"><span class="sample"></span>Filmed rock <span class="sample hatch"></span>Estimated fill</p></div>
+        <p id="key"><span class="sample"></span>Filmed rock <button id="fill" aria-pressed="true" aria-label="Estimated fill"><span class="sample hatch"></span>Estimated fill</button></p></div>
         <button id="right" aria-label="Turn right">↷</button>
       </div>
       <div class="depth">
@@ -69,8 +69,8 @@
     <p>In this model, <strong>Cutaway</strong> hides the deeper square under the white floats. Turn it off to see both. The cut crosses the shallower one under the red floats.</p>
     <p>Fine lines link each platform frame to its floats. We estimated sizes, positions and connections from June 2026 video. The equipment can move.</p>
     <h3>Reading the model</h3>
-    <p>The solid rock patches come from two 360° dives in June 2026. Color comes from the rock in the recordings, adjusted for lighting. Gold lines show where the cut meets reconstructed rock. The other patches sit behind the cut. All positions are approximate.</p>
-    <p>The stripes fill gaps in the rock. The dashed edge follows that estimated shape. The brown cut face is a drawing. Its straight edges frame the section. A gap in the footage can look like an opening. The cave is closed to entry. Its interior is omitted.</p>
+    <p>The solid rock patches come from two 360° dives in June 2026. Color comes from the rock in the recordings, adjusted for lighting. New patches on the morning dive reach to about two metres below the surface. We also lined up the shallow shelf using two breaks visible in both dives. Gold lines show where the cut meets reconstructed rock. The other patches sit behind the cut. All positions are approximate.</p>
+    <p>Tap <strong>Estimated fill</strong> to hide the stripes and see where we still lack rock data. The largest gaps are near the waterline and on the opposite wall. The dashed edge follows that estimated shape. The brown cut face is a drawing. Its straight edges frame the section. A gap in the footage can look like an opening. The cave is closed to entry. Its interior is omitted.</p>
     <p>The land around the rim comes from a 2016 USGS survey. Stripes fill gaps in those old measurements too. The waterline is approximate. The entry, steps and opposite outcrop use video from 2026. A wall changed between those dates.</p>
     <h3>How the opening formed</h3>
     <p>Water dissolved carbonate rock below Santa Rosa. Collapse worked its way upward through the sandstone, leaving the opening you see today. The depths of those rock layers here are unknown.</p>

@@ -16,7 +16,7 @@ trap 'kill "$server"' EXIT
 CAPTURES="$out/shots" node tests/qa-browser/blue-hole/preview.cjs http://127.0.0.1:8000/diveplanner-blueholenm/
 ```
 
-To test the actual previous HTML, also export `PREVIOUS_HTML` pointing to a temporary file containing `git show c50d9f4:index.html` from the earlier Pages history. Set `PRIOR_EDITION` to a second temporary file containing `git show ef5d03e:index.html` to exercise an Edition 6 reload. Run the [geometry rebuild](../../../docs/BLUE-HOLE-TERRAIN.md#rebuild-the-published-glb) before changing a source. Node tests verify coordinates, proportional scaling, cross sections, array identity for all four approved exports, input corruption and the entry recess.
+To test the actual previous HTML, also export `PREVIOUS_HTML` pointing to a temporary file containing `git show c50d9f4:index.html` from the earlier Pages history. Set `PRIOR_EDITION` to a second temporary file containing `git show d2b1b8d:index.html` to exercise an Edition 7 reload. Run the [geometry rebuild](../../../docs/BLUE-HOLE-TERRAIN.md#rebuild-the-published-glb) before changing a source. Node tests verify coordinates, proportional scaling, cross sections, array identity for all ten registered inputs, input corruption and the entry recess.
 
 ## Exercise the shared scene
 
@@ -24,6 +24,7 @@ To test the actual previous HTML, also export `PREVIOUS_HTML` pointing to a temp
 - **BH-011.** Observe the actual renderer during the visit. One model download, one mesh and one camera must survive movement, rotation and cuts. Go to Floor, zoom and pan, toggle twice, turn through 180° and repeat. Compare pixels away from touch controls and the focus ring. The same entry half must return and the camera pose must stay fixed. Check 0 m at Surface and about 26 m at Floor. When comparing the scene, take the same crop before and after. In landscape the toolbar overlays the canvas. Pressing a button changes its bounds and Escape can leave a focus ring. Check visible focus separately. Reset during movement must cancel it.
 - **BH-009.** Look down on the intact site at 320 and 640 pixels. Find both open square frames and four floats above each. Return to the central cut. The frame under the red floats should be partially visible with two open edges at the cut. The other frame and its white floats should disappear. Check the fine lines at both zoom levels. No equipment should acquire gold edges or affect the deepest focus. Compare against the [position evidence](../../../docs/BLUE-HOLE-TERRAIN.md#training-frames). The visual checks leave physical acceptance open.
 - **BH-004 and BH-005.** Inspect solid rock, stripes, depth marks and the gold segment at the actual cut. The dashed profile can depart from the observations. Check sections and contacts against the [model evidence](../../../docs/BLUE-HOLE-TERRAIN.md). Screenshot and transfer checks cannot validate physical dimensions.
+- **BH-018.** Hide Estimated fill, toggle Cutaway twice and restore fill. Check the same pose, visible rock and restored pixels. Run `node tools/wall-coverage.cjs` and compare with the [sampling bands](../../../docs/BLUE-HOLE-TERRAIN.md#second-pass-through-both-recordings). Do not infer physical wall area from these counts.
 
 ## Earlier studies
 

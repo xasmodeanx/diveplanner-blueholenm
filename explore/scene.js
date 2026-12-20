@@ -241,7 +241,8 @@
     marks.add(face,highlight,trace,key);
     scene.add(marks);
 
-    return function section(active) {
+    return function section(active,illustrate = true) {
+      for (const part of [sketch,fill,face,trace]) part.visible = illustrate;
       cut.value = active ? 1 : 0;
       for (const line of [edge,ties]) {
         line.material.clippingPlanes = active ? [plane] : [];

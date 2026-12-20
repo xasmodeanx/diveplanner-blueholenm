@@ -12,6 +12,12 @@ SOURCES = (
     ('high-rock-v1', '675d94a5359a4d25a0d2979d046b10ec0d09ffad753e0701ff209764672644da', 4792, 7553),
     ('ledge-v1', 'e6f673d33269330f31c70480aa035f55179799977c1c1d88dbe85cc3260b084d', 18867, 30540),
     ('patches-v1', '87235290ee7c3fec4cd80c46ff4fb77661925bf101e52893f1eac8a8282c6777', 6513, 10322),
+    ('walls-v1', 'da8e554bc792781a8abeb066b3688f50d6d80246fd9f22e030d5ee64a48e4524', 3570, 5237),
+    ('walls-v2', 'a0c211ceeeab1407a75421cb7ad6f3e6175abf0762b6c9a38a808ce076edce10', 1710, 2418),
+    ('walls-v3', '8eabb2c57e89fb87bc01878e3ea369a42425340b446ea515f7d03534102699a0', 2424, 3302),
+    ('walls-v4', 'cb909a5686e51ddc6230c0159c5753d2c83ef867028d9b3b42023bda9a0ce143', 10825, 15961),
+    ('walls-v5', 'ee5729f175000bffa9da857ccca227112d1ff8c69d2c9ea8a862085565c815fc', 2565, 3607),
+    ('returns-v1', '9e850f619ce8aa6922ae9788a51fcbc91cf1f9b4021264d62a7e3bfd9fb6bff2', 3723, 5837),
 )
 
 
@@ -114,9 +120,18 @@ def combine(folder):
     """Emit one primitive with uint32 indices, float32 positions and normalized RGBA."""
     data = [bytearray() for _ in range(3)]
     base = faces = 0
+    # BH-005 · Tie the two afternoon shelf exports to the lower reconstruction.
+    # Two shared rock breaks support one translation. No change to size or yaw.
     def parts():
         for name, stamp, count, nf in SOURCES:
-            yield chunks(folder / (name + '.glb'), stamp, count, nf)
+            path = folder / (name + '.glb')
+            if name == 'returns-v1':
+                path = Path(__file__).with_name('terrain') / path.name
+            idx, xyz, colors = chunks(path, stamp, count, nf)
+            if name in ('ledge-v1', 'walls-v3'):
+                xyz = b''.join(struct.pack('<fff', x - 1.90, y - .40, z + 1.65)
+                               for x, y, z in struct.iter_unpack('<fff', xyz))
+            yield idx, xyz, colors
         yield training_frames()
 
     for idx, xyz, colors in parts():
@@ -138,7 +153,8 @@ def combine(folder):
          'min': list(map(min, bounds)), 'max': list(map(max, bounds))},
         {'componentType': 5121, 'normalized': True, 'type': 'VEC4', 'bufferView': 2, 'count': base}]
     info = {'units': 'metres', 'use': 'Provisional visual reconstruction. Unsuitable for diving decisions.',
-            'terrainVertices': 130594, 'terrainTriangles': 210590,
+            'terrainVertices': sum(count for _, _, count, _ in SOURCES),
+            'terrainTriangles': sum(nf for _, _, _, nf in SOURCES),
             'equipment': 'Estimated June 2026 training frames and floats. Positions and sizes may vary.'}
     spec = {'asset': {'version': '2.0', 'extras': info}, 'scene': 0, 'scenes': [{'nodes': [0]}],
             'nodes': [{'mesh': 0}], 'meshes': [{'primitives': [part]}], 'materials': [material],
@@ -151,7 +167,7 @@ def combine(folder):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('folder', type=Path, help='Directory containing the four source exports')
+    parser.add_argument('folder', type=Path, help='Directory containing the pinned source exports')
     parser.add_argument('output', type=Path, help='New GLB in a disposable directory')
     args = parser.parse_args()
     payload = combine(args.folder)

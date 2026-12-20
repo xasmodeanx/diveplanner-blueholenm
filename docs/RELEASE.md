@@ -6,7 +6,9 @@ Blue Hole preview history on 2026-12-20 began with source `0a4b8af` and Pages `5
 
 Edition 6 at source `3db159b` and Pages `ef5d03e` superseded the study picker. Its root and 13 served files matched staging and the live replay passed on 2026-12-20.
 
-Blue Hole Edition 7 keeps that single model and adds approximate training frames, floats and the focus depth. [Rebuild the single GLB](BLUE-HOLE-TERRAIN.md#rebuild-the-published-glb) and run the [current replay](../tests/qa-browser/blue-hole/QA_PLAN.md). The default stage has 13 served files plus `.nojekyll`. It includes only one model and an old-script recovery link. Never publish the `--studies` stage. Check the GLB, camera, clipping of both training frames, focus depth, stale bookmarks and all content hashes after deployment. Verify that the feature PR remains open and the Blue Hole main branch and Juniper are unchanged. The last prior checked Pages tree is `ef5d03e`. Record the deployed source and Pages commits and live verification in the PR.
+Edition 7 at source `99f206e` and Pages `d2b1b8d` added approximate training frames, floats and focus depth. Its previous package remains available in Pages history.
+
+Blue Hole Edition 8 adds [six sets of wall observations](BLUE-HOLE-TERRAIN.md#second-pass-through-both-recordings), a shelf correction and a control to inspect the gaps. [Rebuild the single GLB](BLUE-HOLE-TERRAIN.md#rebuild-the-published-glb) and run the [current replay](../tests/qa-browser/blue-hole/QA_PLAN.md). The default stage has 13 served files plus `.nojekyll`. It includes only one model and an old-script recovery link. Never publish the `--studies` stage. Check the GLB, camera, clipping of both training frames, focus depth, stale bookmarks and all content hashes after deployment. Verify that the feature PR remains open and the Blue Hole main branch and Juniper are unchanged. The last prior checked Pages tree is `d2b1b8d`. Record the deployed source and Pages commits and live verification in the PR.
 
 ## Juniper Breaks release procedure
 
