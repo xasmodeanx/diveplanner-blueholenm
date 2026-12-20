@@ -5,13 +5,16 @@
   /** Check the entire numeric payload before typed conversion. Throw on a bad
    * triangle, nonfinite value, unexpected field or size outside preview limits.
    * Return centered XYZ in uniform display units, byte RGB, indices and the X span. */
-  function readFragment(data) {
+  function readFragment(data, kind = 'mesh') {
+    const cloud = kind === 'points';
+    if (!cloud && kind !== 'mesh') throw Error('Unknown geometry');
     const { positions: p, indices: f, colors: c } = data;
-    if (Object.keys(data).sort().join() !== 'colors,indices,positions' ||
-        !Array.isArray(p) || !Array.isArray(f) ||
-        p.length < 9 || p.length > 150000 || p.length % 3 ||
-        f.length < 3 || f.length > 300000 || f.length % 3) throw Error('Mesh format');
-    if (!Array.isArray(c) || c.length !== p.length || c.some(x => !Number.isInteger(x) || x < 0 || x > 255))
+    if (Object.keys(data).sort().join() !== (cloud ? 'positions' : 'colors,indices,positions') ||
+        !Array.isArray(p) || p.length < 9 || p.length > 150000 || p.length % 3)
+      throw Error('Geometry format');
+    if (!cloud && (!Array.isArray(f) || f.length < 3 || f.length > 300000 || f.length % 3))
+      throw Error('Mesh format');
+    if (!cloud && (!Array.isArray(c) || c.length !== p.length || c.some(x => !Number.isInteger(x) || x < 0 || x > 255)))
       throw Error('Invalid vertex colors');
     const lo = [Infinity, Infinity, Infinity], hi = lo.map(x => -x);
     for (let i = 0; i < p.length; i++) {
@@ -25,14 +28,43 @@
     if (span[0] < 1e-5) throw Error('No slice extent');
     const scale = 2 / Math.max(...span);
     const positions = Float32Array.from(p, (x, i) => (x - center[i % 3]) * scale);
+    const result = { positions, scale, center, width:span[0]*scale };
+    if (cloud) return result;
     for (let i = 0; i < f.length; i++) {
       const x = f[i];
       if (!Number.isInteger(x) || x < 0 || x >= p.length / 3) throw Error('Bad index');
       if (i % 3 === 2 && (x === f[i - 2] || x === f[i - 1] || f[i - 2] === f[i - 1]))
         throw Error('Repeated corner');
     }
-    return { positions, scale, center, colors:Uint8Array.from(c), indices: Uint16Array.from(f), width: span[0] * scale };
+    return { ...result, colors:Uint8Array.from(c), indices: Uint16Array.from(f) };
   }
+  // Trial alignments from the 264-view fit. Rows act on raw column vectors.
+  readFragment.placements = {
+    ledges:{"M":[[0.1506598,-0.0189872,-0.0108996],[0.0218369,0.1248923,0.0842778],[-0.0015693,-0.0849652,0.1263176]],"T":[-0.991032,0.0937365,-1.106902],"centroid":[-0.92097,0.021292,-0.973151],"vertexMean":[-0.988575,-0.02,-0.764001]},
+    slope:{"M":[[0.1742771,0.0185729,-0.0822132],[0.0007648,0.1884736,0.0441995],[0.0842815,-0.0401152,0.1695991]],"T":[0.991032,-0.0937365,1.106902],"centroid":[0.969402,-0.13143,0.94235],"vertexMean":[0.636343,-0.4089,2.003976]}
+  };
+  /** Recover source coordinates from the normalized mesh, then apply only
+   * the shared point cloud's display transform to the registered positions. */
+  readFragment.place = function (mesh, key, center, scale) {
+    const {M, T} = readFragment.placements[key];
+    const out = new Float32Array(mesh.positions.length);
+    for (let i = 0; i < out.length; i += 3) {
+      for (let row = 0; row < 3; row++) {
+        let n = T[row];
+        for (let j = 0; j < 3; j++)
+          n += M[row][j] * (mesh.positions[i+j] / mesh.scale + mesh.center[j]);
+        out[i+row] = (n-center[row]) * scale;
+      }
+    }
+    return out;
+  };
+  /** Select points within a moving band, in local X display units. */
+  readFragment.band = function (positions, middle, radius) {
+    const selected = [];
+    for (let i = 0; i < positions.length; i += 3)
+      if (Math.abs(positions[i] - middle) <= radius) selected.push(i / 3);
+    return selected;
+  };
   /** Intersect only existing land triangles with whole metres above 1400 m.
    * Half-open intervals avoid extra intersections at vertices on a contour. */
   readFragment.contours = function (p, faces, scale, yCenter) {

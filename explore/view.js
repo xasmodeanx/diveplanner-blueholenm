@@ -1,28 +1,32 @@
-// BH-010 · Display one reconstruction in its own camera coordinates.
+// BH-010 · Explore separate evidence sets without introducing planning state.
 (() => {
   'use strict';
   const get = id => document.getElementById(id);
   const canvas = document.querySelector('canvas');
   const surfaces = {
+    floor: { title:'Dive floor', file:'floor.json', digest:'966b71c7c30eac3251bd6cd5b1c3295c6f730c34c4ff9ef6b85527db2f408340' },
     wall: { title:'Morning wall', file:'morning-wall.json', digest:'b90d18ef694914a4a3358c750d7f50b3d7def2059b1f6e53e783b555a5930d89' },
     outcrop: { title:'Outcrop', file:'exit-rim.json', digest:'a45f5ad4cd2a2e06a5f62144c753ee5ec93e9163685d4488fdd3fb4ee31adb36' },
     masonry: { title:'Stonework', file:'entry-rim.json', digest:'5d0e88d49b39fc05861e56fc7ef550859999ba3243870756d559fe5d13551bf6' },
     steps: { title:'Stairs', file:'steps.json', digest:'9ee8b6a2168cefe4fd97d3b7559eba209ffc9bc610635f66bafef7b489b8e1d3' },
     land: { title:'Land survey', file:'land.json', digest:'b222920a606032e4bba881c51c9aad5cf6acbc3969aab8889a6569020e7824f4' },
+    bottom: { title:'Bottom points', kind:'points', file:'bottom.json', digest:'bfe000e7adf502272d96613c9271ec94e8b03b22d6d6cf2722940323dd171caa' },
     basin: { title:'Basin size' },
     ledges: { title:'Rock ledges', file:'rock-ledges.json', digest:'cfd0afb4ad286519b543623b8f939e058fe6224823c0152e25d4a2227ce13c38' },
     slope: { title:'Rocky slope', file:'rock-slope.json', digest:'95f3edee7c51e61fe93b51801024c6f8900649694f4a57c755d6a41505cf07cf' }
   };
   const choice = new URLSearchParams(location.search).get('view');
-  const id = Object.hasOwn(surfaces, choice) ? choice : 'ledges';
+  const id = Object.hasOwn(surfaces, choice) ? choice : 'floor';
+  const floor = id === 'floor';
   const land = id === 'land';
   const basin = id === 'basin';
   const current = surfaces[id];
+  const cloud = current.kind === 'points';
   const picker = get('views');
-  if (!picker) {
+  if (!picker || !Array.from(picker.options).some(o => o.value === 'floor')) {
     // An older cached page may load this script during a Pages update.
     get('message').querySelector('p').textContent = 'Explore was updated. Reload to continue.';
-    get('message').querySelector('a').href = '?edition=2&view=' + id;
+    get('message').querySelector('a').href = '?edition=3&view=' + id;
     return;
   }
   const navigate = value => { location.search = '?view=' + encodeURIComponent(value); };
@@ -59,6 +63,27 @@
     hint = 'Five fitted rises · Only part of the stairway is shown.';
     get('note').textContent = hint;
   }
+  if (floor) {
+    get('scope').textContent = '2026 · Scale unknown';
+    document.querySelector('.turn span').textContent = 'Drag to turn · Two fingers to pan or zoom';
+    canvas.setAttribute('aria-label', 'Partial dive floor. Arrow keys rotate, Shift and arrows pan, plus and minus zoom. Home resets.');
+    get('origin').textContent = 'Overlapping views from the afternoon dive revealed 13 parts of the rocky floor. We kept the pieces separate wherever evidence ran out.';
+    get('appearance').textContent = 'Rock uses adjusted colors from the recording. Mesh shows the triangles. Slice cuts across them. The labels show approximate areas from the bottom study.';
+    get('limits').textContent = 'The relative heights are uncertain. Gaps show missing coverage, including steep surfaces. This is only part of the floor. Do not use it to navigate a dive.';
+    hint = 'Partial floor · Heights uncertain. Gaps show missing data.';
+    get('note').textContent = hint;
+    document.querySelector('label[for=cut]').textContent = 'Slice through floor';
+  }
+  if (cloud) {
+    get('scope').textContent = 'Partial coverage · Scale unknown';
+    get('origin').textContent = 'Matching features across 264 views from the afternoon dive gave us this partial picture of the bottom. Colors show height within this trial fit. Actual depths remain unknown.';
+    get('appearance').textContent = 'Rocks adds the ledges and slope in their estimated positions. A second fit with 127 views reversed which patch appeared higher. Slice shows a moving band of points only.';
+    get('limits').textContent = 'The distances and depths are unverified. This covers only part of the bottom. Do not use it to navigate a dive.';
+    buttons.forEach((b, i) => { b.textContent = ['Points', 'Rocks', 'Slice'][i]; });
+    document.querySelector('label[for=cut]').textContent = 'Move section';
+    hint = 'Labels show approximate locations. Gaps show missing data.';
+    get('note').textContent = hint;
+  }
   if (land) {
     get('scope').textContent = '2016 lidar · Gold bar = 10 m';
     get('edition').textContent = 'October 2016 · USGS 3DEP';
@@ -87,6 +112,7 @@
   /** Replace an unusable view with a reload path. Keep the field notes. */
   function fail(reason) {
     failed = true;
+    document.querySelectorAll('.patch').forEach(node => { node.hidden = true; });
     canvas.hidden = tools.hidden = get('controls').hidden = true;
     get('message').hidden = false;
     get('message').querySelector('p').textContent = reason;
@@ -95,16 +121,16 @@
   }
 
   /** Fetch only this edition's numeric asset. Detect mixed revisions or damage. */
-  async function load() {
-    if (basin) return {};
-    const response = await fetch('./explore/' + current.file);
+  async function load(asset = current) {
+    if (asset === surfaces.basin) return {};
+    const response = await fetch('./explore/' + asset.file);
     if (!response.ok) throw Error('Missing model');
     const bytes = await response.arrayBuffer();
     if (bytes.byteLength > 3000000) throw Error('Oversize');
     const digest = await crypto.subtle.digest('SHA-256', bytes);
     const hex = Array.from(new Uint8Array(digest), x => x.toString(16).padStart(2, '0')).join('');
-    if (hex !== current.digest) throw Error('Edition');
-    return readFragment(JSON.parse(new TextDecoder().decode(bytes)));
+    if (hex !== asset.digest) throw Error('Edition');
+    return readFragment(JSON.parse(new TextDecoder().decode(bytes)), asset.kind);
   }
 
   /** Use one immutable surface for all modes. Render only on interaction or resize. */
@@ -116,10 +142,10 @@
     const scene = new T.Scene();
     const camera = new T.PerspectiveCamera(38, 1, .01, 80);
     const orbit = new T.OrbitControls(camera, canvas);
-    orbit.enablePan = false;
+    orbit.enablePan = floor;
     orbit.maxPolarAngle = Math.PI * .95;
     orbit.minPolarAngle = basin ? .00001 : Math.PI * .05;
-    let select;
+    let select, markPatches;
     if (basin) {
       scene.add(sizeStudy(T));
       select = value => {
@@ -128,12 +154,18 @@
         orbit.update();
         draw();
       };
+    } else if (cloud) {
+      markPatches = patchLabels(T, camera, scale, center);
+      select = buildPoints(T, scene, positions, width, draw, center, scale);
     } else {
+      if (floor) markPatches = patchLabels(T, camera, scale, center);
       if (land) scene.add(surveyKey(T, scale, center));
       select = buildFragment(T, scene, positions, indices, width, draw, colors, scale, center);
     }
     function draw() {
-      if (!failed) renderer.render(scene, camera);
+      if (failed) return;
+      renderer.render(scene, camera);
+      if (markPatches) markPatches();
     }
     // Keep model-relative zoom through rotation of the phone.
     let distance;
@@ -141,13 +173,13 @@
       if (failed) return;
       const w = canvas.clientWidth, h = canvas.clientHeight;
       if (!w || !h) return;
-      const zoom = distance ? camera.position.length() / distance : 1;
+      const zoom = distance ? camera.position.distanceTo(orbit.target) / distance : 1;
       camera.aspect = w / h;
       distance = (basin ? 3.85 : 3.62) / Math.min(1, camera.aspect);
-      if (id === 'steps' || id === 'ledges') distance = Math.max(distance, 4.2);
+      if (id === 'steps' || id === 'ledges' || cloud || floor) distance = Math.max(distance, 4.2);
       orbit.minDistance = .7;
       orbit.maxDistance = Math.max(12, distance * 2);
-      camera.position.setLength(distance * zoom);
+      camera.position.sub(orbit.target).setLength(distance * zoom).add(orbit.target);
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
       orbit.update();
@@ -163,18 +195,23 @@
     }
     function reset() {
       cut.value = '50';
-      camera.position.set(...(land ? [.26,1.55,1] : id === 'steps' ? [.8,.75,1] : ['wall','masonry','outcrop'].includes(id) ? [0, .08, 1] : [-.32, .62, 1])).setLength(distance || 4);
+      orbit.target.set(0,0,0);
+      const pose = {
+        bottom:[.1,1.25,1], floor:[.14,1.35,1], land:[.26,1.55,1], steps:[.8,.75,1],
+        wall:[0,.08,1], masonry:[0,.08,1], outcrop:[0,.08,1]
+      };
+      camera.position.set(...(pose[id] || [-.32,.62,1])).setLength(distance || 4);
       orbit.update();
       mode('surface');
     }
     /** Keyboard and single-tap alternatives to orbit and pinch. */
     function move(turn, tilt = 0, factor = 1) {
       if (basin && (turn || tilt)) mark('surface');
-      const s = new T.Spherical().setFromVector3(camera.position);
+      const s = new T.Spherical().setFromVector3(camera.position.clone().sub(orbit.target));
       s.theta += turn;
       s.phi = T.MathUtils.clamp(s.phi + tilt, orbit.minPolarAngle, orbit.maxPolarAngle);
       s.radius *= factor;
-      camera.position.setFromSpherical(s);
+      camera.position.setFromSpherical(s).add(orbit.target);
       orbit.update();
     }
     const actions = {
@@ -185,7 +222,15 @@
     canvas.onkeydown = e => {
       if (Object.hasOwn(actions, e.key) && !e.altKey && !e.ctrlKey && !e.metaKey) {
         e.preventDefault();
-        actions[e.key]();
+        if (floor && e.shiftKey && e.key.startsWith('Arrow')) {
+          const v = {ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+          const delta = new T.Vector3(...v,0).applyQuaternion(camera.quaternion)
+            .multiplyScalar(.05 * camera.position.distanceTo(orbit.target));
+          camera.position.add(delta);
+          orbit.target.add(delta);
+          orbit.update();
+          draw();
+        } else actions[e.key]();
       }
     };
     get('left').onclick = actions.ArrowLeft;
@@ -203,12 +248,137 @@
       });
       orbit.addEventListener('end', () => { direction = null; });
     }
+    if (floor) orbit.addEventListener('change', () => {
+      if (orbit.target.length() <= 1.4) return;
+      camera.position.sub(orbit.target);
+      orbit.target.setLength(1.4);
+      camera.position.add(orbit.target);
+    });
     orbit.addEventListener('change', draw);
     get('message').hidden = true;
     canvas.hidden = tools.hidden = get('controls').hidden = false;
     reset();
     resize();
     new ResizeObserver(resize).observe(canvas);
+  }
+
+  /** Project the estimated patch centers with the same transform as the samples.
+   * Keep labels outside the point data and hide them during sectioning. */
+  function patchLabels(T, camera, scale, center) {
+    const patches = [
+      ['Ledges', readFragment.placements.ledges.centroid],
+      ['Slope', readFragment.placements.slope.centroid]
+    ].map(([title, xyz]) => {
+      const node = document.createElement('span');
+      node.className = 'patch';
+      node.textContent = title;
+      node.hidden = true;
+      canvas.after(node);
+      const at = new T.Vector3(...xyz).sub(new T.Vector3(...center)).multiplyScalar(scale);
+      return { node, at };
+    });
+    return () => {
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      const bounds = [];
+      for (const {node, at} of patches) {
+        const p = at.clone().project(camera);
+        const x = (p.x + 1) * w / 2, y = (1 - p.y) * h / 2;
+        const below = bounds.some(([a,b]) => Math.abs(a-x)<78 && Math.abs(b-y)<50 && y>=b-4);
+        node.classList.toggle('below', below);
+        node.hidden = !cut.parentElement.hidden || Math.abs(p.z)>1 ||
+          x < 43 || x > w-43 || y < 48 || y > h-(below?48:8) ||
+          (x>w-102 && y>h-165) || bounds.some(([a,b]) =>
+            Math.abs(a-x)<14 && Math.abs(b-y)<14 || (!below && Math.abs(a-x)<78 && Math.abs(b-y)<50));
+        if (!node.hidden) {
+          node.style.left = x + 'px';
+          node.style.top = y + 'px';
+          bounds.push([x,y]);
+        }
+      }
+    };
+  }
+
+  /** Draw the selected observations. Add the two original surfaces only on request. */
+  function buildPoints(T, scene, positions, width, draw, center, scale) {
+    const geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.BufferAttribute(positions, 3));
+    const display = new Float32Array(positions.length);
+    const low = new T.Color(0x33d0d5), high = new T.Color(0xffcd77);
+    for (let i = 0; i < positions.length; i += 3) {
+      const height = Math.min(1, Math.max(0, .48 + 1.35 * positions[i+1]));
+      new T.Color().lerpColors(low, high, height).toArray(display, i);
+    }
+    geo.setAttribute('color', new T.BufferAttribute(display, 3));
+    const material = new T.PointsMaterial({sizeAttenuation:false, vertexColors:true});
+    scene.add(new T.Points(geo, material));
+    get('counts').textContent = (positions.length / 3).toLocaleString('en-US') + ' points';
+    const selection = new T.BufferAttribute(new Uint16Array(positions.length / 3), 1);
+    function section() {
+      const members = readFragment.band(positions, (cut.valueAsNumber/100 - .5)*width, .08*width);
+      selection.array.set(members);
+      selection.needsUpdate = true;
+      geo.setIndex(selection);
+      geo.setDrawRange(0, members.length);
+      get('note').textContent = members.length
+        ? members.length + ' points in this band. Gaps show missing data.'
+        : 'No points here. Move the slider or reset the view.';
+      draw();
+    }
+    cut.oninput = section;
+    // One shared request. Never show a late response over a different mode.
+    let overlay, pending, mode;
+    async function rocks() {
+      const keys = ['ledges', 'slope'];
+      const data = await Promise.all(keys.map(key => load(surfaces[key])));
+      const group = new T.Group();
+      data.forEach((mesh, i) => {
+        const g = new T.BufferGeometry();
+        const p = readFragment.place(mesh, keys[i], center, scale);
+        g.setAttribute('position', new T.BufferAttribute(p, 3));
+        g.setAttribute('color', new T.BufferAttribute(Float32Array.from(mesh.colors, v => (v/255)**.68), 3));
+        g.setIndex(new T.BufferAttribute(mesh.indices, 1));
+        g.computeVertexNormals();
+        group.add(new T.Mesh(g, new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})));
+      });
+      group.add(new T.HemisphereLight(0xffffff,0x647f94,.62));
+      const sun = new T.DirectionalLight(0xffebc3,.38);
+      sun.position.set(-2,3,1);
+      group.add(sun);
+      scene.add(group);
+      group.visible = false;
+      return group;
+    }
+    function reveal() {
+      if (failed || mode !== 'mesh') return;
+      overlay.visible = true;
+      material.size = 1.7;
+      get('note').textContent = 'Trial fit · Which patch sits higher is unresolved.';
+      draw();
+    }
+    return value => {
+      mode = value;
+      if (overlay) overlay.visible = false;
+      material.size = value === 'surface' ? 2.8 : 4.2;
+      cut.parentElement.hidden = value !== 'slice';
+      if (value === 'slice') return section();
+      geo.setIndex(null);
+      geo.setDrawRange(0, positions.length/3);
+      get('note').textContent = hint;
+      if (value === 'mesh') {
+        if (overlay) return reveal();
+        get('note').textContent = 'Loading both rock surfaces…';
+        if (!pending) pending = rocks().then(group => {
+          overlay = group;
+          reveal();
+        }).catch(() => {
+          pending = null;
+          if (failed || mode !== 'mesh') return;
+          buttons[0].click();
+          get('note').textContent = 'Showing points. Tap Rocks to retry the surfaces.';
+        });
+      }
+      draw();
+    };
   }
 
   /** Ten grid metres along east and a shorter grid-north arrow beyond the crop. */
@@ -255,7 +425,7 @@
       const mix = .48 + .41 * positions[i+1] + .16 * positions[i+2];
       color.lerpColors(low, high, Math.min(1, Math.max(0, mix))).toArray(colors, i);
     }
-    const natural = new T.BufferAttribute(Float32Array.from(rock, x => (x / 255) ** (land ? 1.12 : .72)), 3);
+    const natural = new T.BufferAttribute(Float32Array.from(rock, x => (x / 255) ** (land ? 1.12 : floor ? .83 : .72)), 3);
     const relief = new T.BufferAttribute(colors, 3);
     geo.setAttribute('color', natural);
     const surface = new T.MeshPhongMaterial({
@@ -271,8 +441,8 @@
       clippingPlanes:[plane, new T.Plane(new T.Vector3(1, 0, 0), 0)]
     }));
     lines.visible = band.visible = false;
-    scene.add(mesh, lines, band, new T.HemisphereLight(0xd9ffff, 0x507c91, land ? .49 : .66));
-    const key = new T.DirectionalLight(0xffe9c9, land ? .49 : .68);
+    scene.add(mesh, lines, band, new T.HemisphereLight(0xd9ffff, 0x507c91, land || floor ? .49 : .66));
+    const key = new T.DirectionalLight(0xffe9c9, land || floor ? .49 : .68);
     key.position.set(-3, 4, 2);
     const rim = new T.DirectionalLight(0x63efff, .32);
     rim.position.set(1, 2, -3);
