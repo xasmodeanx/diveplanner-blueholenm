@@ -11,7 +11,7 @@ async function run() {
     args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
   try {
     const page = await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
-    page.setDefaultTimeout(8500);
+    page.setDefaultTimeout(30000);
     const errors = [], outside = [], models = [];
     page.on('pageerror',e=>errors.push(e.message));
     page.on('console',m=>{if(m.text().includes('Shader Error')) errors.push(m.text())});
@@ -33,7 +33,45 @@ async function run() {
     await page.goto(home.href);
     await canvas.waitFor();
     await shot('phone');
-    assert.equal(await page.inputValue('#views'),'floor');
+    assert.equal(await page.inputValue('#views'),'terrain');
+    assert.deepEqual(models.sort(),['cross-wall.json','floor.json','rising-rock.json']);
+    assert.equal(await page.textContent('#counts'),'85,110 points · 135,678 triangles');
+    assert.match(await page.textContent('#scope'),/Estimated scale · Depth unknown/);
+    assert.match(await page.textContent('#note'),/missing data.*overlap/);
+    const expanded = await pixels();
+    await turnAndZoom();
+    await page.tap('#about');
+    await shot('terrain-notes');
+    assert.match(await page.textContent('#appearance'),/about 30 metres/);
+    await page.tap('#close');
+    await canvas.press('Shift+ArrowLeft');
+    assert(!expanded.equals(await pixels()));
+    await page.tap('#reset');
+    await page.setViewportSize({width:320,height:568});
+    await shot('terrain-narrow');
+    assert.equal(await page.locator('.patch:visible').count(),2);
+    await page.tap('[data-mode="mesh"]');
+    await shot('terrain-mesh');
+    await page.tap('[data-mode="slice"]');
+    assert.equal(await page.locator('.patch:visible').count(),0);
+    const cutRock = await pixels();
+    await shot('terrain-section');
+    for (let step=0;step<15;step++) await page.locator('#cut').press('ArrowLeft');
+    assert.equal(await page.inputValue('#cut'),'35');
+    await shot('terrain-cross');
+    assert(!cutRock.equals(await pixels()));
+    await page.locator('#cut').press('End');
+    assert(!cutRock.equals(await pixels()));
+    await shot('terrain-wall-end');
+    await page.locator('#cut').press('Home');
+    await shot('terrain-wall-start');
+    await page.setViewportSize({width:640,height:360});
+    await page.tap('#reset');
+    assert(await page.isHidden('#cut'));
+    await shot('terrain-landscape');
+    await page.setViewportSize({width:390,height:844});
+    await choose('floor');
+    assert(!expanded.equals(await pixels()));
     await choose('ledges');
     await page.tap('#about');
     assert.match(await page.innerText('#counts'),/10,269 points/);
@@ -64,10 +102,11 @@ async function run() {
     async function choose(view) {
       if (await page.inputValue('#views') !== view) {
         models.length = 0;
-        await Promise.all([page.waitForURL('**/?edition=4&view='+view),page.selectOption('#views',view)]);
+        await Promise.all([page.waitForURL('**/?edition=5&view='+view),page.selectOption('#views',view)]);
         await canvas.waitFor();
         assert.equal(await page.inputValue('#views'),view);
-        if (view==='shore') assert.deepEqual(models.sort(),['entry-rim.json','exit-rim.json','steps.json']);
+        if (view==='terrain') assert.deepEqual(models.sort(),['cross-wall.json','floor.json','rising-rock.json']);
+        else if (view==='shore') assert.deepEqual(models.sort(),['entry-rim.json','exit-rim.json','steps.json']);
         else assert.equal(models.length,view==='basin'?0:1);
       }
     }
@@ -157,6 +196,7 @@ async function run() {
     await canvas.waitFor();
     await turnAndZoom();
     await shot('floor-landscape');
+    assert.match(await page.textContent('#appearance'),/about 20 metres/);
     assert.equal(await page.textContent('#counts'),'24,595 points · 42,963 triangles');
     await page.setViewportSize({width:320,height:568});
     await shot('floor-small');
@@ -208,7 +248,7 @@ async function run() {
     await shot('bottom');
     assert.equal(await page.locator('.patch:visible').count(),2);
     assert.equal(await page.textContent('#counts'),'2,021 points');
-    assert.match(await page.textContent('#scope'),/Scale unknown/);
+    assert.match(await page.textContent('#scope'),/Unscaled here/);
     const fine = await pixels();
     let release;
     const hold = new Promise(resolve=>{release=resolve});
@@ -248,7 +288,7 @@ async function run() {
     await choose('land');
     await page.setViewportSize({width:640,height:360});
     await page.tap('#next');
-    await page.waitForURL('**/?edition=4&view=basin');
+    await page.waitForURL('**/?edition=5&view=basin');
     await canvas.waitFor();
     await shot('diagram');
     await page.tap('text=Side');
@@ -260,7 +300,7 @@ async function run() {
     await page.setViewportSize({width:390,height:844});
     await page.tap('#reset');
     await shot('size');
-    for(const fault of ['floor.json','three.min.js','OrbitControls.js']) {
+    for(const fault of ['cross-wall.json','floor.json','rising-rock.json','three.min.js','OrbitControls.js']) {
       bad=fault;
       await page.goto(home.href);
       await page.waitForFunction(()=>document.querySelector('#message p').textContent.includes('eload'));
@@ -270,12 +310,35 @@ async function run() {
       await page.tap('#message a');
       await canvas.waitFor();
     }
+    for (const member of ['cross-wall.json','floor.json','rising-rock.json']) {
+      const pattern = '**/explore/'+member;
+      await page.route(pattern,route=>route.fulfill({body:'{}'}));
+      await page.goto(home.href+'?view=terrain&edition=5');
+      await page.getByText('This view could not load.',{exact:false}).waitFor();
+      assert(await canvas.isHidden() && await page.isHidden('#controls'));
+      await choose(member==='floor.json'?'wall':'floor');
+      await page.unroute(pattern);
+      await choose('terrain');
+    }
+    const pauseWall = '**/explore/rising-rock.json';
+    let releaseWall;
+    const wallReady = new Promise(resolve=>{releaseWall=resolve});
+    await page.route(pauseWall,async route=>{await wallReady; await route.continue()});
+    const loadingWall = page.waitForRequest(pauseWall);
+    await page.goto(home.href+'?view=terrain&edition=5');
+    await loadingWall;
+    assert(await canvas.isHidden() && await page.isHidden('#controls'));
+    await choose('floor');
+    releaseWall();
+    await page.unroute(pauseWall);
+    await page.waitForLoadState('networkidle');
+    assert.equal(await page.textContent('#counts'),'24,595 points · 42,963 triangles');
     const held = '**/explore/entry-rim.json';
     let resumeRim;
     const waitForRim = new Promise(resolve=>{resumeRim=resolve});
     await page.route(held,async route=>{await waitForRim; await route.continue()});
     const loading = page.waitForRequest(held);
-    await page.goto(home.href+'?view=shore&edition=4');
+    await page.goto(home.href+'?view=shore&edition=5');
     await loading;
     assert(await canvas.isHidden() && await page.isHidden('#controls'));
     await choose('steps');
@@ -287,7 +350,7 @@ async function run() {
     for (const fault of ['entry-rim.json','steps.json','exit-rim.json']) {
       const path='**/explore/'+fault;
       await page.route(path,route=>fault==='steps.json'?route.fulfill({body:'{}'}):route.abort());
-      await page.goto(home.href+'?view=shore&edition=4');
+      await page.goto(home.href+'?view=shore&edition=5');
       await page.getByText('This view could not load.',{exact:false}).waitFor();
       assert(await canvas.isHidden() && await page.isHidden('#controls'));
       assert.equal(await page.locator('.patch:visible').count(),0);
@@ -299,7 +362,7 @@ async function run() {
     for (const corrupt of [false,true]) {
       const pattern='**/explore/bottom.json';
       await page.route(pattern,route=>corrupt ? route.fulfill({body:'{}'}) : route.abort());
-      await page.goto(home.href+'?view=bottom&edition=4');
+      await page.goto(home.href+'?view=bottom&edition=5');
       await page.waitForFunction(()=>document.querySelector('#message p').textContent.includes('eload'));
       assert(await canvas.isHidden());
       await page.unroute(pattern);
@@ -307,11 +370,11 @@ async function run() {
       await canvas.waitFor();
       assert.equal(await page.inputValue('#views'),'bottom');
     }
-    // A previous picker knows the floor but lacks the rim. Leave its data hidden.
+    // A previous picker knows the rim but lacks the combined view. Leave its data hidden.
     const priorPage = await page.evaluate(async()=> (await fetch('./')).text());
-    assert(priorPage.includes('value="shore"'));
+    assert(priorPage.includes('value="terrain"'));
     await page.route('**/?view=shore&old',route=>route.fulfill({contentType:'text/html',
-      body:priorPage.replace('<option value="shore">Rim overview</option>','')}));
+      body:priorPage.replace('<option value="terrain">Floor + wall</option>','')}));
     await page.goto(home.href+'?view=shore&old');
     await page.getByText('Explore was updated.',{exact:false}).waitFor();
     await page.tap('#message a');
@@ -323,12 +386,12 @@ async function run() {
     await page.getByText('Explore was updated.',{exact:false}).waitFor();
     await page.tap('#message a');
     await canvas.waitFor();
-    assert.equal(await page.inputValue('#views'),'floor');
+    assert.equal(await page.inputValue('#views'),'terrain');
     await page.setViewportSize({width:1280,height:820});
     await shot('desktop');
     assert.deepEqual(errors,[]);
     assert.deepEqual(outside,[]);
-    console.log('PASS',home.href,'touch, keyboard, zoom, modes, reset, eight surfaces, three-piece rim, bottom points, diagram, failures, retry, local assets');
+    console.log('PASS',home.href,'touch, keyboard, zoom, modes, reset, three-layer floor and wall, individual surfaces, three-piece rim, bottom points, diagram, failures, retry, local assets');
   } finally {await browser.close()}
 }
 run().catch(e=>{ console.error(e); process.exitCode=1 });

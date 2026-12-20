@@ -3,7 +3,13 @@
   'use strict';
   const get = id => document.getElementById(id);
   const canvas = document.querySelector('canvas');
+  // These meshes share the floor's coordinates and have no separate menu items.
+  const extensions = {
+    rise: { file:'rising-rock.json', digest:'d8e7c28620f4d913c70a62517c77e66c0d06edc0dd3055387e2af5d4b04a37a6' },
+    cross: { file:'cross-wall.json', digest:'316dcf3e5cf29ed545de858e53e55b1d6f2807eab9654d17cf3958cdac3bf4df' }
+  };
   const surfaces = {
+    terrain: { title:'Floor + wall', parts:['floor','rise','cross'] },
     floor: { title:'Dive floor', file:'floor.json', digest:'966b71c7c30eac3251bd6cd5b1c3295c6f730c34c4ff9ef6b85527db2f408340' },
     shore: { title:'Rim overview', parts:['masonry','steps','outcrop'] },
     wall: { title:'Morning wall', file:'morning-wall.json', digest:'b90d18ef694914a4a3358c750d7f50b3d7def2059b1f6e53e783b555a5930d89' },
@@ -17,8 +23,9 @@
     slope: { title:'Rocky slope', file:'rock-slope.json', digest:'95f3edee7c51e61fe93b51801024c6f8900649694f4a57c755d6a41505cf07cf' }
   };
   const choice = new URLSearchParams(location.search).get('view');
-  const id = Object.hasOwn(surfaces, choice) ? choice : 'floor';
-  const floor = id === 'floor';
+  const id = Object.hasOwn(surfaces, choice) ? choice : 'terrain';
+  const terrain = id === 'terrain';
+  const floor = id === 'floor' || terrain;
   const shore = id === 'shore';
   const canPan = floor || shore;
   const land = id === 'land';
@@ -26,13 +33,13 @@
   const current = surfaces[id];
   const cloud = current.kind === 'points';
   const picker = get('views');
-  if (!picker || !Array.from(picker.options).some(o => o.value === 'shore')) {
+  if (!picker || !Array.from(picker.options).some(o => o.value === 'terrain')) {
     // An older cached page may load this script during a Pages update.
     get('message').querySelector('p').textContent = 'Explore was updated. Reload to continue.';
-    get('message').querySelector('a').href = '?edition=4&view=' + id;
+    get('message').querySelector('a').href = '?edition=5&view=' + id;
     return;
   }
-  const navigate = value => { location.search = '?edition=4&view=' + encodeURIComponent(value); };
+  const navigate = value => { location.search = '?edition=5&view=' + encodeURIComponent(value); };
   picker.value = id;
   window.addEventListener('pageshow', () => { picker.value = id; });
   picker.onchange = () => navigate(picker.value);
@@ -84,20 +91,28 @@
     buttons.forEach((b, i) => { b.textContent = ['Overview','Entry','Outcrop'][i]; });
     document.querySelector('.modes').setAttribute('aria-label','Rim viewpoints');
   }
-  if (floor) {
-    get('scope').textContent = '2026 · Scale unknown';
+  if (terrain) {
+    get('scope').textContent = '2026 · Estimated scale · Depth unknown';
+    get('origin').textContent = 'Shared rock features let us place part of the morning wall beside the afternoon floor and slope. Morning wall is a separate reconstruction.';
+    get('appearance').textContent = 'Rock shows colors from the video with adjusted lighting. Mesh reveals the triangles. Slice cuts all three layers together. The two labels locate features in the original floor study.';
+    get('limits').textContent = 'Motion estimates from the two dives differ by about 10%. We used the afternoon estimate, checked against the dive profile. Depth, tilt and position relative to shore remain uncertain. Do not use this view for navigation.';
+    hint = 'Gaps show missing data. Some patches may overlap.';
+    get('note').textContent = hint;
+    document.querySelector('label[for=cut]').textContent = 'Slice floor and wall';
+  } else if (floor) {
+    get('scope').textContent = '2026 · Estimated scale · Depth unknown';
     get('origin').textContent = 'Overlapping views from the afternoon dive revealed 13 parts of the rocky floor. We kept the pieces separate wherever evidence ran out.';
     get('appearance').textContent = 'Rock uses adjusted colors from the recording. Mesh shows the triangles. Slice cuts across them. The labels show approximate areas from the bottom study.';
-    get('limits').textContent = 'The relative heights are uncertain. Gaps show missing coverage, including steep surfaces. This is only part of the floor. Do not use it to navigate a dive.';
+    get('limits').textContent = 'Camera motion and the dive profile give a rough scale for these patches. The heights remain uncertain. This is only part of the floor. Do not use it to navigate a dive.';
     hint = 'Partial floor · Heights uncertain. Gaps show missing data.';
     get('note').textContent = hint;
     document.querySelector('label[for=cut]').textContent = 'Slice through floor';
   }
   if (cloud) {
-    get('scope').textContent = 'Partial coverage · Scale unknown';
+    get('scope').textContent = 'Partial coverage · Unscaled here';
     get('origin').textContent = 'Matching features across 264 views from the afternoon dive gave us this partial picture of the bottom. Colors show height within this trial fit. Actual depths remain unknown.';
     get('appearance').textContent = 'Rocks adds the ledges and slope in their estimated positions. A second fit with 127 views reversed which patch appeared higher. Slice shows a moving band of points only.';
-    get('limits').textContent = 'The distances and depths are unverified. This covers only part of the bottom. Do not use it to navigate a dive.';
+    get('limits').textContent = 'The floor study has a rough scale, but distances and depths here are unverified. This covers only part of the bottom. Do not use it to navigate a dive.';
     buttons.forEach((b, i) => { b.textContent = ['Points', 'Rocks', 'Slice'][i]; });
     document.querySelector('label[for=cut]').textContent = 'Move section';
     hint = 'Labels show approximate locations. Gaps show missing data.';
@@ -143,8 +158,9 @@
   async function load(asset = current) {
     if (asset === surfaces.basin) return {};
     if (asset.parts) {
-      const parts = await Promise.all(asset.parts.map(async key => [key, await load(surfaces[key])]));
-      return { parts:Object.fromEntries(parts) };
+      const list = await Promise.all(asset.parts.map(key => load(extensions[key] || surfaces[key])));
+      if (asset === surfaces.terrain) return readFragment.together(list);
+      return { parts:Object.fromEntries(asset.parts.map((key,i) => [key,list[i]])) };
     }
     const response = await fetch('./explore/' + asset.file);
     if (!response.ok) throw Error('Missing model');
@@ -157,7 +173,7 @@
   }
 
   /** Use one immutable surface for all modes. Render only on interaction or resize. */
-  function show({ positions, indices, width, colors, scale, center, parts }) {
+  function show({ positions, indices, width, colors, scale, center, parts, layers }) {
     const T = window.THREE;
     const renderer = new T.WebGLRenderer({ canvas, antialias:true, alpha:true });
     renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
@@ -198,9 +214,13 @@
       markPatches = patchLabels(T, camera, scale, center);
       select = buildPoints(T, scene, positions, width, draw, center, scale);
     } else {
-      if (floor) markPatches = patchLabels(T, camera, scale, center);
+      if (floor) {
+        markPatches = patchLabels(T, camera, scale, center);
+        const span = readFragment.floorSpan(width/scale);
+        get('appearance').textContent += ' The patches span about ' + span + ' metres in the direction the slice moves.';
+      }
       if (land) scene.add(surveyKey(T, scale, center));
-      select = buildFragment(T, scene, positions, indices, width, draw, colors, scale, center);
+      select = buildFragment(T, scene, layers || [{positions,indices,colors}], width, draw, scale, center);
     }
     function draw() {
       if (failed) return;
@@ -224,7 +244,8 @@
           camera.position.copy(pose.direction).add(orbit.target);
         }
       } else distance = (basin ? 3.85 : 3.62) / Math.min(1, camera.aspect);
-      if (id === 'steps' || id === 'ledges' || cloud || floor) distance = Math.max(distance, 4.2);
+      if (terrain) distance = Math.max(3.78,distance*.95);
+      else if (id === 'steps' || id === 'ledges' || cloud || floor) distance = Math.max(distance, 4.2);
       orbit.minDistance = shore ? .4 : .7;
       orbit.maxDistance = shore ? 140 : Math.max(12, distance * 2);
       camera.position.sub(orbit.target).setLength(distance * zoom).add(orbit.target);
@@ -247,7 +268,7 @@
       cut.value = '50';
       orbit.target.set(0,0,0);
       const pose = {
-        bottom:[.1,1.25,1], floor:[.14,1.35,1], land:[.26,1.55,1], steps:[.8,.75,1],
+        terrain:[-.55,.74,1], bottom:[.1,1.25,1], floor:[.14,1.35,1], land:[.26,1.55,1], steps:[.8,.75,1],
         wall:[0,.08,1], masonry:[0,.08,1], outcrop:[0,.08,1]
       };
       camera.position.set(...(pose[id] || [-.32,.62,1])).setLength(distance || 4);
@@ -511,8 +532,40 @@
     return group;
   }
 
-  /** Build the fragment layers once. Return the mode switch for these layers. */
-  function buildFragment(T, scene, positions, indices, width, draw, rock, scale, center) {
+  /** One camera and one pair of section planes for every layer in this frame. */
+  function buildFragment(T, scene, layers, width, draw, scale, center) {
+    // The combined view looks toward rising rock at +X. Keep that side
+    // of the cut. Every other surface retains its original clipping direction.
+    const side = terrain ? 1 : -1;
+    const plane = new T.Plane(new T.Vector3(side,0,0),0);
+    const end = new T.Plane(new T.Vector3(-side,0,0),0);
+    const switches = layers.map(layer => buildLayer(T, scene, layer, plane, end, scale, center));
+    scene.add(new T.HemisphereLight(0xd9ffff, 0x507c91, land || floor ? .49 : .66));
+    const key = new T.DirectionalLight(0xffe9c9, land || floor ? .49 : .68);
+    key.position.set(-3, 4, 2);
+    const rim = new T.DirectionalLight(0x63efff, .32);
+    rim.position.set(1, 2, -3);
+    scene.add(key, rim);
+    const count = field => layers.reduce((n,m)=>n+m[field].length/3,0).toLocaleString('en-US');
+    get('counts').textContent = count('positions') + ' points · ' + count('indices') + ' triangles';
+    function slice() {
+      plane.constant = -side * (cut.valueAsNumber / 100 - .5) * width;
+      end.constant = .045 - plane.constant;
+      draw();
+    }
+    cut.oninput = slice;
+    return value => {
+      for (const switchLayer of switches) switchLayer(value);
+      cut.parentElement.hidden = value !== 'slice';
+      const section = land ? 'Gold marks the cut. Gaps include missing data.' :
+        id === 'steps' ? 'Gold marks the artificial cut.' : 'Gold marks the cut. Gaps show missing data.';
+      get('note').textContent = value === 'slice' ? section : hint;
+      slice();
+    };
+  }
+
+  /** Each layer retains its own positions, colors, normals and local face indices. */
+  function buildLayer(T, scene, {positions,indices,colors:rock}, plane, end, scale, center) {
     const geo = new T.BufferGeometry();
     geo.setAttribute('position', new T.BufferAttribute(positions, 3));
     geo.setIndex(new T.BufferAttribute(indices, 1));
@@ -544,38 +597,20 @@
     const wire = new T.MeshBasicMaterial({ wireframe:true, color:0xc3fff1, transparent:true, opacity:.56 });
     const mesh = new T.Mesh(geo, surface);
     const lines = new T.Mesh(geo, wire);
-    const plane = new T.Plane(new T.Vector3(-1, 0, 0), 0);
     const band = new T.Mesh(geo, new T.MeshBasicMaterial({
       color:0xffb441, side:T.DoubleSide,
-      clippingPlanes:[plane, new T.Plane(new T.Vector3(1, 0, 0), 0)]
+      clippingPlanes:[plane,end]
     }));
     lines.visible = band.visible = false;
-    scene.add(mesh, lines, band, new T.HemisphereLight(0xd9ffff, 0x507c91, land || floor ? .49 : .66));
-    const key = new T.DirectionalLight(0xffe9c9, land || floor ? .49 : .68);
-    key.position.set(-3, 4, 2);
-    const rim = new T.DirectionalLight(0x63efff, .32);
-    rim.position.set(1, 2, -3);
-    scene.add(key, rim);
-
-    get('counts').textContent = (positions.length / 3).toLocaleString('en-US') + ' points · ' +
-      (indices.length / 3).toLocaleString('en-US') + ' triangles';
-    function slice() {
-      plane.constant = (cut.valueAsNumber / 100 - .5) * width;
-      band.material.clippingPlanes[1].constant = .045 - plane.constant;
-      draw();
-    }
-    cut.oninput = slice;
+    scene.add(mesh,lines,band);
     return value => {
       if (contours) contours.visible = value === 'surface';
       geo.setAttribute('color', land || value === 'surface' ? natural : relief);
       lines.visible = value === 'mesh';
       band.visible = value === 'slice';
-      cut.parentElement.hidden = !band.visible;
       surface.clippingPlanes = band.visible ? [plane] : [];
       surface.needsUpdate = true;
       surface.color.setHex(lines.visible ? 0x274a60 : 0xffffff);
-      get('note').textContent = band.visible ? (land ? 'Gold marks the cut. Gaps include missing data.' : id === 'steps' ? 'Gold marks the artificial cut.' : 'Gold marks the cut. Gaps show missing data.') : hint;
-      slice();
     };
   }
 

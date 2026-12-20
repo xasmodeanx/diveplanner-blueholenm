@@ -28,7 +28,7 @@
     if (span[0] < 1e-5) throw Error('No slice extent');
     const scale = 2 / Math.max(...span);
     const positions = Float32Array.from(p, (x, i) => (x - center[i % 3]) * scale);
-    const result = { positions, scale, center, width:span[0]*scale };
+    const result = { positions, scale, center, lo, hi, width:span[0]*scale };
     if (cloud) return result;
     for (let i = 0; i < f.length; i++) {
       const x = f[i];
@@ -38,6 +38,24 @@
     }
     return { ...result, colors:Uint8Array.from(c), indices: Uint16Array.from(f) };
   }
+  /** Reframe meshes which already share local axes. Keep each triangle list
+   * private to its 16-bit buffer, including where pieces meet at a seam. */
+  readFragment.together = function (meshes) {
+    const lo = [0,1,2].map(i => Math.min(...meshes.map(m => m.lo[i])));
+    const hi = [0,1,2].map(i => Math.max(...meshes.map(m => m.hi[i])));
+    const center = lo.map((x,i) => (x+hi[i])/2);
+    const scale = 2/Math.max(...hi.map((x,i) => x-lo[i]));
+    const layers = meshes.map(mesh => ({
+      indices:mesh.indices,
+      colors:mesh.colors,
+      positions:Float32Array.from(mesh.positions, (n,i) =>
+        (n/mesh.scale + mesh.center[i%3] - center[i%3])*scale)
+    }));
+    return { layers, center, scale, width:(hi[0]-lo[0])*scale };
+  };
+  // Motion and profile estimate for the BHFLOOR surfaces. Round the
+  // entire span along local X to the nearest five metres. No depth datum.
+  readFragment.floorSpan = localX => 5 * Math.round(localX * 2 / 5);
   // Trial alignments from the 264-view fit. Rows act on raw column vectors.
   readFragment.placements = {
     ledges:{"M":[[0.1506598,-0.0189872,-0.0108996],[0.0218369,0.1248923,0.0842778],[-0.0015693,-0.0849652,0.1263176]],"T":[-0.991032,0.0937365,-1.106902],"centroid":[-0.92097,0.021292,-0.973151],"vertexMean":[-0.988575,-0.02,-0.764001]},

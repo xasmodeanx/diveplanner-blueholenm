@@ -155,3 +155,70 @@ test('BH-010 the two recordings and fitted steps share one approximate rim scale
   const [dx,,dz] = diff(centres.masonry,centres.outcrop);
   assert(Math.abs(Math.hypot(dx,dz)*2.4-24.5884)<.001);
 });
+
+test('BH-010 floor and rising rock share one frame and three index buffers', () => {
+  const raw = [require('../explore/floor.json'), require('../explore/rising-rock.json'),
+    require('../explore/cross-wall.json')];
+  const meshes = raw.map(x=>read(x));
+  const {layers,center,scale,width} = read.together(meshes);
+  const expected = [1.4575,2.9015,2.442];
+  center.forEach((v,i)=>assert(Math.abs(v-expected[i])<1e-10));
+  assert(Math.abs(scale-2/15.083)<1e-10 && Math.abs(width-2)<1e-10);
+  assert.equal(layers.length,3);
+  assert.equal(read.floorSpan(width/scale),30);
+  assert.equal(read.floorSpan(meshes[0].width/meshes[0].scale),20);
+  for (const [i,layer] of layers.entries()) {
+    assert(layer.indices instanceof Uint16Array);
+    assert.strictEqual(layer.indices,meshes[i].indices);
+    assert.strictEqual(layer.colors,meshes[i].colors);
+    assert.equal(layer.positions.length,3*[24595,48038,12477][i]);
+    assert.equal(layer.indices.length,3*[42963,73520,19195][i]);
+    layer.positions.forEach((v,j)=>{
+      assert(Math.abs(v/scale+expected[j%3]-raw[i].positions[j])<.000002);
+    });
+    const p=layer.positions, f=layer.indices;
+    let crossing=0, allLayers=0;
+    const throughWall = (.35-.5)*width;
+    for(let j=0;j<f.length;j+=3) {
+      const x = [p[3*f[j]],p[3*f[j+1]],p[3*f[j+2]]];
+      if (Math.min(...x)<0 && Math.max(...x)>0) crossing++;
+      if (Math.min(...x)<throughWall && Math.max(...x)>throughWall) allLayers++;
+    }
+    assert.equal(crossing,[331,92,0][i]);
+    assert.equal(allLayers,[150,40,172][i]);
+  }
+});
+
+for (const [name,count,groups,down,flat] of [['rising-rock',48038,492,8845,57],['cross-wall',12477,133,2938,31]]) {
+  test('BH-010 '+name+' keeps overhangs and stops at the observed edges', () => {
+    const {positions:p,indices:f}=require('../explore/'+name+'.json');
+    assert.equal(new Set(f).size,count);
+    const parent=Array.from({length:f.length/3},(_,i)=>i);
+    function root(i) {
+      while (parent[i]!==i) i=parent[i]=parent[parent[i]];
+      return i;
+    }
+    const edges=new Map();
+    let tilted=0, vertical=0;
+    for (let i=0;i<f.length;i+=3) {
+      const tri=f.slice(i,i+3);
+      const [a,b,c]=tri.map(n=>p.slice(3*n,3*n+3).map(v=>Math.round(v*1000)));
+      const up=(b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2]);
+      if (up<0) tilted++;
+      if (!up) vertical++;
+      for (let j=0;j<3;j++) {
+        const l=tri[j],r=tri[(j+1)%3];
+        const edge=Math.min(l,r)*65536+Math.max(l,r);
+        assert(Math.hypot(...[0,1,2].map(k=>p[3*l+k]-p[3*r+k]))<.120);
+        if (edges.has(edge)) parent[root(i/3)]=root(edges.get(edge));
+        else edges.set(edge,i/3);
+      }
+    }
+    const sizes=new Map();
+    for (let i=0;i<parent.length;i++) sizes.set(root(i),(sizes.get(root(i))||0)+1);
+    assert.equal(sizes.size,groups);
+    assert.equal(Math.min(...sizes.values()),40);
+    // Integer source coordinates avoid classifying exact verticals by round-off.
+    assert.deepEqual([tilted,vertical],[down,flat]);
+  });
+}

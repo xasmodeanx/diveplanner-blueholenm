@@ -2,7 +2,7 @@
 
 [**Explore Blue Hole in 3D**](https://xasmodeanx.github.io/diveplanner-blueholenm/) · [Local preview and checks](tests/qa-browser/blue-hole/QA_PLAN.md)
 
-Start at Dive floor. Drag to turn, use two fingers to pan or zoom and tap Reset to recover the starting view. In [Rim overview](https://xasmodeanx.github.io/diveplanner-blueholenm/?view=shore&edition=4), choose Entry or Outcrop for a closer look at two areas in the same approximate scale. The preview presents [video surfaces, a trial bottom alignment, a fitted stair section, historical land survey and size diagram](docs/BLUE-HOLE-TERRAIN.md). The full planner is in development. Start with the [engineering guide](docs/engineering/index.md), [first visit](docs/engineering/CONOPS.md#scenarios) and [open evidence questions](docs/engineering/VERIFICATION.md#findings-and-gaps).
+Open Floor + wall for a partial reconstruction from both dives. Choose Dive floor to isolate the initial study. Drag to turn, use two fingers to pan or zoom and tap Reset to recover the starting view. In [Rim overview](https://xasmodeanx.github.io/diveplanner-blueholenm/?view=shore&edition=5), choose Entry or Outcrop for a closer look at two areas in the same approximate scale. The preview presents [video surfaces, a trial bottom alignment, a fitted stair section, historical land survey and size diagram](docs/BLUE-HOLE-TERRAIN.md). The full planner is in development. Start with the [engineering guide](docs/engineering/index.md), [first visit](docs/engineering/CONOPS.md#scenarios) and [open evidence questions](docs/engineering/VERIFICATION.md#findings-and-gaps).
 
 ## Inherited application · Juniper Breaks, Lake Pueblo
 

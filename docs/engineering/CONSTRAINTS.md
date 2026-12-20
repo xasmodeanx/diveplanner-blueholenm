@@ -19,6 +19,7 @@
 
 - New Mexico Environment Department, June 1999 survey, page 22 (<https://www.env.nm.gov/wp-content/uploads/sites/25/2019/10/LakeWaterQualityAssessments2001.pdf#page=22>) reports approximate diameters of 80 ft at the surface and 130 ft at the bottom, and a maximum depth of 81 ft. These historical figures constrain the general scale. They do not fix a profile, symmetry, platform positions or present-day bottom.
 - New Mexico Bureau of Geology and Mineral Resources (<https://geoinfo.nmt.edu/hazards/sinkholes/home.html>) identifies a limestone-karst cenote. Its 200 ft description leaves the endpoint unclear. Keep that discrepancy open. Do not assign it to the basin floor or infer local bedding from a general description.
+- Stafford and colleagues (2009, <https://facultyshowcase.sfasu.edu/ws/portalfiles/portal/39869045/The%20Pecos%20River%20Hypogene%20Speleogenetic%20Province_%20a%20Basin-Scale%20Ka.pdf#page=5>) describe the Blue Hole opening in Santa Rosa Sandstone. Cavities formed as water dissolved older carbonate rock below. Collapse progressed upward through the overlying material. Their Figure 4 shows the much wider Santa Rosa depression. It cannot place a contact or identify an individual slab in the diving basin.
 - Reporting on the 2024 closure (<https://www.route66news.com/2024/08/22/blue-hole-in-santa-rosa-to-reopen-on-aug-30-for-scuba-and-free-diving/>) describes a west-wall collapse and inspection. Check for a dated inspection record. Separate observations before and after that change.
 - Santa Rosa visitor information (<https://visitsantarosanm.com/things-do/water-sports-activities/>) distinguishes two underwater training platforms and a boat simulator. The earlier visualization labels three platforms. Resolve their identity, location and date before placing them.
 
@@ -83,6 +84,8 @@ The morning and afternoon recordings cover different areas. The public preview s
 The [2016 USGS study](../BLUE-HOLE-TERRAIN.md) establishes historic land elevations only. A level cluster across the pool carries a ground label. Exclude low returns and long edges. The resulting opening can include dry ground. Do not trace a current shoreline from it. The five stair rises assume equal dimensions and have no direct measurement.
 
 The [rim fit](../BLUE-HOLE-TERRAIN.md#rim-overview) compares a horizontal scale from four approximate lidar controls with two camera motion estimates. Use 2.4 m per opening for a visual trial only. The checks share camera geometry. They cannot bound error, confirm elevations, establish current access or scale the bottom. Keep the old terrain separate.
+
+For the [combined floor and wall](../BLUE-HOLE-TERRAIN.md#floor-and-wall), keep the camera motion estimate separate from the profile check. Both use the same visual trajectory. Uncertain grip, refraction, level and reconstruction drift limit the scale. The morning and afternoon motion results differ by about a tenth. The estimated 30 m span describes only the observed samples along the cut direction. There is no validated height, north or shore tie. Keep BH-005 open.
 
 The separate size diagram compares only the three approximate 1999 dimensions. The rings and center axis are graphic conventions. No center location, circular shoreline, wall profile or physical placement of the fragments follows from that diagram.
 

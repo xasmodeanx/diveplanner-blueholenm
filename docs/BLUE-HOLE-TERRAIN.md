@@ -1,12 +1,13 @@
 # Blue Hole · Terrain evidence
 
-[Open Explore](https://xasmodeanx.github.io/diveplanner-blueholenm/) and choose a view. Most models have independent coordinate frames. The bottom study tests one possible alignment of the ledges and slope. The viewer fits each model to the screen. Two models that look the same size may have different dimensions.
+[Open Explore](https://xasmodeanx.github.io/diveplanner-blueholenm/) and choose a view. Most models have independent coordinate frames. The floor and rising rock share a provisional scale. The bottom point study tests one possible alignment of the ledges and slope. The viewer fits each model to the screen. Two models that look the same size may have different dimensions.
 
 ## What the views show
 
 | View | Evidence | Vertices | Triangles | Use and limit |
 | --- | --- | ---: | ---: | --- |
 | Land survey | USGS airborne lidar, 2016-10-05 | 3,304 | 6,246 | Historical land elevations and grid distances in metres. The opening includes missing data. |
+| Floor + wall | Both videos, 2026-06-27 | 85,110 | 135,678 | Combined floor and rising rock in three layers. Counts include Dive floor. |
 | Dive floor | Afternoon video, 2026-06-27 | 24,595 | 42,963 | Open rock surfaces in the bottom study frame. Heights uncertain. |
 | Bottom points | Afternoon video, 2026-06-27 | 2,021 | — | Screened sample of matched points. Rocks adds two surfaces for comparison. |
 | Rock ledges | Afternoon video, 2026-06-27 | 10,269 | 17,830 | Underwater fragment |
@@ -18,7 +19,7 @@
 | Stairs | Morning video, 2026-06-27 | 22 | 20 | Fitted portion from wall toward center rail. Illustrative color. |
 | Basin size | [June 1999 assessment, p. 22](https://www.env.nm.gov/wp-content/uploads/sites/25/2019/10/LakeWaterQualityAssessments2001.pdf#page=22) | — | — | Rings compare two approximate widths and a depth. They cannot place any fragment. |
 
-The five video surfaces come from corresponding features in overlapping frames, with adjusted vertex colors sampled from the visible material. X points right in the reference image, Y up and Z toward the camera. Each has its own arbitrary unit before either trial placement. No common gravity or north is assumed. Discarded or inconsistent observations leave holes. The static payload excludes the original recordings, people, audio and personal records.
+The five video surfaces come from corresponding features in overlapping frames, with adjusted vertex colors sampled from the visible material. X points right in the reference image, Y up and Z toward the camera. Each has its own arbitrary unit before any trial placement. No common gravity or north is assumed. Discarded or inconsistent observations leave holes. The static payload excludes the original recordings, people, audio and personal records.
 
 The stair fit uses six visible edges from three frames, assumes five equal rises with a run of 1.8 rise units, and spans 6.2 such units across the visible section. X points toward the center rail, Y up and negative Z uphill. In a fourth frame the largest of eight upper-edge discrepancies was 3.52 pixels in a 560-pixel image. This checks image alignment only. Actual step dimensions, the full width and any extension are unknown.
 
@@ -42,9 +43,47 @@ node --test tests/blue-hole.test.cjs
 
 An independent cross-check matched all 3,304 vertices to their source coordinates and checked upward triangle winding. The retained elevations run from 1401.70 to 1408.10 m. No depth is derived from these elevations. A separate plan comparison checks an estimated scale for the rim. This view contains historical terrain alone.
 
+## Floor and wall
+
+[The opening view](https://xasmodeanx.github.io/diveplanner-blueholenm/?view=terrain&edition=5) collects three layers of the same partial underwater reconstruction. The morning and afternoon passes overlap on rock. Their alignment with the rim remains unknown. Gaps, discontinuities and overlapping faces can appear where the observations end. Select **Dive floor** to see only the initial afternoon study. **Morning wall** remains available in its original local coordinates.
+
+| Layer | Vertices | Triangles | Groups sharing edges | Support |
+| --- | ---: | ---: | ---: | --- |
+| [Original floor](#dive-floor) | 24,595 | 42,963 | 13 | Afternoon floor study |
+| [Rising rock](https://github.com/xasmodeanx/diveplanner-blueholenm/blob/6cfdb5a161d58b63e602a1b41b53779700728160/wall-add-v1.json) | 48,038 | 73,520 | 492 | 309 afternoon camera positions including 264 held fixed |
+| [Morning rock](https://github.com/xasmodeanx/diveplanner-blueholenm/blob/8cefd39f34c14178cd662d95834b3041590010df/cross-wall-v1.json) | 12,477 | 19,195 | 133 | 140 morning and 15 more afternoon views registered to the 309 |
+
+The extensions use paired depth estimates, nearby tracked features, edge limits and a minimum of 40 triangles per group. Colors come from video. The morning and afternoon views each support triangulation of 73 shared features with more than four degrees of parallax. The median positional difference was 0.053 local units and the 90th percentile was 0.167. Both use the joint camera solution. This comparison tests consistency inside that solution.
+
+Keep separate 16-bit index lists. Apply the same scale and translation to all three layers. The combined bounds in BHFLOOR are (−6.084, −2.037, −3.816) to (8.999, 7.840, 8.700). Positive Y estimates up. At 35% the cut crosses 150, 40 and 172 triangles respectively. At 50% it misses the morning patch. Vertical and downward-facing triangles occur in the added rock. Do not apply the floor-only upward winding check to them.
+
+### Underwater scale estimate
+
+The **30 m** figure describes the span of the available positions along local X, the axis of the slider. The initial floor alone spans roughly **20 m** on that axis. The span of recovered data cannot establish the diameter, center or maximum depth of the basin.
+
+- Camera motion gave an estimate of 1.97 m per unit for the afternoon study. Of 228 overlapping six-second windows, 204 survived screening. The middle 80% ranged from 1.70 to 2.14 m per unit. Four- and eight-second fits gave 1.95 and 1.98. The morning motion estimate was about 10% larger. Keep the shared fit intact.
+- A second check compared camera Y with wrist depth in 25 samples on descent and ascent. At the [working clock offset](engineering/CONSTRAINTS.md#checking-timing), a linear fit with a free intercept gave 1.97 m per unit. The individual descent and shorter ascent fits gave 2.03 and 1.77. Shifting the offset two seconds each way gave joint estimates from 1.94 to 1.99.
+- An illustrative correction using apparent right-wrist direction and a nominal 1.14 m camera range moved the joint estimate to 2.09. The range, camera projection, wrist identity during occlusion and grip are uncertain. Neither the uncorrected nor the adjusted fit establishes camera depth. Both motion and depth comparisons depend on the reconstructed trajectory.
+- For the information panel, multiply the local X span by about 2 m per unit and round to the nearest five metres. Leave absolute depths and bearings unspecified. A single reference image, a common frame or many overlapping windows cannot provide independent survey accuracy.
+
+### Reproduce the additional meshes
+
+With both exchange commits available, decode the checked packets in a new directory outside the checkout. [The same importer](../tools/build-floor.py) verifies exact input sizes and digests and limits decompression. Each decoded document contains only positions, local triangle indices and RGB bytes.
+
+```sh
+out=$(mktemp -d)
+git show 6cfdb5a161d58b63e602a1b41b53779700728160:wall-add-v1.zlib.b64 > "$out/wall"
+python3 tools/build-floor.py --layer wall "$out/wall" "$out/rising-rock.json"
+cmp "$out/rising-rock.json" explore/rising-rock.json
+git show 8cefd39f34c14178cd662d95834b3041590010df:cross-wall-v1.zlib.b64 > "$out/cross"
+python3 tools/build-floor.py --layer cross "$out/cross" "$out/cross-wall.json"
+cmp "$out/cross-wall.json" explore/cross-wall.json
+node --test tests/blue-hole.test.cjs
+```
+
 ## Rim overview
 
-[Compare the two shores](https://xasmodeanx.github.io/diveplanner-blueholenm/?view=shore&edition=4). The camera moves from **Overview** to **Entry** or **Outcrop** without stretching the pieces. The gold steps are a fit. No geometry fills the interval between steps and wall or between shores. The horizontal separation of the stonework and outcrop patch centers is roughly **25 m**. The centers depend on which faces were reconstructed. This estimate cannot establish the pool diameter, depth, a shoreline or a route.
+[Compare the two shores](https://xasmodeanx.github.io/diveplanner-blueholenm/?view=shore&edition=5). The camera moves from **Overview** to **Entry** or **Outcrop** without stretching the pieces. The gold steps are a fit. No geometry fills the interval between steps and wall or between shores. The horizontal separation of the stonework and outcrop patch centers is roughly **25 m**. The centers depend on which faces were reconstructed. This estimate cannot establish the pool diameter, depth, a shoreline or a route.
 
 ### How the pieces fit
 
@@ -77,17 +116,17 @@ Acceptance of [BH-005](engineering/VERIFICATION.md#verification-cases) also requ
 
 ## Bottom alignment trial
 
-[Bottom points](https://xasmodeanx.github.io/diveplanner-blueholenm/?view=bottom&edition=4) starts with individual observations. The 264-view reconstruction originally contained 32,028 points. The public subset of 2,021 excludes poorly supported regions and potential equipment, people and props. A second screening removed 49 points near lines and a chest before publication. Disconnected groups at the restricted boundary remain excluded. Dot colors encode relative height within this fit.
+[Bottom points](https://xasmodeanx.github.io/diveplanner-blueholenm/?view=bottom&edition=5) starts with individual observations. The 264-view reconstruction originally contained 32,028 points. The public subset of 2,021 excludes poorly supported regions and potential equipment, people and props. A second screening removed 49 points near lines and a chest before publication. Disconnected groups at the restricted boundary remain excluded. Dot colors encode relative height within this fit.
 
 The first camera model gave incompatible motion scales. Fitting focal length and radial distortion improved agreement. Reconstructing from 127 views recovered the broad horizontal arrangement, but reversed the relative height of the two areas. Both trials reuse footage. Neither provides independent survey control. The local Y axis is approximately up. X follows the horizontal component of image right in the ledge reference. Z completes the right-handed frame. There is no established north or depth datum.
 
 **Rocks** uses two separate similarity transforms in [terrain.js](../explore/terrain.js). Recover each original vertex from its individual viewer coordinates. Multiply the column vector by the three matrix rows, add the translation and apply the point frame’s display transform. The labels mark estimates of the two area-weighted centers. The two original triangle sets remain separate. **Slice** hides both surfaces and selects a band spanning 16% of the local X range. It does not close gaps. An empty band has no selected observations.
 
-Checks cover non-coplanar samples, vertex means, boundary inclusion, empty bands, invalid inputs, late responses, failed surface loads and retry. These establish rendering consistency only. No numeric estimate of physical size, depth or uncertainty is implied.
+Checks cover non-coplanar samples, vertex means, boundary inclusion, empty bands, invalid inputs, late responses, failed surface loads and retry. These establish rendering consistency only. The sparse view has no physical distance or depth labels.
 
 ### Dive floor
 
-[The opening view](https://xasmodeanx.github.io/diveplanner-blueholenm/?view=floor&edition=4) shows a denser reconstruction using overlapping video observations. Two fingers pan or zoom. With the canvas focused, Shift and the arrow keys pan, the arrow keys rotate, plus and minus zoom, and Home resets. On touchscreens, use the circular reset arrow to find the floor again.
+[The original floor view](https://xasmodeanx.github.io/diveplanner-blueholenm/?view=floor&edition=5) shows a denser reconstruction using overlapping video observations. Two fingers pan or zoom. With the canvas focused, Shift and the arrow keys pan, the arrow keys rotate, plus and minus zoom, and Home resets. On touchscreens, use the circular reset arrow to find the floor again.
 
 The surface reconstruction retains supported rock samples and rejects steep or long connections in horizontal triangulation. It can miss vertical walls and overhangs. There are 13 patches when triangles must share an edge, or 11 groups if a single touching vertex counts. The slope marker is an approximate landmark and can fall in a gap. Point and floor views use the same estimated axes with individual display framing.
 
