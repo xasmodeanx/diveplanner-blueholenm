@@ -12,13 +12,14 @@ async function run() {
   try {
     const page = await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
     page.setDefaultTimeout(8500);
-    const errors = [], outside = [];
+    const errors = [], outside = [], models = [];
     page.on('pageerror',e=>errors.push(e.message));
     page.on('console',m=>{if(m.text().includes('Shader Error')) errors.push(m.text())});
     let bad = '';
     await page.route('**/*',route=>{
       const u = route.request().url();
       if (!u.startsWith(home.href)) {outside.push(u);return route.abort()}
+      if (u.endsWith('.json')) models.push(u.split('/').pop());
       if (bad && u.endsWith(bad)) return route.abort();
       return route.continue();
     });
@@ -58,7 +59,16 @@ async function run() {
     await page.tap('#right');
     await page.tap('[data-mode="mesh"]');
     await shot('wire');
-    await page.tap('#slope');
+    async function choose(view) {
+      if (await page.inputValue('#views') !== view) {
+        models.length = 0;
+        await Promise.all([page.waitForURL('**/?view='+view),page.selectOption('#views',view)]);
+        await canvas.waitFor();
+        assert.equal(await page.inputValue('#views'),view);
+        assert.equal(models.length,view==='basin'?0:1);
+      }
+    }
+    await choose('slope');
     await canvas.waitFor();
     assert.match(await page.textContent('#counts'),/11,587 points/);
     await page.setViewportSize({width:320,height:568});
@@ -75,7 +85,7 @@ async function run() {
     await page.setViewportSize({width:640,height:360});
     await shot('wide');
     for (const view of ['slope','wall']) {
-      await page.tap('#'+view);
+      await choose(view);
       await canvas.waitFor();
       await turnAndZoom();
       const before = await pixels();
@@ -87,7 +97,29 @@ async function run() {
     await page.setViewportSize({width:390,height:844});
     await shot('wall');
     await page.setViewportSize({width:640,height:360});
-    await page.tap('#basin');
+    for (const view of ['outcrop','masonry','steps','land']) {
+      await choose(view);
+      await turnAndZoom();
+      await page.setViewportSize({width:320,height:568});
+      await shot(view+'-small');
+      await page.setViewportSize({width:390,height:844});
+      await shot(view);
+      assert.match(await page.textContent('#scope'),view==='land'?/2016 lidar/:/Scale unknown/);
+      await page.tap('#about');
+      await shot(view+'-note');
+      await page.tap('#close');
+      await page.tap('[data-mode="slice"]');
+      await page.tap('#reset');
+      await page.setViewportSize({width:640,height:360});
+    }
+    await page.goBack();
+    await canvas.waitFor();
+    assert.equal(await page.inputValue('#views'),'steps');
+    await page.goForward();
+    await canvas.waitFor();
+    assert.equal(await page.inputValue('#views'),'land');
+    await page.tap('#next');
+    await page.waitForURL('**/?view=basin');
     await canvas.waitFor();
     await shot('diagram');
     await page.tap('text=Side');
@@ -109,11 +141,18 @@ async function run() {
       await page.tap('#message a');
       await canvas.waitFor();
     }
+    await page.route('**/?old',route=>route.fulfill({contentType:'text/html',
+      body:'<canvas></canvas><div id="message"><p></p><a>Reload</a></div><script src="./explore/view.js"></script>'}));
+    await page.goto(home.href+'?old');
+    await page.getByText('Explore was updated.',{exact:false}).waitFor();
+    await page.tap('#message a');
+    await canvas.waitFor();
+    assert.equal(await page.inputValue('#views'),'ledges');
     await page.setViewportSize({width:1280,height:820});
     await shot('desktop');
     assert.deepEqual(errors,[]);
     assert.deepEqual(outside,[]);
-    console.log('PASS',home.href,'touch, keyboard, zoom, modes, reset, three exports, diagram, failures, retry, local assets');
+    console.log('PASS',home.href,'touch, keyboard, zoom, modes, reset, seven exports, diagram, failures, retry, local assets');
   } finally {await browser.close()}
 }
 run().catch(e=>{ console.error(e); process.exitCode=1 });

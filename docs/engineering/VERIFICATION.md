@@ -57,9 +57,11 @@
 | BH-R007 | BH-T007 | Boundary presentation · [procedure](#verification-cases) | Future Blue Hole candidate | [BH-T007](#verification-cases) | No candidate | not-run | Run on first applicable build. Record revision, environment and actual observations. |
 | BH-R008 | BH-T008 | Static distribution · [procedure](#verification-cases) | Future Blue Hole candidate | [BH-T008](#verification-cases) | No candidate | not-run | Run on first applicable build. Record revision, environment and actual observations. |
 | BH-R009 | BH-T009 | Landmarks · [procedure](#verification-cases) | Future Blue Hole candidate | [BH-T009](#verification-cases) | No candidate | not-run | Run on first applicable build. Record revision, environment and actual observations. |
-| BH-R010 | BH-T010 | [Browser test](../../tests/qa-browser/blue-hole/preview.cjs) and [input checks](../../tests/blue-hole.test.cjs) | Blue Hole terrain preview · Chromium phone emulation | [BH-T010](#verification-cases) | Touch rotation, keyboard, zoom, reset, mode changes, narrow and landscape layouts, failed loads and retry observed locally | pass | Check deployed bytes and retain actual phone validation separately. |
+| BH-R010 | BH-T010 | [Browser test](../../tests/qa-browser/blue-hole/preview.cjs) and [input checks](../../tests/blue-hole.test.cjs) | Blue Hole terrain preview · Chromium phone emulation | [BH-T010](#verification-cases) | First release 566d386 passed locally and on Pages on 2026-12-20. All 14 served files matched. Seven-model follow-up passed locally with touch, zoom, keyboard, reset, slice, history, narrow and landscape layouts, simulated stale HTML and retry. | pass | Compare each update to staging and retain physical phone validation separately. |
 
 ### Assurance by obligation
+
+For BH-T005, [historical ground checks](../BLUE-HOLE-TERRAIN.md) verified datum, coordinate recovery, uniform scaling and open gaps in the survey mesh. The current basin still lacks independent controls.
 
 As of 2026-12-20 the original nine obligations remain unverified. Evaluate BH-010 separately from the complete site. S1–S5 participant observations are pending. The owner's account establishes the desired experience. It cannot validate a future rendering.
 

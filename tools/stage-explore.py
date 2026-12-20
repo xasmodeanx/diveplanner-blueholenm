@@ -10,6 +10,7 @@ FILES = (
     "LICENSE", "assets/divers.webp", "assets/flag.svg",
     "vendor/three.min.js", "vendor/OrbitControls.js", "vendor/three-LICENSE.txt",
     "explore/view.css", "explore/view.js", "explore/size.js", "explore/terrain.js",
+    "explore/exit-rim.json", "explore/entry-rim.json", "explore/steps.json", "explore/land.json",
     "explore/morning-wall.json", "explore/rock-ledges.json", "explore/rock-slope.json",
 )
 

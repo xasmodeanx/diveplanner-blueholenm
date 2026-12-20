@@ -2,6 +2,8 @@
 
 > This procedure and its destinations apply only to Juniper Breaks. The separate [Blue Hole terrain preview](https://xasmodeanx.github.io/diveplanner-blueholenm/) uses only the verified output of [stage-explore.py](../tools/stage-explore.py) on the Blue Hole repository’s gh-pages root. Run the [phone checks](../tests/qa-browser/blue-hole/QA_PLAN.md), review the source PR, verify every staged file and compare live hashes. Keep main and Juniper untouched. To withdraw a first preview disable its Pages deployment. On updates republish the previous checked tree with a new commit.
 
+Blue Hole preview history on 2026-12-20 began with source `0a4b8af` and Pages `566d386`. All 14 served files matched staging and the live phone replay passed. The second package adds the [historical survey, outcrop, stonework and fitted stairs](BLUE-HOLE-TERRAIN.md). It contains 18 served files plus the Pages control file. Use [PR 1](https://github.com/xasmodeanx/diveplanner-blueholenm/pull/1) for review.
+
 There is one [test site](https://xasmodeanx.github.io/diveplanner-beta/). The [production site](https://xasmodeanx.github.io/diveplanner/) changes when the source repository’s main branch publishes. Opening a pull request keeps production unchanged. Candidate review and authorization to promote are separate decisions.
 
 | Repository | Pages source | Intended contents |

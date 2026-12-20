@@ -2,7 +2,7 @@
 
 [**Explore Blue Hole in 3D**](https://xasmodeanx.github.io/diveplanner-blueholenm/) · [Local preview and checks](tests/qa-browser/blue-hole/QA_PLAN.md)
 
-The preview presents three independent terrain fragments and a historical size diagram. The full planner is in development. Start with the [engineering guide](docs/engineering/index.md), [first visit](docs/engineering/CONOPS.md#scenarios) and [open evidence questions](docs/engineering/VERIFICATION.md#findings-and-gaps).
+The preview presents [five video surfaces, a fitted stair section, historical land survey and size diagram](docs/BLUE-HOLE-TERRAIN.md). The full planner is in development. Start with the [engineering guide](docs/engineering/index.md), [first visit](docs/engineering/CONOPS.md#scenarios) and [open evidence questions](docs/engineering/VERIFICATION.md#findings-and-gaps).
 
 ## Inherited application · Juniper Breaks, Lake Pueblo
 

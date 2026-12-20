@@ -7,12 +7,12 @@
   <meta name="robots" content="noindex">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Explore Blue Hole · Santa Rosa, New Mexico</title>
-  <link rel="stylesheet" href="./explore/view.css">
+  <link rel="stylesheet" href="./explore/view.css?edition=2">
   <link rel="icon" href="./assets/flag.svg">
   <script defer src="./vendor/three.min.js"></script>
-  <script defer src="./explore/terrain.js"></script>
+  <script defer src="./explore/terrain.js?edition=2"></script>
   <script defer src="./explore/size.js"></script>
-  <script defer src="./explore/view.js"></script>
+  <script defer src="./explore/view.js?edition=2"></script>
 </head>
 <body>
   <header>
@@ -22,8 +22,29 @@
   </header>
   <main>
     <section class="intro">
-      <div><small>Explore &nbsp; / &nbsp; Terrain preview</small><nav aria-label="Choose a view"><a id="ledges" href="?view=ledges">Ledges</a><a id="slope" href="?view=slope">Slope</a><a id="wall" href="?view=wall">Wall</a><a id="basin" href="?view=basin">Size</a></nav>
-        <p id="scope">Afternoon dive · Scale unknown</p></div>
+      <div class="picker">
+        <label for="views">Explore Blue Hole</label>
+        <div class="browse">
+          <select id="views">
+            <optgroup label="Underwater · 2026">
+              <option value="ledges">Rock ledges</option>
+              <option value="slope">Rocky slope</option>
+              <option value="wall">Morning wall</option>
+            </optgroup>
+            <optgroup label="At the rim · 2026">
+              <option value="outcrop">Outcrop</option>
+              <option value="masonry">Stonework</option>
+              <option value="steps">Stairs</option>
+            </optgroup>
+            <optgroup label="Historical references">
+              <option value="land">Land survey</option>
+              <option value="basin">Basin size</option>
+            </optgroup>
+          </select>
+          <button id="next" aria-label="Next view">›</button>
+        </div>
+        <p id="scope">2026 video · Scale unknown</p>
+      </div>
       <button id="about" aria-label="About this reconstruction" aria-haspopup="dialog"><em>i</em></button>
     </section>
     <div id="sizes" hidden><span>Surface ≈ 80 ft across</span><span>Max depth ≈ 81 ft</span><span>Bottom ≈ 130 ft across</span></div>
@@ -60,11 +81,12 @@
   </main>
   <dialog aria-labelledby="heading">
     <small id="edition">June 2026 &nbsp; / &nbsp; Blue Hole</small>
-    <h2 id="heading">Three fragments</h2>
-    <div id="notes"><p>Two 360° dives captured the wall in the morning and the ledges and rocky slope in the afternoon. We matched points across frames to reconstruct each fragment. We don’t yet know how they fit together. The far edges of the wall may look stretched.</p>
-    <p id="counts"></p>
-    <p>Rock shows color from the dive with adjusted lighting. Mesh and Slice use illustrative shading. The edges and gaps mark where the reconstruction stops. The slice cuts the model to reveal its shape.</p>
-    <p>We haven’t established the fragments’ size, depth, tilt or position in Blue Hole. Do not use these views to navigate a dive.</p>
+    <h2 id="heading">Terrain preview</h2>
+    <div id="notes">
+      <p id="origin"></p>
+      <p id="counts"></p>
+      <p id="appearance">Rock shows color sampled from video with adjusted lighting. Mesh and Slice use illustrative shading. The gaps and edges mark where the reconstruction stops.</p>
+      <p id="limits">The size, depth, tilt and position of this surface are still unknown. Each fragment is shown separately. Do not use these views to navigate a dive.</p>
     </div>
     <div id="history" hidden>
       <p>The New Mexico Environment Department reported approximate widths and maximum depth in a June 1999 survey. The rings compare those three dimensions at the same scale.</p>

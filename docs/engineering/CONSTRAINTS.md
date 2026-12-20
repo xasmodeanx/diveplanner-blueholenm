@@ -74,6 +74,8 @@ The first zero after ascent maps to about 27:13. The diver’s head reaches the 
 
 The morning and afternoon recordings cover different areas. The public preview shows local surfaces built from overlapping video frames. Estimated optics, gaps and uncertain camera placement limit interpretation. The rock colors are adjusted samples at individual vertices. No footage, identifiable subjects, private filenames or logs belong in the published payload. Do not join fragments until shared controls establish their relationship.
 
+The [2016 USGS study](../BLUE-HOLE-TERRAIN.md) establishes historic land elevations only. A level cluster across the pool carries a ground label. Exclude low returns and long edges. The resulting opening can include dry ground. Do not trace a current shoreline from it. The five stair rises assume equal dimensions and have no measured scale.
+
 The separate size diagram compares only the three approximate 1999 dimensions. The rings and center axis are graphic conventions. No center location, circular shoreline, wall profile or physical placement of the fragments follows from that diagram.
 
 ### What remains to establish
