@@ -1,0 +1,21 @@
+{
+  "frame": "BHFLOOR",
+  "operation": "Append this layer after floor-v1, wall-add-v1 and cross-wall-v1 in its existing coordinates. Do not recenter. If merging buffers, add 85110 to the new triangle indices using uint32 and use uint32 for the combined mesh.",
+  "axes": "Right-handed, positive Y estimated up. Local arbitrary units, no absolute elevation or north.",
+  "format": "Base64 text, then zlib. No header. Little-endian XYZ int16 divided by 1000, triangle indices uint16 zero-based, RGB565 uint16 sRGB with red high.",
+  "vertices": 8555,
+  "triangles": 14404,
+  "byte_offsets": [
+    0,
+    51330,
+    137754
+  ],
+  "components": 45,
+  "uncompressed_bytes": 154864,
+  "compressed_bytes": 111547,
+  "compressed_sha256": "3fc648fc9fd307f310a48508e6fcd34a111551b2830ce6565795f2c77e6083c7",
+  "file_sha256": "3ac3f2ec484d36009d9c6f8f8e874091cd279804b6fb8d074d8d13aa6097e650",
+  "source": "June 27 morning, lens 0 proxy. Depth reference times from 1151.150 to 1155.154 s, 1167.166 to 1173.172 s and 1188.187 to 1204.203 s with gaps. 83 morning poses added with the earlier 464 poses fixed.",
+  "checks": "Retained nearby support in a second depth estimate, minimum 0.075 unit camera separation, distance under 0.52 units to a low-error tracked feature, image and 3D edge limits. Each component has at least 40 triangles. Render and masked source review completed. 78 tracks of length at least four and mean error no greater than one pixel link the wall sequence to other views. Across a nine-second registration gap, camera rotation differs from gyro integration by roughly 1.5 degrees.",
+  "limits": "Fragmented upper rock wall. Long-range ties weaken placement. Do not stack the separate morning wall pilot on top of this layer. Adjoining edges may overlap or show seams. Colors reflect visibility and light. No fabricated bridges. Morning motion suggests roughly 10 percent larger scale than afternoon. Keep the shared coordinates unchanged. This file excludes the original floor and all camera data. No reliable position relative to shore. For visual inspection only."
+}
