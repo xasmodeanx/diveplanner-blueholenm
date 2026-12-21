@@ -1,11 +1,12 @@
 // BH-005, BH-011. One right-handed frame. All positions and controls use metres.
 (function (root) {
   'use strict';
-  const digest = '7661ab5ab80c032119406929320b5e5d2163c56ec35e0307093f693a03b5fd4a';
-  const size = 8020532, vertices = 227071, faces = 365514;
+  const digest = '33e2b4124ecf4edd70c9310ecd0027627e471ed26192c9aff7c81a62e93580b6';
+  const size = 8201048, vertices = 232246, faces = 373657;
   const wallStart = 179761, reverseStart = 194097, wallEnd = 197451;
   const slabEnd = 200506, sweepEnd = 208914, morningEnd = 214225;
-  const terrain = 226188, terrainFaces = 363828;
+  const screeEnd = 226188, bedEnd = 229077;
+  const terrain = 231363, terrainFaces = 371971;
   const land = 97118, original = 100422;
   const underwater = i => i < 93665 || (i >= original && i < terrain);
   // A quarter turn about Y for the central cut. Preserve every length and handedness.
@@ -542,7 +543,7 @@
     const controls=[foot,...tail.map(segment=>segment[1])].map(p=>project(...p));
     const rock=[];
     let left=0,right=0,top=0,bottom=0;
-    for(const [start,end] of [[wallEnd,slabEnd],[morningEnd,terrain]]) {
+    for(const [start,end] of [[wallEnd,slabEnd],[morningEnd,screeEnd]]) {
       for(let i=3*start;i<3*end;i+=3) {
         const p=project(positions[i],positions[i+1],positions[i+2]);
         rock.push(p);
@@ -552,7 +553,23 @@
     }
     // Use the outline of this cluster in the floor projection. A disc
     // centered on the line would miss the rubble on the far side.
-    const outside=(x,z)=>Math.max(0,left-x,x-right,top-z,z-bottom);
+    // The additional rubble is scattered around the shaft. Refine
+    // only occupied half-metre cells and their immediate neighborhood.
+    const bed=[],cells=new Map();
+    for(let i=3*screeEnd;i<3*bedEnd;i+=3){
+      const p=project(positions[i],positions[i+1],positions[i+2]);
+      bed.push(p);
+      const x=Math.floor(2*p[0]),z=Math.floor(2*p[1]);
+      cells.set(512*x+z,[x/2+.25,z/2+.25]);
+    }
+    const patches=Array.from(cells.values());
+    const apron=(x,z)=>Math.max(0,left-x,x-right,top-z,z-bottom);
+    function outside(x,z) {
+      let d=apron(x,z);
+      if(!d)return 0;
+      for(const p of patches) d=Math.min(d,Math.max(Math.abs(x-p[0]),Math.abs(z-p[1]))-.25);
+      return Math.max(0,d);
+    }
     // Refinement of the taper beside the new rubble can obscure
     // the earlier ledge. Fit its local neighborhood as well. The
     // anchor is on the existing floor, separate from the rope.
@@ -565,14 +582,20 @@
         older.push(project(positions[k],positions[k+1],positions[k+2]));
     }
     const earlier=depthBounds(older);
+    // Keep the shallow transition between neighboring bed patches.
+    // A steep falloff raised a striped ridge across the view from below.
+    const rubble=depthBounds(bed,.14,.55);
     const split=slabEnd-wallEnd;
     const slab=depthBounds(rock.slice(0,split),.106,2.5);
     const scree=depthBounds(rock.slice(split),.108,1.9);
     const chart=refine(points,faces,project,(r,a,b)=>{
       if(Math.min(a[2],b[2])<R-3) return 0;
-      const d=outside((a[0]+b[0])/2,(a[1]+b[1])/2);
+      const x=(a[0]+b[0])/2,z=(a[1]+b[1])/2,d=outside(x,z);
       if(d>1.45) return 0;
-      return r<.38**2 ? .038 : .078+.44*Math.max(0,d-.17);
+      // Keep the finer spacing at the line and slab. The lower bed
+      // slope needs fewer subdivisions around the outlying patches.
+      const extra=Math.min(.11,.44*Math.max(0,apron(x,z)-.17));
+      return r<.38**2 ? .038 : .078+Math.max(extra,.44*Math.max(0,d-.17));
     });
     chart.forEach(([u,v,w],i)=>{
       const d=outside(u,v);
@@ -581,7 +604,7 @@
       let depth=w;
       for(const [x,z,d] of controls) depth=Math.max(depth,d+.07-1.65*Math.hypot(u-x,v-z));
       depth=w+(depth-w)*fade((.72-distance)/.4);
-      const target=earlier(u,v,scree(u,v,slab(u,v,depth)));
+      const target=earlier(u,v,scree(u,v,slab(u,v,rubble(u,v,depth))));
       const f=(target-w)*fade((1.1-d)/.9)/w, k=3*i;
       points[k]+=(points[k]-cx)*f;
       points[k+1]+=(points[k+1]+9)*f;
@@ -740,6 +763,9 @@
     // Both newer ranges cross the site chart's last column or approach
     // the opposite meridian. Keep the local chart seam at site +90°.
     backWall(positions,points,faces,slabEnd,morningEnd,-1);
+    // The motion panels straddle ±180° on the site chart.
+    // Keep their local seam on the quarter turn away from them.
+    backWall(positions,points,faces,bedEnd,terrain,1);
     backShelf(positions,points,faces);
     backGrate(positions,points,faces);
     backLine(positions,points,faces);
@@ -932,7 +958,7 @@
     return {buoy,top,foot,bars,cords,tail};
   }
 
-  const api = {slabPoint,wallPoint,wallStart,reverseStart,wallEnd,slabEnd,sweepEnd,morningEnd,gratePoint,grateStart,descent,eastEntry,eastFocus,entryEdge, landingFocus, vPoint, lowPoint, surround, extent, guide, decode, digest, size, vertices, faces, underwater, land, original, terrain, terrainFaces, equipment, rim, cx, cz, section};
+  const api = {slabPoint,wallPoint,wallStart,reverseStart,wallEnd,slabEnd,sweepEnd,morningEnd,screeEnd,bedEnd,gratePoint,grateStart,descent,eastEntry,eastFocus,entryEdge, landingFocus, vPoint, lowPoint, surround, extent, guide, decode, digest, size, vertices, faces, underwater, land, original, terrain, terrainFaces, equipment, rim, cx, cz, section};
   if (typeof module !== 'undefined') module.exports = api;
   else root.BlueHole = api;
 })(globalThis);

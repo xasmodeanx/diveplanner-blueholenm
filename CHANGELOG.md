@@ -1,5 +1,9 @@
 # Blue Hole preview
 
+## Edition 14 · 21 December 2026
+
+The [3D model](explore.html) includes 41 more patches of wall and bed. Turn off Cutaway and rotate to see the wall on either side of the section. Look down by the line for the new rubble. The stripes follow the revised drawing. Hide Estimated fill to check the gaps. See [how we compared the two passes](docs/BLUE-HOLE-TERRAIN.md#comparing-opposite-passes).
+
 ## Edition 13 · 21 December 2026
 
 [Explore](explore.html) keeps the rim, entries, training frames, descent line and closed grate in one model. Cutaway opens a central section without moving the rock. Choose Far wall to face the opposite side of the spring. Choose Rock by the line for a closer look down. The walls and floor borrow color from two recordings. Turn off Estimated fill to see which areas are missing. The scale and placement are approximate. See the [terrain record](docs/BLUE-HOLE-TERRAIN.md) for the sources and limits and [release history](docs/RELEASE.md) for earlier editions.

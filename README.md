@@ -1,6 +1,6 @@
 # Blue Hole · Santa Rosa, New Mexico
 
-[**Explore Blue Hole in 3D**](https://xasmodeanx.github.io/diveplanner-blueholenm/?edition=13-map) · [Local preview and checks](tests/qa-browser/blue-hole/QA_PLAN.md)
+[**Explore Blue Hole in 3D**](https://xasmodeanx.github.io/diveplanner-blueholenm/?edition=14-map) · [Local preview and checks](tests/qa-browser/blue-hole/QA_PLAN.md)
 
 One 3D model takes you from the surface to the rock near the bottom. Drag to turn, use two fingers to pan or pinch, and move the focus between **Surface** and **Floor**. Toggle **Cutaway** to see the other half of the site without moving the camera. The two squares beneath the red and white floats show estimated training platforms. The cut hides the deeper one. **Reset** returns to the starting section.
 

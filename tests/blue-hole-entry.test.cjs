@@ -206,6 +206,33 @@ test('BH-014 visible estimates occlude ruler hits and transparent outer walls do
   assert(visible(vector([0,0,0])).object===near);
 });
 
+test('BH-018 the low view reaches the rubble while the higher ledge still hides part of the far wall',async()=>{
+  const ctx={};
+  require('node:vm').runInNewContext(readFileSync(join(__dirname,'../explore/controller.js'),'utf8'),ctx);
+  const data=await parsed, {positions:p,indices:ids}=data;
+  const wall=mesh(model.guide(p)), rock=mesh(data);
+  const center=vector([model.cx,-9,model.cz]), top=vector(model.descent().top);
+  const low=vector([10.8,-20.7,-4.6]);
+  const middle=f=>v(p,ids[3*f]).add(v(p,ids[3*f+1])).add(v(p,ids[3*f+2])).divideScalar(3);
+  function sight(eye,point,face) {
+    const ray=look(eye,point);
+    for(const objects of [[rock],[rock,wall]]){
+      const hit=ctx.SpringScene.visibleHit(T,ray,objects,Infinity,wall);
+      assert(hit?.object===rock);
+      assert.equal(hit.faceIndex,face);
+      const gap=point.distanceTo(eye)-hit.distance;
+      if(face===164836) assert(gap>5.53 && gap<5.56);
+      else assert(Math.abs(gap)<.0001);
+    }
+  }
+  for(const eye of [top,center,low]) sight(eye,middle(364682),364682);
+  for(const f of [369023,369060]) {
+    sight(center,middle(f),f);
+    sight(top,middle(f),164836);
+  }
+  sight(top,v(p,229493),164836);
+});
+
 test('BH-020 the estimated east bank follows the photographed arc to the stair recess', async () => {
   const faces=triangles(model.eastEntry());
   const xyz=([x,y,z])=>new Vector3(z,y,-x);
@@ -270,7 +297,8 @@ test('BH-018 rock tracks constrain empty cells and preserve the marker sightline
   // Suppress later wall groups to replay the same two historical fits.
   // Keep the original sparse controls and the floor unchanged.
   const earlier=positions.slice();
-  for(let i=model.slabEnd;i<model.morningEnd;i++) earlier.set([model.cx,5,model.cz],3*i);
+  for(const [a,b] of [[model.slabEnd,model.morningEnd],[model.bedEnd,model.terrain]])
+    for(let i=a;i<b;i++) earlier.set([model.cx,5,model.cz],3*i);
   const before=earlier.slice();
   for(let i=model.wallStart;i<model.wallEnd;i++) before.set([model.cx,5,model.cz],3*i);
   const previous=mesh(model.guide(before));
@@ -309,8 +337,25 @@ test('BH-018 rock tracks constrain empty cells and preserve the marker sightline
   const near=v(positions,193237), target=new Vector3(12.03,-14.37,-12);
   assert(Math.abs(look(center,target).ray.distanceToPoint(near)-.05775)<.0001);
   assert(Math.abs(near.distanceTo(center)-target.distanceTo(center)-.881)<.005);
-  assert(gaps[3]>.88 && gaps[3]<1.15);
-  assert(gaps.slice(4).every(r=>r>1 && r<1.2));
+  const without=positions.slice();
+  for(let i=model.bedEnd;i<model.terrain;i++) without.set([model.cx,5,model.cz],3*i);
+  const prior=mesh(model.guide(without)), all=mesh({positions,indices});
+  const rows=[
+    [229606,.14644,.99422,1.00983,1.25087],
+    [229576,.34689,.97328,1.06719,1.54511],
+    [229908,.14630,1.57393,1.16371,1.66839]
+  ];
+  // Three rays still miss every triangle. A point close to a ray
+  // constrains the illustration but cannot close that gap.
+  for(const [i,[index,side,far,oldGap,gap]] of rows.entries()){
+    const [x,y,z]=rock[3+i], point=new Vector3(z,y,-x);
+    const ray=look(center,point), filmed=v(positions,index);
+    assert.equal(ray.intersectObject(all).length,0);
+    assert(Math.abs(ray.ray.distanceToPoint(filmed)-side)<.001);
+    assert(Math.abs(filmed.distanceTo(center)-point.distanceTo(center)-far)<.001);
+    assert(Math.abs(offset(rock[3+i],prior)-oldGap)<.001);
+    assert(Math.abs(gaps[3+i]-gap)<.001);
+  }
   // Both directions have recorded rock nearby in the foreground.
   // The first ray passes between triangles, the second intersects rock.
   assert(offset([-3.13,-4.9,3.17])< -2);
@@ -575,7 +620,7 @@ function checkSpans(positions) {
 
 test('BH-022 metal, cover and backing use the fitted exterior, distinct from rock and depth',async()=>{
   const data=await parsed, p=data.positions;
-  assert.equal(model.grateStart,226972);
+  assert.equal(model.grateStart,232147);
   checkSpans(p);
   const floor=vector(model.lowPoint(p)), mark=vector(model.gratePoint(p));
   assert(mark.distanceTo(display([-11.6623,-27.29406,3.56998]))<.00001);
@@ -593,7 +638,7 @@ test('BH-022 metal, cover and backing use the fitted exterior, distinct from roc
   for(const eye of [vector([4.04,-25.04,10.39]),vector([model.cx,-9,model.cz])]) {
     const hit=look(eye,mark).intersectObject(surface)[0];
     assert(hit.point.distanceTo(mark)<.0001);
-    assert(hit.faceIndex>=365364 && hit.faceIndex<365484);
+    assert(hit.faceIndex>=373507 && hit.faceIndex<373627);
   }
   const shifted=p.slice();
   for(let i=model.grateStart;i<model.vertices;i++) shifted[3*i]+=.257;

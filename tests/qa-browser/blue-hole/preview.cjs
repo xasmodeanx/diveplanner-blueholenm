@@ -20,7 +20,7 @@ function observe() {
         const geometry = rock.geometry, position = geometry.getAttribute('position');
         const first = window.audit = {count:(window.audit?.count||0)+1,renders:0,stable:true};
         const tags = geometry.getAttribute('pigment');
-        first.equipment = [226187,226188,226971,226972,227036,227052,227060,227070].map(i=>tags.array[i*4+3]);
+        first.equipment = [231362,231363,232146,232147,232211,232227,232235,232245].map(i=>tags.array[i*4+3]);
         const T=args[0];
         const mark=new T.Vector3(...args[1].gratePoint(position.array));
         window.lowestRock=()=>{
@@ -193,7 +193,7 @@ async function run() {
       await page.waitForFunction(()=>window.audit?.renders>0);
       assert.equal(await page.locator('select,#next').count(),0);
       assert.equal((await state()).count,1);
-      assert.deepEqual((await state()).geometry,[227071,1096542]);
+      assert.deepEqual((await state()).geometry,[232246,1120971]);
       assert.deepEqual((await state()).landmarks,[48,16]);
       assert.deepEqual((await state()).descent,[40,6]);
       assert.deepEqual((await state()).equipment,[0,255,255,233,241,219,199,199]);
@@ -322,7 +322,7 @@ async function run() {
         assert.match(await pin.textContent(),/Grate · No entry/);
         const s=await page.evaluate(()=>window.visibleGrate());
         assert(s.error<.1 && s.front>0 && !s.blocked && s.point<.001 &&
-          s.hit>=365388 && s.hit<365400,JSON.stringify(s));
+          s.hit>=373531 && s.hit<373543,JSON.stringify(s));
       }
       const closure=async()=>{
         const visible=await page.locator('#limit').evaluate(p=>{
@@ -337,7 +337,7 @@ async function run() {
         assert(await pin.evaluate(b=>b.classList.contains('locator')));
         // The shelf obscures the precise hardware in the starting section.
         const front=await page.evaluate(()=>window.visibleGrate());
-        assert(front.point>8 && front.hit<363828,JSON.stringify(front));
+        assert(front.point>8 && front.hit<371971,JSON.stringify(front));
         await pin.tap(); await verify();
         assert(!await pin.evaluate(b=>b.classList.contains('locator')));
         await tap('reset');

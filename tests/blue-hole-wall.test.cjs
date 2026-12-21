@@ -46,7 +46,7 @@ test('BH-023 · the lighting filter respects disconnected, folded and point cont
 });
 
 function singleMember(data) {
-  const maxOutputLength=4*1024*920+4*516*276;
+  const maxOutputLength=4*1024*904+4*516*276;
   assert.equal(data.toString('hex',0,10),'1f8b0800000000000203','fixed header without metadata');
   const deflate=inflateRawSync(data.subarray(10),{info:true,maxOutputLength});
   assert.equal(deflate.engine.bytesWritten+18,data.length,'one stream and one trailer');
@@ -135,8 +135,8 @@ test('BH-023 · missing contrast falls back independently and disagreement lower
 
 function unpack() {
   const detail=singleMember(bytes);
-  assert.equal(hash(detail),'94092f81c2fb2ce4395ce6fc40e4ce948d31f011ec39471afcd4e4819245a51b');
-  const raw=detail.subarray(0,3768320),wash=checkAtlas(detail.subarray(3768320));
+  assert.equal(hash(detail),'8555188124682eb855a6b07fa87315322f3bde3a76799d683bd8105274ce07c0');
+  const raw=detail.subarray(0,3702784),wash=checkAtlas(detail.subarray(3702784));
   assert.equal(wash.length,5600);
   let count=0;
   for(let y=0;y<28;y++){
@@ -150,8 +150,8 @@ function unpack() {
     }
   }
   assert.equal(count,387);
-  assert.equal(raw.length,3768320);
-  assert.equal(hash(raw),'88d4bd4c2d968043032b9053d6979317c04c1317a9f2f692217a2eb45c55347e');
+  assert.equal(raw.length,3702784);
+  assert.equal(hash(raw),'8ecaafab67a8049b0b422360ee0d9fab37915ac1f12d59c4af672ce90a6b360f');
   const layers=[];
   let tile=0;
   for(let k=0;k<2;k++) {
@@ -160,7 +160,7 @@ function unpack() {
       const offset=4*(y/8*512+x/8)+2*k;
       const column=raw[offset]-1,row=raw[offset+1]-1;
       if(column<0){assert.equal(row,-1);continue;}
-      assert(column<64 && row>=0 && row<104);
+      assert(column<64 && row>=0 && 88+8*(row+1)<=raw.length/(4*1024));
       assert.equal(64*row+column,tile++);
       let uses=0;
       for(let j=0;j<8;j++){
@@ -176,7 +176,7 @@ function unpack() {
     }
     layers.push(result);
   }
-  assert.equal(tile,6622);
+  assert.equal(tile,6520);
   assert(raw.equals(pack(layers).raw),'no stray bytes in the lookup table or unused tiles');
   return layers;
 }
@@ -214,7 +214,7 @@ test('BH-018, BH-023 · all retained wall samples still resolve to the intended 
   assert(rock[a*8+3] && rock[b*8+3]);
   assert.deepEqual([faces[a],faces[b]],[106586,46283]);
   assert(!connected(mesh,true)(faces[a],faces[b]));
-  verify(estimate,false,35681,10141);
+  verify(estimate,false,32738,9362);
 });
 
 test('BH-023 · low weight and missing tones cannot produce a bright seam', () => {
@@ -279,10 +279,10 @@ test('BH-008 · a stale, corrupt, late or released texture cannot replace the sc
       assert.deepEqual([wash.image.w,wash.image.h,wash.image.data.length],[516,276,569664]);
       assert.deepEqual([wash.magFilter,wash.minFilter,wash.generateMipmaps,wash.flipY,wash.premultiplyAlpha],
         [101,101,false,false,false]);
-      assert.deepEqual([t.image.w,t.image.h,t.image.data.length],[1024,920,3768320]);
+      assert.deepEqual([t.image.w,t.image.h,t.image.data.length],[1024,904,3702784]);
       assert.deepEqual([t.magFilter,t.minFilter,t.generateMipmaps,t.flipY,t.premultiplyAlpha],
         [100,100,false,false,false]);
-      assert.deepEqual([wallStep.value.x,wallStep.value.y],[1/1024,1/920]);
+      assert.deepEqual([wallStep.value.x,wallStep.value.y],[1/1024,1/904]);
     }else assert.equal(wallTiles.value,null);
     layer.dispose();layer.dispose();
     assert.equal(wallTiles.value,null);

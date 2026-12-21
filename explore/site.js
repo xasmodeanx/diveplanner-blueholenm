@@ -3,11 +3,11 @@
   'use strict';
   const get = id => document.getElementById(id);
   const message = get('message');
-  if (!message || document.documentElement.dataset.edition !== '13-map') {
+  if (!message || document.documentElement.dataset.edition !== '14-map') {
     if (message) {
       message.hidden = false;
       message.querySelector('p').textContent = 'Explore was updated. Reload for the new model.';
-      message.querySelector('a').href = './?edition=13-map';
+      message.querySelector('a').href = './?edition=14-map';
     }
     return;
   }

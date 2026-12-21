@@ -14,6 +14,8 @@ LINE_ROCK = 'd634c82db48d998460ef2f4cd977a6edfa4a1a5c0b54f5d89005b4d1e2659769'
 SWEEP = 'ad5f599a3fc2b4d7ea1474063d61a7252379efe6deb7f9549c87e3b66d31e6fb'
 MORNING = 'e585a5bec763ad979b683316cb88115f5a5a0ea07e998f7b67920b02ab394029'
 SCREE = '3c4de27c473465ca63c82a1eacf2948c24508d37f1508b32f5bc66d035758e14'
+BED_MOTION = 'd1d2e4e877d0651deeecfd7b82576bc3cfe661618669aabbcb1a0d9cafeefbac'
+WALL_MOTION = '240bd42969de99e8f57c657c399935677883b3d4fe49aaa061afabd8d7b35ce9'
 SOURCES = (
     ('unified-v1', '9f83a81a1c858446afac65eec8403d097b432c8b51f42d32574ef8f412ab58f9', 100422, 162175),
     ('high-rock-v1', '675d94a5359a4d25a0d2979d046b10ec0d09ffad753e0701ff209764672644da', 4792, 7553),
@@ -39,6 +41,8 @@ SOURCES = (
     ('wall-sweep-v1', SWEEP, 8408, 13864),
     ('wall-morning-v1', MORNING, 5311, 9357),
     ('rope-scree-v1', SCREE, 11963, 21122),
+    ('bed-motion-v1', BED_MOTION, 2889, 4496),
+    ('wall-motion-v1', WALL_MOTION, 2286, 3647),
 )
 
 
@@ -56,7 +60,7 @@ def read_meshes(source, stamp, inventory):
     spec = json.loads(raw[20:20+size])
     # The screened wall and line exports use an unnamed node and explicit GL
     # buffer targets. Only these pinned exports have this exact layout.
-    targeted = stamp in (PARALLAX, CROSSLIGHT, REVERSE, LINE_ROCK, SWEEP, MORNING, SCREE)
+    targeted = stamp in (PARALLAX, CROSSLIGHT, REVERSE, LINE_ROCK, SWEEP, MORNING, SCREE, BED_MOTION, WALL_MOTION)
     nodes = [{'mesh': 0}] if targeted else [
         {'name': name, 'mesh': i} for i, (name, _, _) in enumerate(inventory)]
     if (spec['nodes'] != nodes or len(spec['meshes']) != len(nodes) or

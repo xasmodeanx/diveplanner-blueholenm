@@ -161,7 +161,7 @@ test('BH-018 · the striped floor stays behind the slab and all the neighboring 
     assert.equal(prior.missing,0);
     assert.equal(prior.wrong,0);
     assert(prior.minimum>.04,JSON.stringify(prior));
-    for(const [start,end] of [[315150,319485],[342706,363828]]) {
+    for(const [start,end] of [[315150,319485],[342706,363828],[363828,368324]]) {
       const q=clearance(data,guide,eye,start,end);
       assert.equal(q.covered,end-start);
       assert.equal(q.missing,0);
@@ -175,14 +175,15 @@ test('BH-018 · wall patches on either side of the seam stay in front of the dra
   const data=await parsed;
   const guide=model.guide(data.positions);
   const eye=[model.cx,-9,model.cz];
-  const first=319485,end=342706;
-  let count=0;
-  for(const axis of [0,1,2])for(const sign of [1,-1]) {
-    const q=clearance(data,guide,eye,first,end,true,axis,sign);
-    assert.equal(q.missing,0);
-    assert.equal(q.wrong,0);
-    assert(q.minimum>.04,JSON.stringify(q));
-    count+=q.covered;
+  for(const [first,end] of [[319485,342706],[368324,371971]]) {
+    let count=0;
+    for(const axis of [0,1,2])for(const sign of [1,-1]) {
+      const q=clearance(data,guide,eye,first,end,true,axis,sign);
+      assert.equal(q.missing,0);
+      assert.equal(q.wrong,0);
+      assert(q.minimum>.04,JSON.stringify(q));
+      count+=q.covered;
+    }
+    assert.equal(count,end-first);
   }
-  assert.equal(count,end-first);
 });

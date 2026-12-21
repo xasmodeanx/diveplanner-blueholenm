@@ -35,7 +35,7 @@ test('BH-005 · no wall credit for flat sheets, equipment or land', () => {
 test('BH-018 · only newly filmed rock increases the corrected baseline', async () => {
   const bands = compare(await read());
   assert.deepEqual(bands.map(row => row.first), [789,5727,2371,8835,8881,22]);
-  assert.deepEqual(bands.map(row => row.added), [608,4682,5935,2806,675,47]);
+  assert.deepEqual(bands.map(row => row.added), [608,4682,5984,3056,706,47]);
   for (const {first,current,added,total} of bands) {
     assert.equal(first + added,current);
     assert(current > first && current < total);
@@ -52,7 +52,7 @@ test('BH-022 only the exterior rock adds samples in the new deep band', async ()
   assert.equal(tally(apron,26,28),37);
   assert.equal(tally(now,26,28),69);
   assert.equal(tally(trace(data,284645),0,26)-tally(old,0,26),108);
-  assert.deepEqual(now,trace(data,365514));
+  assert.deepEqual(now,trace(data,data.indices.length/3));
 });
 
 test('BH-018 far wall is new rock, with no double count of the earlier projection', async () => {
@@ -103,7 +103,8 @@ test('BH-018 · a direction counts only once across separate walls and earlier r
   const data=await read();
   let previous=trace(data,319485);
   for(const [a,b,extra,repeated,segments] of [
-    [319485,333349,1622,0,29],[333349,342706,1075,0,0],[342706,363828,164,103,82]
+    [319485,333349,1622,0,29],[333349,342706,1075,0,0],[342706,363828,164,103,82],
+    [363828,368324,31,34,0],[368324,371971,299,0,0]
   ]) {
     const part={positions:data.positions,indices:data.indices.subarray(3*a,3*b)};
     const mask=trace(part),next=trace(data,b);
@@ -113,5 +114,5 @@ test('BH-018 · a direction counts only once across separate walls and earlier r
     for(let i=0;i<next.length;i++)assert.equal(next[i],mask[i]|previous[i]);
     previous=next;
   }
-  assert.equal(tally(previous,0,26),41309);
+  assert.equal(tally(previous,0,26),41639);
 });
