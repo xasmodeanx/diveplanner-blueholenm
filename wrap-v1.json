@@ -1,0 +1,125 @@
+{
+  "asset": "Cylindrical rock samples 1",
+  "frame": "unified-v1. Site metres before display rotation, Y up. Estimated water at zero. No additional transform.",
+  "width": 4096,
+  "height": 1400,
+  "originXZ": [
+    3.663582626,
+    11.174820766
+  ],
+  "uv": {
+    "u": "(atan2(Z-11.174820766,X-3.663582626)+pi)/(2*pi)",
+    "v": "-Y/28",
+    "origin": "Top left. Sample (column+0.5)/4096 and (row+0.5)/1400. Wrap horizontally, reject outside height. Positive X at centre."
+  },
+  "lookup": {
+    "color": "RGBA8 display sRGB with local contrast and common color adjustment. Straight alpha. Default to the existing model outside valid samples.",
+    "support": "RGBA8 linear bytes. Nearest sampling. Horizontal radius in metres = (256*R+G)/1000. B is a repeat agreement rank, not a probability. A must equal 255. Both PNGs contain zeros in invalid texels.",
+    "blend": "Use the correct surface class. Reject radii inconsistent with the fragment. Compare each neighbor before any filtering. Keep other depth layers separate. Disable mipmaps for support bytes.",
+    "quality": "B from 1 to 162 identifies reviewed multi-group projections. B from 163 to 255 adds checks against separate time groups, independent feature contrast, and angular spread. Low values should be blended lightly. The estimated layer always remains illustrative."
+  },
+  "support": {
+    "rock": "First horizontal intersection with reconstructed rock only. Model uses 198334 vertices, 316836 triangles. Surface and hardware act as blockers. No rear faces added.",
+    "estimate": "Only where the rock and hardware model gave no horizontal hit. Uses the earlier 10233 vertex, 20166 triangle illustrated envelope. Compare the radius to the current estimate. Never apply this layer to measured rock.",
+    "evidence": "Registered native dual-lens views and local time groups, with nearer mesh intersections and major obstructions rejected. Median samples from consistent views of rock in two pass groups. Direct radiance and local normalized contrast were checked alongside shifted comparisons. Rock color on known faces also informed some lower ranked matches.",
+    "selection": "Screened for terrain only. Hardware, structures, foreground motion, strong glare, low-support regions and ambiguous neighborhoods were omitted. Holes have no fallback image.",
+    "limits": "Substantial gaps remain around the surface, in shadow, at occlusions and beyond the bottom. Shared calibration, moving illumination and local alignment uncertainty remain. Radius encodes a model intersection, not surveyed range or independent depth evidence."
+  },
+  "checks": "Numeric arrays use minimum, median, 90th percentile and maximum. Counts overlap. Resolution is unrelated to positional accuracy.",
+  "summary": {
+    "rock": {
+      "texels": 171690,
+      "stricterTexels": 13466,
+      "twoRecordingSelection": 19770,
+      "otherReturnsBehind": 65596,
+      "radiusM": [
+        4.1509,
+        16.3105,
+        18.5753,
+        20.8112
+      ],
+      "depthM": [
+        4.27,
+        15.69,
+        19.33,
+        22.59
+      ],
+      "qualityByte": [
+        86.0,
+        158.0,
+        158.0,
+        250.0
+      ],
+      "supportingGroups": [
+        4.0,
+        11.0,
+        15.0,
+        25.0
+      ],
+      "supportingViews": [
+        22.0,
+        86.0,
+        121.0,
+        203.0
+      ],
+      "patchCorrelation": [
+        0.0968,
+        0.5161,
+        0.75,
+        0.9274
+      ],
+      "maxPlaneVsRayResidualM": 6.7e-06,
+      "maxRadiusRoundingM": 0.0005
+    },
+    "estimate": {
+      "texels": 30498,
+      "stricterTexels": 12383,
+      "twoRecordingSelection": 11759,
+      "otherReturnsBehind": 0,
+      "radiusM": [
+        6.3079,
+        8.8253,
+        18.0292,
+        19.3196
+      ],
+      "depthM": [
+        4.13,
+        11.41,
+        19.31,
+        21.35
+      ],
+      "qualityByte": [
+        131.0,
+        158.0,
+        228.0,
+        251.0
+      ],
+      "supportingGroups": [
+        4.0,
+        10.0,
+        13.0,
+        24.0
+      ],
+      "supportingViews": [
+        22.0,
+        78.0,
+        112.0,
+        187.0
+      ],
+      "patchCorrelation": [
+        0.5968,
+        0.7016,
+        0.8145,
+        0.9355
+      ],
+      "maxPlaneVsRayResidualM": 5.7e-06,
+      "maxRadiusRoundingM": 0.0005
+    }
+  },
+  "sha256": {
+    "wrap-rock-color-v1.png": "ec5272707c424f68e695a9a0366479f448b11e60e319d2bc3423ec0bd821666a",
+    "wrap-rock-support-v1.png": "b079eaa79e1a1855e27c78c9dcc31cb58f36c01336ad676c53cbbddf56681cba",
+    "wrap-estimate-color-v1.png": "1f522435e1507432e643b34ca1c21fd8f95729f2ca3b89f5608d22517dc37647",
+    "wrap-estimate-support-v1.png": "94c5d7421047d2543c0b5ada1c3f37eb3402bf112d3b287d6e9ae846cd4ee2e1"
+  }
+}
