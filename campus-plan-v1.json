@@ -1,0 +1,208 @@
+{
+  "packet": "campus-plan-v1",
+  "scope": "Illustrated grounds only. Keep measured geometry and every original surround index unchanged. No images, logs, source tiles or timing.",
+  "exchangeParent": "622d5415b2f0f267e7cc4e2c25d0b4a36ab2a833",
+  "feature": "4cc77dc9352aa8fda4af78d60dd88fbdf1f6ac3a",
+  "referenceSurroundXYZ": "57ff52f8641e133e03572635547c52aeca5c1104f01033436acbbc8b0e955e3a",
+  "rawE15": "3b0ea9aa3b4a59b165db343690f7c40f4544a03eb2a85362bdebb6e647c0c118",
+  "coordinates": "Site XYZ in nominal metres, vertical Y up. XZ in plan arrays. Apply the display rotation [Z,Y,-X] once. Positions here are absolute in the model. The compass directions are unit vectors.",
+  "changes": {
+    "vertexRanges": [],
+    "triangleRanges": [],
+    "maskChanges": [],
+    "wallTextureChanges": []
+  },
+  "drawing": "The full site runs from the south street and two lots to beyond the top of the jump rim. The bathhouse is immediately northwest. The convention center is southwest. The open picnic roof is south of three separate square shades.",
+  "sourceBasis": [
+    "USDA NAIP 2024-05-08, item 115696, 0.30 m source sampling. Outline picks in the pre-existing model grid.",
+    "USGS 3DEP 2016 tile 13SEU295655, ground and selected roof elevations. All 6276 populated historical context cells reproduce to the original 0.1 m precision. The smaller shade group and large picnic roof are absent from those older high returns.",
+    "Owner directions, recent ground views and existing entry fit. The municipal master plan drawing is conceptual. Its proposed work is excluded."
+  ],
+  "view": {
+    "siteGridNorthXYZ": [0.15369789,0.0,0.98811789],
+    "siteGridEastXYZ": [-0.98811789,0.0,0.15369789],
+    "displayGridNorthXYZ": [0.98811789,0.0,-0.15369789],
+    "displayGridEastXYZ": [0.15369789,0.0,0.98811789],
+    "cornersNW_NE_SE_SW_XZ": [
+      [120.5803,23.5367],
+      [-76.2528,54.1533],
+      [-101.3978,-107.5027],
+      [95.4353,-138.1194]
+    ],
+    "widthM": 199.2,
+    "heightM": 163.6,
+    "centerXYZ": [9.5913,1.0,-41.983],
+    "poolReferenceXYZ": [3.6635826,0.0,11.1748208],
+    "framing": "For a north-up view, project along negative Y with the stated grid north as up and grid east as right. Keep the pool reference for existing coverage and sections. The larger center is only a camera target."
+  },
+  "placement": {
+    "order": "West to east. Site coordinates of table bases. Terrain is graded to these Y values. The upper rim stays unchanged.",
+    "shades": [
+      {
+        "id": "shade1",
+        "centerXYZ": [-2.545,-0.025,-17.5979],
+        "axisXZ": [-0.976481,0.215603],
+        "widthM": 3.96,
+        "uncorrectedRoofCenterXZ": [-3.4148,-17.5942],
+        "treeClearRadiusM": 4.0
+      },
+      {
+        "id": "shade2",
+        "centerXYZ": [-10.3638,0.125,-14.8516],
+        "axisXZ": [-0.930394,0.366561],
+        "widthM": 3.96,
+        "uncorrectedRoofCenterXZ": [-11.2336,-14.8478],
+        "treeClearRadiusM": 4.0
+      },
+      {
+        "id": "shade3",
+        "centerXYZ": [-16.9013,0.355,-9.6975],
+        "axisXZ": [-0.998358,0.057278],
+        "widthM": 3.96,
+        "uncorrectedRoofCenterXZ": [-17.7711,-9.6938],
+        "treeClearRadiusM": 4.0
+      }
+    ],
+    "renderer": "Reuse the existing three shade and table assemblies here. Windows supplies no overlapping small shade meshes.",
+    "basis": "Square canopy centers taken from color boundaries. Same-site roof edges stand about 1 to 1.5 output pixels per metre of roof height east of the older roof returns. Shifted shade bases west by 0.86 m and north by 0.13 m. Apparent shifts are approximate. Treat horizontal locations as uncertain by at least 1 m.",
+    "treatment": "Blue shallow pyramids, open sides, central poles, separate picnic seating. The big open canopy directly south is a different structure with its own tables on dirt."
+  },
+  "buildingPlan": {
+    "conventionCenter": {
+      "outlineXZ": [
+        [21.6977,-33.716],
+        [17.0771,-27.995],
+        [31.6328,-16.2391],
+        [35.1871,-20.6399],
+        [41.1335,-21.2727],
+        [41.58,-17.0764],
+        [42.5147,-17.1758],
+        [42.0576,-21.4716],
+        [80.4708,-25.559],
+        [78.7471,-41.7576],
+        [70.1158,-40.8392],
+        [69.4799,-46.8154],
+        [46.0919,-44.3267],
+        [43.0632,-46.3275],
+        [39.3288,-47.1168],
+        [37.6368,-63.017],
+        [36.7021,-62.9176],
+        [36.7508,-62.4601],
+        [12.6369,-59.8942],
+        [14.9648,-38.0177],
+        [21.1697,-38.678]
+      ],
+      "parts": [
+        {
+          "name": "westHall",
+          "roofOutlineXZ": [
+            [80.4708,-25.559],
+            [42.0576,-21.4716],
+            [40.334,-37.6701],
+            [78.7471,-41.7576]
+          ]
+        },
+        {
+          "name": "southCanopy",
+          "roofOutlineXZ": [
+            [70.1158,-40.8392],
+            [40.334,-37.6701],
+            [39.3288,-47.1168],
+            [43.0632,-46.3275],
+            [46.0919,-44.3267],
+            [69.4799,-46.8154]
+          ]
+        },
+        {
+          "name": "spine",
+          "roofOutlineXZ": [
+            [42.5147,-17.1758],
+            [41.58,-17.0764],
+            [36.7021,-62.9176],
+            [37.6368,-63.017]
+          ]
+        },
+        {
+          "name": "poolGable",
+          "roofOutlineXZ": [
+            [41.1335,-21.2727],
+            [35.1871,-20.6399],
+            [31.6328,-16.2391],
+            [17.0771,-27.995],
+            [21.6977,-33.716],
+            [21.1697,-38.678],
+            [39.0786,-40.5836]
+          ]
+        },
+        {
+          "name": "southWing",
+          "roofOutlineXZ": [
+            [39.0786,-40.5836],
+            [14.9648,-38.0177],
+            [12.6369,-59.8942],
+            [36.7508,-62.4601]
+          ]
+        }
+      ],
+      "heightControlsY": {
+        "westRidge": 7.99,
+        "poolGableRidge": 6.89,
+        "highWall": 8.58,
+        "southWall": 7.34
+      },
+      "basis": "The two gables run at different bearings. The south wing pitches away from the tall wall. Elevations come from old roof returns. Eaves, wall offsets, window spacing and small details are estimates."
+    },
+    "secondary": [
+      {
+        "name": "northwestBathhouse",
+        "roofOutlineXZ": [
+          [30.4449,23.1884],
+          [21.6438,18.4408],
+          [25.5938,11.1182],
+          [34.3949,15.8658]
+        ],
+        "groundCenterXYZ": [28.0194,1.355,17.1533],
+        "lengthWidth": [10.0,8.32]
+      },
+      {
+        "name": "picnicPavilion",
+        "roofOutlineXZ": [
+          [-6.828,-22.3349],
+          [-30.4048,-19.5564],
+          [-31.4547,-28.4647],
+          [-7.8778,-31.2433]
+        ],
+        "groundCenterXYZ": [-19.1413,0.075,-25.3998],
+        "lengthWidth": [23.74,8.97]
+      },
+      {
+        "name": "eastShelter",
+        "roofOutlineXZ": [
+          [-48.4024,-12.9606],
+          [-57.4456,-18.0153],
+          [-53.9863,-24.2041],
+          [-44.9431,-19.1494]
+        ],
+        "groundCenterXYZ": [-51.1944,1.175,-18.5823],
+        "lengthWidth": [10.36,7.09]
+      },
+      {
+        "name": "westOutbuilding",
+        "roofOutlineXZ": [
+          [88.5951,16.1524],
+          [77.8334,24.9499],
+          [70.5423,16.0309],
+          [81.304,7.2334]
+        ],
+        "groundCenterXYZ": [79.5687,1.397,16.0917],
+        "lengthWidth": [13.9,11.52]
+      }
+    ],
+    "status": "The flat roof by the west rail is the northwest bathroom location. The more distant western building remains a separate exterior. Building use and supplied drawing labels are contextual. No interiors or operational access implied."
+  },
+  "clearance": {
+    "file": "campus-keepclear-v1.json",
+    "sha256": "93e4228404e80ee2549f8727203c3fa9c0e6728b3c124c9b0e3ba0dabb350e76"
+  },
+  "assembly": "Tree clearance is immediately usable. Structural and ground models will follow in independent asset packets. Do not extrude these outlines over later geometry. Ground and building assumptions are for illustration only."
+}
