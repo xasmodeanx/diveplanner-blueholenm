@@ -1,0 +1,113 @@
+{
+  "frame": "unified-v1",
+  "units": "Provisional metres, local site X along the entrance, Y up from estimated water level, Z into the pool.",
+  "operation": "Append once at identity to the fixed basin after 92818fc. No shelf correction. This is open rock with gaps.",
+  "source": "Two dual-fisheye recordings of the same site. Both recordings contribute to the shared camera fit. The wall distances and vertex colors come from the afternoon. Only some neighborhoods also match in the morning.",
+  "scope": "Layered wall viewed across the basin plus a few isolated opposing rock samples. Masks exclude the bright marker, moving obstructions and contact zones with earlier rock. No fill across missing areas or into the enclosed interior.",
+  "sha256": "7f1a46864e2d31e9945acecd13c2eb4d357d784b866d72017458a9159606eb22",
+  "bytes": 471024,
+  "vertices": 12568,
+  "uniquePositions": 12556,
+  "triangles": 22415,
+  "edgeComponents": 18,
+  "surfaceArea": 96.03046,
+  "largestArea": 80.23665,
+  "bounds": [
+    [
+      -13.5189,
+      -18.88367,
+      14.38434
+    ],
+    [
+      15.29031,
+      -4.7004,
+      27.95218
+    ]
+  ],
+  "maxEdgeM": 0.20782,
+  "minPriorVertexDistanceM": 1.306,
+  "azimuth": "degrees atan2(3.66358263 - X, Z - 11.17482077). Extrema include gaps.",
+  "azimuthRanges": [
+    [
+      -73.0443,
+      -47.9745
+    ],
+    [
+      1.1118,
+      77.9966
+    ]
+  ],
+  "placement": {
+    "formula": "already applied, site = s*U*local + t",
+    "s": 1.03162916,
+    "U": [
+      [
+        0.99986902,
+        0.0103898,
+        0.01240933
+      ],
+      [
+        -0.01057778,
+        0.99982883,
+        0.01517962
+      ],
+      [
+        -0.01224949,
+        -0.0153089,
+        0.99980778
+      ]
+    ],
+    "t": [
+      -0.040993,
+      0.730314,
+      -0.645816
+    ],
+    "basis": "31 placements shared with the established descent and ascent. Median fit residual 0.029 m. Fitting acceleration independently suggests scale factors of 1.035 and 1.038. These are local checks only."
+  },
+  "method": "Stabilized native views on trial surfaces from 8 to 21 local units every 0.10, plus rotation alone. Five separate afternoon stacks. Normalized multi-band luminance correlation. New interleaved frames use another time grouping and frequency mix in a second full distance sweep. Average agreeing peaks, smooth only within local support, connect adjacent accepted cells only. Separate vertex fans at point contacts.",
+  "checks": {
+    "sharedCameras": 288,
+    "discoveryAfternoon": 155,
+    "checkAfternoon": 147,
+    "checkMorning": 92,
+    "stepDegrees": 0.32,
+    "minHeldOutNCC": 0.54,
+    "minHeldOutViews": 22,
+    "minimumFromEachLens": [
+      5,
+      4
+    ],
+    "medianHeldOutViews": 87,
+    "medianHeldOutAngularSpanDeg": 47.87,
+    "minHeldOutAngularSpanDeg": 22.25,
+    "radialDifferenceMetresMedianP90": [
+      0.075,
+      0.144
+    ],
+    "maxRadialDifferenceM": 0.227,
+    "medianCorrelations": {
+      "discovery": 0.847,
+      "interleavedAtDiscovery": 0.779,
+      "bestOtherRadiusAtLeastPointNineAway": 0.355,
+      "rotationOnly": -0.004
+    },
+    "countWithAtLeastFourAdditionalMorningMatches": 4931,
+    "countWithAtLeastEightAdditionalMorningMatches": 2238,
+    "halfTrackCalibrationChangesMedianP90M": [
+      [
+        0.078,
+        0.1
+      ],
+      [
+        0.142,
+        0.175
+      ]
+    ],
+    "moreRestrictedCalibrationChangeMedianP90M": [
+      0.018,
+      0.026
+    ]
+  },
+  "colors": "Screened median RGB on supported rock from matching afternoon views, with bounded contrast and color adjustment. Opaque linear RGBA8. Appearance depends on depth and light.",
+  "limits": "The validation frames share calibration and nearby tracks. Adjacent vertices share image patches. Repeatability after selection is not accuracy. The deeper overlap differs from earlier rock by up to several metres in places and is withheld. Absolute position, heading and water datum are uncertain. Visual reconstruction only, not surveyed or suitable for planning, navigation or clearance."
+}
