@@ -1,0 +1,942 @@
+{
+  "frame": "unified-v1",
+  "units": "Approximate site metres, Y up from provisional water zero. Display axes are Z, Y, negative X.",
+  "operation": "Append once at identity to E13 after rope-scree-v1, in order bed-motion-v1 then wall-motion-v1 before fixtures. Keep earlier transforms unchanged. No shelf correction.",
+  "zeroBasedE13Append": {
+    "firstVertex": 226188,
+    "firstTriangle": 363828
+  },
+  "scope": "Discrete floor rubble. Excludes the line, weights, contact and equipment.",
+  "source": "Afternoon native dual lenses, original registration, screened rock only.",
+  "vertexCount": 2889,
+  "distinctInputSlots": 2883,
+  "distinctXYZ": 2883,
+  "triangleCount": 4496,
+  "edgeComponents": 23,
+  "areaM2": 1.775044,
+  "boundsXYZ": [
+    [
+      1.71,
+      -22.62872,
+      9.243
+    ],
+    [
+      9.22,
+      -21.05302,
+      17.256
+    ]
+  ],
+  "maxEdgeM": 0.068448,
+  "reconstruction": "Height search on 23 to 28 mm horizontal grids at 26 to 29 mm steps. Local contrast in three spatial bands, 21 candidate slopes, quadratic peak and edge-preserving smoothing. Only supported neighbours are joined. Gaps remain.",
+  "appearance": "Screened terrain only. Robust exposure-adjusted color medians on both passes, local tone, linear normalized RGBA8. No images or UVs.",
+  "footprint": {
+    "originXZ": [
+      3.6635826265091853,
+      11.17482076592508
+    ],
+    "azimuth": "atan2(Z-Z0,X-X0), degrees from positive X toward positive Z. Spans may cross 180 degrees. Depth and angle ranges include unobserved gaps.",
+    "sections": [
+      {
+        "firstVertex": 0,
+        "firstTriangle": 0,
+        "vertices": 27,
+        "triangles": 34,
+        "areaM2": 0.00906,
+        "azimuthDegrees": [
+          -63.4,
+          -59.43
+        ],
+        "depthM": [
+          22.369,
+          22.382
+        ],
+        "radiusM": [
+          2.0255,
+          2.0895,
+          2.151
+        ],
+        "trialNormal": [
+          -0.0,
+          -1.0,
+          -0.0
+        ],
+        "verificationViews": 12,
+        "verificationMedian": [
+          0.404,
+          0.607,
+          0.7193,
+          0.5151,
+          0.1683
+        ]
+      },
+      {
+        "firstVertex": 27,
+        "firstTriangle": 34,
+        "vertices": 18,
+        "triangles": 21,
+        "areaM2": 0.006032,
+        "azimuthDegrees": [
+          -134.08,
+          -131.22
+        ],
+        "depthM": [
+          22.6,
+          22.629
+        ],
+        "radiusM": [
+          1.9969,
+          2.0417,
+          2.0715
+        ],
+        "trialNormal": [
+          -0.0,
+          -1.0,
+          -0.0
+        ],
+        "verificationViews": 24,
+        "verificationMedian": [
+          -0.0304,
+          0.2793,
+          0.5776,
+          0.1596,
+          0.2376
+        ]
+      },
+      {
+        "firstVertex": 45,
+        "firstTriangle": 55,
+        "vertices": 40,
+        "triangles": 60,
+        "areaM2": 0.016085,
+        "azimuthDegrees": [
+          -140.36,
+          -135.48
+        ],
+        "depthM": [
+          22.555,
+          22.58
+        ],
+        "radiusM": [
+          1.7055,
+          1.7561,
+          1.8061
+        ],
+        "trialNormal": [
+          -0.0,
+          -1.0,
+          -0.0
+        ],
+        "verificationViews": 28,
+        "verificationMedian": [
+          0.1086,
+          0.5229,
+          0.8824,
+          0.6045,
+          0.2249
+        ]
+      },
+      {
+        "firstVertex": 85,
+        "firstTriangle": 115,
+        "vertices": 56,
+        "triangles": 79,
+        "areaM2": 0.022396,
+        "azimuthDegrees": [
+          -155.82,
+          -151.47
+        ],
+        "depthM": [
+          22.547,
+          22.6
+        ],
+        "radiusM": [
+          1.9533,
+          2.0513,
+          2.1388
+        ],
+        "trialNormal": [
+          -0.0,
+          -1.0,
+          -0.0
+        ],
+        "verificationViews": 26,
+        "verificationMedian": [
+          0.1378,
+          0.6089,
+          0.7493,
+          0.5629,
+          0.1931
+        ]
+      },
+      {
+        "firstVertex": 141,
+        "firstTriangle": 194,
+        "vertices": 72,
+        "triangles": 113,
+        "areaM2": 0.031285,
+        "azimuthDegrees": [
+          -128.4,
+          -117.11
+        ],
+        "depthM": [
+          22.512,
+          22.56
+        ],
+        "radiusM": [
+          0.8672,
+          0.96,
+          1.0404
+        ],
+        "trialNormal": [
+          -0.0,
+          -1.0,
+          -0.0
+        ],
+        "verificationViews": 30,
+        "verificationMedian": [
+          0.0896,
+          0.3949,
+          0.6685,
+          0.2398,
+          0.0031
+        ]
+      },
+      {
+        "firstVertex": 213,
+        "firstTriangle": 307,
+        "vertices": 73,
+        "triangles": 108,
+        "areaM2": 0.029639,
+        "azimuthDegrees": [
+          -153.41,
+          -143.72
+        ],
+        "depthM": [
+          22.499,
+          22.551
+        ],
+        "radiusM": [
+          1.2509,
+          1.3196,
+          1.4148
+        ],
+        "trialNormal": [
+          -0.0,
+          -1.0,
+          -0.0
+        ],
+        "verificationViews": 34,
+        "verificationMedian": [
+          0.3657,
+          0.3719,
+          0.8146,
+          0.4395,
+          0.1091
+        ]
+      },
+      {
+        "firstVertex": 286,
+        "firstTriangle": 415,
+        "vertices": 21,
+        "triangles": 26,
+        "areaM2": 0.00692,
+        "azimuthDegrees": [
+          -138.77,
+          -132.22
+        ],
+        "depthM": [
+          22.526,
+          22.54
+        ],
+        "radiusM": [
+          0.9586,
+          0.9921,
+          1.0397
+        ],
+        "trialNormal": [
+          -0.0,
+          -1.0,
+          -0.0
+        ],
+        "verificationViews": 28,
+        "verificationMedian": [
+          0.1543,
+          0.4925,
+          0.8469,
+          0.5358,
+          0.2145
+        ]
+      },
+      {
+        "firstVertex": 307,
+        "firstTriangle": 441,
+        "vertices": 34,
+        "triangles": 47,
+        "areaM2": 0.013172,
+        "azimuthDegrees": [
+          -163.46,
+          -157.11
+        ],
+        "depthM": [
+          22.495,
+          22.531
+        ],
+        "radiusM": [
+          1.4921,
+          1.541,
+          1.5908
+        ],
+        "trialNormal": [
+          -0.0,
+          -1.0,
+          -0.0
+        ],
+        "verificationViews": 25,
+        "verificationMedian": [
+          0.0649,
+          0.5753,
+          0.8496,
+          0.6254,
+          0.1294
+        ]
+      },
+      {
+        "firstVertex": 341,
+        "firstTriangle": 488,
+        "vertices": 31,
+        "triangles": 35,
+        "areaM2": 0.009281,
+        "azimuthDegrees": [
+          -169.04,
+          -164.89
+        ],
+        "depthM": [
+          22.494,
+          22.504
+        ],
+        "radiusM": [
+          1.3485,
+          1.4211,
+          1.4994
+        ],
+        "trialNormal": [
+          -0.0,
+          -1.0,
+          -0.0
+        ],
+        "verificationViews": 29,
+        "verificationMedian": [
+          0.1437,
+          0.4493,
+          0.7551,
+          0.4075,
+          0.0978
+        ]
+      },
+      {
+        "firstVertex": 372,
+        "firstTriangle": 523,
+        "vertices": 44,
+        "triangles": 63,
+        "areaM2": 0.018197,
+        "azimuthDegrees": [
+          111.93,
+          118.89
+        ],
+        "depthM": [
+          22.463,
+          22.543
+        ],
+        "radiusM": [
+          1.1655,
+          1.2444,
+          1.2976
+        ],
+        "trialNormal": [
+          -0.0,
+          -1.0,
+          -0.0
+        ],
+        "verificationViews": 20,
+        "verificationMedian": [
+          0.4182,
+          0.6389,
+          0.7364,
+          0.6431,
+          0.3786
+        ]
+      },
+      {
+        "firstVertex": 416,
+        "firstTriangle": 586,
+        "vertices": 148,
+        "triangles": 222,
+        "areaM2": 0.068,
+        "azimuthDegrees": [
+          -40.57,
+          -32.14
+        ],
+        "depthM": [
+          21.587,
+          21.705
+        ],
+        "radiusM": [
+          2.3374,
+          2.504,
+          2.6715
+        ],
+        "trialNormal": [
+          -0.0,
+          -1.0,
+          -0.0
+        ],
+        "verificationViews": 13,
+        "verificationMedian": [
+          -0.0318,
+          0.0565,
+          0.6672,
+          0.2933,
+          -0.1589
+        ]
+      },
+      {
+        "firstVertex": 564,
+        "firstTriangle": 808,
+        "vertices": 72,
+        "triangles": 102,
+        "areaM2": 0.040556,
+        "azimuthDegrees": [
+          14.88,
+          18.88
+        ],
+        "depthM": [
+          21.529,
+          21.833
+        ],
+        "radiusM": [
+          4.0066,
+          4.0692,
+          4.1931
+        ],
+        "trialNormal": [
+          -0.0,
+          -1.0,
+          -0.0
+        ],
+        "verificationViews": 13,
+        "verificationMedian": [
+          -0.2326,
+          0.537,
+          0.8862,
+          0.6367,
+          -0.3381
+        ]
+      },
+      {
+        "firstVertex": 636,
+        "firstTriangle": 910,
+        "vertices": 57,
+        "triangles": 84,
+        "areaM2": 0.025317,
+        "azimuthDegrees": [
+          15.4,
+          17.75
+        ],
+        "depthM": [
+          21.624,
+          21.704
+        ],
+        "radiusM": [
+          4.3356,
+          4.4216,
+          4.5189
+        ],
+        "trialNormal": [
+          -0.0,
+          -1.0,
+          -0.0
+        ],
+        "verificationViews": 12,
+        "verificationMedian": [
+          0.4201,
+          0.7321,
+          0.8256,
+          0.7374,
+          0.5997
+        ]
+      },
+      {
+        "firstVertex": 693,
+        "firstTriangle": 994,
+        "vertices": 276,
+        "triangles": 440,
+        "areaM2": 0.181687,
+        "azimuthDegrees": [
+          14.81,
+          21.42
+        ],
+        "depthM": [
+          21.669,
+          21.83
+        ],
+        "radiusM": [
+          4.6771,
+          4.9738,
+          5.3279
+        ],
+        "trialNormal": [
+          -0.0,
+          -1.0,
+          -0.0
+        ],
+        "verificationViews": 16,
+        "verificationMedian": [
+          0.0242,
+          0.4349,
+          0.7637,
+          0.3568,
+          -0.0703
+        ]
+      },
+      {
+        "firstVertex": 969,
+        "firstTriangle": 1434,
+        "vertices": 85,
+        "triangles": 128,
+        "areaM2": 0.05178,
+        "azimuthDegrees": [
+          14.13,
+          17.99
+        ],
+        "depthM": [
+          21.777,
+          21.833
+        ],
+        "radiusM": [
+          5.5853,
+          5.6641,
+          5.7577
+        ],
+        "trialNormal": [
+          -0.0,
+          -1.0,
+          -0.0
+        ],
+        "verificationViews": 12,
+        "verificationMedian": [
+          0.1509,
+          0.4917,
+          0.7315,
+          0.4858,
+          0.1923
+        ]
+      },
+      {
+        "firstVertex": 1054,
+        "firstTriangle": 1562,
+        "vertices": 667,
+        "triangles": 1095,
+        "areaM2": 0.463662,
+        "azimuthDegrees": [
+          22.01,
+          34.32
+        ],
+        "depthM": [
+          21.341,
+          21.773
+        ],
+        "radiusM": [
+          4.344,
+          4.7195,
+          5.0112
+        ],
+        "trialNormal": [
+          -0.0,
+          -1.0,
+          -0.0
+        ],
+        "verificationViews": 20,
+        "verificationMedian": [
+          0.0307,
+          0.3848,
+          0.7777,
+          0.4409,
+          0.0223
+        ]
+      },
+      {
+        "firstVertex": 1721,
+        "firstTriangle": 2657,
+        "vertices": 302,
+        "triangles": 492,
+        "areaM2": 0.207969,
+        "azimuthDegrees": [
+          36.9,
+          46.97
+        ],
+        "depthM": [
+          21.088,
+          21.322
+        ],
+        "radiusM": [
+          4.5808,
+          4.7856,
+          4.9607
+        ],
+        "trialNormal": [
+          -0.0,
+          -1.0,
+          -0.0
+        ],
+        "verificationViews": 16,
+        "verificationMedian": [
+          -0.0544,
+          0.4297,
+          0.7554,
+          0.466,
+          0.1758
+        ]
+      },
+      {
+        "firstVertex": 2023,
+        "firstTriangle": 3149,
+        "vertices": 123,
+        "triangles": 203,
+        "areaM2": 0.085993,
+        "azimuthDegrees": [
+          33.23,
+          38.81
+        ],
+        "depthM": [
+          21.212,
+          21.338
+        ],
+        "radiusM": [
+          5.0768,
+          5.1763,
+          5.2609
+        ],
+        "trialNormal": [
+          -0.0,
+          -1.0,
+          -0.0
+        ],
+        "verificationViews": 13,
+        "verificationMedian": [
+          -0.1148,
+          0.3301,
+          0.7011,
+          0.3945,
+          0.1542
+        ]
+      },
+      {
+        "firstVertex": 2146,
+        "firstTriangle": 3352,
+        "vertices": 221,
+        "triangles": 343,
+        "areaM2": 0.147844,
+        "azimuthDegrees": [
+          41.4,
+          47.69
+        ],
+        "depthM": [
+          21.053,
+          21.231
+        ],
+        "radiusM": [
+          5.1848,
+          5.3596,
+          5.5166
+        ],
+        "trialNormal": [
+          -0.0,
+          -1.0,
+          -0.0
+        ],
+        "verificationViews": 13,
+        "verificationMedian": [
+          0.0665,
+          0.4973,
+          0.7436,
+          0.5438,
+          0.1587
+        ]
+      },
+      {
+        "firstVertex": 2367,
+        "firstTriangle": 3695,
+        "vertices": 140,
+        "triangles": 216,
+        "areaM2": 0.088583,
+        "azimuthDegrees": [
+          84.64,
+          89.86
+        ],
+        "depthM": [
+          21.957,
+          22.055
+        ],
+        "radiusM": [
+          4.9155,
+          5.0751,
+          5.2791
+        ],
+        "trialNormal": [
+          -0.0,
+          -1.0,
+          -0.0
+        ],
+        "verificationViews": 16,
+        "verificationMedian": [
+          -0.1491,
+          0.2887,
+          0.5317,
+          0.0702,
+          -0.0192
+        ]
+      },
+      {
+        "firstVertex": 2507,
+        "firstTriangle": 3911,
+        "vertices": 41,
+        "triangles": 52,
+        "areaM2": 0.022076,
+        "azimuthDegrees": [
+          82.36,
+          84.56
+        ],
+        "depthM": [
+          21.881,
+          21.968
+        ],
+        "radiusM": [
+          5.0466,
+          5.158,
+          5.2415
+        ],
+        "trialNormal": [
+          -0.0,
+          -1.0,
+          -0.0
+        ],
+        "verificationViews": 15,
+        "verificationMedian": [
+          -0.1229,
+          0.2437,
+          0.5214,
+          0.2884,
+          0.1477
+        ]
+      },
+      {
+        "firstVertex": 2548,
+        "firstTriangle": 3963,
+        "vertices": 313,
+        "triangles": 498,
+        "areaM2": 0.213241,
+        "azimuthDegrees": [
+          77.57,
+          85.0
+        ],
+        "depthM": [
+          21.765,
+          22.037
+        ],
+        "radiusM": [
+          5.4899,
+          5.7209,
+          6.0609
+        ],
+        "trialNormal": [
+          -0.0,
+          -1.0,
+          -0.0
+        ],
+        "verificationViews": 15,
+        "verificationMedian": [
+          0.2229,
+          0.4956,
+          0.694,
+          0.4202,
+          0.1624
+        ]
+      },
+      {
+        "firstVertex": 2861,
+        "firstTriangle": 4461,
+        "vertices": 28,
+        "triangles": 35,
+        "areaM2": 0.016268,
+        "azimuthDegrees": [
+          73.05,
+          74.67
+        ],
+        "depthM": [
+          21.935,
+          22.02
+        ],
+        "radiusM": [
+          6.0329,
+          6.1007,
+          6.1596
+        ],
+        "trialNormal": [
+          -0.0,
+          -1.0,
+          -0.0
+        ],
+        "verificationViews": 7,
+        "verificationMedian": [
+          0.077,
+          0.5734,
+          0.6275,
+          0.4132,
+          0.0545
+        ]
+      }
+    ]
+  },
+  "comparisons": {
+    "order": "Five scores follow offsetsM in order. Larger contrast correlation is better. Triples are 10th percentile, median, 90th percentile over distinct input slots.",
+    "axis": "Down",
+    "offsetsM": [
+      -0.144,
+      -0.06,
+      0,
+      0.06,
+      0.144
+    ],
+    "discoveryViews": 422,
+    "discoveryBlocks": 79,
+    "alternatingFitDifferenceM": [
+      0.0008,
+      0.0056,
+      0.0207
+    ],
+    "outwardReturnFitDifferenceM": [
+      0.0027,
+      0.0159,
+      0.0464
+    ],
+    "projectionAngularScatterDegrees": [
+      8.8315,
+      14.1515,
+      22.7475
+    ],
+    "appearanceViews": [
+      17.0,
+      29.0,
+      41.0
+    ],
+    "support": "Alternating short time blocks and separate outbound versus return fits regroup the same discovery exposures. Compare band-pass contrast to a reference from the opposite traversal. Each offset uses the same lens and clear pixels. Views cover at least 22 percent of each group or ten slots, subject to integer rounding. Median of per-view clipped mean correlations, also aggregated into equal time blocks. Shared camera calibration and nearby exposures limit independence.",
+    "selection": {
+      "inputViews": 93,
+      "usableViews": 38,
+      "passCounts": [
+        12,
+        26
+      ],
+      "medianPerView": [
+        0.0267,
+        0.4615,
+        0.7387,
+        0.411,
+        0.0547
+      ],
+      "usableBlocks": 15,
+      "centerWins": 15,
+      "medianPerBlock": [
+        0.0351,
+        0.474,
+        0.7188,
+        0.347,
+        0.0737
+      ]
+    },
+    "finalVeto": {
+      "inputViews": 57,
+      "usableViews": 22,
+      "passCounts": [
+        6,
+        16
+      ],
+      "medianPerView": [
+        0.0398,
+        0.456,
+        0.7384,
+        0.4442,
+        0.0474
+      ],
+      "usableBlocks": 13,
+      "centerWins": 13,
+      "medianPerBlock": [
+        0.0336,
+        0.4672,
+        0.7463,
+        0.3961,
+        0.046
+      ]
+    },
+    "use": "Reference, discovery, selection and veto exposures are disjoint. Verification exposures can veto components, never refit their coordinates. Component results reflect this filtering.",
+    "candidateGroups": 46,
+    "passedVerificationBeforeVisualAndOverlapReview": 40,
+    "retainedGroups": 23,
+    "minimumRetainedPerGroupCenterAdvantage": 0.054,
+    "minimumRetainedPerGroupCenterAdvantageLargeShift": 0.2259
+  },
+  "overlap": {
+    "method": "Exact triangle tests versus earlier model including fixtures. Horizontal tests use first underwater rock at grid centers over 28 m depth. Wrap v2 counts give measured, then illustrated. Drop illustrated samples under new rock and recheck footprints. These are discrete tests. Deep rock also has disjoint vertical footprints below 14.5 m. Secondary horizontal hits sit behind nearer rock on the sampled rays.",
+    "triangleIntersections": 0,
+    "nearestVertexToEarlierSurfaceM": 0.076372,
+    "conservativeGapBoundM": 0.007923,
+    "horizontalRays": [
+      {
+        "width": 720,
+        "height": 280,
+        "hits": 65,
+        "new": 31,
+        "additionalBackHits": 34,
+        "earlierFirstHitsDisplaced": 0,
+        "minRadialSeparationM": 0.49528
+      },
+      {
+        "width": 2048,
+        "height": 700,
+        "hits": 504,
+        "new": 236,
+        "additionalBackHits": 268,
+        "earlierFirstHitsDisplaced": 0,
+        "minRadialSeparationM": 0.98841
+      },
+      {
+        "width": 2048,
+        "height": 1024,
+        "hits": 790,
+        "new": 362,
+        "additionalBackHits": 428,
+        "earlierFirstHitsDisplaced": 0,
+        "minRadialSeparationM": 0.34448
+      },
+      {
+        "width": 4096,
+        "height": 1400,
+        "hits": 2235,
+        "new": 1018,
+        "additionalBackHits": 1217,
+        "earlierFirstHitsDisplaced": 0,
+        "minRadialSeparationM": 0.37201,
+        "wrapV2Hits": [
+          0,
+          0
+        ],
+        "wrapV2WithinOneCell": [
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "limits": "Local repetition tests cannot establish site-wide accuracy. Scale, yaw, refraction, depth and pose drift may affect all views together. Unseen surfaces are open. No survey or navigation use.",
+  "sha256": "d1d2e4e877d0651deeecfd7b82576bc3cfe661618669aabbcb1a0d9cafeefbac"
+}
