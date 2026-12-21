@@ -358,7 +358,12 @@ globalThis.SpringScene = (() => {
         wallView ? cut ? 'Cutaway hides the far wall.' : 'Facing the layers on the far wall.' :
         cut ? 'Cutaway hides the deeper of two estimated training platforms.' : 'Full basin.';
       const evidence=hull.visible ? 'Hide Estimated fill to see gaps in the rock.' : 'Gaps show missing rock data.';
-      const imageLabel=measuring?.active ? 'Measure Blue Hole. Use the arrows to move the cursor. Press Enter to mark solid terrain.' : 'Blue Hole in 3D. '+description+' Cave closed to entry. Model dimensions are approximate. Stripes mark estimates. '+evidence+' Drag or use arrows to turn. Shift and arrows pan. Plus and minus zoom. Home resets.';
+      // Keep the site boundary and estimate cues when the arrow keys
+      // change meaning. Only the action instructions belong to a mode.
+      const controls=measuring?.active ?
+        'Measure. Use the arrows to move the cursor. Press Enter to mark solid terrain.' :
+        'Drag or use arrows to turn. Shift and arrows pan. Plus and minus zoom. Home resets.';
+      const imageLabel='Blue Hole in 3D. '+description+' Cave closed to entry. Model dimensions are approximate. Stripes mark estimates. '+evidence+' '+controls;
       if(canvas.getAttribute('aria-label')!==imageLabel) canvas.setAttribute('aria-label',imageLabel);
       const sectionText=grate ? 'View from open water' :
         hiddenWall ? (preview ? 'Turn off Cutaway or Reset to see the basin' : 'Turn off Cutaway to see the basin') :
@@ -665,8 +670,8 @@ globalThis.SpringScene = (() => {
       onSize = onResize;
       camera.fov = 72;
       canvas.setAttribute('aria-label',swimming ?
-        'Blue Hole free swim. Hold W to swim. Use the arrow keys to steer. Release W to stop.' :
-        'Blue Hole adventure with Bubbles and Wink.');
+        'Blue Hole free swim. Hold W to swim. Use the arrow keys to steer. Release W to stop. Cave closed to entry.' :
+        'Blue Hole adventure with Bubbles and Wink. Cave closed to entry.');
       canvas.setAttribute('aria-describedby','cave-note');
       get('vista').append(canvas);
       canvas.tabIndex = -1;
