@@ -32,7 +32,7 @@ globalThis.SpringScene = (() => {
   }
 
 
-  async function open(get, update, failed) {
+  async function open(get, update, failed, selected) {
     const model = globalThis.BlueHole;
     if (!model || !globalThis.buildBasin) throw Error('Model reader unavailable');
     let timer;
@@ -48,7 +48,7 @@ globalThis.SpringScene = (() => {
       if (!modelPromise) modelPromise = load(model).catch(err => { modelPromise = null; throw err; });
       const [data] = await Promise.race([Promise.all([modelPromise,libs()]),
         new Promise((_,reject)=>{timer = setTimeout(()=>reject(Error('Startup timed out')),32000);})]);
-      return mount(globalThis.THREE, model, data, get, update, failed);
+      return mount(globalThis.THREE, model, data, get, update, failed, false, selected);
     } finally {
       clearTimeout(timer);
     }
@@ -94,10 +94,10 @@ globalThis.SpringScene = (() => {
       }
       return {obj,pos,ids:index.array,blocks:result};
     }
-    return (eye,limit)=>{
+    return (eye,limit,target=marker)=>{
       if(!groups) groups=[blocks(rock),blocks(hull)];
-      const stop=marker.distanceTo(eye)-.001;
-      ray.set(eye,direction.subVectors(marker,eye).normalize());
+      const stop=target.distanceTo(eye)-.001;
+      ray.set(eye,direction.subVectors(target,eye).normalize());
       for(const group of groups) {
         const {obj,pos,ids}=group;
         if(!obj.visible) continue;
@@ -115,7 +115,7 @@ globalThis.SpringScene = (() => {
     };
   }
 
-  function mount(T, model, data, get, update, failed, preview=false) {
+  function mount(T, model, data, get, update, failed, preview=false, selected) {
     // Never draw the paths and buildings on invented level ground.
     if(!globalThis.SpringGround || !globalThis.createSpringLandscape)
       throw Error('Surrounding land unavailable');
@@ -190,11 +190,13 @@ globalThis.SpringScene = (() => {
     const {cx,cz} = model;
     const end = model.lowPoint(data.positions);
     const marker = new T.Vector3(...model.gratePoint(data.positions));
+    const wall = new T.Vector3(...model.wallPoint(data.positions));
     const exterior = new T.Vector3(-.1888,.9746,.1204);
     // A guide label indicates the visible face, never the rear of the barrier.
     const blocked=obscured(T,rock,hull,marker);
     const grateBehind=()=>camera.position.clone().sub(marker).dot(exterior)<.02 ||
       blocked(camera.position,cut ? cx+.0001 : Infinity);
+    const wallBehind=()=>cut || blocked(camera.position,Infinity,wall);
     let homeDistance, frame = 0;
     const cancel = () => { cancelAnimationFrame(frame); frame = 0; };
     const displacement = new T.Vector3();
@@ -233,16 +235,25 @@ globalThis.SpringScene = (() => {
       // Let the guest inspect the actual rock or rope without a character
       // between the camera and a close landmark. Keep normal layer choices.
       const grate=plan==='landmark' && subject==='grate';
+      const viewing=selected ? selected() : plan==='landmark' ? subject : null;
+      const hiddenWall=cut && !viewing && subject==='wall';
+      const wallView=viewing==='wall' && (cut || plan==='landmark');
+      const lineView=viewing==='line' && (cut || plan==='landmark');
       const description=grate ? 'Exterior grate seen from open water.' :
+        lineView ? cut ? 'Cutaway hides the buoy and part of each bar.' : 'A single buoy with three suspended bars.' :
+        wallView ? cut ? 'Cutaway hides the far wall.' : 'Facing the layers on the far wall.' :
         cut ? 'Cutaway hides the deeper of two estimated training platforms.' : 'Full basin.';
       const imageLabel='Blue Hole in 3D. '+description+' Cave closed to entry. Model dimensions are approximate. Drag or use arrows to turn. Shift and arrows pan. Plus and minus zoom. Home resets.';
       if(canvas.getAttribute('aria-label')!==imageLabel) canvas.setAttribute('aria-label',imageLabel);
-      const sectionText=grate ? 'View from open water' : trainingNote;
+      const sectionText=grate ? 'View from open water' :
+        hiddenWall ? 'Turn off Cutaway or Reset to see the basin' :
+        lineView && cut ? 'Turn off Cutaway to see the whole line' :
+        wallView && cut ? 'Turn off Cutaway to see the far wall' : trainingNote;
       if(cutNote.textContent!==sectionText) cutNote.textContent=sectionText;
       cutNote.hidden=!(grate || cut);
       const descriptionIds=(preview?'key limit':'gauge')+(cutNote.hidden?'':' section-note');
       if(canvas.getAttribute('aria-describedby')!==descriptionIds) canvas.setAttribute('aria-describedby',descriptionIds);
-      const close=plan==='landmark' && ['ledge','line','grate'].includes(subject);
+      const close=['line','wall'].includes(viewing) || plan==='landmark' && ['ledge','grate'].includes(subject);
       for (const sprite of pair) sprite.visible = !close &&
         (preview ? get('fill').getAttribute('aria-pressed')==='true' : get('diver-pair').checked) &&
         (!cut || sprite.position.x <= cx) && !measuring?.active;
@@ -303,6 +314,7 @@ globalThis.SpringScene = (() => {
       // A quarter turn can put the surface buoy behind the selected-place bar.
       // Reframe a preset only while the visitor has left its pose untouched.
       if (plan === 'landmark' && subject === 'line') return center(model.descent().buoy,subject);
+      if (plan === 'landmark' && subject === 'wall') return center(wall.toArray(),subject);
       if (plan === 'landmark' && subject === 'grate') return center(marker.toArray(),subject);
       camera.position.sub(orbit.target).multiplyScalar(homeDistance/old).add(orbit.target);
       orbit.update();
@@ -335,6 +347,7 @@ globalThis.SpringScene = (() => {
     function setPose(target,offset,distance,mode) {
       cancel();
       plan = mode;
+      if(mode!=='landmark') subject=null;
       orbit.target.copy(target);
       camera.position.copy(offset).setLength(distance).add(orbit.target);
       orbit.update();
@@ -368,6 +381,12 @@ globalThis.SpringScene = (() => {
         v.y=0;
         return setPose(v,new T.Vector3(-.49,.36,-1),fit(5.85,5.9),'landmark');
       }
+      if (view==='wall') {
+        // Look from the water toward the new rock. A wider phone should
+        // not push the eye outside the spring. Keep this line on resize.
+        const offset=new T.Vector3(cx,-9,cz).sub(v);
+        return setPose(v,offset,Math.min(offset.length(),fit(5.4,10.7)),'landmark');
+      }
       if (view==='grate') {
         // BH-022. The target frames the whole exterior from above it.
         // Keep both the slider and the marker tied to their own data.
@@ -378,9 +397,11 @@ globalThis.SpringScene = (() => {
       if (view==='line') {
         const focus=new T.Vector3(...model.descent().bars[1].center);
         // On a short phone the selected-place bar covers the top 48 px.
-        const wide = lastH < 355 && lastW > lastH;
-        if(wide) focus.y+=1.8;
-        return setPose(focus,new T.Vector3(.766,-.20,-.643),fit(12,wide?43:34),'landmark');
+        const short = lastH < 400 || lastH < 510 && lastW < 355;
+        const tight = lastH < 250;
+        if(short) focus.y+=tight ? 1.8 : 1.25;
+        // Look slightly down to clear filmed rock across the lower span.
+        return setPose(focus,new T.Vector3(.81915,short ? .117 : .145,-.57358),fit(12,tight ? 43 : short ? 37 : 34),'landmark');
       }
       if (view==='entry') return setPose(v,new T.Vector3(1,1.08,-.27),fit(7.95,7.6),'landmark');
       if (view==='ledge') return setPose(v,new T.Vector3(1,.61,-.43),fit(6.7,6.7),'landmark');
@@ -406,6 +427,7 @@ globalThis.SpringScene = (() => {
     }
     function travel(fraction, animate) {
       cancel();
+      if(animate) subject=null;
       plan = 'manual';
       const start = orbit.target.clone();
       const from = start.y / end[1];
@@ -559,7 +581,7 @@ globalThis.SpringScene = (() => {
     resizeObserver.observe(canvas);
     if (!preview) resize();
     crew();
-    return {T,canvas,model,data,camera,orbit,rock,hull,ground,pick,clip,project,heading,end,grateBehind,
+    return {T,canvas,model,data,camera,orbit,rock,hull,ground,pick,clip,project,heading,end,grateBehind,wallBehind,
       freshMeasure:()=>measuring?.fresh(), resetMeasure:()=>measuring?.reset(), attachRuler:r=>{measuring=r;},
       resize, draw, cancel, release, enter, firstPerson, exit,
       home, above, side, center, section, layers, travel, move, lighting:v=>{night=v; layers();},
@@ -568,9 +590,9 @@ globalThis.SpringScene = (() => {
   }
   // The terrain preview intentionally waits for its rotation controls
   // before starting the one model request. Recovery reloads that page.
-  async function preview(get,update,failed) {
+  async function preview(get,update,failed,selected) {
     const data=await load(BlueHole);
-    return mount(THREE,BlueHole,data,get,update,failed,true);
+    return mount(THREE,BlueHole,data,get,update,failed,true,selected);
   }
   return {open,preview,visibleHit,obscured};
 })();
