@@ -1,6 +1,6 @@
 # Browser regression plans
 
-[Blue Hole · Terrain preview](blue-hole/QA_PLAN.md) covers the new phone entry point. The remaining plans apply to Juniper.
+[Blue Hole · Adventure, Explore and Plan](blue-hole/QA_PLAN.md) covers the review site and the focused model. The remaining plans apply to Juniper.
 
 For Plan 4a run the [browser filter and current commands](../../docs/juniper-4a/VERIFICATION.md#browser-replay). Use the Plan 4a exercise for current Pro behavior. Previous partial invitations, speaker handoffs, question notes and scenario selectors belong to historical checks. Use the current staged workshop and standalone comparison scripts.
 

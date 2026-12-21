@@ -2,9 +2,10 @@
 // The north vector uses the historical fit. All coordinates are in display metres.
 globalThis.SpringAtlas = (() => {
   'use strict';
-  let data, frames;
+  let data, frames, dots;
   const n = [.98811789, -.15369789];
   function bind(source) {
+    dots = null;
     data = source;
     const {rims} = BlueHole.equipment(data.positions);
     frames = [0,24].map(start => [0,6,12,18].map(i => rims.slice(start+i,start+i+3)));
@@ -20,6 +21,7 @@ globalThis.SpringAtlas = (() => {
   }
   function mark(canvas, point, color = '#ffe49d') {
     const c = canvas.getContext('2d'), [u,v] = project(canvas,point.x,point.z);
+    if (!c) return;
     c.fillStyle = color;
     c.lineWidth = 3;
     c.strokeStyle = '#061e36';
@@ -28,9 +30,36 @@ globalThis.SpringAtlas = (() => {
     c.fill();
     c.stroke();
   }
-  function draw(canvas, {route, guest} = {}) {
+  // Prepare the rock stipple once per map size. Clip this single image
+  // to the rim instead of clipping tens of thousands of individual dots.
+  function stipple(canvas,c) {
+    const {width:w,height:h}=canvas;
+    if (!dots || dots.width!==w || dots.height!==h) {
+      const layer=document.createElement('canvas');
+      layer.width=w; layer.height=h;
+      const ink=layer.getContext('2d');
+      if (!ink) return;
+      const image=ink.createImageData(w,h), rgba=image.data, p=data.positions;
+      for(let i=0;i<BlueHole.terrain;i+=5) {
+        if (!BlueHole.observed(i)) continue;
+        const [u,v]=project(canvas,p[3*i],p[3*i+2]);
+        const x=Math.floor(u), y=Math.floor(v);
+        for(let j=y;j<=y+1;j++) for(let k=x;k<=x+1;k++) {
+          if (k<0 || k>=w || j<0 || j>=h) continue;
+          const a=4*(j*w+k);
+          rgba[a]=180; rgba[a+1]=242; rgba[a+2]=238;
+          rgba[a+3]+=(255-rgba[a+3])*.08;
+        }
+      }
+      ink.putImageData(image,0,0);
+      dots=layer;
+    }
+    c.drawImage(dots,0,0);
+  }
+  function draw(canvas, {guest} = {}) {
     if (!globalThis.BlueHole) return;
     const c = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
+    if (!c) return false;
     const at = (x,z) => project(canvas,x,z);
     function path(points, close = false) {
       c.beginPath();
@@ -48,20 +77,14 @@ globalThis.SpringAtlas = (() => {
       }
     }
     c.save();
-    path(BlueHole.rim,true);
+    path(BlueHole.waterline,true);
     const sea=c.createRadialGradient(w/2,h/2,0,w/2,h/2,h*.53);
     sea.addColorStop(0,'#043254'); sea.addColorStop(.68,'#076384'); sea.addColorStop(1,'#4dded8');
     c.fillStyle = sea;
     c.fill(); c.strokeStyle='#e2ffff'; c.lineWidth=2; c.stroke();
     c.clip();
     if (data) {
-      const p = data.positions;
-      c.fillStyle='rgba(180,242,238,.08)';
-      for(let i=0;i<BlueHole.terrain;i+=5) {
-        if (!BlueHole.underwater(i)) continue;
-        const [u,v]=at(p[3*i],p[3*i+2]);
-        c.fillRect(u,v,1.8,1.8);
-      }
+      stipple(canvas,c);
       for (const [i, corners] of frames.entries()) {
         path(corners.map(([x,,z])=>[x,z]),true);
         c.lineWidth = 3;
@@ -73,16 +96,15 @@ globalThis.SpringAtlas = (() => {
         }
       }
     }
-    if(route) {
-      path(route.map(p=>[p.x,p.z]));
-      c.strokeStyle='#ffebac'; c.lineWidth=3; c.setLineDash([5,5]); c.stroke();
-    }
     c.restore();
     if (guest) mark(canvas,guest);
     c.font='bold 19px system-ui'; c.textBaseline='middle'; c.textAlign='center';
     function tag(x,y,text) {
       const width = c.measureText(text).width+22;
-      c.fillStyle='#06243de6'; c.beginPath(); c.roundRect(x-width/2,y-16,width,32,14); c.fill();
+      c.fillStyle='#06243de6'; c.beginPath();
+      if (c.roundRect) c.roundRect(x-width/2,y-16,width,32,14);
+      else c.rect(x-width/2,y-16,width,32);
+      c.fill();
       c.fillStyle='#ecffff'; c.fillText(text,x,y);
     }
     tag(53,26,'↑ N ≈');
@@ -106,6 +128,7 @@ globalThis.SpringAtlas = (() => {
       flag(line,99,h*.56,'Single buoy');
       mark(canvas,{x:line[0],z:line[2]},'#ff5a3f');
     }
+    return true;
   }
   function plan(host) {
     if (!globalThis.BlueHole) return;
@@ -117,7 +140,11 @@ globalThis.SpringAtlas = (() => {
     caption.className='fine';
     host.append(canvas,caption);
     function paint() {
-      draw(canvas);
+      canvas.hidden = !draw(canvas);
+      if (canvas.hidden) {
+        caption.textContent = 'The map couldn’t load. The landmarks are described above.';
+        return;
+      }
       caption.textContent = (data ? 'Red and white dots mark the two groups of floats. ' : '') +
         'Estimated positions and north. Use the guide on site for navigation.';
     }

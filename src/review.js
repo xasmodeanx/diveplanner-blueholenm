@@ -1,5 +1,5 @@
 // JB-109. Local thresholds never travel with the proposal.
-function limitsPanel(box, el, si, time, length) {
+function limitsPanel(box, el, si, time, length, outsideLabel='No-stop limit exceeded at ') {
   const panel = el('details', '', box, 'trial');
   panel.id = 'limits-lab';
   el('summary', 'What limits this swim?', panel);
@@ -82,7 +82,7 @@ function limitsPanel(box, el, si, time, length) {
     const flags = (s) =>
       [
         s.breach && 'Route exceeds the tissue limit',
-        s.outside && 'No-stop limit exceeded at ' + time(s.firstOutside),
+        s.outside && outsideLabel + time(s.firstOutside),
         s.low && !s.outside && 'Below your NDL margin',
         s.overDepth && 'Over your depth limit',
         s.overOxygen && 'Over your PO₂ limit',

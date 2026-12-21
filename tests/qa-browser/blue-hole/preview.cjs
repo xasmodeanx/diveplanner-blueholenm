@@ -20,7 +20,7 @@ function observe() {
         const geometry = rock.geometry, position = geometry.getAttribute('position');
         const first = window.audit = {count:(window.audit?.count||0)+1,renders:0,stable:true};
         const tags = geometry.getAttribute('pigment');
-        first.equipment = [231362,231363,232146,232147,232211,232227,232235,232245].map(i=>tags.array[i*4+3]);
+        first.equipment = [238093,238094,238877,238878,238942,238958,238966,238976].map(i=>tags.array[i*4+3]);
         const T=args[0];
         const mark=new T.Vector3(...args[1].gratePoint(position.array));
         window.lowestRock=()=>{
@@ -193,7 +193,7 @@ async function run() {
       await page.waitForFunction(()=>window.audit?.renders>0);
       assert.equal(await page.locator('select,#next').count(),0);
       assert.equal((await state()).count,1);
-      assert.deepEqual((await state()).geometry,[232246,1120971]);
+      assert.deepEqual((await state()).geometry,[238977,1153686]);
       assert.deepEqual((await state()).landmarks,[48,16]);
       assert.deepEqual((await state()).descent,[40,6]);
       assert.deepEqual((await state()).equipment,[0,255,255,233,241,219,199,199]);
@@ -322,7 +322,7 @@ async function run() {
         assert.match(await pin.textContent(),/Grate · No entry/);
         const s=await page.evaluate(()=>window.visibleGrate());
         assert(s.error<.1 && s.front>0 && !s.blocked && s.point<.001 &&
-          s.hit>=373531 && s.hit<373543,JSON.stringify(s));
+          s.hit>=384436 && s.hit<384448,JSON.stringify(s));
       }
       const closure=async()=>{
         const visible=await page.locator('#limit').evaluate(p=>{
@@ -337,7 +337,7 @@ async function run() {
         assert(await pin.evaluate(b=>b.classList.contains('locator')));
         // The shelf obscures the precise hardware in the starting section.
         const front=await page.evaluate(()=>window.visibleGrate());
-        assert(front.point>8 && front.hit<371971,JSON.stringify(front));
+        assert(front.point>8 && front.hit<382876,JSON.stringify(front));
         await pin.tap(); await verify();
         assert(!await pin.evaluate(b=>b.classList.contains('locator')));
         await tap('reset');
@@ -424,16 +424,22 @@ async function run() {
     assert.equal(await page.textContent('#units'),'m');
     assert.match(await page.textContent('#pins [data-place=white]'),/7\.6 m/);
     await tap('guide'); await shot('places');
-    assert.equal(await page.locator('#spots button').count(),12);
+    assert.equal(await page.locator('#spots button').count(),13);
     await page.tap('#spots [data-place=entry]');
     assert.equal(await page.textContent('#subject'),'Stair landing');
     await shot('landing');
     await page.locator('#detail summary').tap();
-    assert.match(await page.textContent('#line'),/waist-deep/);
+    assert.match(await page.textContent('#line'),/turn either way.*waist-deep/);
     await page.locator('#detail summary').tap();
     await tap('next-stop');
     assert.equal(await page.textContent('#subject'),'The V');
     await shot('point');
+    const tipPin=page.locator('#pins [data-place=ledge]');
+    assert.equal(await tipPin.textContent(),'V tip');
+    assert(await tipPin.isVisible());
+    await page.locator('#detail summary').tap();
+    assert.match(await page.textContent('#line'),/top of this ledge at about 12 ft.*lower tip/);
+    await page.locator('#detail summary').tap();
     await tap('next-stop');
     assert.equal(await page.textContent('#subject'),'East entry');
     assert.match(await page.textContent('#line'),/giant strides and back rolls/);
@@ -459,7 +465,8 @@ async function run() {
       ['lip','The overhang','about three metres'],
       ['red','Red frame','20 feet'],
       ['white','White frame','25 feet'],
-      ['shelf','Rock shelf','same notch']
+      ['lid','A separate line','different line'],
+      ['shelf','Rock shelf','matched the edges in several views']
     ];
     const views=new Set();
     for(const [id,title,phrase] of extraStops) {

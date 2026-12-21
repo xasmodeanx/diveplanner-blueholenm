@@ -29,28 +29,66 @@ test('BH-019 one last riser lands on the concrete along the wall above the filme
     assert(points.some(p=>p.distanceTo(foot)<.001));
     assert(foot.y < -1.23 && foot.y > -1.28);
   }
-  // Compare the drawing with both traces in site XYZ, including the diver's end.
+  // The previous test stopped inside one edge of the stair. Keep its
+  // original wing and test the missing wing past the other jamb too.
   const floor=triangles(landing);
-  const hits=new Vector3();
-  for(let i=-8;i<=39;i++){
+  const hits=new Vector3(),down=new Vector3(0,-1,0);
+  const fromAbove=(x,z)=>{
+    const ray=new Ray(new Vector3(x,0,z),down);
+    for(const t of floor) if(ray.intersectTriangle(...t,false,hits))return hits.clone();
+  };
+  const ends=[Math.min(...points.map(q=>q.z)),Math.max(...points.map(q=>q.z))];
+  assert(Math.abs(ends[0]+4.11)<.01 && Math.abs(ends[1]-4.09)<.01);
+  const left=v(positions,97096),center=v(positions,97097);
+  const right=center.clone().multiplyScalar(2).sub(left);
+  assert(points.some(p=>p.distanceTo(right)<1e-5));
+  assert(right.z-ends[0]>1.9 && ends[1]-left.z>4);
+  assert(left.distanceTo(right)>2.19);
+  for(let i=-40;i<=40;i++){
     const z=i/10;
-    const x=1.466+.0235*z;
-    assert(Math.abs(x-(1.472+.036*z))<.06 && Math.abs(x-(1.46+.011*z))<.06);
-    for(const u of [.16,.66,x-.02,x+.02]){
-      const ray=new Ray(new Vector3(u,0,z),new Vector3(0,-1,0));
-      const found=floor.some(t=>ray.intersectTriangle(...t,false,hits));
-      // The east wall curves past the outer end of the landing.
-      const along=z<=.25 ? 0 : z<3.15 ? .16*(z-.25)/2.9 : .16+.57*(z-3.15)/.99;
-      assert.equal(found,u<x && u>=along-1e-8,JSON.stringify({u,z}));
-      if(found) assert(hits.y< -1.23 && hits.y> -1.28);
+    const x=1.458+.0431*z;
+    const y=-1.323+.0133*z;
+    // Two earlier sightlines at an assumed height and the new face fit.
+    // Compare as estimates. Do not force a fit through the old endpoints.
+    if(z>=-.8&&z<=3.9) {
+      assert(Math.abs(x-(1.472+.036*z))<.06);
+      assert(Math.abs(x-(1.46+.011*z))<.14);
     }
+    const along=z<=.25 ? 0 : z<3.15 ? .16*(z-.25)/2.9 : .16+.57*(z-3.15)/.99;
+    for(const u of [.16,.66,.82,1.21,x-.02,x+.02]){
+      const hit=fromAbove(u,z);
+      assert.equal(!!hit,u<x && u>=along-1e-8,JSON.stringify({u,z}));
+      if(hit)assert(hit.y< -1.23 && hit.y> -1.39);
+    }
+    assert(Math.abs(fromAbove(x-.002,z).y-y)<.002);
+    const hitAt=h=>{
+      const ray=new Ray(new Vector3(7,h,z),new Vector3(-1,0,0));
+      return floor.some(t=>ray.intersectTriangle(...t,false,hits)&&Math.abs(hits.x-x)<.005);
+    };
+    assert(hitAt(y-.39));
+    assert(!hitAt(y+.01));
+    if(Math.abs(z)<1.5) assert(hitAt(-2.54));
+  }
+  // Independent probes along the face. The visible contact is irregular.
+  for(const [z,depth] of [[3.95,1.84],[1.7,2.58],[.08,2.93],[-.8,3.03],[-3.8,2.98]]) {
+    const x=1.458+.0431*z,cast=y=>{
+      const ray=new Ray(new Vector3(7,y,z),new Vector3(-1,0,0));
+      return floor.some(t=>ray.intersectTriangle(...t,false,hits)&&Math.abs(hits.x-x)<.005);
+    };
+    assert(cast(-depth+.005));
+    assert(!cast(-depth-.005));
+  }
+  for(const [z,depth,x] of [[.72,2.05,1.46],[-1.44,2.3,1.40]]) {
+    const ray=new Ray(new Vector3(7,-depth,z),new Vector3(-1,0,0));
+    assert(floor.some(t=>ray.intersectTriangle(...t,false,hits)&&Math.abs(hits.x-x)<.06));
   }
   // An existing observation close to the contact area, not a synthetic vertex.
   const ledge=v(positions,115822);
   assert(model.underwater(115822));
-  assert(ledge.distanceTo(new Vector3(5.4,-5.1,-1))<.12);
-  assert(ledge.x>Math.max(...points.map(p=>p.x))+3);
-  assert(ledge.y<Math.min(...points.map(p=>p.y))-3);
+  assert(ledge.distanceTo(new Vector3(4.181,-4.847,-2.351))<.002);
+  assert(ledge.x>Math.max(...points.map(p=>p.x))+2.54);
+  assert(ledge.y<fromAbove(.76,1.47).y-3.5);
+  assert(ledge.y<Math.min(...points.map(p=>p.y))-1.8);
   assert(points.every(p=>p.x<model.cx) && ledge.x<model.cx);
 });
 
@@ -97,38 +135,148 @@ function mesh({positions,indices}) {
 const vector=p=>new T.Vector3(...p);
 const look=(eye,p)=>new T.Raycaster(eye,p.clone().sub(eye).normalize());
 
+// Use the same float coordinates as the renderer. Reject entire triangle
+// groups only when the ray misses their enclosing box. Cross-check the
+// accelerated readings against the full Three.js raycaster below.
+function firstDistance({geometry:{index,attributes:{position}}}) {
+  const point=new Vector3(), hit=new Vector3(), a=new Vector3(), b=new Vector3();
+  const at=(p,j)=>p.fromBufferAttribute(position,index.getX(j));
+  const blocks=[];
+  for(let start=0;start<index.count;start+=192) {
+    const box=new T.Box3(), end=Math.min(index.count,start+192);
+    for(let j=start;j<end;j++)box.expandByPoint(at(point,j));
+    blocks.push({box,start,end});
+  }
+  return ({ray})=>{
+    let distance=Infinity;
+    for(const {box,start,end} of blocks){
+      if(!ray.intersectsBox(box))continue;
+      for(let j=start;j<end;j+=3){
+        if(ray.intersectTriangle(at(a,j),at(b,j+1),at(point,j+2),false,hit))
+          distance=Math.min(distance,ray.origin.distanceTo(hit));
+      }
+    }
+    return distance;
+  };
+}
+
+test('BH-019 · the walk, rail and stone walls leave the dry flight clear',async()=>{
+  const data=await parsed, {positions}=data;
+  const dry=model.eastEntry(true), first=model.eastEntry().positions.length/3;
+  assert.deepEqual(dry.positions.slice(0,3*first),model.eastEntry().positions);
+  const posts=[];
+  for(let i=first;i<dry.stone.length;i++){
+    const q=v(dry.positions,i);
+    assert(Number.isFinite(q.length()) && q.x<.1 && q.y<1.7);
+    if(dry.stone[i]===.5) posts.push(q);
+  }
+  assert.equal(posts.length,7*8*4);
+  assert(Math.max(...posts.map(p=>p.y))>1.60);
+  assert(Math.min(...posts.map(p=>p.y))< -1.08);
+  // At the waterline the two cheeks join the top step. Continue the
+  // flight on either side of the rail for four illustrated rises.
+  const entry=mesh(dry), ground=mesh(model.surround(positions,model.guide(positions).profile));
+  const old=mesh(data);
+  const drop=(x,z)=>new T.Raycaster(new Vector3(x,3,z),new Vector3(0,-1,0));
+  for(let j=0;j<4;j++) for(const t of [.18,.82]) {
+    const a=model.rim[30],b=model.rim[29];
+    const x=a[0]+t*(b[0]-a[0])-.317*(j+.5);
+    const z=a[1]+t*(b[1]-a[1])+.039*(j+.5);
+    const hit=drop(x,z).intersectObjects([old,ground,entry],false)[0];
+    assert(hit?.object===entry,'Obstructed tread '+j+' at '+t);
+    assert(Math.abs(hit.point.y-(j+1)*.1775)<.0001);
+  }
+  // This specific point used to project historical ground over the stairs.
+  const probe=look(vector([8.5,4.8,-3.7]),vector([-1.75,.29,.12]));
+  assert(probe.intersectObjects([entry,ground,old],false)[0]?.object===entry);
+  assert(dry.stone.slice(first).includes(1));
+});
+
 test('BH-019 estimated shelf meets the filmed patch behind its surface without new seams', async () => {
   const {positions}=await parsed;
   const guide=model.guide(positions);
   const hull=mesh(guide);
-  const focus=vector(model.vPoint(positions));
-  const eye=focus.clone().add(new Vector3(1,.61,-.43).setLength(6.7*742/390/(2*Math.tan(39*Math.PI/360))));
-  const gaps=[];
-  for(let i=0;i<model.terrain;i++) {
-    if(!model.underwater(i)) continue;
-    const q=v(positions,i);
-    if(q.distanceTo(focus)>1) continue;
-    const hit=look(eye,q).intersectObject(hull)[0];
-    assert(hit);
-    gaps.push(hit.distance-q.distanceTo(eye));
+  const focus=vector(model.contactPoint(positions));
+  const nearest=firstDistance(hull);
+  // Retain both earlier oblique cameras and check the new view at both
+  // phone heights. In particular the landing must not hide the contact.
+  const distance=width=>width*742/390/(2*Math.tan(39*Math.PI/360));
+  const eyes=[focus.clone().add(new Vector3(1,.61,-.43).setLength(distance(6.7))),
+    vector([2.86,-3.66,-1.51]).add(new Vector3(1,.42,-.73).setLength(distance(8.1))),
+    ...[578.14,742].map(h=>vector([2.89,-3.66,-1.56]).add(
+      new Vector3(1,.94,-.52).setLength(distance(9.4)*h/742)))];
+  for(const [view,eye] of eyes.entries()){
+    const gaps=[];
+    for(let i=0;i<model.terrain;i++) {
+      if(!model.observed(i)) continue;
+      const q=v(positions,i);
+      if(q.distanceTo(focus)>1) continue;
+      const ray=look(eye,q),distance=nearest(ray);
+      assert(Number.isFinite(distance));
+      if(gaps.length%211===0)
+        assert(Math.abs(ray.intersectObject(hull)[0].distance-distance)<.00001);
+      gaps.push(distance-q.distanceTo(eye));
+    }
+    gaps.sort((a,b)=>a-b);
+    assert.equal(gaps.length,1337);
+    assert(gaps[0]>.01);
+    // A prior interpolant put the median 0.61 m behind the rock, 1.77 m
+    // at worst. Looking down more steeply lengthens the farthest rays.
+    assert(gaps[Math.floor(gaps.length/2)]<.15 && gaps.at(-1)<(view<2?.50:.80));
+    const tip=vector(model.vPoint(positions));
+    const hit=look(eye,tip).intersectObject(hull)[0];
+    assert(hit.distance>eye.distanceTo(tip)+.04);
+    assert(hit.distance<eye.distanceTo(tip)+.45);
   }
-  gaps.sort((a,b)=>a-b);
-  assert.equal(gaps.length,1144);
-  assert(gaps[0]>.01);
-  // The unfitted surface was 0.61 m behind the rock at the median and
-  // 1.77 m at worst. These check the illustration, not absolute fit.
-  assert(gaps[572]<.15 && gaps.at(-1)<.50);
-  const counts=new Map(), faces=guide.indices;
-  for(let i=0;i<faces.length;i+=3) {
-    for(let j=0;j<3;j++){
-      const a=faces[i+j], b=faces[i+(j+1)%3];
-      if(Math.max(a,b)<3569) continue;
-      const key=Math.min(a,b)+'/'+Math.max(a,b);
-      counts.set(key,(counts.get(key)||0)+1);
+  // Assemble the actual tread, deck and backing edges by position. A
+  // closed pair on the guide alone missed T-junctions at the last riser.
+  const data=await parsed, edges=new Map();
+  const key=p=>p.map(Math.fround).join(',');
+  function include({positions:p,indices:f},onlyStairs=false) {
+    for(let i=0;i<f.length;i+=3) {
+      if(onlyStairs && !(f[i]>=97096 && f[i]<97118))continue;
+      const names=[0,1,2].map(j=>key(Array.from(p.slice(3*f[i+j],3*f[i+j]+3))));
+      for(let j=0;j<3;j++) {
+        const a=names[j], b=names[(j+1)%3];
+        const id=a<b?a+'/'+b:b+'/'+a;
+        const count=edges.get(id)||0;
+        edges.set(id,count+1);
+      }
     }
   }
-  assert(counts.size>8000);
-  assert(Array.from(counts.values()).every(n=>n===2));
+  include(guide); include(guide.landing); include(data,true);
+  const rim=[];
+  for (const [edge,count] of edges) {
+    if(count===1) rim.push(edge);
+    else assert.equal(count,2,edge);
+  }
+  assert.equal(rim.length,96);
+  for(const line of rim) for(const end of line.split('/'))
+    assert(Math.abs(+end.split(',')[1])<1e-6);
+});
+
+test('BH-019 side profiles show the upper lip and the return under the V',async()=>{
+  const {positions}=await parsed;
+  const hull=mesh(model.guide(positions));
+  // View across local horizontal slices. The central cut does not
+  // intersect the flight of stairs. Keep this in the same metre frame.
+  for(const z of [-2.2,-2.35,-2.5]){
+    const x=depth=>look(vector([8,-depth,z]),vector([0,-depth,z])).intersectObject(hull)[0].point.x;
+    const lip=x(12*.3048), recess=x(6.6);
+    // A distinct ledge at the reported depth, then an outward step
+    // through the filmed point, with space below the projection.
+    assert(lip>x(3.4)+.24 && lip>2.1 && lip<2.55);
+    assert(x(4.2)>lip && x(4.2)-lip<.32);
+    assert(x(5.4)>recess+.48);
+    assert(x(5.4)>x(4.2)+2.4);
+  }
+  // The reported upper reference and the lower filmed target are distinct.
+  const contact=vector(model.contactPoint(positions)), tip=vector(model.vPoint(positions));
+  assert(Math.abs(-contact.y-4.847)<.01);
+  assert(tip.distanceTo(new Vector3(5.267,-5.133,-2.393))<.018);
+  assert(model.observed(120921));
+  assert(tip.distanceTo(v(positions,120921))<.00001);
+  assert(tip.x-contact.x>1 && contact.y-tip.y>.27 && -tip.y-12*.3048>1.4);
 });
 
 test('BH-020 east entry is a supported projection over water, clear of the stairs and the central cut', async () => {
@@ -180,7 +328,8 @@ test('BH-014 visible estimates occlude ruler hits and transparent outer walls do
   const east=mesh(model.eastEntry()), landing=mesh(guide.landing);
   const pick=(ray,objects,cut=false)=>ctx.SpringScene.visibleHit(T,ray,objects,cut?model.cx+.0001:Infinity,wall);
   for(const [from,to] of [
-    [[5.4,0,-.9],[5.484,-5.053,-1.395]],[[8,-5,1],[5.808,-5.678,-1.512]]
+    // Follow a recorded vertex below the relocated shelf from above.
+    [[4,0,-2.35],v(data.positions,105855).toArray()],[[8,-5,1],[5.808,-5.678,-1.512]]
   ]) {
     const ray=look(vector(from),vector(to));
     for(const cut of [false,true]) {
@@ -189,6 +338,11 @@ test('BH-014 visible estimates occlude ruler hits and transparent outer walls do
       assert(solid.distance>hit.distance+.5);
     }
   }
+  // With the filmed shelf in its corrected place, the old sightline
+  // ends on the estimated far side. It must not acquire a ruler hit.
+  const empty=look(vector([5.4,0,-.9]),vector([5.484,-5.053,-1.395]));
+  assert(!pick(empty,[rock]));
+  assert(pick(empty,[rock,wall])?.object===wall);
   for (const [point,block] of [[model.eastFocus,east],[model.landingFocus,landing]]) {
     const q=vector(point);
     const ray=look(q.clone().setY(6),q);
@@ -356,19 +510,26 @@ test('BH-018 rock tracks constrain empty cells and preserve the marker sightline
     assert(Math.abs(offset(rock[3+i],prior)-oldGap)<.001);
     assert(Math.abs(gaps[3+i]-gap)<.001);
   }
-  // Both directions have recorded rock nearby in the foreground.
-  // The first ray passes between triangles, the second intersects rock.
-  assert(offset([-3.13,-4.9,3.17])< -2);
-  assert(offset([9.49,-20.88,5.24])< -2);
-  for(const q of [[-3.13,-4.9,3.17],[9.49,-20.88,5.24]]){
+  // The shallow line once passed through a gap between two pieces of
+  // foreground rock. They moved with the shelf. Do not keep claiming
+  // support on that ray. The deep control remains behind the foreground.
+  for(const [q,shallow] of [[[-3.13,-4.9,3.17],true],[[9.49,-20.88,5.24],false]]){
     const target=new Vector3(q[2],q[1],-q[0]), r=look(center,target);
     let nearby=0;
     for(let i=0;i<model.terrain;i++){
-      if(!model.underwater(i)) continue;
+      if(!model.observed(i)) continue;
       const p=v(positions,i);
       if(r.ray.distanceToPoint(p)<.1 && p.distanceTo(center)+2<target.distanceTo(center)) nearby++;
     }
-    assert(nearby>=4);
+    if(shallow) {
+      assert.equal(nearby,0);
+      // The revised shoulder behind the curved end puts this empty
+      // ray 0.46 m short of the backing, formerly 0.40 m.
+      assert(offset(q)>.44 && offset(q)<.48);
+    } else {
+      assert(nearby>=4);
+      assert(offset(q)< -2);
+    }
   }
   const water=[
     [-1.45,-12.59,25.2],
@@ -444,11 +605,11 @@ test('BH-019 and BH-020 orient cap, front, deck and two different ends into the 
   const face=t=>new Triangle(...t).getNormal(new Vector3());
   const {positions}=await parsed;
   const stair=triangles(model.guide(positions).landing).map(face);
-  for(let i=0;i<24;i+=4){
-    assert(stair[i].y>.95 && stair[i+1].y>.95);
-    assert(stair[i+2].x>.9 && stair[i+3].x>.9);
-  }
-  assert(stair[24].z>.9 && stair[25].z<-.9);
+  const top=stair.filter(n=>n.y>.95), straight=stair.filter(n=>n.x>.9);
+  assert(top.length>60 && straight.length>125);
+  assert.equal(top.length+straight.length+2,stair.length);
+  assert.equal(stair.filter(n=>n.z>.9).length,1);
+  assert.equal(stair.filter(n=>n.z<-.9).length,1);
   const wall=triangles(model.eastEntry());
   for(let i=0;i<10;i++){
     const j=i?50+8*i:48;
@@ -620,7 +781,7 @@ function checkSpans(positions) {
 
 test('BH-022 metal, cover and backing use the fitted exterior, distinct from rock and depth',async()=>{
   const data=await parsed, p=data.positions;
-  assert.equal(model.grateStart,232147);
+  assert.equal(model.grateStart,238878);
   checkSpans(p);
   const floor=vector(model.lowPoint(p)), mark=vector(model.gratePoint(p));
   assert(mark.distanceTo(display([-11.6623,-27.29406,3.56998]))<.00001);
@@ -638,7 +799,7 @@ test('BH-022 metal, cover and backing use the fitted exterior, distinct from roc
   for(const eye of [vector([4.04,-25.04,10.39]),vector([model.cx,-9,model.cz])]) {
     const hit=look(eye,mark).intersectObject(surface)[0];
     assert(hit.point.distanceTo(mark)<.0001);
-    assert(hit.faceIndex>=373507 && hit.faceIndex<373627);
+    assert(hit.faceIndex>=384412 && hit.faceIndex<384532);
   }
   const shifted=p.slice();
   for(let i=model.grateStart;i<model.vertices;i++) shifted[3*i]+=.257;

@@ -3,11 +3,11 @@
   'use strict';
   const get = id => document.getElementById(id);
   const message = get('message');
-  if (!message || document.documentElement.dataset.edition !== '14-map') {
+  if (!message || document.documentElement.dataset.edition !== '15-map') {
     if (message) {
       message.hidden = false;
       message.querySelector('p').textContent = 'Explore was updated. Reload for the new model.';
-      message.querySelector('a').href = './?edition=14-map';
+      message.querySelector('a').href = './?edition=15-map';
     }
     return;
   }
@@ -66,7 +66,7 @@
     const {width,height,cut,plan}=state;
     const narrow=matchMedia('(max-height:580px) and (orientation:landscape)').matches;
     above.setAttribute('aria-pressed',String(!cut && plan==='above'));
-    const study=['wall','slab'].includes(SpringPlaces.names[selected] || state.subject) && !cut;
+    const study=['wall','slab','lid'].includes(SpringPlaces.names[selected] || state.subject) && !cut;
     get('gesture').textContent=!on(fill) ? 'Gaps show missing rock data' :
       study ? 'Stripes mark estimates' : 'Drag to rotate · Pinch to zoom';
     SpringPlaces.arrange(world,pins,state,{
@@ -91,7 +91,7 @@
     }
     if(['east','entry','lip'].includes(key) && !on(fill)) fill.click();
     pins.forEach((p,j)=>p.classList.toggle('active',j===i));
-    get('subject').textContent=key==='grate'?'About the grate':name;
+    get('subject').textContent=key==='grate'?'About the grate':key==='lid'?'A separate line':name;
     get('speaker').textContent=speaker;
     get('line').textContent=copy;
     here.hidden=false;
@@ -106,9 +106,10 @@
       const [name,detail]=SpringPlaces.spots[key];
       const pin=document.createElement('button'), b=document.createElement('button');
       const sub=document.createElement('span');
-      pin.textContent=b.textContent=name;
+      b.textContent=name;
+      pin.textContent=key==='ledge'?'V tip':name;
       pin.dataset.place=b.dataset.place=key;
-      pin.setAttribute('aria-label','Look at '+name+(key==='grate'?'. Cave closed to entry.':''));
+      pin.setAttribute('aria-label','Look at '+pin.textContent+(key==='grate'?'. Cave closed to entry.':''));
       sub.textContent=detail;
       b.append(sub);
       get('spots').append(b);

@@ -9,18 +9,37 @@ set -eu
 unset WALL_CASES RECOVERY_CASES
 out=$(mktemp -d)
 node --test tests/blue-hole*.test.cjs
-python3 tools/stage-explore.py "$out/diveplanner-blueholenm" > "$out/hashes"
-python3 tools/stage-explore.py "$out/diveplanner-blueholenm" --check | cmp - "$out/hashes"
+python3 tools/stage-explore.py "$out/diveplanner-blueholenm" --pages > "$out/hashes"
+python3 tools/stage-explore.py "$out/diveplanner-blueholenm" --pages --check | cmp - "$out/hashes"
 python3 -m http.server 8000 --bind 127.0.0.1 --directory "$out" &
 server=$!
 trap 'kill "$server"' EXIT
-CAPTURES="$out/shots" node tests/qa-browser/blue-hole/preview.cjs http://127.0.0.1:8000/diveplanner-blueholenm/
+CAPTURES="$out/shots" node tests/qa-browser/blue-hole/preview.cjs http://127.0.0.1:8000/diveplanner-blueholenm/terrain/
 mkdir -p "$out/colors"
-CAPTURES="$out/colors" node tests/qa-browser/blue-hole/wall.cjs http://127.0.0.1:8000/diveplanner-blueholenm/
-node tests/qa-browser/blue-hole/recovery.cjs http://127.0.0.1:8000/diveplanner-blueholenm/
+CAPTURES="$out/colors" node tests/qa-browser/blue-hole/wall.cjs http://127.0.0.1:8000/diveplanner-blueholenm/terrain/
+node tests/qa-browser/blue-hole/recovery.cjs http://127.0.0.1:8000/diveplanner-blueholenm/terrain/
+mkdir -p "$out/review" "$out/portable"
+python3 tools/pack-blue-hole.py "$out/blue-hole.html"
+python3 tools/pack-blue-hole.py "$out/blue-hole.html" --check
+CAPTURES="$out/portable" node tests/qa-browser/blue-hole/spring.cjs "file://$out/blue-hole.html" file
+for mode in visit other invitations fresh field recovery
+do
+    mkdir "$out/review/$mode"
+    CAPTURES="$out/review/$mode" node tests/qa-browser/blue-hole/spring.cjs http://127.0.0.1:8000/diveplanner-blueholenm/ "$mode"
+done
 ```
 
-To test the actual previous HTML, also export `PREVIOUS_HTML` pointing to a temporary file containing `git show c50d9f4:index.html` from the earlier Pages history. Set `PRIOR_EDITION` to a second temporary file containing `git show f21a17e:index.html` to exercise an Edition 13 reload. Run the [geometry rebuild](../../../docs/BLUE-HOLE-TERRAIN.md#rebuild-the-published-glb) and [color rebuild](../../../docs/BLUE-HOLE-TERRAIN.md#rebuild-the-wall-colors) in order before changing a source. Node tests verify coordinates, proportional scaling, cross sections, array identity for the twenty-six terrain inputs and the separate grate export, input corruption and the entry recess.
+To test the actual previous HTML, also export `PREVIOUS_HTML` pointing to a temporary file containing `git show c50d9f4:index.html` from the earlier Pages history. Set `PRIOR_EDITION` to a second temporary file containing `git show 93e6ad5:index.html` to exercise an Edition 14 reload. Run the [geometry rebuild](../../../docs/BLUE-HOLE-TERRAIN.md#rebuild-the-published-glb), [color rebuild](../../../docs/BLUE-HOLE-TERRAIN.md#rebuild-the-wall-colors) and [join rebuild](../../../docs/BLUE-HOLE-TERRAIN.md#rebuild-the-illustrated-joins) against the same inputs. Node tests verify coordinates, proportional scaling, cross sections, array identity for the thirty terrain inputs and the separate grate export, input corruption and the entry recess.
+
+## Review the full planner
+
+Run [spring.cjs](spring.cjs) on loopback. Use the normal browser history for `invitations` and require an independent fresh document on Back for `fresh`. For a diagnostic subset rerun one mode from the loop. Keep a directory per run. Compare with the [review guide](../../../docs/BLUE-HOLE.md).
+
+- **BH-001, BH-002, BH-012 and BH-013.** In `visit` inspect all 15 Adventure scenes, guest choices, changing poses and return to the same map on a 390 × 844 phone. Compare both buddies with their original sprites. In `other` check 320 × 640, 640 × 360 and 1280 × 820. Include reduced motion, a slow scene, hidden labels and a manual pause. Verify the guest can read the story without WebGL. Compare welcome, settings, header, QR and the three destinations against the current Juniper release. Check the closure in grayscale.
+- **BH-014.** Visit the guide, hide the cut to restore a feature, pinch, turn, pan, change units and follow the depth control. Revisit **Rock by the line** at 640 × 360. Its pin must be beside the notes in the short landscape view. Check the adjacent lid, upper loop and the isolated buoy, including the different spoken messages for a hidden feature. Enter free swim and restore the map. During `field`, try two touches on recorded rock, an empty spot, a keyboard pick, an estimated landing and a reset. Confirm the readouts and exclusion of the estimates.
+- **BH-015 and BH-016.** In `invitations`, prepare synthetic outings in separate profiles. Include a changed meeting, private cylinder inputs, a synthetic QR, a damaged or foreign link and a pending copy. Change the invitation mid-action and while reviewing a briefing. Exercise Back, Forward and reload. Check links, QR, equipment, calculations, notices and copy consent each time. Verify the interrupted copy cannot change the new guest’s view. Repeat with graphics missing. In `file`, disconnect the profile before navigation. Check the portable summary and the scene without a web invitation.
+- **BH-017.** Compare the [numerical checks](../../blue-hole-planner.test.cjs), units, changing limits, edited review and briefing. In `field`, delay drawing the landmarks during rehearsal. The cursor follows time and depth. Landmarks stay fixed. No plotted location follows the diver along a route.
+- **BH-008 and BH-024.** Locally run `recovery` with no join file, a damaged file, a deadline, a delayed response, a lost context and a shader error. Check the base model, earlier colors, visible note, previous settings and the absence of a redraw after loss. Inspect the [joins](../../blue-hole-joins.test.cjs) from above and below while turning along the wall with estimates off, then on. Look for cut-through, bright outlines, unsupported sheets and surfaces covering the grate, buoy or lid. Check both sides of the section and retain a separate open finding for untested angles.
 
 ## Exercise the shared scene
 
@@ -31,7 +50,7 @@ To test the actual previous HTML, also export `PREVIOUS_HTML` pointing to a temp
 - **BH-010 and BH-018.** At 390 × 844 inspect a new patch in each export. In Spring guide choose Far wall. A new patch is down and left of the pin. Turn right once. Then select Rock by the line and zoom out five steps. Look above and right of the line. Turn right once and hide Place labels to uncover the rock under the pin. The [phone replay](wall.cjs) checks the same recorded face at both angles in each view. At both angles hide Estimated fill and check that the same triangle stays exposed at the same pixel with the same camera pose. Restore the switch. Repeat on the phone to assess actual visibility, control size and clarity.
 - **BH-018.** Hide Estimated fill, toggle Cutaway twice and restore fill. Check the same pose, visible rock and restored pixels. Run `node tools/floor-gaps.cjs` for the 33 earlier rubble groups by the grate. Use the projected faces and sightline tests below for the later rock near the line. Run `node tools/wall-coverage.cjs` and compare with the [sampling bands](../../../docs/BLUE-HOLE-TERRAIN.md#second-pass-through-both-recordings). Do not infer physical wall area from these counts. As a regression check, the [far wall](../../../docs/BLUE-HOLE-TERRAIN.md#the-far-wall) and reverse surfaces added 9,156 directions in Edition 11. The three additions account for 6,489, 802 and 1,865, with no shared hit on this grid. Check all 17,690 added vertices against the hatching from the illustration center. Recheck the six earlier sketch controls with the additions removed, then three with the first two sets and two with all three. When testing a projected image, inspect both sides of its wrap and the occluded side of a ledge. Turning off estimates must remove all estimated wall color without changing the rock or coverage counts. Check the disputed lip separately. Keep the earlier 77 segments on the reverse wall and 42 beside the line. Edition 13 adds 2,861 unique directions (1,622, 1,075 and 164, excluding 103 repeats), with 29, 0 and 82 new intersections in the cut. Edition 14 adds 330 directions (31 and 299, excluding 34 repeats), neither group crossing the cut. [Test the projected faces](../../blue-hole-slab.test.cjs) on the 23,221 and 3,647 wall triangles, the 21,122 and 4,496 rubble triangles, the slab and the seven triangles at the older ledge. [Replay three rays](../../blue-hole-entry.test.cjs) opposite the entry. Ensure none now hits rock. From low near the line check face 364,682 is visible with and without estimates. From the top confirm the older ledge still hides the farther patch. Trace the hatched plate through all 278 refined edges on the cut. Confirm shared edges still meet near the pole and the stairs. From Reset choose Spring guide → Far wall. Confirm Cutaway is off, the leader touches the same recorded triangle with and without fill, and there is no nearer hatching on that ray. Switch Cutaway on. The wall and marker disappear. Follow the cue to bring them back. The camera must remain fixed. Repeat after zooming. Dismiss the field note and check the remaining hint. Choose Surface and check the platform key returns.
 
-- **BH-019.** From the Spring guide open Stair landing. Follow the last step down to the pale concrete. Read the field note and go to the V. Verify the deeper point sits out in front. Check both views. Use [entry checks](../../blue-hole-entry.test.cjs) for the stair joins, the drawn wall and the V.
+- **BH-019.** From the Spring guide open Stair landing. Follow the last step down to the pale concrete. Follow the concrete to both sides of the rail, inspect the exposed face and trace the uneven change to rock. Read the field note and go to The V. Distinguish the reported top near 12 ft from the point in front of it. Turn along the ledge and look up at its recessed underside. Check both views. Use [entry checks](../../blue-hole-entry.test.cjs) for the stair joins, the drawn wall and the V.
 - **BH-020.** Look for East entry above the water in the gap in the stone wall. Open the note, close it, turn the scene and look from below. Check both sides of the cut and switch Estimated fill off and on. The slab and its label disappear together. Neither entry view confers permission or indicates clearance.
 
 - **BH-021.** Select Descent line and distinguish the single red buoy from both platform groups. Inspect three bars and triangular supports. Rotate a phone on this stop. At 320 × 568 and 568 × 320 open the note. Check all three bars and the red center inside the hollow ring. Check the tilt buttons, Cutaway and Previous place for clipping and overlap. Test the buoy, all three bars and the lower span against intervening rock. Check that the buoy clears the note and that a manual turn and pan survive a round trip. Turning the cut on removes the buoy and portions of each bar. Check the note, restore the whole line without moving the camera and compare the solid bars with their outlines. Check the bend against the drawing with and without the estimated floor. The fastening must remain unresolved. See the [position estimates](../../../docs/BLUE-HOLE-TERRAIN.md#descent-line). Follow **Next** to **Rock by the line**. Check the dot against triangle 315,927 and trace two more rays to the bend and end. The note should leave all three visible. Hiding fill retains the rock. The cut removes the marked patch. A second turn of the switch restores its marker at the same pose. On a 390 × 844 screen, hide fill, focus the canvas and press left twice. The rope passes in front of the marked rock. Check that the pin disappears and a single right arrow restores it.
@@ -48,14 +67,15 @@ For local regression only, stage a second directory with `python3 tools/stage-ex
 
 ## Publication
 
-Verify all 22 files in the default stage, including `.nojekyll`, against the Pages tree. Compare all 21 served files with staging and check the deployment revision. Use fresh profiles and separate captures. Run the real 30-second stall, constrained WebGL, script and color delays, damaged or oversized replies, redirects, download deadline and `recovery.cjs` only on loopback. Omit `WALL_CASES` and `RECOVERY_CASES` for a full replay. Manual phone and participant trials remain separate. Keep screenshots and personal data out of Git.
+Verify all 89 files in the combined stage, including both `.nojekyll` markers, against the Pages tree. Compare all 87 non-marker files with staging and check the deployment revision. Use fresh profiles and separate captures. Run the real 30-second stall, constrained WebGL, script and color delays, damaged or oversized replies, redirects, download deadline and both recovery scripts only on loopback. Omit `WALL_CASES` and `RECOVERY_CASES` for a full replay. Manual phone and participant trials remain separate. Keep screenshots and personal data out of Git.
 
 ```sh
 set -eu
 out=$(mktemp -d)
 url=https://xasmodeanx.github.io/diveplanner-blueholenm/
 unset WALL_CASES RECOVERY_CASES
-mkdir "$out/preview" "$out/wall"
-CAPTURES="$out/preview" node tests/qa-browser/blue-hole/preview.cjs "$url"
-CAPTURES="$out/wall" node tests/qa-browser/blue-hole/wall.cjs "$url"
+mkdir "$out/preview" "$out/wall" "$out/review"
+CAPTURES="$out/preview" node tests/qa-browser/blue-hole/preview.cjs "${url}terrain/"
+CAPTURES="$out/wall" node tests/qa-browser/blue-hole/wall.cjs "${url}terrain/"
+CAPTURES="$out/review" node tests/qa-browser/blue-hole/spring.cjs "$url" visit
 ```

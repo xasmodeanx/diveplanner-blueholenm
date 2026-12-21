@@ -14,6 +14,7 @@ function trace({positions:p, indices:f}, end = model.terrainFaces) {
   const hits = new Uint8Array(cols * rows);
   const turn = cols / (2 * Math.PI);
   for (let i = 0; i < 3 * Math.min(f.length / 3, end); i += 3) {
+    if (f[i]===f[i+1]) continue;
     if (![f[i], f[i+1], f[i+2]].every(model.underwater)) continue;
     const a = 3 * f[i], b = 3 * f[i+1], c = 3 * f[i+2];
     const lo = -Math.max(p[a+1], p[b+1], p[c+1]);
@@ -59,9 +60,10 @@ function compare(data) {
   });
 }
 
-async function read() {
+async function read({rawSurvey=false}={}) {
   const raw = require('node:fs').readFileSync(require.resolve('../explore/blue-hole.glb'));
-  return model.decode(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length));
+  const decode = rawSurvey ? model.source : model.decode;
+  return decode(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length));
 }
 if (require.main === module) read().then(data => {
   console.log('Underwater rock at 0.1 m and 0.5° intervals, including sloping floor. Same shelf placement throughout.');

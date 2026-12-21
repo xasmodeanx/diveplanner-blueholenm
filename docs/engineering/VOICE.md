@@ -1,6 +1,6 @@
 # Blue Hole · Voice and visual direction
 
-- **Scope** Discovery · Clear water, first-person discovery and an explanatory cutaway.
+- **Scope** Clear water, first-person discovery, an explanatory cutaway and a practice plan.
 - **Status** current
 - **Basis** [Owner's account](ROADMAP.md#decision-record), [audiences](AUDIENCE.md) and the [original character direction](../ADVENTURE.md).
 - **Format** 1
@@ -14,7 +14,7 @@
 | S3 | Evidence notes | Reviewer or curious guest | A detail looks exact | Use measured language for measured features and name uncertainty at the point of interpretation. | A historical diameter does not locate a particular ledge. | Ask what the evidence actually establishes. |
 | S4 | Site guide | Visitor with restricted connectivity | A view cannot load | Say which local content is missing and keep useful descriptions available. | Describe how the platforms sit between the surface and floor. | Check text independently of motion, color and sound. |
 | S5 | Site guide | Phone reviewer | The current geometry has gaps | Retain the navy masthead, buddies, cream labels and clear teal water. Name the stripes on screen at Far wall and Rock by the line. Even with the note closed, visitors need the distinction where colors continue across an edge. Name the hidden frame. Keep the single red buoy distinct from the group over the shallower square. Describe the taut line as an illustration. Place the label on the rock beside the bend. Leave the fastening unknown. When the cut hides a chosen place, say which control brings it back. Show the exterior of the grate from open water. Give no directions for reaching it. Explain the uncertain alignment. | Turn off Cutaway to see both frames. The east slab is above the water. The bottom step meets a shallow landing on both sides. Below the concrete, look for the V in the rock. Ask on site which entries are open today. | Read the labels as the cut changes. Keep the landmark, bend and pin clear of the field note. Describe the reported top separately from the lower rock point. Check the key and ticks on a narrow phone, the cut from both directions, a zoomed landmark, keyboard focus, error recovery and a returning bookmark. |
-| S6 | Site and buddies | Returning Juniper visitor | Choosing a way in | Recognize the family and place | Keep the illustrated welcome, flag, typography, order and touch targets. Draw the spring and rim from the visit. | Can the visitor take the same actions without learning a second interface? |
+| S6 | Site and buddies | Returning Juniper visitor | Choosing a way in | Recognize the family and place | Keep Bubbles and Wink, the illustrated welcome, flag, typography, order and touch targets. Draw the spring and rim from the visit. | Can the visitor take the same actions without learning a second interface? |
 | S7 | Organizer through the guest copy | Recipient and driver | Opening a message | Identify this meeting and this site | Name each destination where the link is used. Identify the example. | Have the recipient explain where to meet and where to dive. |
 | S8 | Guide | Team or private editor | Reviewing and sharing | Distinguish private inputs from what the group receives | Label the guest view, the active proposal and who should act next. | Check the words after a delayed result, a changed invitation and a reopened briefing. |
 
@@ -22,7 +22,7 @@
 
 On a clear day the owner could see to the bottom from the surface. Seeing divers and training platforms below felt like hanging in midair. That feeling is the creative target. Keep enough evidence of water to make the suspension convincing. A moving reflection above, a diver's bubbles and light across rock are possibilities to test. Leave the guest free to find their own words.
 
-Keep the [pixel-art buddies](../../assets/divers.webp), their friendship, the guest's black glove and the rhythm of a discovery the guest can pause over. Pueblo's October story and truck reveal belong to [Juniper](../juniper-4a/VOICE.md). No Blue Hole dialogue or shot sequence has been approved.
+Keep the [pixel-art buddies](../../assets/divers.webp), their friendship, the guest's black glove and the rhythm of a discovery the guest can pause over. Pueblo's October story and truck reveal belong to [Juniper](../juniper-4a/VOICE.md). The Blue Hole script and camera moves are for review.
 
 ### The cutaway
 

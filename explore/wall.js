@@ -2,10 +2,10 @@
 // have no dependency on this file. The wash affects estimates only.
 globalThis.SpringWall=(()=>{
   'use strict';
-  const geometry='33e2b4124ecf4edd70c9310ecd0027627e471ed26192c9aff7c81a62e93580b6';
-  const ref={size:1293835,digest:'850d16dd238c9b51165492ff13fc70e39c8c0b902dc83180678462e00fa881b7'};
-  const width=1024, height=904;
-  const raw='8555188124682eb855a6b07fa87315322f3bde3a76799d683bd8105274ce07c0';
+  const geometry='3b0ea9aa3b4a59b165db343690f7c40f4544a03eb2a85362bdebb6e647c0c118';
+  const ref={size:1281395,digest:'ce82fb2a94c110ace91ec03936f71065d4e28f82d801b8097c3ac353aecf9382'};
+  const width=1024, height=936;
+  const raw='154dc3fb5484a584a4e261a6e5bc09d377ab359262fbc0b1be8267b64bd005d1';
   const shader=`
     // The draw uses (Z,Y,-X). The original turn begins at site -X.
     vec3 metalFrame();
@@ -29,6 +29,18 @@ globalThis.SpringWall=(()=>{
       float textureMark=clamp(dot(brush*bands,vec3(.45,.35,.2))*1.18,-.061*ink.a,.061*ink.a);
       vec3 water=(ink.rgb+textureMark)/max(.04,ink.a)*balance;
       return mix(base,water,amount);
+    }
+    // Tag 1 holds a signed half-level change in sRGB. At this point
+    // the stone shader uses square roots of linear channel values.
+    vec3 liftRock(vec3 base,float code,float keep) {
+      vec3 rgb=base*base;
+      vec3 srgb=mix(12.92*rgb,1.055*pow(rgb,vec3(1./2.4))-.055,
+        step(vec3(.0031308),rgb));
+      float change=clamp((code-128.)/510.,-.08,.08);
+      srgb=clamp(srgb+keep*change,0.,1.);
+      vec3 linear=mix(srgb/12.92,pow((srgb+.055)/1.055,vec3(2.4)),
+        step(vec3(.04045),srgb));
+      return sqrt(linear);
     }
     vec3 wallColor(vec3 base,float sketch,vec3 face) {
       if(wallStep.x==0. || vPoint.y>0. || vPoint.y<=-28.)return base;
@@ -86,6 +98,10 @@ globalThis.SpringWall=(()=>{
       vec2 delta=(fract(at)-.5)*vec2(r*1000./radius,1.);
       float error=abs(r*1000.-radius-dot(support.ba-128.,delta));
       float keep=1.-smoothstep(5.,12.,error);
+      if(ink.a<1.5/255.) {
+        if(sketch>.5 || keep==0.)return base;
+        return liftRock(base,floor(ink.r*255.+.5),keep);
+      }
       float confidence=smoothstep(.23,.62,ink.a);
       float fine=step(162.5/255.,ink.a);
       vec3 detail=clamp((ink.rgb-128./255.)*1.76,vec3(-.16),vec3(.16));

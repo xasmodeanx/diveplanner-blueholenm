@@ -30,7 +30,27 @@ def read(folder, name, digest):
         return image.tobytes()
 
 
+def contrast(folder):
+    # Only the repeatable light-dark variation from fixed surfaces.
+    rgba = read(folder, 'wrap-detail-v3.png', 'a0ed6589d7b2feab43e5580ffb092c6f3a1c25f4e2cc0e8ce7475a04199777c3')
+    visible = rgba[3::4]
+    if set(visible) != {0, 255} or visible.count(255) != 19_490:
+        raise ValueError('Unexpected contrast mask')
+    out = bytearray(len(rgba) * 2)
+    for i, active in enumerate(visible):
+        r, g, b = rgba[4*i:4*i+3]
+        if active:
+            if not 500 <= (256*r + g) <= 25000 or abs(b-128) > 23:
+                raise ValueError('Invalid contrast sample')
+            out[8*i:8*i+6] = bytes((b, 128, 128, 1, r, g))
+        elif r or g or b:
+            raise ValueError('Nonzero values outside the contrast mask')
+    return out
+
+
 def samples(folder, group):
+    if group == 'contrast':
+        return contrast(folder)
     version, digests = SOURCES[group]
     color, support = [read(folder, f'wrap-{group}-{kind}-{version}.png', digest)
                       for kind, digest in zip(('color', 'support'), digests)]
@@ -44,7 +64,7 @@ def samples(folder, group):
         if any(c and not v for c, v in zip(channel, visible)):
             raise ValueError('Nonzero samples outside the approved mask')
         out[i::8] = channel
-    if any(v and not a for v, a in zip(visible, support[2::4])):
+    if any(v and a < 2 for v, a in zip(visible, support[2::4])):
         raise ValueError('Missing agreement rank')
     return out
 

@@ -66,6 +66,7 @@ function projection({positions:p,indices:f},rock,next,visit) {
     return {x,z,d:-p[3*i+1],u:Math.atan2(z,x)/step+width/2};
   });
   for(let j=0;j<3*(rock?model.terrainFaces:f.length/3);j+=3) {
+    if(f[j]===f[j+1])continue;
     if(rock&&(!model.underwater(f[j])||!model.underwater(f[j+1])||!model.underwater(f[j+2])))continue;
     const a=vertices[f[j]],b=vertices[f[j+1]],c=vertices[f[j+2]];
     const top=Math.max(0,Math.floor(Math.min(a.d,b.d,c.d)/dy-.05));
@@ -130,6 +131,7 @@ function connected(mesh,rock) {
   for(let j=0;j<count;j++) {
     faces[j]=j;
     const a=f[3*j], b=f[3*j+1], c=f[3*j+2];
+    if(a===b)continue;
     if(rock&&(!model.underwater(a)||!model.underwater(b)||!model.underwater(c)))continue;
     const n=normal(mesh,j), l=Math.hypot(...n);
     if(!l)continue;
@@ -168,6 +170,12 @@ function adjacent(mesh,a,b,column) {
   const facing=n=>n[0]*sin[column]-n[2]*cos[column];
   return facing(u)*facing(v)>0 && dot>.939693*Math.hypot(...u)*Math.hypot(...v);
 }
+function matchesRadius(r,near,tag) {
+  // Tag 1 holds contrast on the current surface. The radius is rounded
+  // to a millimetre. Allow ten microns of numerical slack in this check.
+  const tolerance=tag===1 ? .00051 : .0011;
+  return r>=.5 && r<=25 && Math.abs(r-near)<=tolerance;
+}
 function screen(mesh,rock,source,other) {
   const n=width*height;
   const mask=new Uint8Array(n);
@@ -187,7 +195,7 @@ function screen(mesh,rock,source,other) {
   const radius=i=>(source[8*i+4]*256+source[8*i+5])*.001;
   for(let i=0;i<n;i++)if(mask[i]) {
     const r=radius(i);
-    if(Math.abs(r-near[i])>.0011 || r<.5 || r>25)report.miss++;
+    if(!matchesRadius(r,near[i],source[8*i+3]))report.miss++;
     else if(first[i]===-1)report.boundary++;
     else if(Math.max(Math.abs(gx[i]),Math.abs(gy[i]))>120)report.steep++;
     else if(far[i]&&far[i]-r<.065)report.close++;
@@ -216,4 +224,4 @@ function screen(mesh,rock,source,other) {
   }
   return {report,first};
 }
-module.exports={width,height,dy,step,hit,clips,jumps,projection,screen,connected};
+module.exports={width,height,dy,step,hit,clips,jumps,projection,screen,connected,matchesRadius};

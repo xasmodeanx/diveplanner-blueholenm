@@ -2,7 +2,7 @@
 // BH-018, BH-022. Compare vertex separation in the fixed reconstruction.
 // Count each group of rubble joined by triangle edges separately. Neither
 // a shared corner nor a small gap creates an edge in the rendered model.
-const {underwater} = require('../explore/model.js');
+const {observed} = require('../explore/model.js');
 
 function sets(n) {
   const parent=Int32Array.from({length:n},(_,i)=>i);
@@ -45,7 +45,7 @@ function gap({positions:p,indices},limit=.15) {
     bottom=Math.min(bottom,p[3*i+1]);
   }
   for(let i=0;i<166577;i++)
-    if(underwater(i) && p[3*i+1]<=top+limit && p[3*i+1]>=bottom-limit) floor.push(i);
+    if(observed(i) && p[3*i+1]<=top+limit && p[3*i+1]>=bottom-limit) floor.push(i);
   const nodes=[floor,apron,...pieces], cells=new Map(), edges=[];
   for(const [k,group] of nodes.entries()) {
     const best=new Float64Array(k).fill(Infinity);

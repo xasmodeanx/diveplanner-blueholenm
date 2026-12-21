@@ -1,6 +1,6 @@
 # Blue Hole · Requirements
 
-- **Scope** First decisions and terrain preview for Santa Rosa. These describe the intended experience.
+- **Scope** Intended experience for the Blue Hole viewer and the full planner. See [verification](VERIFICATION.md) for the limits of each build.
 - **Status** current
 - **Basis** [Owner decisions](ROADMAP.md#decision-record), [scenarios](CONOPS.md#scenarios) and [constraints](CONSTRAINTS.md).
 - **Format** 1

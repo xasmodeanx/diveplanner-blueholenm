@@ -175,7 +175,7 @@ test('BH-018 · wall patches on either side of the seam stay in front of the dra
   const data=await parsed;
   const guide=model.guide(data.positions);
   const eye=[model.cx,-9,model.cz];
-  for(const [first,end] of [[319485,342706],[368324,371971]]) {
+  for(const [first,end] of [[319485,342706],[368324,371971],[371971,373138],[373138,373810]]) {
     let count=0;
     for(const axis of [0,1,2])for(const sign of [1,-1]) {
       const q=clearance(data,guide,eye,first,end,true,axis,sign);
@@ -185,5 +185,34 @@ test('BH-018 · wall patches on either side of the seam stay in front of the dra
       count+=q.covered;
     }
     assert.equal(count,end-first);
+  }
+});
+test('BH-019 · every new entry triangle clears the drawing from across and above',async()=>{
+  const data=await parsed, guide=model.guide(data.positions);
+  // A deep eye looks into the underside of the V. Use open-water
+  // sightlines above that obstruction. Test entire projected faces.
+  for(const eye of [[9.2,-3.4,.5],[10,.3,-2.9]]) {
+    const q=clearance(data,guide,eye,373810,380475,true,0,-1);
+    assert.equal(q.covered,6665);
+    assert.equal(q.missing,0);
+    assert.equal(q.wrong,0);
+    assert(q.minimum>.04 && q.largest<.45,JSON.stringify(q));
+  }
+});
+
+test('BH-019 · recorded lip stays in front of the drawing beside the landing',async()=>{
+  const data=await parsed, guide=model.guide(data.positions);
+  const deck=guide.landing;
+  const count=guide.positions.length/3;
+  const bank={positions:[...guide.positions,...deck.positions],
+    indices:[...guide.indices,...deck.indices.map(i=>i+count)]};
+  for(const eye of [[9.2,-3.4,.5],[10,.3,-2.9],[8,-3.2,3.2],[8,-5,3.2],[8,-3,6]]) {
+    const q=clearance(data,bank,eye,380475,382876,true,0,-1);
+    assert.equal(q.covered,2401);
+    assert.equal(q.missing,0,JSON.stringify(q));
+    assert.equal(q.wrong,0,JSON.stringify(q));
+    // A grazing ray follows the wall farther than a frontal one.
+    const grazing=eye[1]===-5 || eye[2]===6;
+    assert(q.minimum>.04 && q.largest<(grazing?.6:.45),JSON.stringify(q));
   }
 });

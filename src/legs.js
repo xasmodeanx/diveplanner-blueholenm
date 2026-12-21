@@ -1,16 +1,16 @@
 // JB-108. Preserve original depths even if a converted label has fewer decimals.
-function buildLegs(parent, el, si, update, initial = Itinerary.sample) {
+function buildLegs(parent, el, si, update, initial = Itinerary.sample, route = Itinerary) {
   const form = el('div', '', parent, 'trial leg-editor');
   form.id = 'legs';
   el('h3', 'Shape the swim', form);
   el(
     'p',
-    'Minutes for each leg, from descent to surface. The line follows the cove. You set the depths independently of the lakebed.',
+    route.hint || 'Minutes for each leg, from descent to surface. The line follows the cove. You set the depths independently of the lakebed.',
     form,
     'fine',
   );
   const depths = initial.slice(7);
-  const rows = Itinerary.describe(initial)
+  const rows = route.describe(initial)
     .stages.slice(0, -1)
     .map((stage, i) => {
       const row = el('div', '', form, 'leg-input');
@@ -22,7 +22,7 @@ function buildLegs(parent, el, si, update, initial = Itinerary.sample) {
       return input;
     });
   const grid = el('div', '', form, 'trial-grid');
-  const controls = ['Wall', 'Truck', 'Stop'].map((title, i) => {
+  const controls = (route.levels || ['Wall', 'Truck', 'Stop']).map((title, i) => {
     const label = el('label', '', grid),
       name = el('span', '', label),
       input = el('input', '', label);
@@ -53,8 +53,8 @@ function buildLegs(parent, el, si, update, initial = Itinerary.sample) {
   output.setAttribute('role', 'status');
   const reset = el('button', 'Restore example legs', form, 'outline wide');
   reset.onclick = () => {
-    rows.forEach((input, i) => (input.value = Itinerary.sample[i] / 10));
-    depths.splice(0, 3, ...Itinerary.sample.slice(7));
+    rows.forEach((input, i) => (input.value = route.sample[i] / 10));
+    depths.splice(0, 3, ...route.sample.slice(7));
     metric = undefined;
     update(true);
   };
@@ -65,7 +65,7 @@ function buildLegs(parent, el, si, update, initial = Itinerary.sample) {
       ...rows.map((input) => (/^\d+(\.\d)?$/.test(input.value) ? Math.round(10 * +input.value) : NaN)),
       ...depths,
     ];
-    const { minutes, stages } = Itinerary.describe(values);
+    const { minutes, stages } = route.describe(values);
     output.textContent =
       minutes + ' min total · ' + (minutes - values[6] / 10 - values[5] / 10).toFixed(1) + ' min to the stop';
     const rise = Math.max(...stages.slice(1).map((p, i) => (stages[i].m - p.m) / (p.min - stages[i].min)));

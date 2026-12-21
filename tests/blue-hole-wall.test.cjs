@@ -7,8 +7,8 @@ const {gunzipSync,inflateRawSync,gzipSync} = require('node:zlib');
 const {runInNewContext} = require('node:vm');
 const model = require('../explore/model.js');
 const {read} = require('../tools/wall-coverage.cjs');
-const {width,height,step,clips,hit,screen,connected} = require('../tools/wall-projection.cjs');
-const {pack,broad} = require('../tools/pack-wall.cjs');
+const {width,height,step,clips,hit,screen,connected,matchesRadius} = require('../tools/wall-projection.cjs');
+const {pack,broad,addContrast} = require('../tools/pack-wall.cjs');
 const bytes = readFileSync(join(__dirname,'../explore/wall.bin'));
 const hash = data => createHash('sha256').update(data).digest('hex');
 
@@ -46,7 +46,7 @@ test('BH-023 · the lighting filter respects disconnected, folded and point cont
 });
 
 function singleMember(data) {
-  const maxOutputLength=4*1024*904+4*516*276;
+  const maxOutputLength=4*1024*936+4*516*276;
   assert.equal(data.toString('hex',0,10),'1f8b0800000000000203','fixed header without metadata');
   const deflate=inflateRawSync(data.subarray(10),{info:true,maxOutputLength});
   assert.equal(deflate.engine.bytesWritten+18,data.length,'one stream and one trailer');
@@ -133,10 +133,44 @@ test('BH-023 · missing contrast falls back independently and disagreement lower
   assert.throws(()=>atlas([],Buffer.alloc(5599)));
 });
 
+test('BH-023 · finer radius check applies only to signed contrast',()=>{
+  for(const sign of [-1,1]) {
+    assert(matchesRadius(10,10+sign*.0005,1));
+    assert(!matchesRadius(10,10+sign*.00052,1));
+    assert(!matchesRadius(10,10+sign*.0008,1));
+    assert(matchesRadius(10,10+sign*.0008,86));
+    assert(!matchesRadius(10,10+sign*.0012,86));
+  }
+  assert(!matchesRadius(10,NaN,1));
+  assert(!matchesRadius(.499,.499,1));
+});
+
+// BH-023. Preserve the older field, even its fully neutral samples.
+test('BH-023 · one correction per cell, only on the supported part of the earlier wall',()=>{
+  const start=550*width;
+  const rock=Buffer.alloc((start+5)*8), extra=Buffer.alloc(rock.length);
+  const at=i=>8*(start+i);
+  const first=new Int32Array(rock.length/8);
+  first[start+1]=315150;
+  first[start+2]=315149;
+  const sample=[126,128,128,1,22,180,126,115], neutral=[128,128,128,111,22,180,124,112];
+  for(let i=-1;i<4;i++)extra.set(sample,at(i));
+  extra[at(3)]=128;
+  rock.set(neutral,at(0));
+  assert.deepEqual(addContrast(rock,extra,first),{shallow:1,later:1,neutral:1,overlap:1,added:1});
+  assert.deepEqual([...rock.subarray(at(0),at(1))],neutral);
+  assert.deepEqual([...rock.subarray(at(2),at(3))],sample);
+  for(const i of [-1,1,3,4])assert.equal(rock.readBigUInt64LE(at(i)),0n);
+  assert.throws(()=>addContrast(rock,extra,first),/Reserved/);
+  const empty=Buffer.alloc(8);
+  assert.throws(()=>addContrast(empty,Buffer.from(neutral),[0]),/Invalid contrast/);
+  assert.throws(()=>addContrast(empty,Buffer.alloc(7),[0]),/Mismatched/);
+});
+
 function unpack() {
   const detail=singleMember(bytes);
-  assert.equal(hash(detail),'8555188124682eb855a6b07fa87315322f3bde3a76799d683bd8105274ce07c0');
-  const raw=detail.subarray(0,3702784),wash=checkAtlas(detail.subarray(3702784));
+  assert.equal(hash(detail),'154dc3fb5484a584a4e261a6e5bc09d377ab359262fbc0b1be8267b64bd005d1');
+  const raw=detail.subarray(0,3833856),wash=checkAtlas(detail.subarray(3833856));
   assert.equal(wash.length,5600);
   let count=0;
   for(let y=0;y<28;y++){
@@ -150,8 +184,9 @@ function unpack() {
     }
   }
   assert.equal(count,387);
-  assert.equal(raw.length,3702784);
-  assert.equal(hash(raw),'8ecaafab67a8049b0b422360ee0d9fab37915ac1f12d59c4af672ce90a6b360f');
+  assert.equal(raw.length,3833856);
+  assert(raw.length<=1024*1024*4);
+  assert.equal(hash(raw),'776dc06762b44896b8dc78cd308ad8e47628d66f87e6479fd7464a6b8eb328b6');
   const layers=[];
   let tile=0;
   for(let k=0;k<2;k++) {
@@ -176,7 +211,7 @@ function unpack() {
     }
     layers.push(result);
   }
-  assert.equal(tile,6520);
+  assert.equal(tile,6780);
   assert(raw.equals(pack(layers).raw),'no stray bytes in the lookup table or unused tiles');
   return layers;
 }
@@ -202,8 +237,32 @@ test('BH-018, BH-023 · all retained wall samples still resolve to the intended 
     assert.equal(hash(source),saved,'unchanged slopes and masks');
     return result.first;
   };
-  assert.equal(hash(rock),'36f0c6930e550b19cb8e705fb9624ac57538c1d39097b21337ec9282fb0500a6');
-  const faces=verify(rock,true,146171,11714);
+  // Undo just the new signed contrast and recover the exact decoded RGB,
+  // ranges and slopes of the base layer on this registration.
+  assert.equal(hash(rock),'3187e37fb014462c25b72abe38a41f7020e25d515f0806cfda2113444e8e6fba');
+  assert.equal(hash(estimate),'262bfd2ade106971ad531a63d399ffa42b6f243b0f6071337bf2201266c26552');
+  const faces=verify(rock,true,153607,11593);
+  const ids=[];
+  let low=255, high=0;
+  for(let i=0;i<rock.length;i+=8) {
+    assert.notEqual(estimate[i+3],1);
+    if(rock[i+3]!==1)continue;
+    const x=i/8%width,y=Math.floor(i/8/width);
+    assert(x+.5>width/24 && x+.5<width-width/24 && y>=550 && y<1110);
+    assert(faces[i/8]>=0 && faces[i/8]<315150);
+    assert(rock[i]!==128 && rock[i+1]===128 && rock[i+2]===128);
+    low=Math.min(low,rock[i]);high=Math.max(high,rock[i]);
+    ids.push(i/8);
+    rock.fill(0,i,i+8);
+  }
+  assert.deepEqual([low,high,ids.length],[105,151,9623]);
+  const packed=Buffer.alloc(ids.length*4);
+  ids.forEach((id,i)=>packed.writeUInt32LE(id,4*i));
+  assert.equal(hash(packed),'f3481b2a4036a11bbfee64dd46099e004d9bbe124ddc342d04fd623c2cb63947');
+  assert.equal(hash(rock),'c3a968865187e1d79b05010fb9f164163937151b459ac04d8a5ad2eb3c4c940a');
+  const old=pack([rock,estimate]);
+  const wash=singleMember(bytes).subarray(3833856);
+  assert.equal(hash(Buffer.concat([old.raw,wash])),'ac33a8ed8c50fc948a6124758289fe440bdf9b5b1bb79c9997d1ad693b814deb');
   const seam=[0,0];
   for(let y=0;y<height;y++)for(let k=0;k<2;k++)
     if(rock[8*(y*width+k*(width-1))+3])seam[k]++;
@@ -214,7 +273,7 @@ test('BH-018, BH-023 · all retained wall samples still resolve to the intended 
   assert(rock[a*8+3] && rock[b*8+3]);
   assert.deepEqual([faces[a],faces[b]],[106586,46283]);
   assert(!connected(mesh,true)(faces[a],faces[b]));
-  verify(estimate,false,32738,9362);
+  verify(estimate,false,25082,2937);
 });
 
 test('BH-023 · low weight and missing tones cannot produce a bright seam', () => {
@@ -279,10 +338,10 @@ test('BH-008 · a stale, corrupt, late or released texture cannot replace the sc
       assert.deepEqual([wash.image.w,wash.image.h,wash.image.data.length],[516,276,569664]);
       assert.deepEqual([wash.magFilter,wash.minFilter,wash.generateMipmaps,wash.flipY,wash.premultiplyAlpha],
         [101,101,false,false,false]);
-      assert.deepEqual([t.image.w,t.image.h,t.image.data.length],[1024,904,3702784]);
+      assert.deepEqual([t.image.w,t.image.h,t.image.data.length],[1024,936,3833856]);
       assert.deepEqual([t.magFilter,t.minFilter,t.generateMipmaps,t.flipY,t.premultiplyAlpha],
         [100,100,false,false,false]);
-      assert.deepEqual([wallStep.value.x,wallStep.value.y],[1/1024,1/904]);
+      assert.deepEqual([wallStep.value.x,wallStep.value.y],[1/1024,1/936]);
     }else assert.equal(wallTiles.value,null);
     layer.dispose();layer.dispose();
     assert.equal(wallTiles.value,null);

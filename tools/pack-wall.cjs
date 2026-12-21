@@ -114,17 +114,44 @@ function wash(folder) {
     throw Error('Unreviewed wall tones');
   return broad(JSON.parse(data).nodes);
 }
+// Source cells never displace the existing rock color. Tag 1 means a
+// signed change in luminance, in half sRGB levels, in the first byte.
+// Keep them out of the kernel that set the local RGB reference.
+function addContrast(rock,changes,first) {
+  if(changes.length!==rock.length || first.length*8!==rock.length)throw Error('Mismatched wall grids');
+  const report={overlap:0,neutral:0,shallow:0,later:0,added:0};
+  for(let i=0;i<changes.length;i+=8) {
+    if(rock[i+3]===1)throw Error('Reserved rank');
+    if(!changes[i+3])continue;
+    if(changes[i+3]!==1 || changes[i+1]!==128 || changes[i+2]!==128)throw Error('Invalid contrast');
+    if(rock[i+3])report.overlap++;
+    else if(changes[i]===128)report.neutral++;
+    // The shallow band favored a shifted heading. On the later rock,
+    // adding contrast did not improve the shorter separation test.
+    else if(i/8 < 550*width)report.shallow++;
+    else if(first[i/8]>=315150)report.later++;
+    else {
+      rock.set(changes.subarray(i,i+8),i);
+      report.added++;
+    }
+  }
+  return report;
+}
 async function bake(folder) {
   const mesh=await read();
   const rock=extract(folder,'rock');
   const clear=screen(mesh,true,rock);
+  const shaded=tone(rock,true,mesh,clear.first);
+  const changes=extract(folder,'contrast');
+  const contrast=screen(mesh,true,changes);
+  const merged=addContrast(shaded,changes,contrast.first);
   const estimated=extract(folder,'estimate');
   const fill=model.guide(mesh.positions);
   const sketch=screen(fill,false,estimated,mesh);
-  const {raw:detail,tiles,height:h}=pack([tone(rock,true,mesh,clear.first),tone(estimated,false,fill,sketch.first)]);
+  const {raw:detail,tiles,height:h}=pack([shaded,tone(estimated,false,fill,sketch.first)]);
   const raw=Buffer.concat([detail,colors(folder,wash(folder))]);
   const compressed=gzipSync(raw,{level:9});
-  console.log({rock:clear.report,estimate:sketch.report,tiles,height:h,decoded:raw.length,size:compressed.length,
+  console.log({rock:clear.report,contrast:contrast.report,merged,estimate:sketch.report,tiles,height:h,decoded:raw.length,size:compressed.length,
     terrain:model.digest,rawHash:hash(raw),digest:hash(compressed)});
   return compressed;
 }
@@ -136,4 +163,4 @@ if(require.main===module) {
     if(!bytes.equals(fs.readFileSync(file)))throw Error('Wall texture does not match');
   }).catch(e=>{console.error(e);process.exitCode=1});
 }
-module.exports={pack,tone,broad};
+module.exports={pack,tone,broad,addContrast};

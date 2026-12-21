@@ -1,6 +1,6 @@
 // JB-114/115. A single dialog owns all inputs. Return its disposable root.
 // Unit changes reformat canonical values without compounding display rounding.
-function showCalculators(parent, el, system) {
+function showCalculators(parent, el, system, pressureHint) {
   'use strict';
   const box = el('div', '', parent, 'quick'),
     metric = system === 'SI';
@@ -100,7 +100,7 @@ function showCalculators(parent, el, system) {
     mean = field(grid, 'sac-mean', 'Avg depth'),
     time = field(grid, 'sac-time', 'Minutes');
   const station = field(gas, 'sac-station', 'Surface pressure · bar absolute', '0.85');
-  el('p', '0.85 is a Pueblo estimate. Use local station pressure if you have it.', gas, 'fine');
+  el('p', pressureHint || '0.85 is a Pueblo estimate. Use local station pressure if you have it.', gas, 'fine');
   const result = answer(gas, 'sac-answer');
   el(
     'p',

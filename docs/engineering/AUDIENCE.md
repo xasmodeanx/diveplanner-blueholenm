@@ -1,6 +1,6 @@
 # Blue Hole · Audience
 
-- **Scope** Discovery · People who encounter the views and the evidence behind them.
+- **Scope** People looking into the spring, preparing an outing or checking the model.
 - **Status** current
 - **Basis** [Blue Hole scenarios](CONOPS.md#scenarios) and [operating limits](CONSTRAINTS.md).
 - **Format** 1
@@ -14,7 +14,7 @@
 | S3 | Local diver, technical reviewer and people captured on camera | The person who filmed the dive knows when and where they recorded it. Bystanders may know nothing of the project. | Reviewers need dated support and uncertainty. Visitors need context for the illustration. | Challenge a claim without publishing recordings, identities or share links. |
 | S4 | Visitor without access to external services | Has the site files available | Views and guidance should be complete even when imagery providers cannot be reached. | Explore independently. A deliberately followed reference may need its own connection. |
 | S5 | Phone reviewer | May follow a bookmark for an older fragment and may expect surveyed detail | Two concrete entries at different heights, room to stand to either side of the stairs, a lower point of natural rock, two estimated frames, a separate line, a metal grate and reconstructed rock in one model. The cut hides the far wall and slices through the line. Hatching on the walls and floor identifies estimated surfaces, including places colored from video. The selected note may be closed. Rock beside the lower bend can look like an attachment. | Identify both entries without inferring access today. Trace the edge of the concrete and the ledge below. Check where a patch joins the rest of the wall. Move from surface to floor, inspect a landmark through the cut, recover orientation and explain what the color, marked rock and depth labels can establish. |
-| S6 | Returning Juniper visitor | Knows the flag, welcome card and three destinations | The same buddies, settings and tool choices with a spring and rim in place of the lake | Choose a story or independent exploration, return home and open Plan. |
+| S6 | Returning Juniper visitor | Knows the flag, welcome card and three destinations | The same buddies, settings and tool choices with a spring and rim in place of the lake | Recognize the welcome card, switch from the story to the same model and find the example plan. |
 | S7 | Invitation recipient, driver or buddy | May arrive from a forwarded or stale link | The meeting, dive-site destination and intended shared details | Verify the outing and decline a mismatched invitation. |
 | S8 | Organizer and people hearing a briefing | Only the guide sees the equipment workshop | The guide sees a working copy and proof. The audience hears the selected briefing. | Review uncertainty, decide what to share and confirm the active outing after interruption. |
 

@@ -16,6 +16,10 @@ MORNING = 'e585a5bec763ad979b683316cb88115f5a5a0ea07e998f7b67920b02ab394029'
 SCREE = '3c4de27c473465ca63c82a1eacf2948c24508d37f1508b32f5bc66d035758e14'
 BED_MOTION = 'd1d2e4e877d0651deeecfd7b82576bc3cfe661618669aabbcb1a0d9cafeefbac'
 WALL_MOTION = '240bd42969de99e8f57c657c399935677883b3d4fe49aaa061afabd8d7b35ce9'
+WALL_STRATA = '136b500c55671cc622fd64c98c6179acfca2848b8ae04c2836065b46ea38e22d'
+WALL_CROWN = 'cc84fca0361027fdeb061384aa8f04723371d95910be80382ddacbe1529b126a'
+ENTRY_ROCK = '546aef209ef0a330c9025c1d5a321737e5ebe01034ad244c35a2b81090f1d53d'
+ENTRY_LIP = '8e0039e93cad941fb52e0a5dc3dff9ac62fd03f9e29a4c79e081380e6ad9dc0f'
 SOURCES = (
     ('unified-v1', '9f83a81a1c858446afac65eec8403d097b432c8b51f42d32574ef8f412ab58f9', 100422, 162175),
     ('high-rock-v1', '675d94a5359a4d25a0d2979d046b10ec0d09ffad753e0701ff209764672644da', 4792, 7553),
@@ -43,6 +47,10 @@ SOURCES = (
     ('rope-scree-v1', SCREE, 11963, 21122),
     ('bed-motion-v1', BED_MOTION, 2889, 4496),
     ('wall-motion-v1', WALL_MOTION, 2286, 3647),
+    ('wall-strata-v1', WALL_STRATA, 759, 1167),
+    ('wall-crown-v1', WALL_CROWN, 442, 672),
+    ('entry-rock-v1', ENTRY_ROCK, 3991, 6665),
+    ('entry-lip-v1', ENTRY_LIP, 1539, 2401),
 )
 
 
@@ -60,7 +68,7 @@ def read_meshes(source, stamp, inventory):
     spec = json.loads(raw[20:20+size])
     # The screened wall and line exports use an unnamed node and explicit GL
     # buffer targets. Only these pinned exports have this exact layout.
-    targeted = stamp in (PARALLAX, CROSSLIGHT, REVERSE, LINE_ROCK, SWEEP, MORNING, SCREE, BED_MOTION, WALL_MOTION)
+    targeted = stamp in (PARALLAX, CROSSLIGHT, REVERSE, LINE_ROCK, SWEEP, MORNING, SCREE, BED_MOTION, WALL_MOTION, WALL_STRATA, WALL_CROWN, ENTRY_ROCK, ENTRY_LIP)
     nodes = [{'mesh': 0}] if targeted else [
         {'name': name, 'mesh': i} for i, (name, _, _) in enumerate(inventory)]
     if (spec['nodes'] != nodes or len(spec['meshes']) != len(nodes) or
@@ -174,12 +182,31 @@ def training_frames():
             b''.join(struct.pack('<fff', *p) for p in points), bytes(colors))
 
 
+def place_shelf(name, raw):
+    """BH-005. Reconcile the older shelf solve in site XYZ, before the view rotation."""
+    shifted = name in ('ledge-v1', 'walls-v3')
+    if not shifted and name != 'returns-v1':
+        return raw
+    placed = bytearray(raw)
+    for i, (x, y, z) in enumerate(struct.iter_unpack('<fff', raw)):
+        if shifted:
+            # The comparison was fitted in the previous float32 site frame.
+            x, y, z = struct.unpack('<fff', struct.pack('<fff', x-1.90, y-.40, z+1.65))
+        elif i >= 1302:
+            # Only 1,134 shelf and 168 shoulder samples share this solution.
+            # The face and slab belong to a separate camera group.
+            break
+        struct.pack_into('<fff', placed, 12*i,
+                         .940090*x + .008931*y - .128555*z + 2.229182,
+                         -.010052*x + .948798*y - .007588*z - .003281,
+                         .128473*x + .008879*y + .940102*z - .929940)
+    return bytes(placed)
+
+
 def combine(folder):
     """Emit one primitive with uint32 indices, float32 positions and normalized RGBA."""
     data = [bytearray() for _ in range(3)]
     base = faces = 0
-    # BH-005 · Tie the two afternoon shelf exports to the lower reconstruction.
-    # Two shared rock breaks support one translation. No change to size or yaw.
     def parts():
         apron = None
         for name, stamp, count, nf in SOURCES:
@@ -187,9 +214,7 @@ def combine(folder):
             if name == 'returns-v1':
                 path = Path(__file__).with_name('terrain') / path.name
             idx, xyz, colors = chunks(path, stamp, count, nf)
-            if name in ('ledge-v1', 'walls-v3'):
-                xyz = b''.join(struct.pack('<fff', x - 1.90, y - .40, z + 1.65)
-                               for x, y, z in struct.iter_unpack('<fff', xyz))
+            xyz = place_shelf(name, xyz)
             if name == 'grate-apron-v1':
                 apron = [idx, xyz, colors]
             yield idx, xyz, colors

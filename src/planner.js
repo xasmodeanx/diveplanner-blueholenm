@@ -28,7 +28,7 @@ const ProPlanner = (() => {
   }
 
   // $ resolves stable document IDs, el appends text nodes. No HTML from input.
-  function mount($, el, runTeam) {
+  function mount($, el, runTeam, itinerary, readDiver) {
     const list = $('divers');
     const rates = ['RMV · L/min', 'RMV · ft³/min', 'SAC · psi/min', 'SAC · bar/min'];
     let serial = 0;
@@ -146,8 +146,9 @@ const ProPlanner = (() => {
           }
       }
       if (runTeam)
-        entries.set(id, (focus = true) => {
-          const result = TeamPrep.read(snapshot());
+        entries.set(id, (focus = true, planned) => {
+          const row = snapshot();
+          const result = readDiver ? readDiver(row, planned) : TeamPrep.read(row);
           if (focus && result.field) {
             const input = fields[result.field];
             error.textContent = result.message;
@@ -268,7 +269,7 @@ const ProPlanner = (() => {
           : 'Enter depth and duration to see both limits.';
       if (!chart) return;
       if (swim) {
-        const { stages, maxM, minutes } = Itinerary.describe(swim);
+        const { stages, maxM, minutes } = (itinerary || Itinerary).describe(swim);
         $('plot-area').setAttribute('width', 0);
         $('plot-line').setAttribute(
           'd',
@@ -286,8 +287,8 @@ const ProPlanner = (() => {
         'M17 ' + (17 + chart.height) + 'h' + chart.width + 'v-' + chart.height,
       );
     }
-    function team() {
-      return Array.from(entries.values(), read => read(false));
+    function team(planned) {
+      return Array.from(entries.values(), read => read(false, planned));
     }
     return { draw, reset, team };
   }

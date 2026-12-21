@@ -4,11 +4,13 @@
   const vertex = `
     varying vec3 vPoint, vNormal, vColor;
     attribute vec4 pigment;
+    varying float strength;
     varying float equipment;
     void main(){
       vPoint = position;
       vNormal = normal;
       vColor = pigment.rgb;
+      strength = pigment.a;
       equipment = pigment.w < .1 ? 0. : (pigment.w < .4 ? -2. : (pigment.w < .75 ? -1. : 1.));
       if(pigment.w>=.75 && pigment.w<.95)
         equipment = pigment.w>.88 ? (pigment.w>.935 ? 2.3 : 2.) : (pigment.w>.82 ? 3. : 4.);
@@ -51,8 +53,93 @@
       return wash+.22*smoothstep(.86,.948,crumb)*smoothstep(.63,.82,chips);
     }
   `;
-  const rock = patina + `
-    uniform vec3 lineRock;
+  const stone = `
+    // Tie the color and diffuse light of adjacent fragments to the same
+    // point in space, including the intermediate drafting surface.
+    vec3 strataColor(vec3 base,vec3 faced,float surveyed) {
+      vec3 pos=vPoint;
+      vec3 toward=normalize(vec3(center.x,1.6,center.y)-pos);
+      vec3 norm=normalize(faced);
+      norm*=2.*smoothstep(-.32,.32,dot(norm,toward))-1.;
+      vec2 uv=mix(vec2(.66*pos.x+.78*pos.z,pos.y*.94),pos.xz,.12);
+      float coarse=mottled(uv*.54);
+      vec2 f=vec2(pos.x*.73+pos.z*.49+.31*pos.y,
+                  pos.y+pos.z*.17-pos.x*.12);
+      float layer=f.y+.28*coarse+.047*mottled(3.*uv);
+      float slate=mottled(vec2(f.x*1.6,layer*6.4));
+      float dust=mottled(32.*f);
+      float grainLight=mottled(vec2(9.*pos.x+8.*pos.z,20.*pos.y-7.7*pos.z));
+      float dent=abs(slate-.44);
+      float pits=1.-smoothstep(.0,.034+.25*fwidth(slate),dent);
+      float detail=.11*(coarse-.5)+.115*(slate-.5)+.09*(grainLight-.5)+.052*(dust-.5)-.027*pits;
+      float surface=1.-smoothstep(1.,23.,-pos.y);
+      float sun=clamp(.39+.44*dot(norm,normalize(vec3(.45,.92,.34)))+.17*norm.y,0.,1.);
+      float overhead=.5+.5*max(0.,norm.y);
+      float speck=grain(floor(f*126.))-.5;
+      vec3 warm=vec3(.528,.688,.586);
+      vec3 dark=vec3(.085,.224,.315);
+      vec3 chalk=mix(dark,warm,surface*.82+.2*overhead);
+      vec3 channel=mix(vec3(.63,.82,.95),vec3(.95,1.,.92),surface);
+      chalk+=channel*(detail+.035*speck);
+      vec3 wash=clamp(base,vec3(.0),vec3(.78,.89,.88));
+      float gray=dot(wash,vec3(.26,.58,.16));
+      float grayTarget=.34+.19*surface;
+      float value=clamp(gray-grayTarget,-.24,.25);
+      vec3 pigment=(wash-gray)*vec3(.14,.13,.15)+value*vec3(.385,.335,.36);
+      chalk+=pigment*surveyed;
+      float underside=1.-smoothstep(-.65,.06,norm.y);
+      vec3 tone=chalk*(.78+.215*sun+.07*max(0.,norm.y));
+      float wave=.5+.5*cos(2.6*pos.x+pos.z+2.*pos.y+sin(1.8*pos.z-.36*pos.y)+3.*coarse);
+      tone+=vec3(.065,.102,.077)*wave*wave*wave*surface*(sun+.25);
+      // Low ribs and sunlit chips across the limestone below the steps.
+      vec3 bank=vec3(pos.x-3.,pos.y+4.,pos.z+.52);
+      float nearStair=(1.-smoothstep(3.2,5.,abs(bank.x)))*(1.-smoothstep(3.,5.4,abs(bank.z)))*(1.-smoothstep(1.65,3.1,abs(bank.y)));
+      float lip=.29*pos.z+.83*pos.x+.31*coarse+.04*dust;
+      float ridge=pos.y+.17*pos.x-.08*pos.z+.072*mottled(vec2(lip,2.4*pos.y))+.02*slate;
+      float band=mottled(vec2(lip*2.,ridge*16.));
+      float flecks=mottled(vec2(pos.z+pos.x*.71,pos.y+pos.x*.44)*57.);
+      float seam=1.-smoothstep(.07,.42,abs(fract(3.2*ridge)-.43));
+      tone*=1.-.23*underside*nearStair;
+      tone+=nearStair*vec3(.94,.84,.58)*(.18*(band-.43)+.127*(flecks-.5)-.093*seam+.092*sun);
+      vec2 marl=vec2(.83*pos.x+.64*pos.z,1.38*pos.y+.24*pos.x+.38*pos.z);
+      float sediment=mottled(marl*vec2(4.45,7.57)+2.*vec2(slate,coarse));
+      float fissure=1.-smoothstep(.013,.045+.116*fwidth(layer),abs(fract(3.5*layer+.33*sediment)-.5));
+      tone+=vec3(.061,.093,.084)*(sediment-.5)-vec3(.018,.03,.03)*fissure;
+      return max(tone,vec3(.006,.068,.14));
+    }
+  `;
+  // BH-024. The same hatch as the underlying shell. Pigment is borrowed
+  // from the attached edge and fades away from the recorded surface.
+  const joins = patina + stone + `
+    varying vec3 vColor;
+    varying float strength;
+    void main(){
+      clipSite();
+      vec3 inside=normalize(vec3(center.x,0.,center.y)-vPoint);
+      vec3 eye=normalize(cameraPosition-vPoint);
+      // Looking up from inside can put the surface behind the eye.
+      bool inWater = cameraPosition.y<=0. && cameraPosition.y>=-23. &&
+        length(cameraPosition.xz-center)<=8.6;
+      if(!inWater && dot(inside,eye)<-.27) discard;
+      vec3 n=normalize(vNormal+.00001*inside);
+      vec3 color=strataColor(sqrt(vColor),n,.33+.62*strength);
+      color*=.92+.08*smoothstep(.41,.99,strength);
+      if(vPoint.y< -22.) {
+        vec3 frame=metalFrame();
+        float nearView=1.-smoothstep(8.,17.,length(cameraPosition-vPoint));
+        float seam=(1.-smoothstep(1.1,3.4,length(frame)))*nearView;
+        color=mix(color,shale(frame.xy+frame.z*vec2(.17,-.12)),.35*seam);
+      }
+      float line=smoothstep(.84,.965,cos(.48*(gl_FragCoord.x+gl_FragCoord.y)/pixelRatio));
+      color+=vec3(.064,.086,.074)*line*(1.-.5*immersive);
+      float h=abs(fract(-vPoint.y*.5+.5)-.5);
+      float width=min(.05,max(.004,fwidth(vPoint.y)*.58));
+      color+=contours*detailed*(1.-immersive)*vec3(.09,.18,.19)*(1.-smoothstep(0.,width,h));
+      gl_FragColor=vec4(expose(color),1.);
+    }`;
+  const rock = patina + stone + `
+    varying float strength;
+    uniform vec3 lineRock, lidRock;
     varying vec3 vColor;
     varying float equipment;
     void main(){
@@ -102,10 +189,27 @@
         float edge = smoothstep(.04,.45,abs(dot(eye,n)));
         vec3 body = vColor * (.93+.31*light);
         color = mix(vec3(.025,.16,.21),body,edge);
+        // Round cover and separate return. Give the exposed rim a worn
+        // edge without painting the surrounding bed onto the hardware.
+        vec3 off=vPoint-lidRock;
+        float axle=dot(off,vec3(-.208162,.938928,-.274012));
+        float rim=length(off-axle*vec3(-.208162,.938928,-.274012));
+        if(axle<.0005 && axle>-.315 && rim<.258){
+          vec2 brushed=off.xz+off.y*vec2(.36,.53);
+          float metal=mottled(27.*brushed)*.55+.45*mottled(83.*brushed);
+          float grit=grain(floor(brushed*578.))-.5;
+          float scuff=1.-smoothstep(.001,.013,abs(rim-.252)+.0015*grit);
+          float flank=smoothstep(-.29,-.016,axle);
+          vec3 moss=mix(vec3(.105,.224,.217),vec3(.405,.598,.536),metal);
+          vec3 face=mix(moss,vec3(.68,.7,.58),.35*scuff);
+          vec3 barrel=vec3(.04,.097,.105)*(.91+.4*flank+.6*light)+.10*(metal-.48);
+          barrel+=vec3(.042,.052,.046)*smoothstep(-.021,-.007,axle);
+          color=mix(barrel,face,step(-.0002,axle))+.055*grit;
+        }
       }else if(equipment < -1.5){
         // Fitted concrete treads and risers have sharp corners.
-        float up=abs(n.y);
-        color=mix(vec3(.24,.42,.43),vec3(.74,.78,.68),up);
+        float up=abs(normalize(wallSide).y);
+        color=mix(vec3(.125,.286,.312),vec3(.81,.84,.74),up);
         color*=.96+.10*grain(floor(vPoint.xz*64.));
         float glint=.5+.5*sin(11.*vPoint.x+2.*vPoint.z+sin(8.*vPoint.z));
         color+=vec3(.12,.19,.15)*pow(glint,4.)*up;
@@ -125,21 +229,16 @@
         float deepBand=smoothstep(14.,19.,-vPoint.y)*(1.-smoothstep(23.,25.,-vPoint.y));
         vec3 stone=vec3(.12+.32*color.r+.07*color.g,.52*color.g+.045,.52*color.b+.02);
         float byLine=1.-smoothstep(2.,4.,distance(vPoint,lineRock));
-        color=mix(color,stone,byLine*deepBand*blueCast);
-        color=wallColor(color,0.,wallSide);
-        float shallow = clamp(1.+vPoint.y/30.,0.,1.);
-        float rim = pow(1.-abs(dot(eye,n)),2.);
-        // Soft fill from the opening reveals the photographed layers on
-        // inward faces that look away from the main light. A display cue
-        // only. Keep direct-light glints off the shaded side.
-        vec3 opening=vec3(center.x,1.,center.y)-vPoint;
-        float fill=max(0.,dot(n,normalize(opening)));
-        float bounce=.68*fill*smoothstep(0.,5.,-vPoint.y);
-        color *= (.37+.28*sky+.73*max(light,bounce)) * vec3(1.43,1.16,1.04);
-        float caustic = .5+.5*cos(3.*vPoint.x+2.*vPoint.y+vPoint.z+sin(5.*vPoint.z));
-        color += light*vec3(.10,.17,.12)*pow(caustic,5.)*shallow;
-        color += vec3(.02,.13,.16)*rim + vec3(.01,.045,.07);
-        color = mix(color, vec3(.005,.18,.29),.21*(1.-shallow));
+        float byLid=1.-smoothstep(1.,2.,distance(vPoint,lidRock));
+        color=mix(color,stone,max(byLine,byLid)*deepBand*blueCast);
+        vec3 contrast=wallColor(color,0.,wallSide)-color;
+        color=strataColor(color,n,.95)+contrast*.9;
+        if(vPoint.y< -22.){
+          vec3 frame=metalFrame();
+          float local=1.-smoothstep(1.2,3.45,length(frame));
+          float nearView=1.-smoothstep(8.,17.,length(cameraPosition-vPoint));
+          color=mix(color,shale(frame.xy+frame.z*vec2(.17,-.12)),.20*local*nearView);
+        }
       }
       if (detailed>.5 && vPoint.y>=-.065 && equipment<.5) {
         if(drawn>.5) {
@@ -147,6 +246,17 @@
           // the dated lidar beyond them. Encoded separately from equipment.
           color = mix(color,drawGround(light),step(.5,-equipment));
           if (equipment>-.5) color *= vec3(1.24,1.04,.87);
+        }
+      }
+      // Temper the warm dry footage against the same lighting as
+      // the estimate. The photographed color remains in the source.
+      if(strength>.015 && strength<.085) {
+        if(strength<.045) {
+          vec3 joint=vec3(.66,.60,.52)*(.71+.32*sky+.18*light);
+          float detail=clamp(dot(color,vec3(.32,.56,.12))-.42,-.25,.28);
+          color=mix(color,joint+detail*.68,.84);
+        }else{
+          color=mix(color,bankStone(n),.53);
         }
       }
       gl_FragColor = vec4(expose(color),1.);
@@ -183,7 +293,13 @@
       }
       float sun=max(0.,dot(n,normalize(vec3(.22,.85,-.46))));
       color*=.73+.28*sun+.08*up;
+      if(equipment>-.5 && equipment<.5 && vPoint.x<0.) color*=.87+.035*up;
       color+=.048*rough+.042*grit+.077*speckle;
+      if(equipment<-.5){
+        float edge=1.-abs(dot(n,normalize(cameraPosition-vPoint)));
+        color=mix(vec3(.26,.33,.32),vec3(.82,.91,.88),.42*sun+.56*edge);
+        color+=.19*pow(edge,4.)+.06*grit;
+      }
       color+=vec3(.068,.097,.087)*line;
       gl_FragColor=vec4(expose(color),1.);
     }`;
@@ -192,26 +308,45 @@
     void main() {
       clipSite();
       vec3 n=normalize(vNormal);
-      float line=smoothstep(.75,.96,cos(.57*(gl_FragCoord.x+gl_FragCoord.y)/pixelRatio));
+      float line=smoothstep(.84,.965,cos(.48*(gl_FragCoord.x+gl_FragCoord.y)/pixelRatio));
       float edge = abs(vPoint.x-front.x-front.y*vPoint.z);
-      vec3 color=mix(vec3(.28,.44,.42),vec3(.74,.77,.63),abs(n.y));
-      color *= .87+.13*mottled(vPoint.xz*8.)+.10*grain(floor(54.*vPoint.xz));
-      float glint=.5+.5*sin(11.*vPoint.x+2.*vPoint.z+sin(8.*vPoint.z));
-      color += vec3(.13,.22,.19)*pow(glint,5.)*abs(n.y);
-      color += vec3(.18,.17,.09)*(1.-smoothstep(.015,.064,edge))*abs(n.y);
-      color += vec3(.11,.13,.12)*line*(1.-.65*immersive);
+      float up=abs(n.y);
+      vec2 uv=mix(vec2(vPoint.z+.13*vPoint.x,vPoint.y),vPoint.xz,up);
+      float p=mottled(uv*3.4);
+      float grit=.6*mottled(uv*24.)+.4*grain(floor(uv*134.));
+      float stain=mottled(vec2(4.*vPoint.z,1.42*vPoint.y)+.14*grit);
+      float tide=-vPoint.y-1.323+.0133*vPoint.z;
+      float rim=1.-smoothstep(.04,.084,abs(tide));
+      float turf=smoothstep(.31,.77,.65*p+.35*stain);
+      float damp=smoothstep(.08,.34,max(0.,tide)+.021*grit);
+      vec3 concrete=mix(vec3(.309,.489,.5),vec3(.133,.307,.278),turf*damp);
+      vec3 color=mix(concrete,vec3(.715,.76,.659),up);
+      color*=.88+.22*p+.18*(grit-.47);
+      // Damp, irregular streaks on the face stay fixed as the view turns.
+      float mark=abs(vPoint.z-.72-.018*stain-.012*grit);
+      float streak=(1.-smoothstep(.006,.057,mark))*(1.-smoothstep(.16,.38,abs(vPoint.y+2.05)));
+      float fleck=length((vPoint.zy-vec2(-1.44,-2.3))*vec2(.92,1.35))+.058*(p+grit);
+      color+=vec3(.18,.17,.11)*(streak+.43*rim)*(1.-up);
+      color-=vec3(.106,.16,.16)*(1.-smoothstep(.084,.164,fleck));
+      color+=vec3(.17,.17,.086)*smoothstep(.12,.148,fleck)*(1.-smoothstep(.158,.193,fleck))*max(0.,.25-3.8*(vPoint.y+2.3));
+      float glint=.5+.5*sin(10.*vPoint.x+2.*vPoint.z+sin(8.*vPoint.z)+2.*p);
+      color += vec3(.11,.19,.156)*pow(glint,5.)*up;
+      color += vec3(.16,.128,.07)*(1.-smoothstep(.014,.064,edge))*up;
+      color += vec3(.095,.115,.103)*line*(1.-.5*immersive);
       gl_FragColor=vec4(expose(color),1.);
     }`;
-  const guide = patina + `
+  const guide = patina + stone + `
     uniform vec3 shelfCenter;
     void main(){
       vec3 wallSide=cross(dFdx(vPoint),dFdy(vPoint));
       clipSite();
       vec3 n = normalize(vNormal);
       vec3 ray = normalize(cameraPosition-vPoint);
-      float behind = smoothstep(-.14,.18,-dot(n,ray));
+      // Match opaqueWall. The inside of the basin writes depth so a more
+      // distant wall cannot show through a nearer shoulder when seen from above.
+      if(dot(n,ray)>-.02) discard;
       float shine = 1.-abs(dot(n,ray));
-      float line = smoothstep(.75,.96,cos(.57*(gl_FragCoord.x+gl_FragCoord.y)/pixelRatio));
+      float line = smoothstep(.84,.965,cos(.48*(gl_FragCoord.x+gl_FragCoord.y)/pixelRatio));
       float t = max(0.,1.+vPoint.y/26.);
       // Hatching identifies all interpolated rock in either presentation.
       // The neutral backing separates gaps in a rock face from open water.
@@ -229,7 +364,7 @@
       float shelf=(1.-smoothstep(.60,2.1,length(vPoint-shelfCenter)));
       vec3 sand=mix(vec3(.19,.37,.38),vec3(.86,.89,.69),mottling);
       rock=mix(rock,sand*(.73+.43*light)+vec3(.04,.13,.13)*waterLight,.74*shelf);
-      rock=wallColor(rock,1.,wallSide);
+      rock=strataColor(wallColor(rock,1.,wallSide),n,.62);
       float ink=1.;
       if(vPoint.y< -22.) {
         vec3 frame=metalFrame();
@@ -237,15 +372,15 @@
         if(local>.001) {
           float nearView=1.-smoothstep(8.,17.,length(cameraPosition-vPoint));
           vec3 strata=shale(frame.xy+frame.z*vec2(.17,-.12));
-          rock=mix(rock,strata,local*nearView);
+          rock=mix(rock,strata,.62*local*nearView);
           ink-=.28*local*nearView;
         }
       }
-      rock += ink*vec3(.115,.14,.115)*line*(1.-.5*immersive);
+      rock += ink*vec3(.064,.086,.074)*line*(1.-.5*immersive);
       float h=abs(fract(-vPoint.y*.5+.5)-.5);
       float width=min(.05,max(.004,fwidth(vPoint.y)*.58));
       rock += contours*detailed*(1.-immersive)*vec3(.09,.18,.19)*(1.-smoothstep(0.,width,h));
-      gl_FragColor = vec4(expose(rock),mix(.046,.95,behind));
+      gl_FragColor = vec4(expose(rock),1.);
     }`;
   // Diagram textures. Hatching changes with the projected face rather than
   // depicting a geological layer or a photographic rock surface.
@@ -261,6 +396,14 @@
         color=drawGround(light);
         float nearRim=1.-smoothstep(14.,20.,length(vPoint.xz-center));
         color += nearRim*.068*(ticks-.55);
+      }
+      vec2 radial=vPoint.xz-center;
+      float bearing=atan(radial.y,radial.x);
+      float outcrop=smoothstep(.065,.135,bearing)*(1.-smoothstep(.50,.67,bearing));
+      outcrop*=smoothstep(11.,11.55,length(radial))*(1.-smoothstep(14.6,16.6,length(radial)));
+      outcrop*=1.-smoothstep(3.52,4.45,vPoint.y);
+      if (outcrop>.0) {
+        color=mix(color,bankStone(n)+.075*(ticks-.55),outcrop);
       }
       gl_FragColor = vec4(expose(color),1.);
     }`;
@@ -316,7 +459,8 @@
       const plain=colors ? 'vec3 wallColor(vec3 c,float layer,vec3 face){return c;}' : '';
       const paint=wall?.shader || plain;
       const material=new T.ShaderMaterial({
-        uniforms:{lineRock:{value:new T.Vector3(...model.slabPoint(data.positions))},...wall?.uniforms,cut,drawn:{value:meadow?1:0},soil:{value:meadow?.paint || null},sunLevel:lighting.light,haze:lighting.haze,contours:lighting.contours,
+        uniforms:{lineRock:{value:new T.Vector3(...model.slabPoint(data.positions))},
+          lidRock:{value:new T.Vector3(...model.fixture().top)},...wall?.uniforms,cut,drawn:{value:meadow?1:0},soil:{value:meadow?.paint || null},sunLevel:lighting.light,haze:lighting.haze,contours:lighting.contours,
           immersive:lighting.immersive,torch:lighting.torch,detailed:{value:display?1:0},
           pixelRatio:{value:pixelRatio},center:{value:new T.Vector2(cx,cz)},extent:{value:model.extent}},
         side:T.DoubleSide, transparent, depthWrite:!transparent,
@@ -333,6 +477,20 @@
             vec2 a=fract(p);
             a=a*a*(3.-2.*a);
             return mix(mix(grain(h),grain(h+vec2(1.,0.)),a.x),mix(grain(h+vec2(0.,1.)),grain(h+1.),a.x),a.y);
+          }
+          // Join the dry nose to its inferred fabric. Keep an exposed
+          // overhang visibly brighter at the top than under the recess.
+          vec3 bankStone(vec3 n){
+            if (dot(n,cameraPosition-vPoint)<0.) n=-n;
+            vec2 p=vec2(.39*vPoint.x+.91*vPoint.z,vPoint.y+.105*vPoint.z);
+            float wash=mottled(vec2(p.x*2.,p.y*4.));
+            float rough=mottled(p*vec2(6.,23.)+wash);
+            float grit=grain(floor(p*76.));
+            vec3 tone=mix(vec3(.55,.34,.20),vec3(.91,.69,.45),.6*wash+.4*rough);
+            float light=max(0.,dot(n,normalize(vec3(-.38,.91,.13))));
+            float sun=smoothstep(.92,2.4,vPoint.y+.38*n.y+.1*wash);
+            float sky=.74+.18*sun+.3*light;
+            return tone*sky+.085*(grit-.48)+.08*(rough-.5);
           }
           vec3 drawGround(float lightAmount) {
             vec2 p=vPoint.xz;
@@ -378,18 +536,21 @@
       });
       return material;
     }
-    function geometry({positions,indices}) {
+    function geometry({positions,indices},normals) {
       const geo = new T.BufferGeometry();
       geo.setAttribute('position',new T.BufferAttribute(
         positions instanceof Float32Array ? positions : new Float32Array(positions),3));
       geo.setIndex(Array.isArray(indices) ? indices : new T.BufferAttribute(indices,1));
-      geo.computeVertexNormals();
+      if(normals)geo.setAttribute('normal',new T.BufferAttribute(normals,3));
+      else geo.computeVertexNormals();
       return geo;
     }
     const geo = geometry(data);
     // A display-only fourth channel marks equipment without modifying the source colors.
     const pigment = data.colors.slice();
     for (let i=0; i<model.terrain; i++) pigment[i*4+3] = 0;
+    for(let i=93665;i<95147;i++) pigment[i*4+3]=8;  // stair masonry
+    for(let i=95147;i<97096;i++) pigment[i*4+3]=16; // dry overhang
     for(let i=model.land-22;i<model.land;i++) pigment[i*4+3]=64; // last 22 fitted stair vertices
     if (meadow) for(let i=model.land;i<model.original;i++) pigment[i*4+3]=128;
     // The two earlier sets of floats stay untouched. Never feed the
@@ -416,7 +577,7 @@
     deck.material.uniforms.front={value:new T.Vector2(...model.entryEdge)};
     deck.name = 'Entry platform';
     scene.add(deck);
-    const block=model.eastEntry();
+    const block=model.eastEntry(true);
     const entryGeo=geometry(block);
     entryGeo.setAttribute('pigment',new T.Float32BufferAttribute(block.stone.flatMap(s=>[0,0,0,s]),4));
     const entry=new T.Mesh(entryGeo,shader(east,false));
@@ -434,14 +595,14 @@
     // Draw behind all real observations, even those projecting beyond the estimate.
     face.renderOrder = -5;
     face.material.depthWrite = false;
-    const sketch = new T.Mesh(geometry(guideData),shader(guide,true));
+    const sketch = new T.Mesh(geometry(guideData),shader(guide,false));
     sketch.material.uniforms.shelfCenter={value:new T.Vector3(...model.vPoint(data.positions))};
     sketch.name = 'Estimated outline';
     sketch.renderOrder = 1;
     scene.add(sketch);
-    const outline = model.rim.map(([x,z]) => new T.Vector2(x,z));
+    const outline = model.waterline.map(([x,z]) => new T.Vector2(x,z));
     const polygon = {
-      positions:model.rim.flatMap(([x,z]) => [x,0,z]),
+      positions:model.waterline.flatMap(([x,z]) => [x,0,z]),
       indices:T.ShapeUtils.triangulateShape(outline,[]).flat()
     };
     const pool = new T.Mesh(geometry(polygon),shader(water,true));
@@ -464,7 +625,7 @@
     wires.name='Descent cords';
     const bars=lines(descent.bars.flatMap(b=>b.tips.flat()),0xffde51,1,T.LineSegments);
     bars.name='Descent bars';
-    function lineHardware() {
+    function hardwareBatch(name,build) {
       const positions=[], indices=[], pigment=[];
       function add(part,rgb) {
         const first=positions.length/3, p=part.attributes.position;
@@ -480,16 +641,33 @@
         const rot=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),q.sub(p).normalize());
         add(part.applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(rot)).translate(...midpoint.toArray()),color);
       }
-      add(new T.SphereGeometry(.225,20,12).translate(...descent.buoy),[1,.09,.055]);
-      for(const bar of descent.bars) tube(bar.tips,.0225,[1,.84,.23]);
-      for(const segment of segments) tube(segment,.007,[.91,.86,.66]);
+      build(add,tube);
       const g=geometry({positions,indices});
       g.setAttribute('pigment',new T.Float32BufferAttribute(pigment,4));
       const gear=new T.Mesh(g,shader(rock,false));
-      gear.name='Descent line';
+      gear.name=name;
       scene.add(gear);
     }
-    lineHardware();
+    hardwareBatch('Descent line',(add,tube)=>{
+      add(new T.SphereGeometry(.225,20,12).translate(...descent.buoy),[1,.09,.055]);
+      for(const bar of descent.bars) tube(bar.tips,.0225,[1,.84,.23]);
+      for(const segment of segments) tube(segment,.007,[.91,.86,.66]);
+    });
+    hardwareBatch('Round fixture',(add,tube)=>{
+      const {top,up,radius,height,strand,loop}=model.fixture();
+      const tilt=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(...up));
+      const matrix=new T.Matrix4().makeRotationFromQuaternion(tilt);
+      const place=part=>part.applyMatrix4(matrix).translate(...top);
+      // Same rim samples, separate normals. Only the top and exposed side
+      // were visible. Use the local equipment shader, with no wall projection.
+      const lid=new T.CircleGeometry(radius,48).rotateX(-Math.PI/2);
+      const side=new T.CylinderGeometry(radius,radius,height,48,1,true).translate(0,-height/2,0);
+      add(place(lid),[70/255,108/255,104/255]);
+      add(place(side),[29/255,32/255,31/255]);
+      for(let i=1;i<strand.length;i++) tube([strand[i-1],strand[i]],.009,[.12,.16,.15]);
+      const bend=new T.CubicBezierCurve3(...loop.map(p=>new T.Vector3(...p)));
+      add(new T.TubeGeometry(bend,24,.005,8,false),[.08,.10,.09]);
+    });
     function outlineFrames(points,rod=false) {
       const p=[], tangent=[], side=[], faces=[];
       for(let i=0;i<points.length;i+=6) {
@@ -558,6 +736,7 @@
     let lastCut;
     function section(active,illustrate = true) {
       meadow?.show(!active && illustrate);
+      if(section.joins) section.joins.visible=illustrate;
       for (const part of [sketch,fill,face,trace,deck,entry]) part.visible = illustrate;
       cut.value = active ? 1 : 0;
       if (lastCut === active) return;
@@ -568,6 +747,54 @@
       }
       marks.visible = active;
     }
+    // Only draw returns into uncovered pixels. The recorded rock, entry
+    // structures, grate and both lines win at any angle. Marking those
+    // opaque pixels also preserves the original pick and pin visibility.
+    const solids=[surface,deck,entry,scene.getObjectByName('Descent line'),
+      scene.getObjectByName('Round fixture')];
+    section.connect=mesh=>{
+      // Narrow returns can have nearly vertical sides. Continue the measured
+      // shading at the seam and turn gradually toward the backing. Letting
+      // each wall face the sun put a bright rim around every fragment.
+      const {positions,roots}=mesh;
+      const normals=new Float32Array(positions.length);
+      const anchors=(positions.length/3-roots.length)/2;
+      const original=geo.getAttribute('normal');
+      const n=new T.Vector3(), tail=new T.Vector3(), d=new T.Vector3();
+      for(let i=0;i<roots.length;i++) {
+        n.fromBufferAttribute(original,roots[i]).toArray(normals,3*i);
+        if(i>=anchors)continue;
+        const mid=roots.length+i, far=mid+anchors;
+        d.fromArray(positions,i*3).sub(tail.fromArray(positions,far*3)).normalize();
+        if(d.dot(n)<0)d.negate();
+        tail.copy(n).lerp(d,.18).normalize().toArray(normals,3*mid);
+        tail.copy(n).lerp(d,.7).normalize().toArray(normals,3*far);
+      }
+      const g=geometry(mesh,normals);
+      g.setAttribute('pigment',new T.BufferAttribute(mesh.colors,4,true));
+      const part=new T.Mesh(g,shader(joins,false));
+      part.name='Estimated rock joins';
+      part.visible=sketch.visible;
+      part.renderOrder=.6;
+      for (const obj of solids) Object.assign(obj.material,{
+        stencilWrite:true,stencilRef:1,stencilZPass:T.ReplaceStencilOp
+      });
+      Object.assign(part.material,{
+        stencilWrite:true,stencilRef:0,stencilFunc:T.EqualStencilFunc,
+        polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:2
+      });
+      section.joins=part;
+      scene.add(part);
+    };
+    section.disconnect=()=>{
+      const part=section.joins;
+      if(!part) return;
+      scene.remove(part);
+      part.material.dispose();
+      part.geometry.dispose();
+      for(const obj of solids) obj.material.stencilWrite=false;
+      section.joins=null;
+    };
     section.withoutWall=()=>{for(const fallback of withoutWall.splice(0))fallback();};
     return section;
   }

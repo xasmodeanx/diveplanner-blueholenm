@@ -45,7 +45,7 @@ function boundaries() {
   attach(gl.FRAGMENT_SHADER,`precision highp float;
     #define texture2D texture
     const vec2 center=vec2(0.);
-    uniform vec3 vPoint, vNormal;
+    uniform vec3 vPoint, vNormal, probeBase;
     uniform float radius,inkNoise;
     vec3 metalFrame(){return vec3(radius,0.,0.);}
     float mottled(vec2 p){return .5+inkNoise;}
@@ -53,7 +53,7 @@ function boundaries() {
     out vec4 result;
     `+wall+`
     void main(){
-      result=vec4(wallColor(vec3(.25),layer,-side*vPoint),1.);
+      result=vec4(wallColor(probeBase,layer,-side*vPoint),1.);
     }`);
   gl.linkProgram(program);
   if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
@@ -63,17 +63,20 @@ function boundaries() {
   const height=w.rock.material.uniforms.wallTiles.value.image.height;
   const lastRow=(height-88)/8-1;
   const data=new Uint8Array(4*1024*height);
-  function cell(u,v,layer,tx,ty,rgb,sx=0,sy=0) {
+  function cell(u,v,layer,tx,ty,rgb,sx=0,sy=0,tag=255) {
     const entry=4*(Math.floor(v/8)*512+Math.floor(u/8))+2*layer;
     data.set([tx+1,ty+1],entry);
     const q=4*(1024*(88+8*ty+v%8)+16*tx+2*(u%8));
-    data.set([...rgb,255,39,16,128+sx,128+sy],q);
+    data.set([...rgb,tag,39,16,128+sx,128+sy],q);
   }
   cell(0,0,0,0,0,[224,128,128]);
   cell(4095,0,0,1,0,[128,128,224]);
   cell(4095,1399,0,63,lastRow,[128,224,128]);
   cell(0,0,1,0,lastRow,[0,255,0]);
   cell(2048,727,0,16,83,[224,128,128],80,-40);
+  for(const [i,b] of [148,108,128,255].entries())
+    cell(2256+i,585,0,18,84,[b,128,128],80,0,1);
+  cell(2256,585,1,19,84,[148,128,128],80,0,1);
   gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
@@ -109,6 +112,7 @@ function boundaries() {
     gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,rgba);
     return Array.from(rgba);
   };
+  gl.uniform3f(loc('probeBase'),.25,.25,.25);
   const checks=[
     pixel(0,0),pixel(4095,0),pixel(4095,1399),pixel(0,0,10,1),
     pixel(2048.25,727,10.020),pixel(2048,727.25,9.990),
@@ -142,9 +146,16 @@ function boundaries() {
     surface(0,-23,16.01),surface(0,-23,-24.01),surface(-8.01,-23,0),surface(32.01,-23,0),
     surface(9,-23,0,1,1,6,1,.5)
   );
+  // A signed correction in display space stays on the front surface
+  // and does not apply to the separate estimate sampler at the same cell.
+  const probeBase=[.01,.25,.94];
+  gl.uniform3fv(loc('probeBase'),probeBase);
+  const contrast=[pixel(2256,585),pixel(2257,585),pixel(2258,585),pixel(2259,585),
+    pixel(2256,585,10.015),pixel(2256,585,10,0,-1),pixel(2256,585,10,1),
+    pixel(2256.25,585,10.020),pixel(2256.25,585,10.042)];
   if(gl.getError())throw Error('WebGL fragment probe failed');
   gl.getExtension('WEBGL_lose_context')?.loseContext();
-  return {checks,flat,foot,border,ink};
+  return {checks,flat,foot,border,ink,probeBase,contrast};
 }
 
 // BH-010, BH-018. The guide marks earlier rock. Check new patches
@@ -189,6 +200,196 @@ async function newPatches(page,shot) {
     if(stop==='slab')await page.click('#labels');
   }
 }
+
+// Synthetic eyes beside the modeled line. Each probe targets the center
+// of an actual face, one per disconnected patch, in the same render.
+async function inspectStrata(page,shot){
+  await page.click('#reset');
+  await page.click('#guide');
+  await page.click('#spots [data-place=wall]');
+  const faces=[[371989,372047,372186,372371],[372603,372654,372735,372990]];
+  const pose=(group,depth,cut=false)=>page.evaluate(({group,depth,cut})=>{
+    const w=window.basin, {T,model,data}=w, {foot,top}=model.descent();
+    const eye=new T.Vector3(...top).lerp(new T.Vector3(...foot),depth/-foot[1]);
+    eye.z+=.60; // keeps the eye clear of the second bar and line
+    const probes=group.map(f=>{
+      const pt=new T.Vector3();
+      for(const k of [0,1,2])pt.add(new T.Vector3().fromArray(data.positions,3*data.indices[3*f+k]));
+      return pt.multiplyScalar(1/3);
+    });
+    const direction=new T.Vector3();
+    for(const p of probes)direction.add(p.clone().sub(eye).normalize());
+    w.orbit.target.copy(eye).addScaledVector(direction.normalize(),7);
+    w.camera.position.copy(eye);
+    w.orbit.update();w.section(cut);
+    const hits=probes.map((p,i)=>{
+      const q=w.project(p),h=w.pick(q.x,q.y);
+      return {face:group[i],name:h?.object.name,hit:h?.faceIndex,inside:q.visible,x:Math.round(q.x),y:Math.round(q.y)};
+    });
+    return {hits,eyeError:w.camera.position.distanceTo(eye),cut:w.cut,fill:w.hull.visible,gear:w.line.visible};
+  },{group,depth,cut});
+  for(const [k,group] of faces.entries()) {
+    for(const depth of [11,12]){
+      const v=await pose(group,depth);
+      console.log('line',depth,k,JSON.stringify(v.hits));
+      assert(v.eyeError<.00001&&v.fill&&v.gear&&!v.cut,JSON.stringify(v));
+      await shot('strata-'+k+'-'+depth);
+      for(const h of v.hits)assert(h.inside && h.name==='Blue Hole' && h.face===h.hit,JSON.stringify(h));
+    }
+    await page.click('#fill');
+    const bare=await pose(group,12);
+    assert(!bare.fill && bare.gear && !bare.cut);
+    for(const h of bare.hits)assert(h.inside && h.name==='Blue Hole' && h.face===h.hit,JSON.stringify(h));
+    await page.click('#fill');
+    const section=await pose(group,12,true);
+    assert(section.cut && section.fill);
+    for(const h of section.hits)assert.equal(h.name==='Blue Hole' && h.face===h.hit,k===1,JSON.stringify(h));
+    await page.click('#cut');
+  }
+  await page.click('#dismiss');await page.click('#reset');
+}
+
+// Keep the full wall, wash, lighting, mask and pose. Suppress only signed
+// rock corrections for the reference frame, then restore that same texture.
+async function inspectContrast(page,shot){
+  await page.click('#reset');
+  await page.click('#guide');
+  await page.click('#spots [data-place=wall]');
+  const pair=[[2198,1044,6023],[2202,1052,5929]];
+  for(const fill of [true,false]){
+    if(!fill)await page.click('#fill');
+    let initial;
+    for(const turn of [0,.15,-.15,0,null]){
+      if(turn===null)await page.click('#cut');
+      const result=await page.evaluate(({pair,turn})=>{
+        const w=window.basin, {T,model}=w;
+        const pts=pair.map(([u,v,r])=>{
+          const a=2*Math.PI*((u+.5)/4096-.5);
+          return new T.Vector3(model.cx+.001*r*Math.sin(a),-.02*(v+.5),model.cz-.001*r*Math.cos(a));
+        });
+        const c=pts[0].clone().lerp(pts[1],.5);
+        const axis=new T.Vector3(model.cx,c.y,model.cz);
+        const d=axis.sub(c).normalize().applyAxisAngle(new T.Vector3(0,1,0),turn);
+        w.camera.position.copy(c).addScaledVector(d,2);
+        w.orbit.target.copy(c);w.orbit.update();w.draw();
+        const frames=pts.map(p=>{
+          const {x,y,visible}=w.project(p),h=w.pick(x,y);
+          return {x,y,visible,face:h?.faceIndex,name:h?.object.name,diff:h?.point.distanceTo(p)};
+        });
+        const out=document.createElement('canvas');
+        out.width=w.canvas.width;out.height=w.canvas.height;
+        const ctx=out.getContext('2d',{willReadFrequently:true});
+        const image=()=>{
+          w.draw();ctx.clearRect(0,0,out.width,out.height);ctx.drawImage(w.canvas,0,0);
+          return frames.map(({x,y})=>Array.from(ctx.getImageData(Math.floor(x)-1,Math.floor(y)-1,3,3).data));
+        };
+        const tex=w.rock.material.uniforms.wallTiles.value;
+        const a=tex.image.data;
+        const changed=[];
+        const on=image();
+        let base;
+        try{
+          for(let i=1024*88*4+3;i<a.length;i+=8)if(a[i]===1){a[i]=0;changed.push(i);}
+          tex.needsUpdate=true;base=image();
+        }finally{
+          for(const i of changed)a[i]=1;
+          tex.needsUpdate=true;
+        }
+        const after=image();
+        return {frames,on,base,after,count:changed.length,cut:w.cut,fill:w.hull.visible};
+      },{pair,turn});
+      assert.equal(result.count,9623);
+      assert.deepEqual(result.on,result.after,'signed corrections restored');
+      const hits=result.frames.map(({x,y,face,name,diff},i)=>{
+        const signs=[];
+        for(let j=0;j<36;j+=4)signs.push(result.on[i][j+1]-result.base[i][j+1]);
+        return [Math.round(x),Math.round(y),name==='Blue Hole'?face:name,Math.round(diff*1000),signs[4],Math.min(...signs),Math.max(...signs)];
+      });
+      assert.equal(result.cut,turn===null);assert.equal(result.fill,fill);
+      console.log('contrast',fill,turn,JSON.stringify(hits));
+      if(turn===null){
+        assert.deepEqual(result.on,result.base);
+        assert.deepEqual(hits.map(h=>h.slice(0,2)),initial.map(h=>h.slice(0,2)));
+        for(const h of hits)assert(![108377,108380].includes(h[2]));
+        await page.click('#cut');
+        continue;
+      }
+      assert.deepEqual(hits.map(h=>h[2]),[108377,108380]);
+      assert(result.frames.every(h=>h.visible&&h.diff<.001));
+      assert(hits[0][4]>=5 && hits[1][4]<=-5,'opposite signed corrections at both centers');
+      if(!initial)initial=hits;
+      else if(turn===0)assert.deepEqual(initial,hits);
+      else assert(Math.abs(initial[0][0]-hits[0][0])>=1);
+      if(turn===.15)await shot('contrast-'+(fill?'fill':'rock'));
+    }
+  }
+  await page.click('#fill');
+  await page.click('#dismiss');
+  await page.click('#reset');
+}
+
+async function inspectLid(page,shot) {
+  const click=id=>page.locator('#'+id).click();
+  const pin=page.locator('#pins [data-place=lid]'), canvas=page.locator('#map canvas');
+  const state=()=>page.evaluate(()=>{
+    const w=window.basin, {T}=w, {mark,loop,strand}=w.model.fixture();
+    const at=p=>new T.Vector3(...p),r=w.canvas.getBoundingClientRect();
+    const hit=pt=>{
+      const {x,y,visible}=w.project(pt), ray=w.pick(x,y);
+      return [ray?.object.name,ray?.faceIndex,visible && document.elementFromPoint(r.left+x,r.top+y)===w.canvas];
+    };
+    const curve=new T.CubicBezierCurve3(...loop.map(at));
+    return {lid:hit(at(mark)),bow:hit(curve.getPointAt(.5)),line:hit(at(strand[1]).lerp(at(strand[2]),.58)),
+      blocked:w.wallBehind('lid'),cut:w.cut,fill:w.hull.visible,
+      view:[...w.camera.position.toArray(),...w.camera.quaternion.toArray(),...w.orbit.target.toArray()]};
+  });
+  const exposed=async()=>{
+    const s=await state();
+    assert(!s.blocked&&!s.cut,JSON.stringify(s));
+    assert(await pin.isVisible());
+    for(const h of [s.lid,s.bow,s.line])assert(h[0]==='Round fixture' && h[2],JSON.stringify(s));
+    assert(s.lid[1]<48 && s.bow[1]>=304 && s.line[1]>=144 && s.line[1]<304);
+    return s;
+  };
+  await click('reset');assert(await pin.isHidden());
+  await click('guide');await page.click('#spots [data-place=slab]');
+  await shot('first-line');
+  await click('next-stop');
+  assert.equal(await page.textContent('#subject'),'A separate line');
+  for(const [width,height] of [[390,844],[320,568],[480,320],[568,320],[844,390],[1280,760]]) {
+    await page.setViewportSize({width,height});
+    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    await shot('lid-'+width);
+    const before=await exposed();
+    assert.match(await canvas.getAttribute('aria-label'),/A separate line and loop/);
+    if(width!==1280){
+      await page.click('#detail summary');await shot('lid-note-'+width);
+      assert.match(await page.textContent('#line'),/different line/);
+      assert.deepEqual(await exposed(),before,'the note leaves both strands and the lid visible');
+      assert(await page.locator('#detail p').evaluate(p=>p.scrollWidth<=p.clientWidth+1));
+      await page.click('#detail summary');
+    }
+    if(width===390) {
+      await click('fill');
+      assert.deepEqual(await exposed(),{...before,fill:false});
+      await shot('lid-rock');await click('fill');
+    }
+    await click('cut');assert(await pin.isHidden());
+    const removed=await state();
+    assert(removed.blocked&&removed.cut);
+    for(const h of [removed.lid,removed.bow,removed.line])assert.notEqual(h[0],'Round fixture');
+    assert.deepEqual(removed.view,before.view);
+    assert.match(await page.textContent('#section-note'),/Turn off Cutaway to see the lid/);
+    assert.match(await canvas.getAttribute('aria-label'),/Cutaway hides the round lid/);
+    await click('cut');assert.deepEqual(await exposed(),before);
+  }
+  await click('out');await click('cut');
+  assert.match(await page.textContent('#section-note'),/Turn off Cutaway to see the lid/);
+  await click('dismiss');await click('reset');
+  assert(await pin.isHidden());
+  console.log('PASS lid, loop and separate tether, cleared and restored at six sizes');
+}
+
 
 async function inspectSlab(page,shot,run) {
   const click=id=>page.locator('#'+id).click();
@@ -457,10 +658,21 @@ async function preview(w=390,h=844) {
       t.magFilter===w.T.NearestFilter,t.generateMipmaps,t.flipY,t.premultiplyAlpha,b.minFilter===w.T.LinearFilter,b.magFilter===w.T.LinearFilter,
       b.image.width,b.image.height,b.image.data.length,b.generateMipmaps,b.flipY,b.premultiplyAlpha];
    });
-   assert.deepEqual(info,[true,1024,904,3702784,true,false,false,false,true,true,516,276,569664,false,false,false]);
+   assert.deepEqual(info,[true,1024,936,3833856,true,false,false,false,true,true,516,276,569664,false,false,false]);
    assert.equal(requests.filter(p=>p.endsWith('/wall.bin')).length,1);
    assert.equal(requests.filter(p=>p.endsWith('/blue-hole.glb')).length,1);
-   const {checks,flat,foot,border,ink}=await page.evaluate(boundaries);
+   const {checks,flat,foot,border,ink,probeBase,contrast}=await page.evaluate(boundaries);
+   const expected=(base,levels)=>{
+     const c=base*base;
+     const enc=c<=.0031308?c*12.92:1.055*c**(1/2.4)-.055;
+     const v=Math.max(0,Math.min(1,enc+levels/255));
+     return Math.round(255*Math.sqrt(v<=.04045?v/12.92:((v+.055)/1.055)**2.4));
+   };
+   assert.equal(contrast.length,9);
+   for(const [j,shift] of [10,-10,0,20.4,0,0,0,10,0].entries()){
+     const got=contrast[j],want=probeBase.map(c=>expected(c,shift));
+     assert(want.every((v,k)=>Math.abs(got[k]-v)<=1)&&got[3]===255,JSON.stringify({j,want,got}));
+   }
    for(const p of [flat,foot])assert(p[0]>165&&p[1]<25&&p[2]<25,JSON.stringify(p));
    for(const p of border)assert(p[0]<25&&p[1]>165&&p[2]>165,JSON.stringify(p));
    assert.deepEqual(ink[0],ink[1]);
@@ -496,6 +708,10 @@ async function preview(w=390,h=844) {
    assert.match(await page.textContent('#wall-status'),/extra color from both dives/);
    await newPatches(page,shot);
    await inspectSlab(page,shot,run);
+   await inspectLid(page,shot);
+   await page.setViewportSize({width:390,height:844});
+   await inspectStrata(page,shot);
+   await inspectContrast(page,shot);
    assert.equal(requests.filter(p=>p.endsWith('/blue-hole.glb')).length,1);
    assert.equal(requests.filter(p=>p.endsWith('/wall.bin')).length,1);
    assert.deepEqual(errs,[]);

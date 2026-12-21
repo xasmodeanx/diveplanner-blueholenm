@@ -4,9 +4,9 @@ globalThis.SpringPlaces = (() => {
   'use strict';
   const spots = {
     entry:['Stair landing','At the foot of the stairs','Footprints','Bubbles',
-      'Look where the stairs end. That pale strip runs along the wall. We stand about waist-deep on it to finish gearing up and check each other. The striped edge is our estimate.'],
+      'At the bottom step we can turn either way. We stand about waist-deep on the concrete to finish gearing up and check each other. Look over the edge. See how much of the wall shows above the rock? The stripes mark an estimate.'],
     ledge:['The V','A point of rock below the stairs','Mountain','Wink',
-      'See that point of layered rock out in front of the stairs? That’s the V. We recognized it in a rescue exercise and a second dive. It’s deeper than the concrete platform. The precise depth is still uncertain.'],
+      'Look below the landing. A diver put the top of this ledge at about 12 ft (3.7 m). The pin marks the lower tip we traced on video. Turn the view sideways to see how far the rock sticks out and where the wall curves back underneath.'],
     east:['East entry','Concrete above the water','Footprints','Bubbles',
       'See the gap in the stone wall? We used the concrete slab there for giant strides and back rolls. It’s separate from the stairs. The stripes mark an estimate from the two dives. Ask on site which entries are open today.'],
     lip:['The overhang','Where the rim projects over the water','Mountain','Wink',
@@ -19,8 +19,10 @@ globalThis.SpringPlaces = (() => {
       'The three short bars swung. We drew the line taut above the bend.'],
     slab:['Rock by the line','Look down at the bend','Layers','Bubbles',
       'See the bend? We couldn’t see how the rope was fastened.'],
+    lid:['Round lid','A separate line near the floor','Focus','Bubbles',
+      'A different line rises from this pale lid. See the little loop? Higher up, we lose sight of the line.'],
     shelf:['Rock shelf','Two dives, one ledge','Layers','Wink',
-      'See the broken edges on the shelf? We found the same notch and splinter of rock on different passes. Those two marks helped us line up the shelf with the wall below.'],
+      'See how the rock projects into the water? We matched the edges in several views. Look underneath for the shadow where the wall falls away.'],
     wall:['Far wall','Rock layers across the spring','Layers','Bubbles',
       'See the bands of rock across the water? While we swam along one wall, the camera could see this one behind us. We matched the layers from different places. The stripes fill gaps. Cutaway hides this whole face.'],
     floor:['The floor','Deep rock in cutaway','ArrowDownToLine','Bubbles',
@@ -33,7 +35,8 @@ globalThis.SpringPlaces = (() => {
     const {model:m, data, end}=world;
     const [red,white]=SpringAtlas.centers();
     return {entry:m.landingFocus, ledge:m.vPoint(data.positions), east:m.eastFocus,
-      lip:[m.cx+10.5,.1,m.cz+5.3],red,white,line:m.descent().buoy,slab:m.slabPoint(data.positions),shelf:[7.6,-7.4,-7.7],
+      lip:m.lipPoint(data.positions),red,white,line:m.descent().buoy,slab:m.slabPoint(data.positions),lid:m.fixture().mark,
+      shelf:[7.6,-7.4,-7.7],
       wall:m.wallPoint(data.positions),floor:end,grate:m.gratePoint(data.positions)};
   }
   function visit(world,key) {
@@ -43,7 +46,7 @@ globalThis.SpringPlaces = (() => {
       world.side();
       world.travel(1,true);
     } else {
-      if (['lip','red','white','east','line','slab','wall'].includes(key)) world.section(false);
+      if (['lip','red','white','east','line','slab','lid','wall'].includes(key)) world.section(false);
       world.center(positions(world)[key],key);
     }
   }
@@ -58,14 +61,14 @@ globalThis.SpringPlaces = (() => {
     // Let the labels sit outside the opening section. On wide screens
     // the free space is at the sides, on tall screens above and below.
     const face=names[active];
-    const wall=!cut && (face==='wall'||face==='slab');
+    const wall=!cut && ['wall','slab','lid'].includes(face);
     const close=plan==='landmark' && names[active]==='grate';
     const buoy=!cut && names[active]==='line';
     const section=cut && plan==='side' && active===-1;
     const overhead=!cut && plan==='above' && active===-1;
     const tall=height>width*.94;
     const sideX=tall?0:Math.max(0,(width-height*.92)/2-margin);
-    const order=['red','white','entry','east','ledge','lip','grate','shelf','wall','floor','line','slab'].map(key=>names.indexOf(key));
+    const order=['red','white','entry','east','ledge','lip','grate','shelf','wall','floor','line','slab','lid'].map(key=>names.indexOf(key));
     const intersects=(a,b)=>a.x<b.x+b.w+3 && a.x+a.w+3>b.x && a.y<b.y+b.h+4 && a.y+a.h+4>b.y;
     const free=a=>!occupied.some(b=>intersects(a,b));
     if(active>=0 && active<pins.length) order.unshift(...order.splice(order.indexOf(active),1));
@@ -73,7 +76,7 @@ globalThis.SpringPlaces = (() => {
       const key=names[i], pin=pins[i], [x,y,z]=coords[key];
       const p=project(new world.T.Vector3(x,y,z));
       const frame=key==='red'||key==='white';
-      let text=spots[key][0];
+      let text=key==='ledge'?'V tip':spots[key][0];
       if (key==='grate') {
         text=section?'Show grate':'Grate · No entry';
         pin.classList.toggle('locator',section);
@@ -85,7 +88,7 @@ globalThis.SpringPlaces = (() => {
       }
       if (pin.lastChild.textContent!==text) pin.lastChild.textContent=text;
       pin.hidden= !enabled || !p.visible || (buoy && key!=='line') || (close && key!=='grate') ||
-        (key==='wall'||key==='slab' ? !wall || key!==face || world.wallBehind?.(key) : wall) ||
+        (['wall','slab','lid'].includes(key) ? !wall || key!==face || world.wallBehind?.(key) : wall) ||
         (key==='grate' && (overhead || (!section && world.grateBehind?.()))) || (cut && x>world.model.cx+.001) ||
         (!cut && key==='floor') || (!fill && ['entry','east','lip'].includes(key)) ||
         p.y<top+10 || p.y>height-bottom-8 || p.x<margin+6 || p.x>width-margin-6;
@@ -127,7 +130,7 @@ globalThis.SpringPlaces = (() => {
           ty=p.y-h-28;
         }
         const box={x:tx,y:ty,w,h};
-        if(!free(box)) {pin.hidden=true;continue;}
+        if(!free(box) || (wall && !free({x:p.x-5,y:p.y-5,w:10,h:10}))) {pin.hidden=true;continue;}
         const sx=tall && section?w/2:Math.min(w,Math.max(0,p.x-tx));
         const sy=tall && section?ty<p.y?h:0:Math.min(h,Math.max(0,p.y-ty));
         const dx=p.x-tx-sx, dy=p.y-ty-sy;
@@ -143,7 +146,9 @@ globalThis.SpringPlaces = (() => {
         continue;
       }
       let label, stem;
-      const direction=!cut && key==='east'?[1,-1]:[-1,1];
+      // Leave the outline of the projecting rock visible above its dot.
+      const below=(!cut && key==='east') || (plan==='landmark' && key==='ledge' && face===key);
+      const direction=below?[1,-1]:[-1,1];
       for(const sign of direction) {
         const y0=sign<0?p.y-h-17:p.y+17;
         if (y0<top || y0+h>height-bottom) continue;

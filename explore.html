@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-edition="14-map">
+<html lang="en" data-edition="15-map">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -7,22 +7,23 @@
   <meta name="robots" content="noindex">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Explore Blue Hole · Santa Rosa, New Mexico</title>
-  <link rel="stylesheet" href="./explore/site.css?edition=14-map">
+  <link rel="stylesheet" href="./explore/site.css?edition=15-map">
   <link rel="icon" href="./assets/flag.svg">
   <script defer src="./vendor/three.min.js"></script>
-  <script defer src="./explore/model.js?edition=14-map"></script>
-  <script async src="./explore/wall.js?edition=14-map"></script>
-  <script defer src="./explore/scene.js?edition=14-map"></script>
-  <script defer src="./explore/atlas.js?edition=14-map"></script>
-  <script defer src="./explore/ground.js?edition=14-map"></script>
-  <script defer src="./explore/landscape.js?edition=14-map"></script>
-  <script defer src="./explore/places.js?edition=14-map"></script>
-  <script defer src="./explore/controller.js?edition=14-map"></script>
-  <script defer src="./explore/site.js?edition=14-map"></script>
+  <script defer src="./explore/model.js?edition=15-map"></script>
+  <script defer src="./explore/joins.js?edition=15-map"></script>
+  <script async src="./explore/wall.js?edition=15-map"></script>
+  <script defer src="./explore/scene.js?edition=15-map"></script>
+  <script defer src="./explore/atlas.js?edition=15-map"></script>
+  <script defer src="./explore/ground.js?edition=15-map"></script>
+  <script defer src="./explore/landscape.js?edition=15-map"></script>
+  <script defer src="./explore/places.js?edition=15-map"></script>
+  <script defer src="./explore/controller.js?edition=15-map"></script>
+  <script defer src="./explore/site.js?edition=15-map"></script>
 </head>
 <body>
   <img id="diver-cels" hidden alt="" width="1024" height="944" src="assets/divers.webp">
-  <script async id="buddy-art" src="./src/pixels.js?edition=14-map"></script>
+  <script async id="buddy-art" src="./src/pixels.js?edition=15-map"></script>
   <span id="fill-note" hidden>Stripes mark estimates. Turn off Estimated fill to see gaps in the rock. The grate keeps its striped backing.</span>
   <header>
     <img src="./assets/flag.svg" width="30" height="25" alt="">
@@ -56,7 +57,7 @@
         <details id="loading-note"><summary>About the model</summary>
           <p>Blue Hole in Santa Rosa, New Mexico. Two 360° dives show portions of the walls and floor. Stripes show estimates. Rock, the training frames and the single buoy can be metres out of place. The grate marks the deep end. The cave is closed to entry. Use this model for illustration only.</p>
         </details>
-        <a href="./?edition=14-map">Reload</a>
+        <a href="./?edition=15-map">Reload</a>
       </div>
       <div id="rail" hidden aria-hidden="true">
         <span>0 ft</span><span>≈30 ft</span><span>≈60 ft</span>
@@ -104,6 +105,7 @@
     <p>The training platforms hang at about 20 ft (6.1 m) and 25 ft (7.6 m) in fresh water. We used those reported depths and the order seen on video. The square outlines, positions and fine lines to the floats are approximate.</p>
     <h3>One buoy on its own</h3>
     <p>The single red buoy marks a separate line. Look for three short bars hanging in triangles of rope. The bars moved between passes. We drew the line taut from the buoy down to a bend. In the video the rope curves under a lip. Choose <strong>Rock by the line</strong> to look down at the slab and rubble beside the bend. There are gaps in the rock data. We couldn’t see how the rope was fastened. The cut hides the buoy, parts of the rope and bars, and the marker on the slab.</p>
+    <p>Look for <strong>Round lid</strong> about 14 ft (4 m) from the bend. A different line rises from its loop. The lid, the loop and that short length of line are estimates. We couldn’t tell where this line ends.</p>
     <h3>Grate at the deep end</h3>
     <p><strong>Cave closed to entry.</strong> The grate marks the reported deepest point in the basin. We traced four parallel strips, a bent end and short crosspieces in one recording. We can see a tilted piece over them. Its outline and surface are estimated. We can’t tell what it is or how it’s attached. The dark backing is an illustration. There’s no modeled passage.</p>
     <p>The dashed leader on <strong>Show grate</strong> locates the metal behind nearby rock. Tap it or choose <strong>Grate</strong> in the Spring guide to see the bars from open water. <strong>The floor</strong> centers on nearby rock. Both lie behind the plane of the cut.</p>
@@ -113,6 +115,7 @@
     <p>The solid rock patches come from two 360° dives in June 2026. Stripes mark places where we estimated the shape. We borrowed colors from nearby rock for the striped areas on the walls and floor.</p>
     <p>One dive also shows the rock around the grate. We matched two breaks in the shelf and used rock details in a rescue exercise to shape the striped area at the V. Gold lines show where the cut meets reconstructed rock. The other patches sit behind the cut. All positions are approximate.</p>
     <p id="wall-status" role="status" hidden></p>
+    <p id="join-status" role="status" hidden>Some illustrated rock edges couldn’t load. You may see gaps.</p>
     <p>Turn off <strong>Estimated fill</strong> to see gaps in the rock data. The grate keeps its striped backing and the raised piece above it. The largest gaps are near the waterline and on the opposite wall. The dashed edge follows that estimated shape. The brown cut face is a drawing. Its straight edges frame the section. A gap in the footage can look like an opening. The cave is closed to entry. Its interior is omitted.</p>
     <p>The land around the rim comes from a 2016 USGS survey. Stripes fill gaps in those old measurements too. The waterline is approximate. The entry, steps and opposite outcrop use video from 2026. A wall changed between those dates.</p>
     <h3>How the opening formed</h3>

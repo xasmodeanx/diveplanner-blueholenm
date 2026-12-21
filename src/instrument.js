@@ -2,14 +2,14 @@
 // Precompute one-second travel intervals once per water level. The stationary
 // interval is split at the exact stop. Seeking only reads the preceding state.
 const BuddyInstrument = ((site, gas, model, profile, team) => {
-  if (!site || !gas || !model || !profile || !team) return null;
+  if (!gas || !model || !profile || !team) return null;
   const station = 0.85,
     rate = 18,
     oxygen = 21,
     high = 85;
   const tank = team.ratedTank('AL80');
   const capacity = profile.capacity(tank);
-  const travel = site.travelSeconds * site.safety.speed;
+  const travel = site ? site.travelSeconds * site.safety.speed : 0;
   const elapsed = (t, stop, hold) => t * travel + (t > stop ? site.safety.seconds : t === stop ? hold : 0);
   const whole = (seconds) => Math.floor(seconds + 1e-9);
   const clock = (t, stop, hold) => whole(elapsed(t, stop, hold));
@@ -99,7 +99,8 @@ const BuddyInstrument = ((site, gas, model, profile, team) => {
   // JB-166–169. One simulated air dive per lens. Depth in metres, active
   // elapsed seconds per step. A zero-time relocation preserves gas and tissues.
   // No draft, team or prior swim is a source. Reject unsupported samples.
-  function freeSwim() {
+  // Without a rate the original Juniper projection uses 9 m/min.
+  function freeSwim(ascentMMin) {
     let metres = 0;
     let seconds = 0;
     let used = 0;
@@ -121,11 +122,13 @@ const BuddyInstrument = ((site, gas, model, profile, team) => {
       return { seconds, metres, psi, low: psi <= 500, end: psi <= 200 && depth > 0 };
     }
     function projection() {
-      return model.projection(tissues, station, metres, oxygen, high);
+      return model.projection(tissues, station, metres, oxygen, high, ascentMMin);
     }
     return { step, projection };
   }
-  return { build, screen, clock, freeSwim };
+  // BH-014. The free-swim integrator uses real elapsed seconds and metres.
+  // The independent spring scene supplies no lake route or reference level.
+  return site ? { build, screen, clock, freeSwim } : { freeSwim };
 })(
   ...(typeof module !== 'undefined'
     ? ['site', 'gas', 'nitrogen', 'profile', 'team'].map((name) => require('./' + name + '.js'))

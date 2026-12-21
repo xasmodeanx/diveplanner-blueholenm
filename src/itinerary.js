@@ -1,9 +1,9 @@
 // JB-108. One cove itinerary expressed as seven durations (tenths of
 // minutes) then three depths (micrometres). Integer wire values keep unit
 // switches lossless. Units on the public proposal are still explicit.
-const Itinerary = (() => {
+function makeItinerary(site) {
   'use strict';
-  const names = [
+  const names = site?.names || [
     'Descend at the V',
     'Follow the wall',
     'Circle the truck',
@@ -13,10 +13,10 @@ const Itinerary = (() => {
     'Final ascent',
     'Surface',
   ];
-  const sample = Object.freeze([20, 80, 50, 80, 20, 30, 20, 9144000, 13716000, 4572000]);
+  const sample = Object.freeze(site?.sample || [20, 80, 50, 80, 20, 30, 20, 9144000, 13716000, 4572000]);
   // JB-113. Optional trusted configuration for a seven-leg out-and-back.
   // Four progress fractions locate the ends of the moving legs before the
-  // stop. The site supplies the stop itself. Invitations always use Juniper.
+  // stop. Site settings are local. Invitations carry only the leg values.
   const cove = { names, marks: [0.14, 0.36, 0.64, 0.86] };
   function describe(values, route = cove) {
     if (
@@ -39,7 +39,7 @@ const Itinerary = (() => {
     const [wall, truck, stop] = values.slice(7);
     if (stop < 1e6 || stop >= wall || wall > truck || truck > 4e7)
       throw RangeError(
-        'Keep the stop at least 1 m deep and shallower than the wall. The truck must be at least as deep as the wall, up to 40 m.',
+        site?.depthError || 'Keep the stop at least 1 m deep and shallower than the wall. The truck must be at least as deep as the wall, up to 40 m.',
       );
     let elapsed = 0;
     const stages = [0, wall, truck, truck, wall, stop, stop, 0].map((micro, i) => {
@@ -118,5 +118,6 @@ const Itinerary = (() => {
     );
   }
   return { sample, describe, compile, timeline, schedule };
-})();
+}
+const Itinerary = makeItinerary();
 if (typeof module !== 'undefined') module.exports = Itinerary;
