@@ -2,23 +2,29 @@
 // Positions are cinematic staging in metres. They are independent of the plan.
 function springBeats(world) {
   'use strict';
-  const rim = [-5.2,2.3,-.7], far = [20.5,.85,.7], down = [14,-18,-2.45];
+  const rim = [-6.25,2.1,-.1], far = [20.5,1.15,-4.2], down = [14,-18,-2.45];
   const [red,white]=world ? SpringAtlas.centers() : [];
+  // Align the sight line across the two frame centres. From below, the
+  // line between the squares lies across the screen instead of hiding
+  // behind the characters or the deck. Use the same landmarks as Explore.
+  const mid=world ? red.map((v,i)=>(v+white[i])*.5) : [];
+  const lift=world ? new world.T.Vector3(red[2]-white[2],0,white[0]-red[0]).normalize() : null;
+  const below=world ? [mid[0]-.7*lift.x,-16.7,mid[2]-.7*lift.z] : [];
   return [
-    ['meet','Wink','Gearing up','See that patch of blue behind us? That’s the whole dive site.','I’m in!','Wink waves from beside Bubbles at the stone rim.',rim,[12,-4.5,-1.7],59,'cheer'],
+    ['meet','Wink','Gearing up','See that patch of blue behind us? That’s the whole dive site.','I’m in!','Wink waves from beside Bubbles at the stone rim.',rim,[14,-2.1,-3.8],67,'cheer'],
     ['oct','Bubbles','At the steps','This concrete platform runs along the wall. We’re waist-deep here. One last buddy check, Wink?','Ready!','The platform follows the wall below the surface. Its width is estimated.',[4.95,1.51,-1.6],[.55,-1.52,.76],69,'hm'],
-    ['float','Bubbles','On the surface','See the red floats? Let’s put our faces in and look straight down.','Look down','Bubbles and Wink float beside you. White floats sit farther out.',[6,.6,-.3],far,69],
+    ['float','Bubbles','On the surface','See the red floats? Let’s put our faces in and look straight down.','Look down','Red floats bob beside your buddies. Bubbles points down.',[4.9,.63,1.48],[19,.94,.85],71],
     ['buddies','Bubbles','A clear day','Look between our fins. All the way down.','Look closer ›','Two divers hang in the blue. Two square frames and the floor are visible far beneath them.',[14.3,-.38,-2.2],down,106],
     ['sink','Wink','Weightless','There’s all that open water below my fins. I feel like I’m flying.','Follow them','Their fins move slowly through open water, high above the rock.',[14.3,-.85,-2.2],down,106],
     ['check','Wink','Buddy check','You okay?','Signal OK','Wink makes a circle with thumb and finger and waits for you.',[7,-2,-2],[12,-5,2],77],
     ['okay','Wink','Your reply','Got it. Let’s look at those two squares.','Find the first one','Your black-gloved hand returns the OK sign.',[7,-2,-2],[12,-5,2],77],
     ['look','Bubbles','Red floats','The red floats mark the first square. About twenty feet down. Look through the middle.','Look across','A square training frame hangs below the surface. Through it you can see deeper rock.',[9,-2.6,-1.2],red,76],
     ['look','Wink','White floats','See the second square? It hangs about five feet deeper.','Turn to the wall','A second open square hangs from four white floats.',[13,-4.8,-3],white,72],
-    ['wall','Bubbles','The wall','See that thin lip of rock and the shadow below it? We can zoom in here. When we dive, we stay at least ten feet from the walls.','Look down','The view follows the layered edge of the shelf from open water.',[9.3,-5.1,-3.3],[8.2,-7.9,-8.7],72],
+    ['wall','Bubbles','The wall','See where the rock juts out? Follow the shadow underneath it. When we dive, we stay at least ten feet from the walls.','Look down','The view follows the layered edge of the shelf from open water.',[9.3,-5.1,-3.3],[8.2,-7.9,-8.7],72],
     ['look','Wink','Looking down','It opens out beneath us. Watch how the light changes on the rock.','Find the bottom','The view angles down past the shelf into the deeper blue.',[10,-7.4,-4.3],[8,-18,-5],78],
-    ['look','Bubbles','The floor','There’s the floor. We stay in open water. The cave is closed to entry. Ready to head up?','Signal up','Pale rock patches cross the bottom. No view goes inside the cave.',[10.6,-13.2,-.8],world?.end,79],
-    ['sun','Bubbles','Looking up','Now find the squares again. Look how small they are up there!','Head up','Bubbles and Wink signal up. The surface is bright beyond the training frames.',[11,-13.4,-1.5],[12,0,-1.9],93],
-    ['rise','Wink','Back together','One more buddy check before we surface.','Return to the surface','Bubbles gives the OK signal and waits with Wink.',[9,-4,-1],[11,-1.2,-2.5],71],
+    ['look','Bubbles','The floor','There’s the floor. We stay in open water. The cave is closed to entry. Ready to head up?','Look up','A small grate sits below you on the rocky floor. The cave is closed to entry.',below,world?.end,79],
+    ['sun','Bubbles','Looking up','Now find the squares again. Look how small they are up there!','Head up','Bubbles and Wink signal up. The surface is bright beyond the training frames.',below,mid,85],
+    ['rise','Bubbles','Back together','One more buddy check before we surface.','Return to the surface','Bubbles gives the OK signal and waits with Wink.',[9,-4,-1],[11,-1.2,-2.5],71],
     ['thanks','Wink','Back at the steps','Still think it’s a little patch of blue?','Explore on my own','Your two buddies are back at the surface with you.',[5,.54,-.6],far,70,'chuckle']
   ];
 }
@@ -57,7 +63,19 @@ function createSpringStory(world, ui, reduce, sound) {
   const beats=springBeats(world);
   let index=0, active=false, swimmer, animation=0, stamp=0, tick=0, epoch=0, from, to, current;
   let width=0,height=0, lastRender=0, lastPaint=0, offset=0;
-  const toPose = beat=>({eye:new T.Vector3(...beat[6]),aim:new T.Vector3(...beat[7]),fov:beat[8]});
+  const up=new T.Vector3(0,1,0);
+  function toPose(beat) {
+    const eye=new T.Vector3(...beat[6]), aim=new T.Vector3(...beat[7]);
+    const orientation=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(eye,aim,up));
+    return {eye,aim,orientation,fov:beat[8]};
+  }
+  // Match the actual framing on this screen, including the space above
+  // the dialogue. Carry the last drawn pose into Back or a quick tap.
+  function framing() {
+    if(index===3 || index===4)return Math.min(133,Math.max(82,2*Math.atan(1.05*height/width)*180/Math.PI));
+    if(index===12)return Math.min(134,Math.max(64,2*Math.atan(.85*height/width)*180/Math.PI));
+    return to.fov;
+  }
   function paint(t,force=false) {
     if (!active || !width || !height || world.stopped) return;
     if(swimmer) {
@@ -72,11 +90,20 @@ function createSpringStory(world, ui, reduce, sound) {
     const duration = reduce.matches?0:1.15;
     const elapsed=Math.max(0,(t-epoch)/1000);
     const u = duration ? T.MathUtils.smoothstep(elapsed,0,duration) : 1;
-    if (force || ((u<1 || tick<1) && t-lastRender>40)) {
-      current={eye:from.eye.clone().lerp(to.eye,u),aim:from.aim.clone().lerp(to.aim,u),
-        fov:from.fov+(to.fov-from.fov)*u};
-      const vertical = (index===3 || index===4) ? Math.min(133,Math.max(82,2*Math.atan(1.05*height/width)*180/Math.PI)) : current.fov;
-      world.firstPerson(current.eye,current.aim,{fov:vertical,offset,torch:world.night && index>=3});
+    const surface=!reduce.matches && (index<=2 || index===12 || index===14);
+    if (force || ((u<1 || tick<1) && t-lastRender>40) || (surface && t-lastRender>115)) {
+      const fov=framing(), shift=index===12 ? .08*offset : offset;
+      // Looking from the floor to the surface nearly reverses the gaze.
+      // Interpolating two targets could pass right through the camera.
+      current=from===to || u===1 ? {...to,fov,shift} : {
+        eye:from.eye.clone().lerp(to.eye,u), aim:to.aim,
+        orientation:from.orientation.clone().slerp(to.orientation,u),
+        fov:T.MathUtils.lerp(from.fov,fov,u),
+        shift:T.MathUtils.lerp(from.shift,shift,u)
+      };
+      world.firstPerson(current.eye,current.aim,{orientation:current.orientation,
+        fov:current.fov,offset:current.shift,time:reduce.matches?0:t/1000,
+        torch:world.night && index>=3});
       lastRender=t;tick=u;
     }
     if (force || t-lastPaint>53) {

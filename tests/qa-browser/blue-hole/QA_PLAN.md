@@ -1,6 +1,6 @@
 # Blue Hole · One model from surface to floor
 
-Use a fresh directory outside the checkout. Python 3, Node.js 24, Playwright for Node and Chromium are required. Make Playwright resolvable from the test script. Set `CHROME_PATH` for an installed browser, or use the Playwright browser. The page requires WebGL and a secure context such as HTTPS or localhost.
+Use a fresh directory outside the checkout. Python 3, Node.js 24, Playwright for Node and Chromium are required. Make Playwright resolvable from the test script. Set `CHROME_PATH` for an installed browser, or use the Playwright browser. The scene requires WebGL and a secure context such as HTTPS or localhost. The default Chrome checks use software rendering. To compare on a Linux machine with a working OpenGL driver, export `BH_CHROME_GPU=1` and record which path you ran.
 
 ## Stage and run
 
@@ -22,7 +22,10 @@ mkdir -p "$out/review" "$out/portable"
 python3 tools/pack-blue-hole.py "$out/blue-hole.html"
 python3 tools/pack-blue-hole.py "$out/blue-hole.html" --check
 CAPTURES="$out/portable" node tests/qa-browser/blue-hole/spring.cjs "file://$out/blue-hole.html" file
-for mode in visit other invitations fresh field recovery
+node tests/qa-browser/blue-hole/surfaces.cjs http://127.0.0.1:8000/diveplanner-blueholenm/
+mkdir "$out/angles"
+CAPTURES="$out/angles" node tests/qa-browser/blue-hole/depth.cjs http://127.0.0.1:8000/diveplanner-blueholenm/terrain/
+for mode in visit other invitations fresh field pending recovery
 do
     mkdir "$out/review/$mode"
     CAPTURES="$out/review/$mode" node tests/qa-browser/blue-hole/spring.cjs http://127.0.0.1:8000/diveplanner-blueholenm/ "$mode"
@@ -40,8 +43,11 @@ Run [spring.cjs](spring.cjs) on loopback. Use the normal browser history for `in
 - **BH-015 and BH-016.** In `invitations`, prepare synthetic outings in separate profiles. Include a changed meeting, private cylinder inputs, a synthetic QR, a damaged or foreign link and a pending copy. Change the invitation mid-action and while reviewing a briefing. Exercise Back, Forward and reload. Check links, QR, equipment, calculations, notices and copy consent each time. Verify the interrupted copy cannot change the new guest’s view. Repeat with graphics missing. In `file`, disconnect the profile before navigation. Check the portable summary and the scene without a web invitation.
 - **BH-017.** Compare the [numerical checks](../../blue-hole-planner.test.cjs), units, changing limits, edited review and briefing. In `field`, delay drawing the landmarks during rehearsal. The cursor follows time and depth. Landmarks stay fixed. No plotted location follows the diver along a route.
 - **BH-008 and BH-024.** Locally run `recovery` with no join file, a damaged file, a deadline, a delayed response, a lost context and a shader error. Check the base model, earlier colors, visible note, previous settings and the absence of a redraw after loss. Inspect the [joins](../../blue-hole-joins.test.cjs) from above and below while turning along the wall with estimates off, then on. Look for cut-through, bright outlines, unsupported sheets and surfaces covering the grate, buoy or lid. Check both sides of the section and retain a separate open finding for untested angles.
+- **BH-008, BH-013 and BH-024.** In `pending`, hold the decoded joins through a still beat and a moving turn, then let them finish. Check that the drawing updates without changing the pose. Expire a second decode, restore graphics and check that the old warning clears. In [surfaces](surfaces.cjs), delay the optional script through startup, remove it on a second visit and deliberately break its shader. Require moving water, a real reflected bank with a stable still frame, the original camera and a usable fallback. At normal speed look up over the floor and go Back. Rotate mid-turn, reverse twice and check both squares.
 
 ## Exercise the shared scene
+
+- **BH-024.** Use [depth](depth.cjs) to revisit the four reported edges from above, beside and under the V and at the left lip. Check intact, section and fill-off images at the same pose. Follow the wall from the opposite side, along the floor and past the line. Inspect actual visible joins and check that a nearer estimated patch cannot replace a visible sample or the hardware. Record rough transitions. The eight edge checks in the [Node test](../../blue-hole-joins.test.cjs) alone cannot verify the impression of solid rock.
 
 - **BH-010.** Start at 390 × 844. Turn, tilt, drag, pinch, pan with two fingers and operate the same controls with keys. Start a drag on a place label. Dragging rotates, while a tap goes to the stop. Shift + arrows pan. Test 320 × 568, 640 × 360, 844 × 390 and desktop. Open About, scroll, close and check focus returns. Visit all twelve Spring guide stops. Check the title, detail and camera view at each. The slider describes the focus of the view. Verify feet and metres fit between the two buttons. Try reduced motion, a stalled model, blocked graphics, missing and damaged bytes, reload and an earlier bookmark. No normal request may leave the site. Missing rock must never leave the illustrative estimate on its own. While the Spring guide is open, lose the graphics context. The guide must close and the keyboard must reach Reload. Repeat with About open. Its text must stay readable. Use the keyboard to reload and check for one working scene. If the startup script fails, open the static notes and reload. If only the buddy artwork or its script is missing, About should say so and the field notes should still work.
 - **BH-011.** Observe the actual renderer during the visit. One model download, one mesh and one camera must survive movement, rotation and cuts. Go to Floor, zoom and pan, toggle twice, turn through 180° and repeat. Compare pixels away from touch controls and the focus ring after the renderer finishes. The replay waits for graphics work and uses full repaints. Chromium occasionally changed part of a gradient by up to two levels in a channel for a single capture. The next capture was identical to the original. Require two consecutive identical crops within five captures of each state, then compare settled images byte for byte. Never choose a sample by its match to the starting state. The same entry half must return and the camera pose must stay fixed. Check 0 m at Surface and about 27 m at Floor. At Grate, hide labels and fill. Project the faces adjoining the lowest recorded rock vertex. A ray to at least one face center must hit that face first in the visible canvas. When comparing the scene, take the same crop before and after. In landscape the toolbar overlays the canvas. Pressing a button changes its bounds and Escape can leave a focus ring. Check visible focus separately. Reset during movement must cancel it.
@@ -67,7 +73,7 @@ For local regression only, stage a second directory with `python3 tools/stage-ex
 
 ## Publication
 
-Verify all 89 files in the combined stage, including both `.nojekyll` markers, against the Pages tree. Compare all 87 non-marker files with staging and check the deployment revision. Use fresh profiles and separate captures. Run the real 30-second stall, constrained WebGL, script and color delays, damaged or oversized replies, redirects, download deadline and both recovery scripts only on loopback. Omit `WALL_CASES` and `RECOVERY_CASES` for a full replay. Manual phone and participant trials remain separate. Keep screenshots and personal data out of Git.
+Verify all 91 files in the combined stage, including both `.nojekyll` markers, against the Pages tree. Compare all 89 non-marker files with staging and check the deployment revision. Use fresh profiles and separate captures. Run the real 30-second stall, constrained WebGL, script and color delays, damaged or oversized replies, redirects, download deadline and both recovery scripts only on loopback. Omit `WALL_CASES` and `RECOVERY_CASES` for a full replay. Manual phone and participant trials remain separate. Keep screenshots and personal data out of Git.
 
 ```sh
 set -eu

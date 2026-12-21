@@ -145,7 +145,7 @@ def clear(points, meta):
     return keep
 
 
-def returns(p, edge, direction, unit, guide_ray, next_rock, nearest, active):
+def returns(p, edge, direction, unit, guide_ray, next_rock, nearest, active, side):
     delta = nearest - p
     gap = length(delta)
     use = active & (guide_ray > .002) & (gap < 2.25) & (gap > .001)
@@ -153,13 +153,22 @@ def returns(p, edge, direction, unit, guide_ray, next_rock, nearest, active):
     behind = next_rock < .92*gap
     distance = np.where(behind, next_rock, gap)
     axis = np.where(behind[:, None], unit, delta / np.maximum(1e-6, gap)[:, None])
+    # At overhangs the centre ray can stop in front of the photographed
+    # rim. Nearby open-water views may see the rim and its support on
+    # one ray. End at the first visible support, including another rock.
+    local = ~use & (side[:, 0] > 0) & active
+    use |= local
+    distance[local] = side[local, 0]
+    axis[local] = side[local, 1:4]
+    behind[local] = side[local, 4] > 0
     d = np.where(use, distance, 0)[:, None]
     width = .35 * (1 - np.exp(-d / (.35*.83)))
     width[behind] *= .36
+    width[local] *= .38
     # Bend the near side outward. Terminate the far side just inside its
     # backing to absorb round-off and local slope. Quantize before screening.
     near = axis*(.18*d) + direction*width
-    far = axis*(d + np.where(d > 0, .026, 0))
+    far = axis*(d + np.where(d > 0, np.where(local[:, None], .010, .026), 0))
     offsets = np.rint(np.hstack([near, far])*4000).astype('<i2')
     return edge[use[edge].any(1)], offsets, use
 
@@ -199,6 +208,7 @@ def build(folder):
     f = np.fromfile(folder / 'tri.u32', '<u4').reshape(-1, 3).astype(np.int64)
     active = np.fromfile(folder / 'observed.u8', 'u1').astype(bool)
     rays = np.fromfile(folder / 'ranges.f32', '<f4').reshape(-1, 7)
+    side = np.fromfile(folder / 'side.f32', '<f4').reshape(-1, 5)
     guide, rock, _, behind = rays[:, :4].T
     obs = f[active[f].all(1) & (f[:, 0] != f[:, 1])]
     front = active & (rock >= -.02) & (guide >= -.04) & (guide <= 4.3)
@@ -213,7 +223,7 @@ def build(folder):
     edge, owner = open_edges(combined, len(p))
     direction = tangent(edge, owner, combined, unit, p, depth)
     exposed, offsets, use = returns(p, edge, direction, unit, guide, behind,
-                                    rays[:, 4:].astype(float), active)
+                                    rays[:, 4:].astype(float), active, side)
     pairs, mask = strips(p, exposed, offsets, use, safe)
     anchors = np.unique(pairs[use[pairs]])
     count = len(bridges) + sum(int(x).bit_count() for x in mask)

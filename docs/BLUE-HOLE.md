@@ -1,8 +1,10 @@
 # Blue Hole · Phone review
 
-[Start at the welcome card](https://xasmodeanx.github.io/diveplanner-blueholenm/?edition=15-plan) · [Open just the 3D model](https://xasmodeanx.github.io/diveplanner-blueholenm/terrain/?edition=15-map)
+[Start at the welcome card](https://xasmodeanx.github.io/diveplanner-blueholenm/?edition=16-plan) · [Open just the 3D model](https://xasmodeanx.github.io/diveplanner-blueholenm/terrain/?edition=16-map)
 
 On a clear day a diver at Santa Rosa could see both training platforms, the other divers and the bottom from the surface. Start with **Adventure with Bubbles** and look down between the two buddies. Take your time. You control when the story moves on.
+
+On the way back, look up from just above the floor. Find the same two squares against the light. In Explore, switch **Estimated fill** off for a clearer look at the pieces of recorded rock. Switch it back on to see how the artist has joined them. Water, sky, plants and shade structures illustrate the setting.
 
 ## Look around
 

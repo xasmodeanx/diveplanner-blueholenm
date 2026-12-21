@@ -8,13 +8,21 @@ const model = require('../explore/model.js');
 const T = require('../vendor/three.min.js');
 const V = T.Vector3;
 
-function surfaces(positions, indices) {
+function surfaces(positions, indices, smooth = false) {
+  let normals;
+  if (smooth) {
+    const geometry = new T.BufferGeometry();
+    geometry.setAttribute('position',new T.BufferAttribute(positions,3));
+    geometry.setIndex(indices);
+    geometry.computeVertexNormals();
+    normals = geometry.getAttribute('normal');
+  }
   const vertices = Array.from({length:positions.length/3},
     (_,i) => new V().fromArray(positions,3*i));
   const faces = Array.from({length:indices.length/3}, (_,i) => {
     const [a,b,c] = [0,1,2].map(k => vertices[indices[3*i+k]]);
     const center = a.clone().add(b).add(c).multiplyScalar(1/3);
-    return {a,b,c,center};
+    return {a,b,c,center,i};
   });
 
   function branch(faces) {
@@ -30,18 +38,28 @@ function surfaces(positions, indices) {
 
   const root = branch(faces);
   const found = new V(), ray = new T.Ray();
-  let distance;
+  const weight=new V(), normal=new V(), vertex=new V();
+  let distance, facing;
   function intersect(node) {
-    if (!ray.intersectsBox(node.box)) return;
+    if (!ray.intersectsBox(node.box) || node.box.distanceToPoint(ray.origin)**2 > distance) return;
     if (!node.faces) {
       intersect(node.left);
       intersect(node.right);
       return;
     }
-    for (const {a,b,c} of node.faces) {
+    for (const {a,b,c,i} of node.faces) {
       if (!ray.intersectTriangle(a,b,c,false,found)) continue;
       const d = ray.origin.distanceToSquared(found);
-      if (d > 1e-10 && d < distance) distance = d;
+      if (d <= 1e-10 || d >= distance) continue;
+      if (facing) {
+        // As in Explore picking, ignore the reverse of the drawn shell.
+        T.Triangle.getBarycoord(found,a,b,c,weight);
+        normal.set(0,0,0);
+        for (let k=0;k<3;k++)
+          normal.addScaledVector(vertex.fromBufferAttribute(normals,indices[3*i+k]),weight.getComponent(k));
+        if (normal.normalize().dot(ray.direction) < .02) continue;
+      }
+      distance = d;
     }
   }
 
@@ -66,12 +84,13 @@ function surfaces(positions, indices) {
     }
   }
   return {
-    range(eye,point) {
+    range(eye,point,visible = false,limit = Infinity) {
+      facing = visible;
       ray.origin.copy(eye);
       ray.direction.subVectors(point,eye).normalize();
-      distance = Infinity;
+      distance = limit*limit;
       intersect(root);
-      return Math.sqrt(distance);
+      return distance < limit*limit ? Math.sqrt(distance) : Infinity;
     },
     closest(point) {
       distance = Infinity;
@@ -86,7 +105,7 @@ async function exportRanges(folder) {
   const {positions,indices} = await read();
   const guide = model.guide(positions);
   const terrain = indices.subarray(0,3*model.terrainFaces);
-  const drawing = surfaces(new Float32Array(guide.positions),guide.indices);
+  const drawing = surfaces(new Float32Array(guide.positions),guide.indices,true);
   const measured = surfaces(positions,terrain);
   const center = new V(model.cx,-9,model.cz), point = new V(), far = new V();
   const active = Uint8Array.from({length:model.vertices},(_,i) => +model.observed(i));
@@ -111,6 +130,51 @@ async function exportRanges(folder) {
   write('tri.u32',terrain);
   write('observed.u8',active);
   write('ranges.f32',rays);
+  // BH-024. Probe from open water on both sides of an overhang. A
+  // visible corner needs backing on the same ray, before any other
+  // surface. Turning in place would not expose the hidden side.
+  const deck = surfaces(new Float32Array(guide.landing.positions),guide.landing.indices);
+  const side = new Float32Array(5*model.vertices);
+  const eye = new V(), line = new V(), tip = new V();
+  const ring = Array.from({length:8},(_,i)=>[5.9*Math.cos(i*Math.PI/4),5.9*Math.sin(i*Math.PI/4)]);
+  for (let i=0; i<model.terrain; i++) {
+    if (!active[i] || rays[7*i] > .002) continue;
+    point.fromArray(positions,3*i);
+    if (point.distanceTo(tip.fromArray(rays,7*i+4)) > .661) continue;
+    const y = point.y;
+    let best=.66;
+    function cast() {
+      const length=point.distanceTo(eye);
+      if (length < .6) return;
+      line.subVectors(point,eye).normalize();
+      const end=tip.copy(point).add(line);
+      const stop=drawing.range(point,end,true,best);
+      if (!(stop > .001 && stop < best)) return;
+      if (drawing.range(eye,point,true,length)<length-.0005 ||
+          deck.range(eye,point,false,length)<length-.0005 ||
+          measured.range(eye,point,false,length)<length-.0005) return;
+      // Reject a probe inside the wall or behind its surface.
+      const approach=center.distanceTo(eye);
+      if (drawing.range(center,eye,false,approach)<approach ||
+          measured.range(center,eye,false,approach)<approach) return;
+      const solid=measured.range(point,end,false,stop);
+      const distance=Math.min(solid,stop);
+      if (distance < .003 || deck.range(point,end,false,distance+.01)<distance+.01) return;
+      best=stop;
+      side[5*i]=distance;
+      line.toArray(side,5*i+1);
+      side[5*i+4]=solid<stop ? 1 : 0;
+    }
+    for(const h of [0,4,-4]) {
+      const level=Math.max(-21,Math.min(-.35,y+h));
+      eye.set(center.x,level,center.z);cast();
+      for(const [x,z] of ring) {
+        eye.set(center.x+x,level,center.z+z);
+        cast();
+      }
+    }
+  }
+  write('side.f32',side);
 }
 
 if (require.main===module) exportRanges(process.argv[2]).catch(error=>{

@@ -427,7 +427,7 @@ async function cinema(p,{complete=true}={}) {
     if(i===4)assert.match(await read(p,'speech'),/flying/);
     if(i===11)assert.match(await read(p,'speech'),/cave is closed to entry/);
     await inBounds(p,'#advance');
-    if([0,1,3,4,5,6,8,9,11,12,14].includes(i)) await grab(p,width+'-scene-'+i);
+    if([0,1,2,3,4,5,6,8,9,11,12,13,14].includes(i)) await grab(p,width+'-scene-'+i);
     if(i===3){
       await click(p,'exit-beat');
       assert(!await visible(p,'cinema'));
@@ -1059,7 +1059,7 @@ function watchScene(mode) {
       };
     }
   });
-  if (mode==='late' || mode==='lost') {
+  if (['late','lost','story','moving','deadline'].includes(mode)) {
     const wait=new Promise(resolve=>window.continueDrawing=resolve);
     Object.defineProperty(window,'SpringJoins',{configurable:true,get:()=>reader,set(value) {
       reader=value;
@@ -1073,13 +1073,107 @@ function watchScene(mode) {
       };
     }});
     const timer=window.setTimeout;
-    // Test completion order, not the separate timeout case.
-    window.setTimeout=(fn,delay,...args)=>timer(fn,delay===20000?210000:delay,...args);
+    // Control the real deadline independently of WebGL setup time.
+    window.setTimeout=(fn,delay,...args)=>{
+      if (delay!==20000) return timer(fn,delay,...args);
+      if (mode==='deadline') window.expireJoin=()=>fn(...args);
+      return timer(fn,210000,...args);
+    };
+  }
+  if(mode==='moving'){
+    // Pause only the story frame callback. The first partial camera pose
+    // remains on screen during the delayed decode, even on a slow GPU.
+    const frame=window.requestAnimationFrame;
+    window.requestAnimationFrame=fn=>frame.call(window,t=>{
+      if(fn.name==='frame' && window.turnAt){
+        const held=window.turnAt;
+        window.turnAt=0;
+        fn(held);
+        window.midPose=testSpring.camera.position.toArray();
+        window.turnHeld=true;
+      }else if(fn.name==='frame' && window.turnHeld)window.resumeTurn=()=>frame.call(window,fn);
+      else fn(t);
+    });
   }
   if(mode==='timeout') {
     const timer=window.setTimeout;
     window.setTimeout=(fn,delay,...args)=>timer(fn,delay===20000?350:delay,...args);
   }
+}
+
+// Freeze a completed decode. The current scene may be paused on a story
+// beat, waiting for a retry, or already gone when the promise resumes.
+async function pendingJoin(which) {
+  assert(!publicRead&&!portable);
+  const ctx=await context(340,704,which==='moving'?'no-preference':'reduce');
+  try {
+    await ctx.addInitScript(watchScene,which);
+    const p=await open(ctx);
+    await mapReady(p);
+    await p.waitForFunction(()=>window.decodedDrawing);
+    if(which==='deadline') {
+      await p.evaluate(()=>window.expireJoin());
+      assert.equal(await frame(p,'join-status').evaluate(n=>n.hidden),false,
+        'Tell the visitor when decode times out, even while the decoder is suspended');
+      await p.evaluate(()=>window.continueDrawing());
+      await p.waitForFunction(()=>window.settledDrawing);
+      assert(await p.evaluate(()=>!testSpring.joins && !testSpring.rock.material.stencilWrite));
+      await click(p,'enter');
+      await p.evaluate(()=>{
+        const w=window.oldSpring=window.testSpring;
+        w.canvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext();
+      });
+      await click(p,'retry-graphics');
+      await mapReady(p);
+      await p.waitForFunction(()=>window.testSpring!==window.oldSpring && window.testSpring.joins);
+      assert(await frame(p,'join-status').evaluate(n=>n.hidden),'A successful retry clears the old warning');
+    } else {
+      await click(p,'walk');
+      await see(p,'cinema');
+      await p.waitForFunction(()=>testSpring.rock.material.uniforms.wallTiles.value);
+      for(let i=0;i<2;i++)await click(p,'advance');
+      if(which==='moving'){
+        await p.waitForFunction(()=>testSpring.camera.position.distanceTo(new testSpring.T.Vector3(4.9,.63,1.48))<.001);
+        await p.evaluate(()=>{
+          document.querySelector('#advance').click();
+          window.turnAt=performance.now()+475;
+        });
+        await p.waitForFunction(()=>window.turnHeld && window.resumeTurn);
+        assert(await p.evaluate(()=>midPose[1]<.63 && midPose[1]>-.38),'Stop inside the dive');
+      }else await click(p,'advance');
+      assert.equal((await read(p,'dive-phase')).toLowerCase(),'a clear day');
+      const state=()=>p.evaluate(()=>[testSpring.camera.position.toArray(),
+        testSpring.camera.quaternion.toArray(),testSpring.camera.projectionMatrix.toArray(),
+        document.activeElement.id]);
+      const before=await state();
+      const view=p.locator('#vista canvas');
+      const start=which==='moving'?null:await view.screenshot();
+      await p.evaluate(()=>{
+        const w=testSpring, connect=w.clip.connect;
+        w.clip.connect=data=>{
+          connect(data);
+          w.joins.onAfterRender=()=>window.renderedJoin=true;
+        };
+        window.continueDrawing();
+      });
+      await p.waitForFunction(()=>window.settledDrawing);
+      assert(await p.evaluate(()=>testSpring.cinema && testSpring.joins?.visible),
+        'Adventure should show its fill while this beat is on screen');
+      await p.waitForFunction(()=>window.renderedJoin);
+      assert.equal((await read(p,'dive-phase')).toLowerCase(),'a clear day');
+      if(start) {
+        assert.deepEqual(await state(),before,'Completing the drawing must not restart the beat');
+        assert(!(await view.screenshot()).equals(start),'Repaint even with motion reduced');
+      }else{
+        assert.deepEqual(await state(),before,'Repaint without jumping to the end of the turn');
+        await p.evaluate(()=>{window.turnHeld=false;window.resumeTurn();});
+        await p.waitForFunction(()=>Math.abs(testSpring.camera.position.y+.38)<.001);
+      }
+      await click(p,'exit-beat');
+      assert(await p.evaluate(()=>!testSpring.cinema && testSpring.joins.visible));
+    }
+    console.log('PASS BH-008 BH-024 · late drawing',which);
+  } finally { await ctx.close(); }
 }
 
 async function joinRecovery(which) {
@@ -1262,11 +1356,11 @@ async function fieldMeasure(){
 // Keep browser histories enabled only for the invitation restoration run.
 // 'fresh' must also pass when the browser builds an entirely new document.
 async function run(name) {
-  const allowed=portable?['file']:publicRead?['visit']:['visit','other','invitations','fresh','field','recovery'];
+  const allowed=portable?['file']:publicRead?['visit']:['visit','other','invitations','fresh','field','pending','recovery'];
   assert(allowed.includes(name),'Choose one of '+allowed.join(', '));
   browser=await chromium.launch({executablePath:process.env.CHROME_PATH,
     ignoreDefaultArgs:name==='invitations'?['--disable-back-forward-cache']:[],
-    args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+    args:[...require('./graphics.cjs')]});
   try{
     switch(name) {
       case 'invitations': {
@@ -1300,6 +1394,9 @@ async function run(name) {
           await trySite(w,h);
           await newPlaces(w,h);
         }
+        break;
+      case 'pending':
+        for(const mode of ['story','moving','deadline']) await pendingJoin(mode);
         break;
       case 'recovery':
         for(const mode of ['none','damaged','timeout','late','lost','shader']) await joinRecovery(mode);

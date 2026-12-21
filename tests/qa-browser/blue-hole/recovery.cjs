@@ -37,6 +37,7 @@ function observe(kind) {
         a.shape=a.initial.geometry;
         const draw=a.initial.onBeforeRender;
         a.initial.onBeforeRender=function(r,s,c,...tail){
+          if(r.getRenderTarget())return draw.call(this,r,s,c,...tail);
           if(!a.camera)a.camera=c;
           if(a.camera!==c)a.changed=true;
           a.draws++;return draw.call(this,r,s,c,...tail);
@@ -174,7 +175,7 @@ async function run(browser,kind) {
 }
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,
-    args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+    args:[...require('./graphics.cjs')]});
   try{
     const cases=process.env.RECOVERY_CASES||'plain color base pixels.js divers.webp lost lost-error';
     const result={};

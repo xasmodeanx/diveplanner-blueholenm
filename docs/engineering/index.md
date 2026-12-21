@@ -12,6 +12,7 @@
 | Inspect reconstructed terrain on a phone | Reviewer | [S5 · Explore preview](CONOPS.md#scenarios) and [replay](../../tests/qa-browser/blue-hole/QA_PLAN.md) |
 | Compare the visitor and guide workflows with Juniper | Guest or guide | [S6–S8](CONOPS.md#scenarios) and [BH-012–BH-017](VERIFICATION.md#verification-cases) |
 | Experience clear water from the surface | Guest with Bubbles and Wink | [S1 · First look](CONOPS.md#scenarios) |
+| See the grounds from the southern lots to the cliff | Visitor or guide | [S5](CONOPS.md#scenarios) and [BH-025](VERIFICATION.md#verification-cases) |
 | Relate the central cutaway to the intact site | Explorer | [S2 · Basin shape](CONOPS.md#scenarios) |
 | Locate the entries, the V, the training frames and the descent line | Local diver | [S5 · Spring guide](CONOPS.md#scenarios) and [site landmarks](../BLUE-HOLE-TERRAIN.md#entry-landmarks) |
 | Follow video detail on the wall and distinguish estimated shapes | Model reviewer | [S5 · Far wall](CONOPS.md#scenarios), [camera motion](../BLUE-HOLE-TERRAIN.md#the-far-wall), [wall colors](../BLUE-HOLE-TERRAIN.md#unrolling-the-wall), [wall and floor estimates](../BLUE-HOLE-TERRAIN.md#colors-across-the-gaps) and [light](../BLUE-HOLE-TERRAIN.md#light-as-a-check) |

@@ -15,11 +15,11 @@ const drawing = terrain.then(data => joins.decode(bytes,model,data));
 const digest = x => createHash('sha256').update(x).digest('hex');
 
 test('BH-008 BH-024 · reject truncated and stale returns, including a changed backing', async () => {
-  assert.equal(bytes.length,1460964);
-  assert.equal(digest(bytes),'6490d88c27c74c3162f3c8bcc890f8d8157ed5253986ab2153ef93b0daea4c92');
+  assert.equal(bytes.length,1485204);
+  assert.equal(digest(bytes),'6837c1f9a2ae32c8ce27bcd19a2913e4bf0596a2601dac74e30c5b5ca958e16e');
   const source = readFileSync(require.resolve('../explore/model.js'),'utf8').replaceAll('\r\n','\n');
   assert.equal(digest(Buffer.concat([Buffer.from(source),bytes])),
-    '49d5cf355f0fb55a7021df5a60e5833021f678a8a9fa98e37841048d68cf2bd2');
+    '8d5a17ef41cd056e1b4fbf37fc1b1171187820c1535c39c1f8058ce8d5bae3dd');
   const bad = bytes.slice();
   bad[bad.length-1] ^= 1;
   await assert.rejects(joins.decode(bad,model,await terrain),/revision/);
@@ -30,8 +30,8 @@ test('BH-024 · join both walls, lower V, bed and outer apron to actual open sid
   const data = await terrain;
   const {positions:p,indices:t,colors} = await drawing;
   const [magic,n,bridges,pairs,triangles] = new Uint32Array(bytes.buffer,0,5);
-  assert.deepEqual([magic,n,bridges,pairs,triangles],[0x314a4842,48690,21144,53522,226526]);
-  assert.equal(p.length,3*164731);
+  assert.deepEqual([magic,n,bridges,pairs,triangles],[0x314a4842,49701,21144,54530,230618]);
+  assert.equal(p.length,3*167724);
   assert.equal(t.length,3*triangles);
   const root = new Map();
   const words = new Uint32Array(bytes.buffer);
@@ -50,6 +50,10 @@ test('BH-024 · join both walls, lower V, bed and outer apron to actual open sid
   assert(t.every(i=>i<p.length/3));
   assert.equal(far(n-1),p.length/3-1);
   const expected = [
+    // Exposed only when seen across the upper shelf, including each
+    // consecutive pair on the left lip. Do not bridge past the middle.
+    [120862,120845], [105532,105534], [120853,120854], [105477,105463],
+    [105265,105275], [236249,236250], [236250,236251], [236251,236252],
     [105293,105276], [232113,232119], [183796,183711], [166643,166690],
     [78694,78669], [216578,216579], [231414,231415], [134226,134222],
     [232564,232565], [233979,234005], [236380,236370],
@@ -133,7 +137,13 @@ test('BH-024 · the measured surface, grate and line win over the illustrated re
     for(let k=0;k<3;k++)assert.equal(blend[i*3+k],rootNormals[id*3+k]);
   }
   assert(blend.every(Number.isFinite));
-  assert(part.renderOrder>rock.renderOrder);
+  assert(part.renderOrder>shell.renderOrder && shell.renderOrder>rock.renderOrder);
+  assert(shell.material.stencilWrite);
+  assert.equal(shell.material.stencilRef,0);
+  assert.equal(shell.material.stencilZPass,T.ReplaceStencilOp);
+  const light=rock.geometry.getAttribute('daylight');
+  const returns=part.geometry.getAttribute('daylight');
+  for(const [i,id] of roots.entries())assert.equal(returns.array[i],light.array[id]);
   assert.equal(part.material.stencilRef,0);
   assert.equal(part.material.stencilFunc,T.EqualStencilFunc);
   assert.equal(part.material.uniforms.cut,rock.material.uniforms.cut);
@@ -151,7 +161,7 @@ test('BH-024 · the measured surface, grate and line win over the illustrated re
   }
   section.disconnect();
   assert(!scene.getObjectByName('Estimated rock joins'));
-  assert(!rock.material.stencilWrite);
+  assert(!rock.material.stencilWrite && !shell.material.stencilWrite);
   assert(shell.visible && rock.visible);
   assert.deepEqual(before,[data.positions,data.indices,data.colors].map(digest));
 });

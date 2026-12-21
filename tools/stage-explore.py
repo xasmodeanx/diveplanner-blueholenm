@@ -14,7 +14,7 @@ COMMON = (
 FILES = COMMON + (
     "explore/atlas.js", "explore/controller.js", "explore/ground.js", "explore/landscape.js",
     "explore/places.js", "src/pixels.js", "explore/wall.js", "explore/wall.bin",
-    "explore/joins.js", "explore/joins.bin",
+    "explore/joins.js", "explore/joins.bin", "explore/surface.js",
     "explore/site.css", "explore/site.js", "explore/model.js", "explore/scene.js", "explore/blue-hole.glb",
 )
 PLANNER = COMMON + (
@@ -24,7 +24,7 @@ PLANNER = COMMON + (
     "explore/ground.js", "explore/landscape.js",
     "explore/model.js", "explore/places.js", "explore/preferences.js", "explore/presenter.js",
     "explore/wall.js", "explore/wall.bin",
-    "explore/joins.js", "explore/joins.bin",
+    "explore/joins.js", "explore/joins.bin", "explore/surface.js",
     "explore/replay.js", "explore/ruler.js", "explore/scene.js",
     "explore/spring.css", "explore/spring.js", "explore/story.js", "explore/swim.js",
     "src/buddy.js", "src/budget.js", "src/calculators.js",
@@ -58,7 +58,7 @@ def check_assets(folder):
     join_digest = hashlib.sha256(joins).hexdigest()
     # A new stair profile can move the backing even with an identical GLB.
     pair = hashlib.sha256(model.encode("utf-8") + joins).hexdigest()
-    if (pair != "49d5cf355f0fb55a7021df5a60e5833021f678a8a9fa98e37841048d68cf2bd2" or
+    if (pair != "8d5a17ef41cd056e1b4fbf37fc1b1171187820c1535c39c1f8058ce8d5bae3dd" or
             "const joins = {size:" + str(len(joins)) + ",digest:'" + join_digest + "'};" not in model):
         raise ValueError("Return mesh does not match the guide and reader")
     expected = hashlib.sha256(colors).hexdigest()

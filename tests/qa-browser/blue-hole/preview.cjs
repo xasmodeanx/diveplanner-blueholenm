@@ -95,6 +95,7 @@ function observe() {
         let eye;
         window.finishForCapture=()=>{};
         scene.onBeforeRender = (renderer,s,camera) => {
+          if(renderer.getRenderTarget())return; // Only the visitor’s camera can navigate.
           if(!eye) window.finishForCapture=()=>renderer.getContext().finish();
           eye ||= camera;
           first.renders++;
@@ -125,7 +126,7 @@ function observe() {
 
 async function run() {
   const browser = await chromium.launch({executablePath:process.env.CHROME_PATH,
-    args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage',
+    args:[...require('./graphics.cjs'),
       // Keep CSS gradient dithering stable across button repaints and full-frame captures.
       '--disable-partial-raster','--disable-partial-swap']});
   try {

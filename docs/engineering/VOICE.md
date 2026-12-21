@@ -20,7 +20,7 @@
 
 ### The feeling of flying
 
-On a clear day the owner could see to the bottom from the surface. Seeing divers and training platforms below felt like hanging in midair. That feeling is the creative target. Keep enough evidence of water to make the suspension convincing. A moving reflection above, a diver's bubbles and light across rock are possibilities to test. Leave the guest free to find their own words.
+On a clear day the owner could see to the bottom from the surface. Seeing divers and training platforms below felt like hanging in midair. That feeling is the creative target. Keep enough evidence of water to make the suspension convincing. Break up the bank’s reflection as the gaze drops through the surface. Keep the two squares and bottom in sight. Let light fall across the shelf and darken the recess under it. Give the guest a turn in place to find those squares again from below. Leave the guest free to find their own words.
 
 Keep the [pixel-art buddies](../../assets/divers.webp), their friendship, the guest's black glove and the rhythm of a discovery the guest can pause over. Pueblo's October story and truck reveal belong to [Juniper](../juniper-4a/VOICE.md). The Blue Hole script and camera moves are for review.
 

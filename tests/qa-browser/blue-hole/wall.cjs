@@ -873,7 +873,7 @@ async function interrupted(which) {
 
 (async()=>{
  assert.equal(localOnly({request:()=>({url:()=>'https://blocked.invalid/file'}),abort:()=>true,continue:()=>false}),true);
- browser=await chromium.launch({executablePath:process.env.CHROME_PATH,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+ browser=await chromium.launch({executablePath:process.env.CHROME_PATH,args:[...require('./graphics.cjs')]});
  try{
    const group=process.env.WALL_CASES;
    if(group && url.hostname!=='127.0.0.1')throw Error('Run the complete wall replay on the published site');

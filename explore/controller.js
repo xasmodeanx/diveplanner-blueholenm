@@ -269,32 +269,50 @@ globalThis.SpringScene = (() => {
     // BH-024. The estimated return mesh can arrive after the first frame.
     // Keep a running swim's collision buckets and visible solids in sync.
     const joinRequest = new AbortController();
-    let waiting;
+    let waiting, swimming = false;
+    const joinStatus = get('join-status');
+    if (joinStatus) joinStatus.hidden = true;
     function stopJoins() {
       waiting = null;
       joinRequest.abort();
     }
     function unavailable() {
-      const note = get('join-status');
-      if (!stopped && note) note.hidden = false;
+      clip.finishLight?.();
+      if (!stopped && joinStatus) joinStatus.hidden = false;
     }
+    function repaint() {
+      // The story owns its camera. Repaint the current pose, even on a
+      // stationary beat with motion reduced. Do not advance its clock.
+      if (stopped || !lastW || !lastH) return;
+      if (cinema) render();
+      else draw();
+    }
+    // The sky is optional. If it arrives after the model, keep this
+    // scene and camera, including any paused Adventure beat.
+    if(!clip.water)listen(window,'spring-surface-ready',()=>{
+      if(stopped)return;
+      clip.addWater?.();
+      repaint();
+    },{once:true});
     function installJoins(data) {
       if (stopped) return;
-      if (cinema) { waiting = data; return; }
+      if (swimming) { waiting = data; return; }
       clip.connect(data);
-      draw();
+      repaint();
     }
     async function loadJoins() {
       if (stopped) return;
       const gl = renderer.getContext();
       if (!gl.getContextAttributes()?.stencil || !gl.getParameter(gl.STENCIL_BITS) ||
           !model.joins || !globalThis.SpringJoins || !clip.connect) return unavailable();
-      const timeout = setTimeout(stopJoins,20000);
+      const timeout = setTimeout(()=>{
+        stopJoins();
+        unavailable();
+      },20000);
       try {
         const bytes = await asset('joins.bin',model.joins,joinRequest.signal);
         const surface = await SpringJoins.decode(bytes,model,data);
         if (!joinRequest.signal.aborted) installJoins(surface);
-        else unavailable();
       } catch {
         unavailable();
       } finally {
@@ -310,12 +328,21 @@ globalThis.SpringScene = (() => {
     const base='Showing the model’s original colors. Extra wall detail is unavailable. Reload to try again.';
     // A device can accept the basic scene but reject the optional
     // fragment shader. Retry that frame once on the same meshes.
+    let waterTime=0;
     function render() {
       const lost=()=>renderer.getContext().isContextLost();
       const runnable=()=>!renderer.info.programs.some(p=>p.diagnostics?.runnable===false);
+      // Picnic shades and trees cannot supply a ruler point.
+      if(clip.furniture)clip.furniture.visible=!measuring?.active;
+      clip.water?.reflect(renderer,camera,hull.visible,measuring?.active,waterTime);
       renderer.render(scene,camera);
       if(stopped || lost())return false;
       if(runnable())return true;
+      if(clip.water?.recover(renderer)){
+        renderer.render(scene,camera);
+        if(stopped || lost())return false;
+        if(runnable())return true;
+      }
       if (clip.joins && renderer.properties.get(clip.joins.material).currentProgram?.diagnostics?.runnable === false) {
         clip.disconnect();
         unavailable();
@@ -334,6 +361,7 @@ globalThis.SpringScene = (() => {
       }
       stopped=true;
       stopJoins();
+      clip.water?.release();
       sky.wall?.dispose();
       failed('Unable to draw the full model.');
       return false;
@@ -659,12 +687,13 @@ globalThis.SpringScene = (() => {
       }
       layers();
     }
-    function enter(onResize,swimming=false) {
+    function enter(onResize,swim=false) {
       if (cinema) return;
       cancel();
       measuring?.reset();
       pausedPose = [camera.position.clone(),camera.quaternion.clone(),orbit.target.clone(),camera.fov,homeDistance];
       cinema = true;
+      swimming = swim;
       orbit.enabled = false;
       sky.immersive.value = 1;
       onSize = onResize;
@@ -678,14 +707,16 @@ globalThis.SpringScene = (() => {
       layers();
       resize();
     }
-    function firstPerson(eye,aim,{haze=0,torch=false,fov=72,offset=0}={}) {
+    function firstPerson(eye,aim,{haze=0,torch=false,fov=72,offset=0,time=0,orientation}={}) {
       if (!cinema || stopped) return;
       camera.position.copy(eye);
-      camera.lookAt(aim);
+      if (orientation) camera.quaternion.copy(orientation);
+      else camera.lookAt(aim);
       camera.fov = fov;
       camera.setViewOffset(lastW,lastH,0,offset,lastW,lastH);
       camera.updateProjectionMatrix();
       sky.light.value = night ? 3 : get('sun').selectedIndex;
+      waterTime=time;
       sky.haze.value = haze;
       sky.torch.value = torch ? 1 : 0;
       render();
@@ -693,6 +724,8 @@ globalThis.SpringScene = (() => {
     function exit() {
       if (!cinema) return;
       cinema = false;
+      swimming = false;
+      waterTime=0;
       if (waiting && !stopped) {
         clip.connect(waiting);
         waiting = null;
@@ -714,8 +747,10 @@ globalThis.SpringScene = (() => {
     function release() {
       if (released) return;
       stopped = released = true;
+      if (joinStatus) joinStatus.hidden = true;
       stopJoins();
       abort.abort(); cancel();
+      clip.water?.release();
       sky.wall?.dispose();
       cutNote.textContent=trainingNote;
       cutNote.hidden=true;
@@ -741,6 +776,7 @@ globalThis.SpringScene = (() => {
       if (stopped) return;
       stopped = true;
       stopJoins();
+      clip.water?.release();
       sky.wall?.dispose();
       failed('3D graphics stopped.');
     });
@@ -763,7 +799,7 @@ globalThis.SpringScene = (() => {
     if(layer) {
       colors('Showing the model’s original colors while extra wall detail loads.');
       const active=()=>!stopped && layer===sky.wall;
-      layer.load(asset,receive,()=>{if(active())draw();}).then(()=>{
+      layer.load(asset,receive,()=>{if(active())repaint();}).then(()=>{
         if(active())colors(layer.uniforms.wallTiles.value ? 'The walls and floor include extra color from both dives. It adds no depth measurements.' : base);
       });
     }else colors(base);
