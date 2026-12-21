@@ -20,7 +20,7 @@ function observe() {
         const geometry = rock.geometry, position = geometry.getAttribute('position');
         const first = window.audit = {count:(window.audit?.count||0)+1,renders:0,stable:true};
         const tags = geometry.getAttribute('pigment');
-        first.equipment = [197450,197451,198234,198235,198299,198315,198323,198333].map(i=>tags.array[i*4+3]);
+        first.equipment = [200505,200506,201289,201290,201354,201370,201378,201388].map(i=>tags.array[i*4+3]);
         const T=args[0];
         const mark=new T.Vector3(...args[1].gratePoint(position.array));
         window.lowestRock=()=>{
@@ -193,7 +193,7 @@ async function run() {
       await page.waitForFunction(()=>window.audit?.renders>0);
       assert.equal(await page.locator('select,#next').count(),0);
       assert.equal((await state()).count,1);
-      assert.deepEqual((await state()).geometry,[198334,950508]);
+      assert.deepEqual((await state()).geometry,[201389,963513]);
       assert.deepEqual((await state()).landmarks,[48,16]);
       assert.deepEqual((await state()).descent,[40,6]);
       assert.deepEqual((await state()).equipment,[0,255,255,233,241,219,199,199]);
@@ -322,7 +322,7 @@ async function run() {
         assert.match(await pin.textContent(),/Grate · No entry/);
         const s=await page.evaluate(()=>window.visibleGrate());
         assert(s.error<.1 && s.front>0 && !s.blocked && s.point<.001 &&
-          s.hit>=316710 && s.hit<316722,JSON.stringify(s));
+          s.hit>=321045 && s.hit<321057,JSON.stringify(s));
       }
       const closure=async()=>{
         const visible=await page.locator('#limit').evaluate(p=>{
@@ -337,7 +337,7 @@ async function run() {
         assert(await pin.evaluate(b=>b.classList.contains('locator')));
         // The shelf obscures the precise hardware in the starting section.
         const front=await page.evaluate(()=>window.visibleGrate());
-        assert(front.point>8 && front.hit<315150,JSON.stringify(front));
+        assert(front.point>8 && front.hit<319485,JSON.stringify(front));
         await pin.tap(); await verify();
         assert(!await pin.evaluate(b=>b.classList.contains('locator')));
         await tap('reset');
@@ -424,7 +424,7 @@ async function run() {
     assert.equal(await page.textContent('#units'),'m');
     assert.match(await page.textContent('#pins [data-place=white]'),/7\.6 m/);
     await tap('guide'); await shot('places');
-    assert.equal(await page.locator('#spots button').count(),11);
+    assert.equal(await page.locator('#spots button').count(),12);
     await page.tap('#spots [data-place=entry]');
     assert.equal(await page.textContent('#subject'),'Stair landing');
     await shot('landing');
@@ -678,6 +678,7 @@ async function run() {
       await canvas.evaluate(el=>el.dispatchEvent(new Event('webglcontextlost')));
       if(id==='about') {
         assert(await page.isVisible('#inside'));
+        assert(await page.isHidden('#wall-status'),'no stale color status after graphics loss');
         await tap('close');
       }
       await failed();

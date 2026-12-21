@@ -52,9 +52,11 @@
     }
   `;
   const rock = patina + `
+    uniform vec3 lineRock;
     varying vec3 vColor;
     varying float equipment;
     void main(){
+      vec3 wallSide=cross(dFdx(vPoint),dFdy(vPoint));
       clipSite();
       if(vPoint.y>0. && length(vPoint.xz-center) > extent) discard;
       vec3 n = normalize(vNormal);
@@ -116,6 +118,15 @@
         float width = max(.006,fwidth(vPoint.y));
         color *= 1.-contours*.34*(1.-smoothstep(.0,width,contour));
       }else{
+        // Blue cast in the low-contrast recording at the foot of the
+        // line otherwise clips to luminous cyan beside the pale slab.
+        // Compress only that cast in the deep band. No change to shape.
+        float blueCast=smoothstep(.34,.68,color.b-color.r)*smoothstep(.045,.19,color.b-color.g);
+        float deepBand=smoothstep(14.,19.,-vPoint.y)*(1.-smoothstep(23.,25.,-vPoint.y));
+        vec3 stone=vec3(.12+.32*color.r+.07*color.g,.52*color.g+.045,.52*color.b+.02);
+        float byLine=1.-smoothstep(2.,4.,distance(vPoint,lineRock));
+        color=mix(color,stone,byLine*deepBand*blueCast);
+        color=wallColor(color,0.,wallSide);
         float shallow = clamp(1.+vPoint.y/30.,0.,1.);
         float rim = pow(1.-abs(dot(eye,n)),2.);
         // Soft fill from the opening reveals the photographed layers on
@@ -194,6 +205,7 @@
   const guide = patina + `
     uniform vec3 shelfCenter;
     void main(){
+      vec3 wallSide=cross(dFdx(vPoint),dFdy(vPoint));
       clipSite();
       vec3 n = normalize(vNormal);
       vec3 ray = normalize(cameraPosition-vPoint);
@@ -217,6 +229,7 @@
       float shelf=(1.-smoothstep(.60,2.1,length(vPoint-shelfCenter)));
       vec3 sand=mix(vec3(.19,.37,.38),vec3(.86,.89,.69),mottling);
       rock=mix(rock,sand*(.73+.43*light)+vec3(.04,.13,.13)*waterLight,.74*shelf);
+      rock=wallColor(rock,1.,wallSide);
       float ink=1.;
       if(vPoint.y< -22.) {
         vec3 frame=metalFrame();
@@ -297,8 +310,11 @@
     const lighting = display || {light:{value:0},haze:{value:0},contours:{value:1},immersive:{value:0},torch:{value:0}};
     const meadow = display && root.SpringAtlas && root.createSpringLandscape?.(T,model,scene,lighting);
     function shader(body, transparent) {
+      const colors=body===rock || body===guide;
+      const wall=colors && lighting.wall;
+      const paint=colors ? wall?.shader || 'vec3 wallColor(vec3 c,float layer,vec3 face){return c;}' : '';
       return new T.ShaderMaterial({
-        uniforms:{cut,drawn:{value:meadow?1:0},soil:{value:meadow?.paint || null},sunLevel:lighting.light,haze:lighting.haze,contours:lighting.contours,
+        uniforms:{lineRock:{value:new T.Vector3(...model.slabPoint(data.positions))},...wall?.uniforms,cut,drawn:{value:meadow?1:0},soil:{value:meadow?.paint || null},sunLevel:lighting.light,haze:lighting.haze,contours:lighting.contours,
           immersive:lighting.immersive,torch:lighting.torch,detailed:{value:display?1:0},
           pixelRatio:{value:pixelRatio},center:{value:new T.Vector2(cx,cz)},extent:{value:model.extent}},
         side:T.DoubleSide, transparent, depthWrite:!transparent,
@@ -347,7 +363,7 @@
             return color;
           }
           void clipSite(){if((vPoint.x-center.x)*cut > .0001) discard;}
-        ` + body
+        ` + paint + body
       });
     }
     function geometry({positions,indices}) {

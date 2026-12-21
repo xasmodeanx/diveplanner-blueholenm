@@ -10,6 +10,7 @@ import struct
 PARALLAX = '7f1a46864e2d31e9945acecd13c2eb4d357d784b866d72017458a9159606eb22'
 CROSSLIGHT = 'd4cac1c9f129c6d77f39855de8e30b6bacacbac700987aadf69cbd8ad1c877cf'
 REVERSE = '019f85c56791dc154cfe55dc79f531513d2812fb2cea83e786d017e573878d75'
+LINE_ROCK = 'd634c82db48d998460ef2f4cd977a6edfa4a1a5c0b54f5d89005b4d1e2659769'
 SOURCES = (
     ('unified-v1', '9f83a81a1c858446afac65eec8403d097b432c8b51f42d32574ef8f412ab58f9', 100422, 162175),
     ('high-rock-v1', '675d94a5359a4d25a0d2979d046b10ec0d09ffad753e0701ff209764672644da', 4792, 7553),
@@ -31,6 +32,7 @@ SOURCES = (
     ('wall-parallax-v1', PARALLAX, 12568, 22415),
     ('wall-crosslight-v1', CROSSLIGHT, 1768, 2895),
     ('wall-reverse-v1', REVERSE, 3354, 5195),
+    ('rope-rock-v1', LINE_ROCK, 3055, 4335),
 )
 
 
@@ -46,9 +48,9 @@ def read_meshes(source, stamp, inventory):
     if (magic, version, length, tag) != (b'glTF', 2, len(raw), b'JSON'):
         raise ValueError('Wrong container')
     spec = json.loads(raw[20:20+size])
-    # The screened far wall exports use an unnamed node and explicit GL
+    # The screened far wall and line exports use an unnamed node and explicit GL
     # buffer targets. Only these pinned exports have this exact layout.
-    targeted = stamp in (PARALLAX, CROSSLIGHT, REVERSE)
+    targeted = stamp in (PARALLAX, CROSSLIGHT, REVERSE, LINE_ROCK)
     nodes = [{'mesh': 0}] if targeted else [
         {'name': name, 'mesh': i} for i, (name, _, _) in enumerate(inventory)]
     if (spec['nodes'] != nodes or len(spec['meshes']) != len(nodes) or

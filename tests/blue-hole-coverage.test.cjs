@@ -35,7 +35,7 @@ test('BH-005 · no wall credit for flat sheets, equipment or land', () => {
 test('BH-018 · only newly filmed rock increases the corrected baseline', async () => {
   const bands = compare(await read());
   assert.deepEqual(bands.map(row => row.first), [789,5727,2371,8835,8881,22]);
-  assert.deepEqual(bands.map(row => row.added), [600,4209,4514,2115,252,47]);
+  assert.deepEqual(bands.map(row => row.added), [600,4209,4514,2115,407,47]);
   for (const {first,current,added,total} of bands) {
     assert.equal(first + added,current);
     assert(current > first && current < total);
@@ -52,11 +52,11 @@ test('BH-022 only the exterior rock adds samples in the new deep band', async ()
   assert.equal(tally(apron,26,28),37);
   assert.equal(tally(now,26,28),69);
   assert.equal(tally(trace(data,284645),0,26)-tally(old,0,26),108);
-  assert.deepEqual(now,trace(data,316836));
+  assert.deepEqual(now,trace(data,321171));
 });
 
 test('BH-018 far wall is new rock, with no double count of the earlier projection', async () => {
-  const data=await read(), prior=trace(data,284645), all=trace(data);
+  const data=await read(), prior=trace(data,284645), all=trace(data,315150);
   const part=(first,end)=>trace({...data,indices:data.indices.subarray(first*3,end*3)});
   const wall=part(284645,307060), opposite=part(307060,309955), reverse=part(309955,315150);
   const bounds=[0,5,10,15,20,26,28];
@@ -81,4 +81,20 @@ test('BH-018 and BH-022 rubble narrows the gaps without joining or counting the 
   const positions=data.positions.slice();
   for(let i=166999;i<177797;i++) positions[3*i]+=4;
   assert.equal(gap({...data,positions}).metres,null);
+});
+
+test('BH-018 · the slab adds 155 directions alongside 18 already occupied', async () => {
+  const data=await read(), old=trace(data,315150);
+  const slab=trace({...data,indices:data.indices.subarray(315150*3,319485*3)});
+  const current=trace(data);
+  assert.equal(tally(slab,20,26),173);
+  assert.equal(tally(slab,0,28),173);
+  assert.equal(tally(current,0,26),38448);
+  assert.equal(tally(current,0,26)-tally(old,0,26),155);
+  let repeated=0;
+  for(let i=0;i<current.length;i++){
+    assert.equal(current[i],old[i]|slab[i]);
+    if(old[i]&&slab[i])repeated++;
+  }
+  assert.equal(repeated,18);
 });

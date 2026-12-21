@@ -185,7 +185,7 @@ dialog p{margin-top:10px;line-height:1.5}
   #here{width:calc(100% - 238px)}
 }
 @media(max-height:700px) and (orientation:portrait),(max-height:580px) and (orientation:landscape){
-  #here[data-place="line"] #detail p{
+  #here:is([data-place="line"],[data-place="slab"]) #detail p{
     right:calc(50% + 15px);max-height:calc(100% - 54px);padding:7px 9px;font-size:.85rem
   }
 }

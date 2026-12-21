@@ -12,7 +12,7 @@ COMMON = (
 )
 FILES = COMMON + (
     "explore/atlas.js", "explore/controller.js", "explore/ground.js", "explore/landscape.js",
-    "explore/places.js", "src/pixels.js",
+    "explore/places.js", "src/pixels.js", "explore/wall.js", "explore/wall.bin",
     "explore/site.css", "explore/site.js", "explore/model.js", "explore/scene.js", "explore/blue-hole.glb",
 )
 STUDIES = COMMON + (

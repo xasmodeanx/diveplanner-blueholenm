@@ -517,13 +517,15 @@ test('BH-010 a chosen place wins a collision, and a cut-away buoy no longer supp
   // independently of the guide order and any one phone layout.
   const state={width:390,height:680,plan:'landmark',cut:false,project:()=>({x:195,y:350,visible:true})};
   const draw=active=>arrange(world,pins,state,{enabled:true,fill:true,metric:true,top:32,bottom:50,active});
-  for(const key of ['entry','ledge','east','lip','red','white','line','wall','shelf','grate']) {
+  for(const key of ['entry','ledge','east','lip','red','white','line','slab','wall','shelf','grate']) {
     const i=names.indexOf(key);
     draw(i);
     assert(!pins[i].hidden,key);
     assert.equal(pins.filter(pin=>!pin.hidden).length,1);
   }
   state.cut=true;
+  draw(names.indexOf('slab'));
+  assert(pins[names.indexOf('slab')].hidden);
   draw(names.indexOf('wall'));
   assert(pins[names.indexOf('wall')].hidden);
   assert(pins.some(pin=>!pin.hidden));
@@ -561,7 +563,7 @@ function checkSpans(positions) {
 
 test('BH-022 metal, cover and backing use the fitted exterior, distinct from rock and depth',async()=>{
   const data=await parsed, p=data.positions;
-  assert.equal(model.grateStart,198235);
+  assert.equal(model.grateStart,201290);
   checkSpans(p);
   const floor=vector(model.lowPoint(p)), mark=vector(model.gratePoint(p));
   assert(mark.distanceTo(display([-11.6623,-27.29406,3.56998]))<.00001);
@@ -579,7 +581,7 @@ test('BH-022 metal, cover and backing use the fitted exterior, distinct from roc
   for(const eye of [vector([4.04,-25.04,10.39]),vector([model.cx,-9,model.cz])]) {
     const hit=look(eye,mark).intersectObject(surface)[0];
     assert(hit.point.distanceTo(mark)<.0001);
-    assert(hit.faceIndex>=316686 && hit.faceIndex<316806);
+    assert(hit.faceIndex>=321021 && hit.faceIndex<321141);
   }
   const shifted=p.slice();
   for(let i=model.grateStart;i<model.vertices;i++) shifted[3*i]+=.257;

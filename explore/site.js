@@ -3,11 +3,11 @@
   'use strict';
   const get = id => document.getElementById(id);
   const message = get('message');
-  if (!message || document.documentElement.dataset.edition !== '11-map') {
+  if (!message || document.documentElement.dataset.edition !== '12-map') {
     if (message) {
       message.hidden = false;
       message.querySelector('p').textContent = 'Explore was updated. Reload for the new model.';
-      message.querySelector('a').href = './?edition=11-map';
+      message.querySelector('a').href = './?edition=12-map';
     }
     return;
   }
@@ -36,6 +36,7 @@
     const showing=!!world;
     world?.release();
     world=null;
+    get('wall-status').hidden=true;
     get('map').replaceChildren();
     zoom.hidden=tools.hidden=get('rail').hidden=get('pins').hidden=here.hidden=true;
     units.disabled=cut.disabled=reset.disabled=above.disabled=guide.disabled=labels.disabled=true;

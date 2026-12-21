@@ -31,6 +31,7 @@
 | BH-020 | A visitor shall be able to locate the separate above-water concrete diver entry in the east wall in the intact model and the section. | Recognize the projecting slab and its relation to the water, stair landing and bank. | The east entry serves a different purpose. A drawing cannot establish present access. |
 | BH-021 | A visitor shall be able to distinguish the single red buoy and its suspended bars from both training platforms. | Locate the buoy and three bars in one view and explain why part of the line disappears in the section. | Separate landmarks help the visitor relate the two dive recordings without confusing movable gear with rock. |
 | BH-022 | A visitor shall be able to locate the modeled exterior grate at the deep end of the basin. | Find the metal barrier on the rock in the same model as the entries and training platforms. | A general view of the floor cannot identify this specific landmark. |
+| BH-023 | An explorer shall be able to recognize wall detail from the recordings in the same place as the view moves around the basin. | Follow the appearance of a patch through a turn, zoom or cut. Color can also help show the spaces between patches. | The whole sphere records the wall behind the camera as well as the part the diver faced. Leaving each pass as a separate image loses that continuity. |
 
 ### Reading the register
 
@@ -52,6 +53,7 @@ Standalone use starts with the site's files available. A remote data provider ca
 | Descent line · 2026-12-20 | BH-021 | Additional reference | A diver identified a separate line used on both passes. The footage shows three bars. | [Site observations](ROADMAP.md#decision-record) |
 | Descent line · 2026-12-20 | BH-021 | Clarified verification | The owner identified an artificial bend. Check a single coherent pose, preserving the underlying observations. | [Site observations](ROADMAP.md#decision-record) |
 | Grate · 2026-12-20 | BH-022 | Owner identified the grate as the deepest landmark | Model and mark the visible exterior. Preserve the separate closure and accuracy checks. | [Site observations](ROADMAP.md#decision-record) |
+| Wrapped wall · 2026-12-20 | BH-023 | Owner proposed unrolling the two passes and wrapping their colors back onto the basin | Add the positive appearance requirement alongside BH-018. Keep estimates identifiable wherever they carry color. | [Decision](ROADMAP.md#decision-record) |
 
 ### Inherited obligations
 
