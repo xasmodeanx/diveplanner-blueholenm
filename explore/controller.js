@@ -3,7 +3,7 @@
 // the underlying position and index arrays intact.
 globalThis.SpringScene = (() => {
   'use strict';
-  let modelPromise,attempt=0;
+  let cache,attempt=0;
   // BH-008. Bound both network assets and the decoded tile stream.
   async function receive(stream,size) {
     const reader=stream.getReader();
@@ -49,14 +49,21 @@ globalThis.SpringScene = (() => {
       // The module map remembers a failed import, including a failed fetch.
       // Give a user-requested retry a fresh local URL.
       const key=attempt ? '?retry=' + attempt : '';
-      attempt++;
+      const current=++attempt;
       const libs = async () => {
         if (!globalThis.THREE) await import('../vendor/three.min.js'+key);
         if (!globalThis.THREE?.OrbitControls) await import('../vendor/OrbitControls.js'+key);
       };
-      if (!modelPromise) modelPromise = load(model).catch(err => { modelPromise = null; throw err; });
-      const [data] = await Promise.race([Promise.all([modelPromise,libs()]),
+      if (!cache || cache.digest!==model.digest) {
+        const entry={digest:model.digest, promise:load(model)};
+        cache=entry;
+        entry.promise.catch(()=>{if(cache===entry)cache=null;});
+      }
+      const [data] = await Promise.race([Promise.all([cache.promise,libs()]),
         new Promise((_,reject)=>{timer = setTimeout(()=>reject(Error('Startup timed out')),32000);})]);
+      // A late read must never replace a newer scene or its atlas.
+      if(current!==attempt || model!==globalThis.BlueHole || cache?.digest!==model.digest)
+        throw Error('The model changed while loading');
       return mount(globalThis.THREE, model, data, get, update, failed, false, selected);
     } finally {
       clearTimeout(timer);
@@ -240,6 +247,35 @@ globalThis.SpringScene = (() => {
                                forward.x*north[0]+forward.z*north[1]);
       return (360 + angle*180/Math.PI) % 360;
     }
+    const status=get('wall-status');
+    function colors(text) {
+      if(!status || stopped)return;
+      status.hidden=false;
+      status.textContent=text;
+    }
+    const base='Showing the model’s original colors. Extra wall detail is unavailable. Reload to try again.';
+    // A device can accept the basic scene but reject the optional
+    // fragment shader. Retry that frame once on the same meshes.
+    function render() {
+      const lost=()=>renderer.getContext().isContextLost();
+      const runnable=()=>!renderer.info.programs.some(p=>p.diagnostics?.runnable===false);
+      renderer.render(scene,camera);
+      if(stopped || lost())return false;
+      if(runnable())return true;
+      if(sky.wall && clip.withoutWall){
+        sky.wall.dispose();
+        sky.wall=null;
+        clip.withoutWall();
+        colors(base);
+        renderer.render(scene,camera);
+        if(stopped || lost())return false;
+        if(runnable())return true;
+      }
+      stopped=true;
+      sky.wall?.dispose();
+      failed('Unable to draw the full model.');
+      return false;
+    }
     function draw() {
       if (stopped || !lastW || !lastH || cinema) return;
       constrain();
@@ -272,13 +308,7 @@ globalThis.SpringScene = (() => {
       for (const sprite of pair) sprite.visible = !close &&
         (preview ? get('fill').getAttribute('aria-pressed')==='true' : get('diver-pair').checked) &&
         (!cut || sprite.position.x <= cx) && !measuring?.active;
-      renderer.render(scene,camera);
-      if (renderer.info.programs.some(p => p.diagnostics?.runnable === false)) {
-        stopped = true;
-        sky.wall?.dispose();
-        failed('Unable to draw the full model.');
-        return;
-      }
+      if(!render())return;
       focus.value = 100*orbit.target.y/end[1];
       const depth = Math.round(-orbit.target.y/(metric()?1:.3048));
       const unit = metric()?' m':' ft';
@@ -309,7 +339,7 @@ globalThis.SpringScene = (() => {
             reserved.push({x:Math.max(55,p.x)-56,y:p.y-10,w:56,h:20});
         }
       });
-      update({project,heading:heading(),width:lastW,height:lastH,cut,focus:orbit.target,plan,reserved});
+      update({project,heading:heading(),width:lastW,height:lastH,cut,focus:orbit.target,plan,subject,reserved});
       measuring?.draw();
     }
     function resize() {
@@ -504,6 +534,7 @@ globalThis.SpringScene = (() => {
         const art=document.createElement('canvas');
         art.width=144; art.height=180;
         const ctx=art.getContext('2d');
+        if(!ctx)return;
         ctx.imageSmoothingEnabled=false;
         CoveCels.frame(ctx,CoveCels.swim(i===1,0),72,0,172);
         const tex = new T.CanvasTexture(art);
@@ -543,7 +574,7 @@ globalThis.SpringScene = (() => {
       sky.light.value = night ? 3 : get('sun').selectedIndex;
       sky.haze.value = haze;
       sky.torch.value = torch ? 1 : 0;
-      renderer.render(scene,camera);
+      render();
     }
     function exit() {
       if (!cinema) return;
@@ -599,6 +630,8 @@ globalThis.SpringScene = (() => {
     listen(get('surface'),'click',()=>travel(0,true));
     listen(get('floor'),'click',()=>travel(1,true));
     listen(get('diver-cels'),'load',crew,{once:true});
+    const artwork=get('buddy-art');
+    if(artwork)listen(artwork,'load',crew,{once:true});
     canvas.style.touchAction='none';
     map.replaceChildren(canvas);
     SpringAtlas.bind(data);
@@ -606,17 +639,12 @@ globalThis.SpringScene = (() => {
     resizeObserver.observe(canvas);
     if (!preview) resize();
     crew();
-    const status=get('wall-status');
-    function colors(text) {
-      if(!status || stopped)return;
-      status.hidden=false;
-      status.textContent=text;
-    }
-    const base='Showing the model’s original colors. Extra wall detail is unavailable. Reload to try again.';
-    if(sky.wall) {
+    const layer=sky.wall;
+    if(layer) {
       colors('Showing the model’s original colors while extra wall detail loads.');
-      sky.wall.load(asset,receive,draw).then(()=>{
-        colors(sky.wall.uniforms.wallTiles.value ? 'The walls include extra color from both dives. It adds no depth measurements.' : base);
+      const active=()=>!stopped && layer===sky.wall;
+      layer.load(asset,receive,()=>{if(active())draw();}).then(()=>{
+        if(active())colors(layer.uniforms.wallTiles.value ? 'The walls and floor include extra color from both dives. It adds no depth measurements.' : base);
       });
     }else colors(base);
     return {T,canvas,model,data,camera,orbit,rock,hull,ground,pick,clip,project,heading,end,grateBehind,wallBehind,

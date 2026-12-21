@@ -2,34 +2,73 @@
 // have no dependency on this file. The wash affects estimates only.
 globalThis.SpringWall=(()=>{
   'use strict';
-  const geometry='2f7cf6b265722a6eebdeb948dd3ab95e01dfaecdd0e22aff328f5f4c60f27c49';
-  const ref={size:1110151,digest:'75b3a208789a101254cae03a4c9a0696017e20f9cd7acae5171b3b4b99f82061'};
-  const width=1024, height=944;
-  const raw='dd627efeb8d86cca51e18f0ae95094f39cf39ce8b4402ccf981284020eb59579';
+  const geometry='7661ab5ab80c032119406929320b5e5d2163c56ec35e0307093f693a03b5fd4a';
+  const ref={size:1307740,digest:'a820f7bce1c6aac3b0bc271a918fe19a0d622b88b4885cab8f038d13b0f5c2a4'};
+  const width=1024, height=920;
+  const raw='94092f81c2fb2ce4395ce6fc40e4ce948d31f011ec39471afcd4e4819245a51b';
   const shader=`
     // The draw uses (Z,Y,-X). The original turn begins at site -X.
+    vec3 metalFrame();
     uniform sampler2D wallTiles;
     uniform sampler2D wallWash;
     uniform vec2 wallStep;
+    // Each sampler point below stays within one rectangle, even on
+    // hardware that cannot repeat a non-power-of-two texture.
+    const vec2 washSize=vec2(516.,276.);
+    // Use the variation in nearby rock to modulate the drawing. All
+    // marks stay fixed in site space as the camera and lighting move.
+    vec3 tint(vec3 base,vec2 cell,float amount,vec3 balance) {
+      vec4 ink=texture2D(wallWash,cell/washSize);
+      amount*=smoothstep(.018,.925,ink.a);
+      if(amount<=0.)return base;
+      vec3 bands=texture2D(wallWash,(cell+vec2(258.,0.))/washSize).rgb;
+      vec2 p=vec2(vPoint.z+.61*vPoint.x,vPoint.y*1.18-.6*vPoint.x);
+      vec3 brush=vec3(mottled(10.*p),mottled(3.5*p),mottled(1.2*p))-.5;
+      // The contrasts are cumulative. Use an average and limit the
+      // amplitude so even large lighting changes leave the hatch legible.
+      float textureMark=clamp(dot(brush*bands,vec3(.45,.35,.2))*1.18,-.061*ink.a,.061*ink.a);
+      vec3 water=(ink.rgb+textureMark)/max(.04,ink.a)*balance;
+      return mix(base,water,amount);
+    }
     vec3 wallColor(vec3 base,float sketch,vec3 face) {
       if(wallStep.x==0. || vPoint.y>0. || vPoint.y<=-28.)return base;
+      float depth=-vPoint.y;
       vec2 d=vPoint.xz-center;
-      // On a two-sided mesh the back of a ledge can face the orbit
-      // camera. Show the detail only on the side seen from this axis.
-      if(dot(face.xz,d)>=0.)return base;
       float r=length(d);
-      if(r<.5 || r>25.)return base;
-      vec2 at=vec2(fract(atan(d.x,-d.y)*.15915494309189535+.5)*4096.,-vPoint.y*50.);
-      // Broad color from several directions belongs only to the drawing.
-      // Interpolate weighted color and weight together across the seam.
-      if(sketch>.5 && vPoint.y< -4.5 && vPoint.y> -22.5){
-        vec2 uv=vec2((1.+48.*at.x/4096.)/50.,-vPoint.y/28.);
-        vec4 wash=texture2D(wallWash,uv);
-        float edge=smoothstep(0.,.8,min(-vPoint.y-4.5,22.5+vPoint.y));
-        float amount=.76*edge*smoothstep(.1,.54,wash.a);
-        vec3 water=wash.rgb/max(.1,wash.a)*vec3(.98,1.15,1.55);
-        base=mix(base,water,amount);
+      // On a two-sided mesh the back of a ledge can face the orbit
+      // camera. Show the wall only on the side seen from this axis.
+      bool radial=r>=.5 && r<=25. && dot(face.xz,d)<0.;
+      vec2 at=vec2(0.,depth*50.);
+      if(radial)at.x=fract(atan(d.x,-d.y)*.15915494309189535+.5)*4096.;
+      if(sketch>.5 && depth>4.5 && depth<25.1){
+        float u=at.x/4096.;
+        float edge=0.;
+        if(radial && depth<22.5){
+          // Keep the former 50 by 28 wash beneath both new fields.
+          vec4 wash=texture2D(wallWash,vec2(163.+48.*u,116.+depth)/washSize);
+          edge=smoothstep(0.,.8,min(depth-4.5,22.5-depth));
+          float amount=.76*edge*smoothstep(.1,.54,wash.a);
+          vec3 water=wash.rgb/max(.1,wash.a)*vec3(.98,1.15,1.55);
+          base=mix(base,water,amount);
+        }
+        float away=smoothstep(3.4,4.,length(metalFrame()));
+        float floorBlend=0.;
+        vec3 bedColor=base;
+        // Plan view for upward-facing rubble, including the axis.
+        // Crossfade by site slope, independently of camera angle.
+        if(depth>18.5 && face.y>0. && away>0.){
+          vec2 bed=vec2(16.-vPoint.z,vPoint.x+8.)/40.;
+          if(all(greaterThanEqual(bed,vec2(0.))) && all(lessThanEqual(bed,vec2(1.)))){
+            float up=abs(vNormal.y)/max(.0001,length(vNormal));
+            floorBlend=smoothstep(.32,.86,up)*smoothstep(0.,.72,min(depth-18.5,25.1-depth));
+            vec2 cell=vec2(1.,115.)+clamp(160.*bed,vec2(.5),vec2(159.5));
+            bedColor=tint(base,cell,.78*away,vec3(1.35,1.2,1.22));
+          }
+        }
+        if(edge>0. && away>0.)base=tint(base,vec2(1.+256.*u,4.*depth),.80*edge*away,vec3(1.16,1.035,1.01));
+        base=mix(base,bedColor,floorBlend);
       }
+      if(!radial)return base;
       vec2 page=floor(at/8.);
       vec2 slot=vec2(page.x+512.*mod(page.y,2.),floor(page.y*.5));
       vec4 lookup=texture2D(wallTiles,(slot+.5)*wallStep);
@@ -77,7 +116,7 @@ globalThis.SpringWall=(()=>{
         if(signal.aborted)return;
         const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'),{signal});
         const end=width*height*4;
-        const pixels=await receive(stream,end+50*28*4);
+        const pixels=await receive(stream,end+516*276*4);
         await verify(pixels,raw);
         if(signal.aborted)return;
         function texture(bytes,w,h,filter) {
@@ -88,7 +127,7 @@ globalThis.SpringWall=(()=>{
           return t;
         }
         const detail=texture(pixels.subarray(0,end),width,height,T.NearestFilter);
-        const wash=texture(pixels.subarray(end),50,28,T.LinearFilter);
+        const wash=texture(pixels.subarray(end),516,276,T.LinearFilter);
         wallWash.value=wash;
         wallTiles.value=detail;
         wallStep.value.set(1/width,1/height);
