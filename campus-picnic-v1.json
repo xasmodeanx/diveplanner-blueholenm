@@ -1,0 +1,445 @@
+{
+  "packet": "campus-picnic-v1",
+  "classification": "Illustrated exterior in the historical site frame. Approximate visualization only. Exclude from measured layers, rulers, profile fits, planning and navigation.",
+  "file": "campus-picnic-v1.glb",
+  "bytes": 224024,
+  "sha256": "77e11454e3bd24b965df523359f0dfb63e52145038af8919525443336b39ed7d",
+  "parent": {
+    "exchange": "bb234c0f525915e0a6f9b456b419f95d1bd6249e",
+    "plan": "0bc18f6818d5aab883b1ec623fb7b8c4c94ee274",
+    "feature": "4cc77dc9352aa8fda4af78d60dd88fbdf1f6ac3a",
+    "rawGlbSha256": "3b0ea9aa3b4a59b165db343690f7c40f4544a03eb2a85362bdebb6e647c0c118",
+    "displayMaskSha256": "c6fefdfa1f978f21fa8901be2eedb1a73252f8134b44ebc220140222e911e0d2",
+    "surroundSiteXYZFloat32Sha256": "57ff52f8641e133e03572635547c52aeca5c1104f01033436acbbc8b0e955e3a",
+    "planSha256": "7b12d0cb28023f64029148d779754db7ac6f4c7c0f80e8fd040fea16ca7fb7dd",
+    "treeExclusionsSha256": "93e4228404e80ee2549f8727203c3fa9c0e6728b3c124c9b0e3ba0dabb350e76",
+    "ground": "7c25540a55c1e59c7d03bae79fbfd40231838424",
+    "groundSha256": "b9e0fe7cb8fc5b8018caea09db39f2eab5cb7f94a9a713b143480179309cb840"
+  },
+  "contract": "One indexed GLB triangle primitive with uint32 indices, float32 positions and normalized RGBA8 colors. Face intervals and vertex intervals are zero-based and half-open. No images. No transforms in the asset.",
+  "coordinates": "Absolute site XYZ, nominal metres with Y up. Apply [Z,Y,-X] once for the viewer. No extra centering, shelf change or scale. See campus-plan-v1 for placement and compass vectors.",
+  "vertices": 5359,
+  "triangles": 11446,
+  "boundsXYZ": [
+    [-57.445591,0.075,-31.243269],
+    [-6.827992,4.571675,-12.960559]
+  ],
+  "rawAppendRanges": [],
+  "changedRawRanges": [],
+  "rockTextureChanges": [],
+  "color": "Synthetic linear preview only. Assign materials by triangle group. Keep position sharing across groups when computing continuity.",
+  "materialGroups": [
+    {
+      "name": "bearing",
+      "faces": [0,76],
+      "previewSrgb": [130,123,114]
+    },
+    {
+      "name": "picnicBase",
+      "faces": [76,364],
+      "previewSrgb": [156,154,144]
+    },
+    {
+      "name": "picnicEave",
+      "faces": [364,545],
+      "previewSrgb": [222,224,211]
+    },
+    {
+      "name": "picnicPost",
+      "faces": [545,1205],
+      "previewSrgb": [230,229,217]
+    },
+    {
+      "name": "picnicRafter",
+      "faces": [1205,2927],
+      "previewSrgb": [214,218,209]
+    },
+    {
+      "name": "picnicRib",
+      "faces": [2927,3487],
+      "previewSrgb": [134,172,190]
+    },
+    {
+      "name": "picnicRidge",
+      "faces": [3487,3799],
+      "previewSrgb": [150,187,200]
+    },
+    {
+      "name": "picnicSheet",
+      "faces": [3799,4042],
+      "previewSrgb": [107,157,181]
+    },
+    {
+      "name": "picnicSoffit",
+      "faces": [4042,4186],
+      "previewSrgb": [185,198,197]
+    },
+    {
+      "name": "picnicWeb",
+      "faces": [4186,5080],
+      "previewSrgb": [201,208,201]
+    },
+    {
+      "name": "eastSheet",
+      "faces": [5080,5206],
+      "previewSrgb": [117,191,211]
+    },
+    {
+      "name": "picnicSeat",
+      "faces": [5206,6086],
+      "previewSrgb": [64,76,76]
+    },
+    {
+      "name": "picnicSteel",
+      "faces": [6086,10946],
+      "previewSrgb": [59,65,65]
+    },
+    {
+      "name": "picnicTop",
+      "faces": [10946,11446],
+      "previewSrgb": [80,91,88]
+    }
+  ],
+  "integrate": {
+    "replaceSurroundFaces": [],
+    "replaceOriginalBlockIds": [1,5],
+    "layer": "Illustrated dry campus with campus-ground-v1 only. Remove only these zero-based blocks of the original landscape.js blocks array, in the original order before filtering. Do not duplicate their painted shadows. Keep the observation view independent.",
+    "assignment": "One long roof over tables on loose soil, plus the separate east shelter over the edge of the pale court. Keep the three smaller blue assemblies at campus-plan-v1 placements. No additional pad, picnic roof or duplicate tables under the long roof. All ten table assemblies have distinct vertex intervals.",
+    "assemblies": [
+      {
+        "name": "picnicPavilion",
+        "vertices": [0,1547],
+        "baseY": 0.075,
+        "bodies": 1,
+        "bearingAreaM2": 0.67973,
+        "boundsXYZ": [
+          [-31.45468,0.075,-31.24327],
+          [-6.82799,3.82536,-19.55637]
+        ]
+      },
+      {
+        "name": "eastShelter",
+        "vertices": [1547,2359],
+        "baseY": 1.175,
+        "bodies": 1,
+        "bearingAreaM2": 0.33986,
+        "boundsXYZ": [
+          [-57.44559,1.175,-24.20411],
+          [-44.94313,4.57168,-12.96056]
+        ]
+      },
+      {
+        "name": "table1",
+        "vertices": [2359,2659],
+        "baseY": 0.075,
+        "bodies": 1,
+        "bearingAreaM2": 0.2664,
+        "boundsXYZ": [
+          [-11.2877,0.075,-25.37888],
+          [-8.82833,0.846,-23.42326]
+        ]
+      },
+      {
+        "name": "table2",
+        "vertices": [2659,2959],
+        "baseY": 0.075,
+        "bodies": 1,
+        "bearingAreaM2": 0.2664,
+        "boundsXYZ": [
+          [-11.76874,0.075,-29.46064],
+          [-9.30937,0.846,-27.50502]
+        ]
+      },
+      {
+        "name": "table3",
+        "vertices": [2959,3259],
+        "baseY": 0.075,
+        "bodies": 1,
+        "bearingAreaM2": 0.2664,
+        "boundsXYZ": [
+          [-15.7091,0.075,-24.85782],
+          [-13.24973,0.846,-22.9022]
+        ]
+      },
+      {
+        "name": "table4",
+        "vertices": [3259,3559],
+        "baseY": 0.075,
+        "bodies": 1,
+        "bearingAreaM2": 0.2664,
+        "boundsXYZ": [
+          [-16.19014,0.075,-28.93957],
+          [-13.73077,0.846,-26.98395]
+        ]
+      },
+      {
+        "name": "table5",
+        "vertices": [3559,3859],
+        "baseY": 0.075,
+        "bodies": 1,
+        "bearingAreaM2": 0.2664,
+        "boundsXYZ": [
+          [-20.1305,0.075,-24.33675],
+          [-17.67114,0.846,-22.38113]
+        ]
+      },
+      {
+        "name": "table6",
+        "vertices": [3859,4159],
+        "baseY": 0.075,
+        "bodies": 1,
+        "bearingAreaM2": 0.2664,
+        "boundsXYZ": [
+          [-20.61154,0.075,-28.41851],
+          [-18.15217,0.846,-26.46289]
+        ]
+      },
+      {
+        "name": "table7",
+        "vertices": [4159,4459],
+        "baseY": 0.075,
+        "bodies": 1,
+        "bearingAreaM2": 0.2664,
+        "boundsXYZ": [
+          [-24.55191,0.075,-23.81569],
+          [-22.09254,0.846,-21.86007]
+        ]
+      },
+      {
+        "name": "table8",
+        "vertices": [4459,4759],
+        "baseY": 0.075,
+        "bodies": 1,
+        "bearingAreaM2": 0.2664,
+        "boundsXYZ": [
+          [-25.03294,0.075,-27.89744],
+          [-22.57357,0.846,-25.94182]
+        ]
+      },
+      {
+        "name": "table9",
+        "vertices": [4759,5059],
+        "baseY": 0.075,
+        "bodies": 1,
+        "bearingAreaM2": 0.2664,
+        "boundsXYZ": [
+          [-28.97331,0.075,-23.29462],
+          [-26.51394,0.846,-21.339]
+        ]
+      },
+      {
+        "name": "table10",
+        "vertices": [5059,5359],
+        "baseY": 0.075,
+        "bodies": 1,
+        "bearingAreaM2": 0.2664,
+        "boundsXYZ": [
+          [-29.45435,0.075,-27.37638],
+          [-26.99498,0.846,-25.42076]
+        ]
+      }
+    ],
+    "finish": "Use face groups for material boundaries and hard normals on planar components. Bearing is the capped underside at the support elevation and may be culled in the illustration. No independent flat ground or interior added."
+  },
+  "evidence": {
+    "roofs": [
+      {
+        "name": "picnicPavilion",
+        "outlineXZ": [
+          [-6.828,-22.3349],
+          [-30.4048,-19.5564],
+          [-31.4547,-28.4647],
+          [-7.8778,-31.2433]
+        ],
+        "eavesY": 3.14,
+        "ridgeY": 3.78136,
+        "roofDimensionsM": [23.74,8.97],
+        "bearingY": 0.075,
+        "postCount": 12,
+        "postCentersXYZ": [
+          [-7.6378,0.075,-22.8839],
+          [-12.0592,0.075,-22.3628],
+          [-16.4806,0.075,-21.8418],
+          [-20.902,0.075,-21.3207],
+          [-25.3234,0.075,-20.7996],
+          [-29.7448,0.075,-20.2786],
+          [-8.5379,0.075,-30.5211],
+          [-12.9593,0.075,-30.0],
+          [-17.3807,0.075,-29.4789],
+          [-21.8021,0.075,-28.9579],
+          [-26.2235,0.075,-28.4368],
+          [-30.6449,0.075,-27.9157]
+        ]
+      },
+      {
+        "name": "eastShelter",
+        "outlineXZ": [
+          [-48.4024,-12.9606],
+          [-57.4456,-18.0153],
+          [-53.9863,-24.2041],
+          [-44.9431,-19.1494]
+        ],
+        "eavesY": 4.12,
+        "ridgeY": 4.52768,
+        "roofDimensionsM": [10.36,7.09],
+        "bearingY": 1.175,
+        "postCount": 6,
+        "postCentersXYZ": [
+          [-48.7824,1.175,-13.7973],
+          [-52.6581,1.175,-15.9636],
+          [-56.5337,1.175,-18.13],
+          [-45.855,1.175,-19.0347],
+          [-49.7306,1.175,-21.201],
+          [-53.6063,1.175,-23.3673]
+        ]
+      }
+    ],
+    "tables": {
+      "count": 10,
+      "rows": 2,
+      "centersOnDirtXYZ": [
+        [-10.058,0.075,-24.4011],
+        [-10.5391,0.075,-28.4828],
+        [-14.4794,0.075,-23.88],
+        [-14.9605,0.075,-27.9618],
+        [-18.9008,0.075,-23.3589],
+        [-19.3819,0.075,-27.4407],
+        [-23.3222,0.075,-22.8379],
+        [-23.8033,0.075,-26.9196],
+        [-27.7436,0.075,-22.3168],
+        [-28.2247,0.075,-26.3986]
+      ],
+      "lengthM": 2.285,
+      "topWidthM": 0.765,
+      "heightM": 0.771,
+      "seatHeightM": 0.468,
+      "clearCenterGapM": 2.4
+    },
+    "centerToNearestRoofEdgeM": [6.3862,7.0181,11.3715],
+    "observed": "The large blue-gray rectangle is south of all three small blue roofs in the later aerial. Open sides, pale square supports and loose dirt are consistent with current ground views. A separate brighter roof abuts a pale court to the east. Both roof outlines use the existing numerical site plan.",
+    "estimated": "Both roof heights, shallow pitch, rolled edges, ribs, framing, table details, counts and ordering are drawn. Older elevation returns do not establish these roof heights. The smaller eastern roof is shown open-sided with no assumed furniture. No operational use or current access implied."
+  },
+  "checks": {
+    "closedVolumes": 12,
+    "triangles": 11446,
+    "surfaceM2": 886.866,
+    "minTriangleAreaM2": 3.8627e-06,
+    "boundaryEdges": 0,
+    "inconsistentWinding": false,
+    "duplicateTriangles": 0,
+    "splitVertexFans": 0,
+    "nonAdjacentContactPairs": 0,
+    "nonHistoricalContactFaces": 0,
+    "historicalGroundFaces": [],
+    "support": [
+      {
+        "name": "picnicPavilion",
+        "levelY": 0.075,
+        "samples": 144,
+        "maxErrorMm": 0.0,
+        "substrates": [
+          "looseSoil"
+        ]
+      },
+      {
+        "name": "eastShelter",
+        "levelY": 1.175,
+        "samples": 72,
+        "maxErrorMm": 0.0,
+        "substrates": [
+          "plaza"
+        ]
+      },
+      {
+        "name": "table1",
+        "levelY": 0.075,
+        "samples": 24,
+        "maxErrorMm": 0.0,
+        "substrates": [
+          "looseSoil"
+        ]
+      },
+      {
+        "name": "table2",
+        "levelY": 0.075,
+        "samples": 24,
+        "maxErrorMm": 0.0,
+        "substrates": [
+          "looseSoil"
+        ]
+      },
+      {
+        "name": "table3",
+        "levelY": 0.075,
+        "samples": 24,
+        "maxErrorMm": 0.0,
+        "substrates": [
+          "looseSoil"
+        ]
+      },
+      {
+        "name": "table4",
+        "levelY": 0.075,
+        "samples": 24,
+        "maxErrorMm": 0.0,
+        "substrates": [
+          "looseSoil"
+        ]
+      },
+      {
+        "name": "table5",
+        "levelY": 0.075,
+        "samples": 24,
+        "maxErrorMm": 0.0,
+        "substrates": [
+          "looseSoil"
+        ]
+      },
+      {
+        "name": "table6",
+        "levelY": 0.075,
+        "samples": 24,
+        "maxErrorMm": 0.0,
+        "substrates": [
+          "looseSoil"
+        ]
+      },
+      {
+        "name": "table7",
+        "levelY": 0.075,
+        "samples": 24,
+        "maxErrorMm": 0.0,
+        "substrates": [
+          "looseSoil"
+        ]
+      },
+      {
+        "name": "table8",
+        "levelY": 0.075,
+        "samples": 24,
+        "maxErrorMm": 0.0,
+        "substrates": [
+          "looseSoil"
+        ]
+      },
+      {
+        "name": "table9",
+        "levelY": 0.075,
+        "samples": 24,
+        "maxErrorMm": 0.0,
+        "substrates": [
+          "looseSoil"
+        ]
+      },
+      {
+        "name": "table10",
+        "levelY": 0.075,
+        "samples": 24,
+        "maxErrorMm": 0.0,
+        "substrates": [
+          "looseSoil"
+        ]
+      }
+    ]
+  }
+}
