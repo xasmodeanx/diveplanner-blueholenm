@@ -1,9 +1,9 @@
 // BH-005, BH-011. One right-handed frame. All positions and controls use metres.
 (function (root) {
   'use strict';
-  const digest = '559295c94e2687aa0fc4a7ef89f9d26ab28a70b30cb519a97c25481a35ad9667';
-  const size = 5482116, vertices = 156195, faces = 248488;
-  const terrain = 155411, terrainFaces = 246952;
+  const digest = 'ee94d579a044b4918b83148f1b27af73798825ff74a1d7ae114f2918cb883e54';
+  const size = 5882004, vertices = 167361, faces = 266925;
+  const terrain = 166577, terrainFaces = 265389;
   const land = 97118, original = 100422;
   const underwater = i => i < 93665 || (i >= original && i < terrain);
   // A quarter turn about Y for the central cut. Preserve every length and handedness.
@@ -22,7 +22,7 @@
     const positions = new Float32Array(buffer, start + indices.byteLength, vertices * 3);
     const colors = new Uint8Array(buffer, start + indices.byteLength + positions.byteLength);
     if (view.getUint32(0,true) !== 0x46546c67 || view.getUint32(4,true) !== 2 ||
-        start !== 1140 || colors.length !== vertices * 4 ||
+        start !== 1128 || colors.length !== vertices * 4 ||
         indices.some(i => i >= vertices) || !positions.every(v => Number.isFinite(v) && Math.abs(v) < 40))
       throw Error('Invalid geometry');
     // Rotate a copy. Leave the checked GLB available for independent verification.
@@ -49,7 +49,7 @@
      b * (east + 3.67) + a * (north + 7.99)
   ]);
   opening.splice(26,0,[5.78,0],[2.4,0],[1.8,0],[1.14,-1.8],[-.25,-1.8],[-.25,0]);
-  const rim = opening.map(([x,z]) => plan(x,z));
+  const reference = opening.map(([x,z]) => plan(x,z));
   // Area centroid in the horizontal plane. Keep it fixed through orbit, section and resize.
   function centroid(points) {
     let area = 0, u = 0, v = 0;
@@ -62,7 +62,28 @@
     });
     return [u / (3 * area), v / (3 * area)];
   }
-  const [cx,cz] = centroid(rim);
+  const [cx,cz] = centroid(reference);
+
+  // Keep the section and coverage origin on the documented reference
+  // opening. Use the 2026 masonry to refine only the east bank drawing.
+  // Rows are display X,Z,cap Y,back X,Z. There are nine cap sightings,
+  // ten lower stone/rock sightings and one weak tie beside the entry.
+  // The base, thickness and join behind the projecting slab are inferred.
+  const bank = [
+    [0,.25,1.16,-.54,.25],
+    [.16,3.15,1.21,-.43,3.32],
+    [.73,4.14,1.20,.21,4.41],
+    [1.10,5.07,1.20,.57,5.38],
+    [1.67,5.78,1.23,1.20,6.17],
+    [2.16,6.36,1.26,1.73,6.80],
+    [2.55,6.73,1.26,2.18,7.21],
+    [3.08,7.10,1.25,2.83,7.64],
+    [4.10,7.17,1.23,4.16,7.76],
+    [4.60,6.84,1.21,4.73,7.39],
+    [5.18,6.23,1.22,4.88,7.11]
+  ];
+  const rim=reference.slice(0,31).concat(bank.map(([x,z])=>[x,z]),
+    [[6.28,6.61],[7.12,6.75]],reference.slice(37));
 
   // Intersect only actual triangle edges. Do not close gaps or bridge adjacent observations.
   function section({positions:p,indices:f}, radius = Infinity) {
@@ -95,6 +116,220 @@
       }
     }
     return lines;
+  }
+
+  // View targets, in the same frame as the single scene and the plan map.
+  const entryEdge = [1.466,.0235];
+  const landingFocus = [.6,-1.25,1.18];
+  const vPoint = p => Array.from(p.slice(3*115822,3*115823));
+  // BH-020. A projecting concrete entry through the east wall. The local
+  // x axis runs along its front, positive toward the high ledge. The four
+  // corners fit both recordings as one level rectangle. All in metres.
+  const eastFocus = [6.020,.765,5.561];
+  function eastEntry() {
+    const dir=Math.hypot(.947,.323), c=.947/dir, s=.323/dir;
+    function at(x,d,h) {
+      return [eastFocus[0]+c*x-s*d,h,eastFocus[2]+s*x+c*d];
+    }
+    const positions=[], indices=[], stone=[];
+    function quad(a,b,c,d,masonry) {
+      const k=positions.length/3;
+      positions.push(...a,...b,...c,...d);
+      stone.push(masonry,masonry,masonry,masonry);
+      indices.push(k,k+1,k+2,k+2,k+1,k+3);
+    }
+    function block(x0,x1,front,back,bottom,top,masonry) {
+      const [a,b,c,d,e,f,g,h]=[bottom,top].flatMap(y=>
+        [front,back].flatMap(w=>[x0,x1].map(x=>at(x,w,y))));
+      quad(e,g,f,h,masonry);
+      quad(a,b,c,d,masonry);
+      quad(a,e,b,f,masonry);
+      quad(d,h,c,g,masonry);
+      quad(c,g,a,e,masonry);
+      quad(b,f,d,h,masonry);
+    }
+    const top=eastFocus[1], base=top-.144;
+    block(-.58,.58,0,1.28,base,top,0);
+    // The footing and short cheeks illustrate the wall opening. Embed
+    // the back in the drawn bank, leaving the water-facing edge free.
+    block(-.58,.58,.85,1.28,.001,base,1);
+    block(-.58,.58,1.28,1.86,.001,top,1);
+    block(.58,1.28,.94,1.82,.001,1.27,1);
+    // Return the illustrated cap along the curve, down to the waterline.
+    const make=([x,z,y,u,v])=>[[x,.001,z],[u,.001,v],[x,y,z],[u,y,v]];
+    for(let i=1;i<bank.length;i++) {
+      const [a,b,c,d]=make(bank[i-1]),[e,f,g,h]=make(bank[i]);
+      quad(a,c,e,g,1);
+      quad(b,f,d,h,1);
+      quad(c,d,g,h,1);
+      quad(a,e,b,f,1);
+      if(i===1) quad(a,b,c,d,1);
+      if(i===bank.length-1) quad(e,g,f,h,1);
+    }
+    return {positions,indices,stone};
+  }
+
+  // BH-019. The stair fit ends at the last nosing. One more riser joins
+  // the concrete. Two views constrain the outer edge on an assumed level
+  // plane. The ends, depth of the fascia and rock below are illustrative.
+  // Coordinates here are in the display frame [site Z, Y, -site X].
+  function entry(p, points, faces, n) {
+    const at = i => Array.from(p.slice(3*i,3*i+3));
+    const stair = [at(97096),at(97097)];
+    const [a,b] = stair.map(([x,y,z])=>[x-.00318,y-.17750,z+.00513]);
+    const middle = (a,b,f) => a.map((v,i)=>v+(b[i]-v)*f);
+    const edge = (i,z) => {
+      const [x,t]=rim[i], [u,v]=rim[i+1];
+      return [x+(u-x)*(z-t)/(v-t),z];
+    };
+    // Follow the actual rim corners either side of the stair recess. A
+    // direct strip to the first rock row would cut across the lower tread.
+    const lip = [rim[33],edge(32,4),rim[32],edge(31,1.94),rim[31],
+      rim[30],rim[29],rim[28],rim[27]];
+    lip.forEach(([x,z],j)=>points.splice(3*(38+j),3,x,0,z));
+    const back = lip.slice(1,8).map(([x,z],i)=>[x,i<5?a[1]:b[1],z]);
+    back[6]=b;
+    const inside = back.slice(0,4).concat([a,middle(a,b,.5),b]);
+    const outer = inside.map(([,y,z])=>[entryEdge[0]+entryEdge[1]*z,y,z]);
+    const underside = outer.map(([x,y,z])=>[x,y-.14,z]);
+    const more = v => {points.push(...v);return points.length/3-1;};
+    const wall = back.map(more), toe = underside.map(more);
+    const riser = more(a), mid = more(inside[5]);
+    for(let i=0;i<6;i++) {
+      const k=39+i, q=k+n;
+      faces.push(k,k+1,wall[i],wall[i],k+1,wall[i+1]);
+      faces.push(toe[i],toe[i+1],q,q,toe[i+1],q+1);
+    }
+    // Return under the fitted steps. The opaque deck meets this perimeter.
+    faces.push(wall[3],wall[4],riser, riser,wall[4],wall[5],
+      riser,wall[5],mid, mid,wall[5],wall[6]);
+    // Left and right shoulders taper back to the adjoining rock.
+    const shoulder = more([1.63,-1.5,4.34]);
+    faces.push(37+n,38,shoulder, 37+n,shoulder,38+n);
+    faces.push(38,39,wall[0], 38,wall[0],shoulder, shoulder,wall[0],toe[0],
+      shoulder,toe[0],38+n, 38+n,toe[0],39+n);
+    faces.push(45,46,wall[6], wall[6],46,46+n, wall[6],46+n,toe[6], toe[6],46+n,45+n);
+
+    const positions=[], indices=[];
+    function quad(A,B,C,D) {
+      const j=positions.length/3;
+      positions.push(...A,...B,...C,...D);
+      indices.push(j,j+2,j+1, j+2,j+3,j+1);
+    }
+    for(let i=0;i<6;i++) {
+      quad(inside[i],inside[i+1],outer[i],outer[i+1]);
+      quad(outer[i],outer[i+1],underside[i],underside[i+1]);
+    }
+    // Two ends between the front of the deck and the wall shoulders.
+    for (const i of [0,6]) {
+      const j=positions.length/3;
+      positions.push(...inside[i],...outer[i],...underside[i]);
+      if(i===0) indices.push(j,j+2,j+1);
+      else indices.push(j,j+1,j+2);
+    }
+    quad(stair[0],stair[1],a,b);
+    return {positions,indices};
+  }
+
+  // BH-019. Additional rock features in the rescue recordings. Site XYZ
+  // in millimetres to preserve the transfer, not a measure of accuracy.
+  const contacts = [
+    [1126,-5069,4947],[1110,-5061,4950],[1105,-5069,4963],[1148,-5084,4965],[1150,-5086,4976],
+    [1175,-5098,4978],[1172,-5100,4993],[1154,-5116,4994],[1227,-5119,4994],[1206,-5112,5003],
+    [1146,-5107,5040],[1139,-5112,5057],[1200,-5119,5062],[1201,-5129,5067],[1140,-5106,5095],
+    [1161,-5137,5104],[1137,-5131,5140],[1178,-5139,5143],[1120,-5126,5150],[1173,-5142,5163],
+    [1187,-5150,5167],[1151,-5133,5168],[1145,-5126,5170],[1098,-5126,5190],[1125,-5134,5200],
+    [1095,-5107,5205],[1174,-5145,5207],[1106,-5129,5208],[1083,-5109,5209],[1113,-5120,5210],
+    [1079,-5126,5218],[1027,-5104,5247],[1060,-5105,5247],[1023,-5098,5248],[1058,-5117,5251],
+    [1074,-5126,5264],[1073,-5123,5290],[1032,-5110,5299],[1056,-5127,5302],[1087,-5136,5302],
+    [1032,-5116,5310],[1063,-5133,5312],[1046,-5127,5313],[988,-5159,5334],[1008,-5168,5340],
+    [1014,-5173,5347],[995,-5162,5347],[1042,-5169,5351],[1008,-5173,5360],[1054,-5174,5366],
+    [1048,-5177,5385],[1068,-5186,5386],[1006,-5168,5390],[1078,-5190,5394],[979,-5168,5403],
+    [1068,-5185,5404],[991,-5176,5409],[1077,-5150,5409],[1041,-5193,5410],[971,-5155,5422],
+    [996,-5181,5428],[982,-5165,5430],[993,-5167,5434],[1006,-5170,5438],[1005,-5171,5438],
+    [1011,-5185,5442],[992,-5179,5448],[974,-5145,5448],[1014,-5182,5452],[1012,-5183,5452],
+    [972,-5140,5455],[964,-5145,5455],[1028,-5184,5455],[948,-5136,5457],[1002,-5177,5460],
+    [1093,-5140,5460],[1104,-5151,5464],[961,-5150,5468],[946,-5127,5469],[1067,-5138,5469],
+    [950,-5138,5470],[993,-5171,5476],[941,-5103,5479],[996,-5169,5480],[1005,-5178,5484],
+    [990,-5167,5489],[989,-5168,5489],[935,-5119,5499],[935,-5118,5499],[944,-5122,5501],
+    [985,-5158,5504],[996,-5170,5514],[970,-5140,5519],[962,-5139,5524],[928,-5111,5528],
+    [1038,-5140,5530],[945,-5120,5550]
+  ];
+  // Build only the lined illustration under the V. Use a local tangent
+  // chart on the shelf, independent of the live camera. The original grid
+  // undershoots this overhanging edge when seen from above.
+  function backShelf(positions, points, faces) {
+    const [x0,y0,z0] = vPoint(positions);
+    const length = Math.hypot(1,.61,.43), axis = Math.hypot(1,.43);
+    function project(x,y,z) {
+      x-=x0; y-=y0; z-=z0;
+      return [(.43*x+z)/axis, (-.61*x+axis*axis*y+.61*.43*z)/(length*axis),
+        (x+.61*y-.43*z)/length];
+    }
+    const local = contacts.map(([x,y,z])=>project(z/1000,y/1000,-x/1000));
+    for(let i=0;i<terrain;i++) {
+      const k=3*i, x=positions[k], y=positions[k+1], z=positions[k+2];
+      if(Math.abs(x-x0)>2.5 || Math.abs(y-y0)>2.5 || Math.abs(z-z0)>2.5 || !underwater(i)) continue;
+      const p=project(x,y,z);
+      if(p[0]**2+p[1]**2 < 1.8**2 && Math.abs(p[2])<1.8) local.push(p);
+    }
+    // Ease one row of the interpolated shoulder before projecting it.
+    // Otherwise neighbouring grid faces turn back on each other at the V.
+    points[3*(3*96+39)+1]+=.16;
+    const chart = [];
+    function vertex(i) {
+      const k=3*i;
+      return chart[i] ||= project(points[k],points[k+1],points[k+2]);
+    }
+    // Split a shared edge at the same vertex from either side. Test
+    // its original midpoint before moving any part of the surface.
+    const halves = new Map();
+    function size(a,b) {
+      const u=vertex(a), v=vertex(b);
+      const r = ((u[0]+v[0])**2+(u[1]+v[1])**2)*.25;
+      if (r>1.68**2 || Math.abs(u[2]+v[2])>5) return 0;
+      const d=(u[0]-v[0])**2+(u[1]-v[1])**2;
+      return d > (r<1.10**2 ? .072 : .135)**2 ? d : 0;
+    }
+    function split(a,b,c) {
+      const ab=size(a,b), bc=size(b,c), ca=size(c,a);
+      if(!(ab||bc||ca)) {faces.push(a,b,c);return;}
+      if (bc>ab && bc>=ca) [a,b,c]=[b,c,a];
+      else if (ca>ab && ca>bc) [a,b,c]=[c,a,b];
+      const key=Math.min(a,b)*65536+Math.max(a,b);
+      let i=halves.get(key);
+      if (i===undefined) {
+        i=points.length/3;
+        for(let j=0;j<3;j++) points.push((points[a*3+j]+points[b*3+j])/2);
+        halves.set(key,i);
+      }
+      split(a,i,c);
+      split(i,b,c);
+    }
+    const old=faces.splice(0);
+    for(let i=0;i<old.length;i+=3) split(old[i],old[i+1],old[i+2]);
+    // Fit behind nearby controls. Turn back smoothly towards the old wall
+    // where rock support runs out. These are drawing offsets, not survey data.
+    function fade(t) {
+      const u=Math.max(0,Math.min(1,t));
+      return u*u*(3-2*u);
+    }
+    chart.forEach(([u,v,w],i)=>{
+      const radius=Math.hypot(u,v);
+      if (radius>=1.42 || Math.abs(w)>=2.2) return;
+      let near=Infinity, limit=Infinity;
+      for(let j=0;j<local.length;j++) {
+        const p=local[j], d=(p[0]-u)**2+(p[1]-v)**2;
+        if (d>.56**2) continue;
+        near=Math.min(near,d);
+        limit=Math.min(limit,p[2]+1.9*Math.sqrt(d));
+      }
+      if (!Number.isFinite(near)) return;
+      limit-=1.7*Math.max(0,Math.sqrt(near)-.05);
+      const t=fade((1.42-radius)/.48)*fade((.50-Math.sqrt(near))/.32)*fade((2.2-Math.abs(w))/.6);
+      const dz=t*(limit-.10-w)/length;
+      points[3*i]+=dz; points[3*i+1]+=.61*dz; points[3*i+2]-=.43*dz;
+    });
   }
 
   // Construction lines for orientation only. Each column starts on the approximate
@@ -152,6 +387,43 @@
         }
       }
     }
+    // Isolated rock tracks on the joined lower and entry networks.
+    // Fit only unanchored cells of the drawing. Five other candidate
+    // directions already contain dense rock and the upper networks have
+    // weaker registration. Never pull a foreground wall through an overhang.
+    const sparse = [
+      [-5.66,-4.55,4.23],
+      [-5.71,-4.07,4.45],
+      [7.96,-12.02,7.06],
+      [12,-14.37,12.03],
+      [11.27,-14.43,11.31],
+      [11.49,-14.76,11.75]
+    ];
+    const targets=new Map();
+    for (const [x,y,z] of sparse) {
+      const col=(n+n*Math.atan2(-x-cz,z-cx)/tau)%n;
+      const L=Math.hypot(z-cx,y+level,-x-cz);
+      const a=angles[Math.round(col)%n];
+      const row=rows*(a-Math.asin((y+level)/L))/(a+Math.PI/2);
+      // Preserve the measured bins. In an empty cell the pull toward
+      // an isolated observation fades over roughly two grid intervals.
+      for(let j=Math.ceil(row-2);j<=row+2;j++) {
+        for(let i=Math.ceil(col-2);i<=col+2;i++) {
+          const k=j*n+(i+n)%n;
+          if (j<=0 || j>=rows || anchor[k]) continue;
+          const w=Math.max(0,1-((i-col)**2+(j-row)**2)/4)**2;
+          if(!w) continue;
+          const t=targets.get(k)||{weight:0,total:0};
+          t.weight+=w;
+          t.total+=w*L;
+          targets.set(k,t);
+        }
+      }
+    }
+    for(const [k,t] of targets) {
+      const d=t.total/t.weight-radius[k];
+      radius[k]+=Math.max(-.8,Math.min(.8,d))*t.weight/(t.weight+.28);
+    }
     const points = [], faces = [];
     for (let j = 0; j <= rows; j++) {
       for (let i = 0; i < n; i++) {
@@ -160,11 +432,36 @@
         const r = radius[k] * Math.cos(angle);
         points.push(cx + r * Math.cos(tau * i / n), radius[k] * Math.sin(angle) - level,
           cz + r * Math.sin(tau * i / n));
+        if (j===0 && i>=38 && i<=45) continue; // Replaced by the fitted stair recess.
         const next = (i + 1) % n + j * n;
         if (j < rows) faces.push(k, next, k + n);
-        if (j < rows - 1) faces.push(k + n, next, next + n);
+        if (j < rows - 1 && !(j===0 && i===37)) faces.push(k + n, next, next + n);
       }
     }
+    // Viewed from air, the lip and the stone near the waterline are at
+    // different radii. Keep the top edge and the common datum. Fit only the
+    // first illustrated row slightly below it. Ease back to the original
+    // interpolation by row four. Do not treat this as a submerged observation.
+    // Angles run clockwise in the displayed X,Z plane. The outer shoulders
+    // at 22.5 and 37.5 degrees are tapers. Interior anchors are in metres.
+    const recess = [[22.5,14.7,.42],[26.25,14.83,1],[30,14.97,1],[33.75,15.45,.89],[37.5,15.45,.36]];
+    for (const [degrees, reach, weight] of recess) {
+      const col = degrees*n/360;
+      const at = j => (j*n+col)*3;
+      const range = j => Math.hypot(points[at(j)]-cx, points[at(j)+2]-cz);
+      const a = degrees*tau/360;
+      const far = range(4);
+      for (let j=1; j<4; j++) {
+        const k = at(j), f = (j-1)/3;
+        const target = reach+(far-reach)*f*f;
+        const r = range(j)*(1-weight) + target*weight;
+        points[k] = cx + r*Math.cos(a);
+        points[k+2] = cz + r*Math.sin(a);
+        if (j === 1) points[k+1] = points[k+1]*(1-weight) - .24*weight;
+      }
+    }
+    const landing = entry(positions,points,faces,n);
+    backShelf(positions,points,faces);
     // Columns along +/- Z follow the same plane as the real intersections.
     function profile(i) {
       return Array.from({length:rows + 1}, (_,j) => {
@@ -172,7 +469,7 @@
         return [cx,points[k + 1],points[k + 2]];
       });
     }
-    return {positions:points, indices:faces, profile:profile(n/4).concat(profile(3*n/4).reverse().slice(1))};
+    return {positions:points, indices:faces, landing, profile:profile(n/4).concat(profile(3*n/4).reverse().slice(1))};
   }
 
   // A cropped illustration of surrounding land. Where the old survey has holes,
@@ -237,7 +534,11 @@
       top.push(edge);
     }
     const border = [...profile,...top[1],[cx,-28,cz-extent],[cx,-28,cz+extent],...top[0].reverse()];
-    return {positions:ground, indices:faces, border};
+    const edge = ring.map((_,i) => {
+      const k=(i*(rows+1)+rows)*3;
+      return ground.slice(k,k+3);
+    });
+    return {positions:ground, indices:faces, border, edge};
   }
 
   // Centerlines of the GLB's two open frames. Each corner begins with twelve
@@ -285,7 +586,32 @@
     return Array.from(p.subarray(index,index+3));
   }
 
-  const api = {lowPoint, surround, extent, guide, decode, digest, size, vertices, faces, underwater, land, original, terrain, terrainFaces, equipment, rim, cx, cz, section};
+  // BH-021. One buoy distinct from the platform floats. The three height
+  // snapshots use site XYZ. Positive yaw runs from site +X toward +Z.
+  function descent() {
+    const buoy=[11.53,.08,-5.75];
+    const foot=[10.87,-22.22,-5.04];
+    const bars=[], cords=[];
+    let from=buoy;
+    for(const [x,y,z,length,deg,rise,drop] of [
+      [5.43,-5.24,12.01,.93,89,.78,.77],
+      [4.91,-11.01,10.60,.93,128,.77,.78],
+      [4.86,-17.04,10.81,.87,156,.70,.67]
+    ]) {
+      const angle=deg*Math.PI/180;
+      const center=[z,y,-x], above=[z,y+rise,-x], below=[z,y-drop,-x];
+      const at=t=>[z+t*Math.sin(angle),y,-x-t*Math.cos(angle)];
+      const half=length/2;
+      const left=at(-half+.05), right=at(half-.05);
+      bars.push({center,above,below,tips:[at(-half),at(half)]});
+      cords.push([from,above],[above,left],[above,right],[left,below],[right,below]);
+      from=below;
+    }
+    cords.push([from,foot]);
+    return {buoy,foot,bars,cords};
+  }
+
+  const api = {descent,eastEntry,eastFocus,entryEdge, landingFocus, vPoint, lowPoint, surround, extent, guide, decode, digest, size, vertices, faces, underwater, land, original, terrain, terrainFaces, equipment, rim, cx, cz, section};
   if (typeof module !== 'undefined') module.exports = api;
   else root.BlueHole = api;
 })(globalThis);
