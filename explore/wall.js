@@ -2,10 +2,10 @@
 // have no dependency on this file. The wash affects estimates only.
 globalThis.SpringWall=(()=>{
   'use strict';
-  const geometry='7661ab5ab80c032119406929320b5e5d2163c56ec35e0307093f693a03b5fd4a';
-  const ref={size:1307740,digest:'a820f7bce1c6aac3b0bc271a918fe19a0d622b88b4885cab8f038d13b0f5c2a4'};
-  const width=1024, height=920;
-  const raw='94092f81c2fb2ce4395ce6fc40e4ce948d31f011ec39471afcd4e4819245a51b';
+  const geometry='33e2b4124ecf4edd70c9310ecd0027627e471ed26192c9aff7c81a62e93580b6';
+  const ref={size:1293835,digest:'850d16dd238c9b51165492ff13fc70e39c8c0b902dc83180678462e00fa881b7'};
+  const width=1024, height=904;
+  const raw='8555188124682eb855a6b07fa87315322f3bde3a76799d683bd8105274ce07c0';
   const shader=`
     // The draw uses (Z,Y,-X). The original turn begins at site -X.
     vec3 metalFrame();
