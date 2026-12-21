@@ -86,13 +86,19 @@ globalThis.SpringScene = (() => {
   }
 
   // BH-014. The estimates can cover real terrain but cannot be measured.
-  // On the striped wall, match the fragment shader's interpolated normal
-  // and its cutoff for the view into the spring.
+  // Match the shell shader. First keep only the basin side of each
+  // triangle. When looking inward through the near bank, also reject
+  // local folds whose surrounding surface faces away.
   function opaqueWall(T,wall,point,corners,direction) {
     const {position,normal}=wall.geometry.attributes;
     const v=i=>new T.Vector3().fromBufferAttribute(position,i);
-    const weights=T.Triangle.getBarycoord(point,...corners.map(v),new T.Vector3()).toArray();
-    const n=new T.Vector3();
+    const triangle=corners.map(v);
+    const n=T.Triangle.getNormal(...triangle,new T.Vector3());
+    if(n.dot(direction)<=0)return false;
+    const center=wall.material.uniforms?.center?.value;
+    if(!center || (point.x-center.x)*direction.x+(point.z-center.y)*direction.z>=0)return true;
+    const weights=T.Triangle.getBarycoord(point,...triangle,new T.Vector3()).toArray();
+    n.set(0,0,0);
     corners.forEach((i,j)=>n.addScaledVector(new T.Vector3().fromBufferAttribute(normal,i),weights[j]));
     return n.normalize().dot(direction)>=.02;
   }
@@ -248,6 +254,8 @@ globalThis.SpringScene = (() => {
     }
     const grateBehind=()=>camera.position.clone().sub(marker).dot(exterior)<.02 ||
       blocked(camera.position,cut ? cx+.0001 : Infinity);
+    const floor=new T.Vector3(...end);
+    const floorBehind=()=>blocked(camera.position,cut?cx+.0001:Infinity,floor);
     const wallBehind=key=>cut || (key==='lid' && camera.position.clone().sub(lid).dot(normal)<.02) ||
       blocked(camera.position,Infinity,key==='slab'?slab:key==='lid'?lid:wall);
     let homeDistance, frame = 0;
@@ -875,7 +883,7 @@ globalThis.SpringScene = (() => {
     rimTimer=setTimeout(noRim,25000);
     if(globalThis.SpringRim)loadRim();
     else listen(window,'spring-rim-ready',loadRim,{once:true});
-    return {T,canvas,model,data,camera,orbit,rock,hull,ground,landing,east,line,fixture,pick,clip,project,heading,end,grateBehind,wallBehind,
+    return {T,canvas,model,data,camera,orbit,rock,hull,ground,landing,east,line,fixture,pick,clip,project,heading,end,grateBehind,wallBehind,floorBehind,
       freshMeasure:()=>measuring?.fresh(), resetMeasure:()=>measuring?.reset(), attachRuler:r=>{measuring=r;},
       resize, draw, cancel, release, enter, firstPerson, exit,
       home, above, side, center, section, layers, travel, move, lighting:v=>{night=v; layers();},

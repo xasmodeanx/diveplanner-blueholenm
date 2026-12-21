@@ -3,7 +3,7 @@
   'use strict';
   const digest = '3b0ea9aa3b4a59b165db343690f7c40f4544a03eb2a85362bdebb6e647c0c118';
   // BH-024. The optional returns are paired with this guide and terrain.
-  const joins = {size:1485204,digest:'6837c1f9a2ae32c8ce27bcd19a2913e4bf0596a2601dac74e30c5b5ca958e16e'};
+  const joins = {size:1485132,digest:'ee7577c1a006515dd69b43ba3c727fb3c14d754c4bf2e32cdcc50661b03c3ab0'};
   const size = 8439604, vertices = 238977, faces = 384562;
   const wallStart = 179761, reverseStart = 194097, wallEnd = 197451;
   const slabEnd = 200506, sweepEnd = 208914, morningEnd = 214225;
@@ -402,20 +402,22 @@
     // Close each side of the well at the actual corners of every tread.
     // This keeps the side walls clear of the flight and closes the top
     // without running a second surface through the lowest riser.
-    const left=[wall[3],more(a)],right=[wall[6],more(c)];
+    const left=[back[3],a],right=[back[6],c];
     const flight=[];
     for(let i=97096;i<97118;i+=2) {
       const l=at(i),r=at(i+1),end=mirror(l,r);
-      left.push(more(l));
-      right.push(more(end));
+      left.push(l);
+      right.push(end);
       flight.push([r,end]);
     }
-    const mid=more(flight.at(-1)[0]);
-    faces.push(43,44,mid,43,mid,left.at(-1),44,right.at(-1),mid);
-    left.push(43);right.push(44);
-    for(let j=1;j<left.length;j++) {
-      faces.push(42,left[j],left[j-1],45,right[j-1],right[j]);
-    }
+    // The ~30 cm run back from the highest filmed nosing to the
+    // waterline was a steep strip of rock. Carry the fitted crossfall
+    // straight back to a concrete riser and turn both jambs along it.
+    const [middle,last]=flight.at(-1),first=at(97116);
+    const wet=[first,last].map(([,y],i)=>[lip[5+i][0],y,lip[5+i][1]]);
+    const dry=wet.map(([x,,z])=>[x,0,z]);
+    left.push(wet[0],dry[0]);
+    right.push(wet[1],dry[1]);
 
     // Use a denser broken edge for the natural contact. No exposed bottom
     // or assumed foundation. Both materials use exactly the same vertices.
@@ -465,8 +467,23 @@
       const [p,q]=flight[i-1], [r,s]=flight[i];
       quad(p,r,q,s);
     }
+    // Match the unsplit edge across the dry flight and both half
+    // widths below it. No second skin across the top of the well.
+    quad(...dry,...wet);
+    triangle(wet[0],first,middle);
+    triangle(wet[0],middle,wet[1]);
+    triangle(wet[1],middle,last);
+    // Sharp corners at the sides of the flight. Averaging a jamb
+    // normal into the rock discarded slivers when seen edge on.
+    // Keep shared positions and use the landing's flat, opaque faces.
+    const jambStart=indices.length/3;
+    const post=i=>[lip[i][0],0,lip[i][1]];
+    for(let j=1;j<left.length;j++) {
+      triangle(post(4),left[j-1],left[j]);
+      triangle(post(7),right[j],right[j-1]);
+    }
     terrace(points,faces,n,wall,toe,rails);
-    return {positions:concrete,indices};
+    return {positions:concrete,indices,jambStart};
   }
 
   // Continue the contact down over the natural rock. The bands and
@@ -992,6 +1009,46 @@
     });
   }
 
+  // The radial guide intersects the mouth at 96 stations. Straight
+  // chords between them used to cut across stone corners, leaving an
+  // opening up to 21 cm wide. Split only the triangles that meet a
+  // bend. The concrete at the stairs already follows its three edges.
+  function meetShore(p,f,n){
+    const split=new Map();
+    for(const [x,z] of waterline){
+      let best=Infinity,start,t;
+      for(let i=0;i<n;i++){
+        const a=i*3,b=((i+1)%n)*3;
+        const dx=p[b]-p[a],dz=p[b+2]-p[a+2];
+        const u=x-p[a],v=z-p[a+2];
+        const h=Math.max(0,Math.min(1,(dx*u+dz*v)/(dx*dx+dz*dz)));
+        const d=(u-dx*h)**2+(v-dz*h)**2;
+        if(d<best){best=d;start=i;t=h;}
+      }
+      if(best<1e-10)continue;
+      const row=split.get(start)||[];
+      row.push([t,p.length/3]);
+      p.push(x,0,z);
+      split.set(start,row);
+    }
+    const end=f.length;
+    for(let j=0;j<end && split.size;j+=3){
+      for(let k=0;k<3;k++){
+        const i=j+k,a=f[i];
+        if(a>=n || !split.has(a))continue;
+        const b=f[j+(k+1)%3],c=f[j+(k+2)%3];
+        if(b!==(a+1)%n)continue;
+        const corners=split.get(a).sort((u,v)=>u[0]-v[0]);
+        f[j+(k+1)%3]=corners[0][1];
+        for(let q=0;q<corners.length;q++)
+          f.push(corners[q][1],corners[q+1]?.[1]??b,c);
+        split.delete(a);
+        break;
+      }
+    }
+    if(split.size)throw Error('Incomplete shoreline');
+  }
+
   // Construction lines for orientation only. Each column starts on the approximate
   // opening. Angular samples from inside the pool accommodate overhangs. Keep the
   // original surface buffer entirely separate from this smooth, hatched estimate.
@@ -1158,6 +1215,7 @@
     backEntry(positions,points,faces);
     backGrate(positions,points,faces);
     backLine(positions,points,faces);
+    meetShore(points,faces,n);
     // The two meridians on the cut now include the shared midpoints of
     // refined edges. The section plate and its outline must follow them.
     const used=new Set();
@@ -1382,7 +1440,7 @@
     return {buoy,top,foot,bars,cords,tail};
   }
 
-  const api = {joins,slabPoint,wallPoint,wallStart,reverseStart,wallEnd,slabEnd,sweepEnd,morningEnd,screeEnd,bedEnd,motionEnd,strataTurn,strataEnd,crownTurn,gratePoint,grateStart,descent,eastEntry,eastFocus,entryEdge, landingFocus, vPoint, contactPoint, lowPoint, surround, extent, guide, source, decode, observed, fixture, digest, size, vertices, faces, underwater, land, original, terrain, terrainFaces, equipment, rim, waterline, lipPoint, cx, cz, section};
+  const api = {bankRevision:2,joins,slabPoint,wallPoint,wallStart,reverseStart,wallEnd,slabEnd,sweepEnd,morningEnd,screeEnd,bedEnd,motionEnd,strataTurn,strataEnd,crownTurn,gratePoint,grateStart,descent,eastEntry,eastFocus,entryEdge, landingFocus, vPoint, contactPoint, lowPoint, surround, extent, guide, source, decode, observed, fixture, digest, size, vertices, faces, underwater, land, original, terrain, terrainFaces, equipment, rim, waterline, lipPoint, cx, cz, section};
   if (typeof module !== 'undefined') module.exports = api;
   else root.BlueHole = api;
 })(globalThis);
