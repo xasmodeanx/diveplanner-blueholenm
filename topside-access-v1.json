@@ -1,0 +1,526 @@
+{
+  "packet": "topside-access-v1",
+  "classification": "Illustrated dry surface. Separate from measured terrain. Approximate site model for visualization only.",
+  "file": "topside-access-v1.glb",
+  "bytes": 317228,
+  "sha256": "a39ee26ca7c7aa09da96e2727a8492d6a26d0d7b874a8112e3ebf684ca42d185",
+  "parent": {
+    "exchange": "7c25540a55c1e59c7d03bae79fbfd40231838424",
+    "controls": "5af12524d9c252457a1f130e162e9a4b482f8da2",
+    "feature": "4cc77dc9352aa8fda4af78d60dd88fbdf1f6ac3a",
+    "rawGlbSha256": "3b0ea9aa3b4a59b165db343690f7c40f4544a03eb2a85362bdebb6e647c0c118",
+    "displayMaskSha256": "c6fefdfa1f978f21fa8901be2eedb1a73252f8134b44ebc220140222e911e0d2",
+    "surroundSiteXYZFloat32Sha256": "57ff52f8641e133e03572635547c52aeca5c1104f01033436acbbc8b0e955e3a"
+  },
+  "coordinates": "Site XYZ, nominal metres. Y up. Estimated water at zero. Convert once to viewer [Z,Y,-X]. No shelf, translation or scale adjustment.",
+  "contract": "One indexed triangle primitive. Index buffer uint32, positions float32, colors normalized RGBA8. All ranges are zero-based half-open intervals except where endpoints are explicitly inclusive. No raw append or raw edits.",
+  "vertices": 8114,
+  "triangles": 15540,
+  "boundsXYZ": [
+    [-15.833146,-1.090175,-8.322508],
+    [23.162312,2.477786,13.963668]
+  ],
+  "rawAppendRanges": [],
+  "changedRawRanges": [],
+  "rockTextureChanges": [],
+  "color": "Synthetic linear preview colors only. The material groups are authoritative. Grade by face group for the surrounding art. Do not include in the measured or photo layer.",
+  "materialGroups": [
+    {
+      "name": "cutBank",
+      "faces": [0,1228],
+      "previewSrgb": [150,140,91]
+    },
+    {
+      "name": "copingLight",
+      "faces": [1228,1864],
+      "previewSrgb": [211,193,166]
+    },
+    {
+      "name": "coping",
+      "faces": [1864,2076],
+      "previewSrgb": [201,186,159]
+    },
+    {
+      "name": "joint",
+      "faces": [2076,2587],
+      "previewSrgb": [144,131,110]
+    },
+    {
+      "name": "limeMortar",
+      "faces": [2587,6179],
+      "previewSrgb": [149,136,112]
+    },
+    {
+      "name": "stoneFace",
+      "faces": [6179,7162],
+      "previewSrgb": [189,169,136]
+    },
+    {
+      "name": "masonry",
+      "faces": [7162,7930],
+      "previewSrgb": [174,156,129]
+    },
+    {
+      "name": "stonePale",
+      "faces": [7930,8332],
+      "previewSrgb": [202,183,151]
+    },
+    {
+      "name": "stoneShade",
+      "faces": [8332,8715],
+      "previewSrgb": [171,150,119]
+    },
+    {
+      "name": "plinth",
+      "faces": [8715,9316],
+      "previewSrgb": [138,135,119]
+    },
+    {
+      "name": "return",
+      "faces": [9316,9398],
+      "previewSrgb": [175,158,133]
+    },
+    {
+      "name": "outlet",
+      "faces": [9398,9418],
+      "previewSrgb": [175,173,149]
+    },
+    {
+      "name": "concrete",
+      "faces": [9418,9582],
+      "previewSrgb": [200,193,175]
+    },
+    {
+      "name": "stepEdge",
+      "faces": [9582,9674],
+      "previewSrgb": [208,200,177]
+    },
+    {
+      "name": "step",
+      "faces": [9674,9902],
+      "previewSrgb": [188,181,166]
+    },
+    {
+      "name": "brushedRail",
+      "faces": [9902,12470],
+      "previewSrgb": [178,185,183]
+    },
+    {
+      "name": "tube",
+      "faces": [12470,12950],
+      "previewSrgb": [166,175,176]
+    },
+    {
+      "name": "shoe",
+      "faces": [12950,13430],
+      "previewSrgb": [127,125,112]
+    },
+    {
+      "name": "treadGrip",
+      "faces": [13430,13470],
+      "previewSrgb": [158,154,137]
+    },
+    {
+      "name": "apron",
+      "faces": [13470,15415],
+      "previewSrgb": [206,193,166]
+    },
+    {
+      "name": "rubble",
+      "faces": [15415,15540],
+      "previewSrgb": [177,156,124]
+    }
+  ],
+  "integrate": {
+    "layer": "Illustrated surround only. Substitute the listed original surround triangle intervals, never the raw site GLB. Leave the same wet footprint and edge. Remove all packet parts together to revert.",
+    "base": "explore/model.js surround() at the feature pin. 192 columns, 16 vertices per column, 30 triangles per column. IDs below refer to that base before any substitutions.",
+    "boundary": "Waterline row and column pairs include both boundary endpoints. Local boundary arrays are in increasing column order along water and edge. Start and finish follow the 16 old rows from water to edge.",
+    "seams": [
+      {
+        "waterlineRows": [24,53],
+        "baseColumns": [86,192],
+        "replaceSurroundFaces": [2580,5760],
+        "packetBoundary": {
+          "water": [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106],
+          "edge": [107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213],
+          "start": [0,214,215,216,217,218,219,220,221,222,223,224,225,226,227,107],
+          "finish": [106,228,229,230,231,232,233,234,235,236,237,238,239,240,241,213]
+        }
+      }
+    ],
+    "winding": "Top normals point up and the near face points into the pool. The old surround has opposite winding. Use two-sided rendering or reverse the old triangles before welding.",
+    "historicalGround": "If historical triangles are drawn over the illustration, suppress intersecting ground only for this display. Retain the original historical view and vertex IDs. Where the purpose is the illustration alone, draw the new surface without the competing historical ground.",
+    "groundContactCount": 253,
+    "rawGroundContactFaces": [
+      [155935,155937],
+      [155948,155949],
+      [155972,155978],
+      [156087,156089],
+      [156091,156092],
+      [156093,156094],
+      [156095,156101],
+      [156110,156112],
+      [156168,156169],
+      [156250,156251],
+      [156334,156335],
+      [156341,156342],
+      [156510,156512],
+      [156524,156525],
+      [156532,156539],
+      [156543,156544],
+      [156561,156563],
+      [156565,156566],
+      [156695,156696],
+      [156698,156700],
+      [156702,156707],
+      [156708,156710],
+      [156783,156784],
+      [156786,156790],
+      [156905,156906],
+      [156913,156914],
+      [157151,157153],
+      [157155,157156],
+      [157158,157159],
+      [157160,157163],
+      [157447,157449],
+      [157481,157482],
+      [157483,157484],
+      [157491,157493],
+      [157497,157502],
+      [157507,157508],
+      [157524,157526],
+      [157527,157528],
+      [157531,157533],
+      [157536,157537],
+      [157538,157540],
+      [157555,157556],
+      [157793,157795],
+      [157796,157798],
+      [157807,157812],
+      [157909,157913],
+      [157956,157957],
+      [157974,157977],
+      [157978,157980],
+      [157981,157982],
+      [158038,158039],
+      [158040,158041],
+      [158144,158146],
+      [158147,158148],
+      [158150,158151],
+      [158238,158239],
+      [158241,158243],
+      [158777,158779],
+      [158780,158783],
+      [158806,158809],
+      [158814,158815],
+      [158817,158819],
+      [158822,158823],
+      [158827,158828],
+      [158829,158832],
+      [158834,158838],
+      [158848,158850],
+      [158876,158877],
+      [158903,158906],
+      [158907,158908],
+      [158936,158937],
+      [159201,159202],
+      [159204,159205],
+      [159206,159207],
+      [159220,159223],
+      [159226,159228],
+      [159229,159230],
+      [159231,159232],
+      [159334,159338],
+      [159339,159340],
+      [159369,159372],
+      [159387,159391],
+      [159426,159428],
+      [159430,159433],
+      [159443,159447],
+      [159482,159484],
+      [159486,159489],
+      [159490,159493],
+      [159594,159598],
+      [159604,159605],
+      [159607,159610],
+      [159611,159614],
+      [160158,160159],
+      [160163,160165],
+      [160195,160196],
+      [160197,160199],
+      [160280,160282],
+      [160284,160286],
+      [160453,160455],
+      [160456,160457],
+      [160459,160460],
+      [160461,160462],
+      [160479,160481],
+      [160507,160510],
+      [160573,160575],
+      [160576,160578],
+      [160587,160588],
+      [160595,160596],
+      [160609,160610],
+      [160612,160614],
+      [160621,160623],
+      [161076,161078],
+      [161079,161081],
+      [161085,161092],
+      [161275,161276],
+      [161278,161279],
+      [161312,161313],
+      [161314,161316],
+      [161321,161323],
+      [161330,161333],
+      [161338,161340],
+      [161341,161343],
+      [161344,161345],
+      [161358,161359],
+      [161368,161370],
+      [161773,161775]
+    ],
+    "otherRawContacts": [],
+    "recordedBoundary": {
+      "keepRawTriangles": [150082,152614],
+      "sourceVertexExtent": [93665,95147],
+      "segments": 446,
+      "positions": 444,
+      "packetVertexRuns": [
+        [3891,4335]
+      ],
+      "rawVertexRuns": [
+        [93665,93675],
+        [93676,93678],
+        [93684,93699],
+        [93721,93726],
+        [93749,93780],
+        [93804,93806],
+        [93816,93818],
+        [93820,93822],
+        [93834,93842],
+        [93866,93868],
+        [93879,93883],
+        [93906,93914],
+        [93934,93939],
+        [93950,93952],
+        [93978,93980],
+        [93984,93999],
+        [94018,94020],
+        [94031,94036],
+        [94060,94064],
+        [94081,94088],
+        [94105,94107],
+        [94117,94119],
+        [94167,94169],
+        [94173,94175],
+        [94186,94188],
+        [94197,94199],
+        [94246,94249],
+        [94253,94255],
+        [94265,94268],
+        [94270,94272],
+        [94278,94281],
+        [94293,94296],
+        [94327,94329],
+        [94332,94334],
+        [94344,94348],
+        [94351,94353],
+        [94360,94362],
+        [94373,94375],
+        [94381,94384],
+        [94405,94409],
+        [94411,94414],
+        [94432,94434],
+        [94441,94443],
+        [94452,94454],
+        [94455,94457],
+        [94462,94464],
+        [94484,94487],
+        [94488,94490],
+        [94508,94510],
+        [94517,94521],
+        [94530,94534],
+        [94539,94542],
+        [94562,94570],
+        [94572,94574],
+        [94586,94588],
+        [94608,94610],
+        [94611,94614],
+        [94619,94621],
+        [94643,94645],
+        [94646,94648],
+        [94660,94663],
+        [94687,94689],
+        [94718,94720],
+        [94721,94741],
+        [94763,94766],
+        [94795,94802],
+        [94810,94813],
+        [94815,94820],
+        [94825,94829],
+        [94859,94864],
+        [94867,94873],
+        [94874,94877],
+        [94884,94887],
+        [94916,94924],
+        [94925,94928],
+        [94935,94942],
+        [94943,94945],
+        [94966,94975],
+        [94976,94979],
+        [94984,94992],
+        [94995,94997],
+        [94999,95009],
+        [95011,95014],
+        [95019,95021],
+        [95022,95031],
+        [95032,95035],
+        [95037,95041],
+        [95044,95046],
+        [95047,95057],
+        [95058,95060],
+        [95061,95064],
+        [95069,95071],
+        [95072,95076],
+        [95077,95086],
+        [95092,95097],
+        [95103,95105],
+        [95106,95113],
+        [95115,95117],
+        [95124,95127],
+        [95128,95142],
+        [95143,95147]
+      ],
+      "instruction": "Keep the original recorded faces visible. Expand both run lists in order and pair by position to weld the matching float32 boundary. Only those boundary vertices recur. No recorded face is repeated in the packet."
+    },
+    "removeIllustratedDuplicates": "When displaying this packet, omit the original eastEntry(true) dry illustration including its approach walls, steps and center handrail. Do not also add eastEntry(false) to the illustration. Keep the standalone reference and the independent underwater entry() and terrace().",
+    "adjacency": "The original column 192 wraps to column 0. The finish joins topside-east-v1 at column 0. The start joins topside-west-v1 at column 86. The outer edge matches campus-ground-v1 in column order. All three topside packets together replace exactly [0,5760) of the original surround. No competing filler over the measured wall.",
+    "materialHint": "The recorded face is the west wall and needs the same stone and low plinth treatment in the illustrated view. Use the original recording unchanged for the observation layer. The landing, rail and east projection are separate face materials."
+  },
+  "checks": {
+    "areaM2": 467.4562,
+    "minTriangleAreaM2": 9.6555e-06,
+    "boundaryEdges": 688,
+    "inconsistentWinding": false,
+    "duplicateTriangles": 0,
+    "nonAdjacentContactPairs": 0,
+    "nonHistoricalContactFaces": 0,
+    "matching": "Float32 seam vertices equal to the reference JavaScript. Welded to the remainder, the outline has the original two rims and no interior open edge.",
+    "tests": "Reopened GLB. Tested triangle interiors using separating axes, excluding adjacent pairs with a common vertex. Reported historical contacts use raw E15 triangle IDs after the base display exclusions."
+  },
+  "evidence": {
+    "coverage": "Remaining rim from the west bank around the stairs, curved retaining walls, open east concrete projection and graded dry apron. Includes the central rail and both side rails. No replacement for the existing underwater flight.",
+    "observed": "The stone wall patch and half of the submerged steps remain in the original E15. The entry recess, cap profiles, concrete rectangle and rim outline use the existing multi-view controls. The concrete width and projection agree to about 0.02 m between fits. This agreement is local.",
+    "estimated": "Rises above water, side rail returns, tube and post diameters, individual stone shapes, grades, two small projecting blocks and the hidden connection under the east lip are drawn. Functions of the small projections are unknown. No clearance is established.",
+    "wall": {
+      "originalVertices": 1482,
+      "originalTriangles": 2532,
+      "seamVertices": 444,
+      "seamSegments": 446,
+      "method": "Fill only outside the visible patch and inside small gaps in the patch. A tilted chart encloses all original vertices, including three just below nominal water. No recorded face repeated.",
+      "lowProjectionsFrontXYZ": [
+        [
+          [2.899,0.078,0.158],
+          [3.285,0.078,0.158],
+          [3.285,0.183,0.158],
+          [2.899,0.183,0.158]
+        ],
+        [
+          [4.373,0.078,0.143],
+          [4.769,0.078,0.143],
+          [4.769,0.187,0.143],
+          [4.373,0.187,0.143]
+        ]
+      ]
+    },
+    "raisedEastEntry": {
+      "topCornersXYZ": [
+        [-5.748,0.765,6.569],
+        [-5.374,0.765,5.471],
+        [-6.585,0.765,5.058],
+        [-6.959,0.765,6.156]
+      ],
+      "targetWidth": 1.16,
+      "targetProjection": 1.28,
+      "top": 0.765,
+      "frontThickness": 0.15,
+      "thicknessAtWall": 0.232,
+      "planSensitivityM": [0.4,0.6],
+      "heightSensitivityM": 0.2,
+      "construction": "Thin projecting front over open air. Extends back through the two stone returns to an illustrated approach."
+    },
+    "stair": {
+      "waterCornersXYZ": [
+        [2.045,0,-2.142],
+        [-0.25,0,-1.864]
+      ],
+      "upperExitXYZ": [
+        [1.80658,0.71,-4.07995],
+        [-0.48842,0.71,-3.80195]
+      ],
+      "dryRises": 4,
+      "rise": 0.1775,
+      "advanceXZ": [-0.039,-0.317],
+      "crossLaneWidthM": 2.31178,
+      "handrails": [
+        {
+          "role": "center",
+          "diameter": 0.052,
+          "gripControlsXYZ": [
+            [1.07,-0.18019,-0.293],
+            [0.706,1.62,-3.51]
+          ],
+          "footControlsXYZ": [
+            [1.07,-1.09019,-0.293],
+            [0.93049,-0.35323,-1.52595],
+            [0.82111,0.355,-2.49264],
+            [0.706,0.71,-3.51]
+          ]
+        },
+        {
+          "role": "westSide",
+          "diameter": 0.049,
+          "gripControlsXYZ": [
+            [1.94516,0.52969,-1.65143],
+            [1.69471,1.62,-3.68709]
+          ],
+          "footControlsXYZ": [
+            [1.94516,-0.38031,-1.65143],
+            [1.78959,0.5325,-2.9159],
+            [1.69471,0.71,-3.68709]
+          ]
+        },
+        {
+          "role": "eastSide",
+          "diameter": 0.049,
+          "gripControlsXYZ": [
+            [-0.03415,0.5826,-1.41167],
+            [-0.2846,1.62,-3.44733]
+          ],
+          "footControlsXYZ": [
+            [-0.03415,-0.3274,-1.41167],
+            [-0.18972,0.5325,-2.67614],
+            [-0.2846,0.71,-3.44733]
+          ]
+        }
+      ],
+      "dryFeet": 6,
+      "wetEnds": 4,
+      "wetDisplaySeparationMm": 0.9,
+      "assembly": "All three rounded rails have cut junctions. Six dry mounting feet share edges with the treads or the upper landing. The four wet ends follow the local submerged tread inclinations. Keep the original five submerged rises and their illustrated counterpart."
+    },
+    "checks": {
+      "dryRingPositions": 29068,
+      "dryRingFaces": 57788,
+      "ringOpenEdges": 384,
+      "joinedPositions": 38884,
+      "joinedTriangles": 77281,
+      "exteriorSegments": 331,
+      "waterSegments": 192,
+      "nonAdjacentContactPairs": 0,
+      "disconnectedVertexFans": 0,
+      "upperWetIllustration": "Compared the existing upper submerged wall and landing faces plus stair mirror from the feature pin. Intersection pairs confined to the intended water seam. Four wet ends checked against the inclined surfaces.",
+      "cameraReview": "Checked the stair and wall arrangement in three existing views from the water. Side rail positions are illustrative. The precise heights visible above water depend on water level."
+    }
+  }
+}
