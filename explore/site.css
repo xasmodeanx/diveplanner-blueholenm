@@ -57,6 +57,8 @@ canvas:focus-visible{outline-offset:-4px}
   left:var(--sx);top:var(--sy);height:1px;width:var(--length);pointer-events:none;
   transform-origin:0 50%;transform:rotate(var(--angle));box-shadow:0 1px 2px #031d32aa;z-index:-1;opacity:.84
 }
+#orbit #pins button.leader.locator::after{background:repeating-linear-gradient(90deg,#fff 0 5px,transparent 5px 8px)}
+#orbit #pins button.leader.locator::before{background:transparent;border-style:dashed}
 #section-note{
   position:absolute;top:8px;left:50%;transform:translateX(-50%);margin:0;
   text-align:center;width:max-content;max-width:92%;background:#062137e8;
@@ -83,10 +85,10 @@ details p{position:absolute;bottom:0;left:0;right:0;line-height:1.4;font-size:.9
 #loading-note{margin-top:12px}
 #loading-note p{position:static;max-height:25vh;overflow:auto;font-size:.88rem}
 #speaker{color:var(--foam);display:block}
-#spots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));margin-top:14px;gap:8px}
-#spots button{border:1px solid var(--line);font-size:1rem;font-weight:700;text-align:left;flex-direction:column;align-items:flex-start;gap:3px;padding:9px 13px}
+#spots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));margin-top:10px;gap:5px}
+#spots button{border:1px solid var(--line);font-size:1rem;font-weight:700;text-align:left;flex-direction:column;align-items:flex-start;gap:3px;padding:5px 13px;min-height:48px}
 #spots span{font-size:.83rem;font-weight:400;color:#c4e2ef}
-#stops p{color:#d2e3f3}
+#stops p{color:#d2e3f3;font-size:.925rem;line-height:1.42}
 .tools{width:min(100%,500px);margin:0 auto}
 .turn,.depth{justify-content:space-between;gap:8px}
 .turn{text-align:center;font-size:.87rem}
@@ -103,7 +105,7 @@ details p{position:absolute;bottom:0;left:0;right:0;line-height:1.4;font-size:.9
 @media(max-height:580px){.depth label{top:-5px;font-size:.7rem}}
 .depth button{color:#d1fff3;padding:0 7px;background:transparent;border-color:transparent}
 input{flex:1;min-width:0;height:44px;accent-color:#8bf1da;cursor:pointer}
-#limit{text-align:center;font-size:.8rem;color:#d4e7ed}
+#limit{white-space:normal;text-align:center;font-size:.8rem;color:#d4e7ed}
 dialog{width:min(92%,505px);border:0;padding:24px;border-radius:19px;max-height:89vh;background:var(--paper);color:var(--ink);overscroll-behavior:contain}
 .title{position:sticky;top:-24px;display:flex;justify-content:space-between;align-items:center;background:var(--paper);padding:4px 0;margin-top:-14px}
 #close{background:transparent;color:var(--ink);border-color:#a3c4c0;font-size:1.7rem}

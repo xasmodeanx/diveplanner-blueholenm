@@ -1,4 +1,4 @@
-// BH-009, BH-012, BH-019, BH-020. Common field guide and camera targets.
+// BH-009, BH-012, BH-019–022. Common field guide and camera targets.
 // Use the same measured points and the same drawing in either presentation.
 globalThis.SpringPlaces = (() => {
   'use strict';
@@ -19,15 +19,17 @@ globalThis.SpringPlaces = (() => {
       'One red buoy sits apart from the two squares. We saw three short bars in loops of rope below it. They can swing. We sketched the rope between sightings. The cut hides the buoy and top bar.'],
     shelf:['Rock shelf','Two dives, one ledge','Layers','Wink',
       'See the broken edges on the shelf? We found the same notch and splinter of rock on different passes. Those two marks helped us line up the shelf with the wall below.'],
-    floor:['The floor','Look down the full height of the spring','ArrowDownToLine','Bubbles',
-      'We’re looking at some of the deepest rock we could reconstruct. Look up toward the red frame. The white one is in the half we cut away. Turn off Cutaway to see both. The cave is closed to entry.'],
+    floor:['The floor','Rock near the deepest point','ArrowDownToLine','Bubbles',
+      'You’re looking at some of the deepest rock we could reconstruct. The grate is nearby. Choose Grate to see it. The cave is closed to entry.'],
+    grate:['Grate','Cave closed to entry','TriangleAlert','Wink',
+      'See those bars? The grate marks the reported deepest point. Its position is approximate. We couldn’t identify the tilted piece. The cave is closed to entry.'],
   };
   const names=Object.keys(spots);
   function positions(world) {
     const {model:m, data, end}=world;
     const [red,white]=SpringAtlas.centers();
     return {entry:m.landingFocus, ledge:m.vPoint(data.positions), east:m.eastFocus,
-      lip:[m.cx+10.5,.1,m.cz+5.3],red,white,line:m.descent().buoy,shelf:[7.6,-7.4,-7.7],floor:end};
+      lip:[m.cx+10.5,.1,m.cz+5.3],red,white,line:m.descent().buoy,shelf:[7.6,-7.4,-7.7],floor:end,grate:m.gratePoint(data.positions)};
   }
   function visit(world,key) {
     world.resetMeasure();
@@ -45,16 +47,18 @@ globalThis.SpringPlaces = (() => {
   // first and skip a label if neither placement fits the visible area.
   function arrange(world,pins,state,{enabled,fill,metric,top,bottom,margin=6,active=-1}) {
     const {width,height,project,cut,plan}=state;
-    const coords=positions(world), occupied=[];
+    const coords=positions(world), occupied=state.reserved ? state.reserved.slice() : [];
     // Leave room for the dot and stem as well as the caption. On the
     // cut face several different landmarks can be only a few pixels apart.
     // Let the labels sit outside the opening section. On wide screens
     // the free space is at the sides, on tall screens above and below.
+    const close=plan==='landmark' && names[active]==='grate';
+    const buoy=plan==='landmark' && !cut && names[active]==='line';
     const section=cut && plan==='side' && active===-1;
     const overhead=!cut && plan==='above' && active===-1;
     const tall=height>width*.94;
     const sideX=tall?0:Math.max(0,(width-height*.92)/2-margin);
-    const order=['red','white','entry','east','ledge','lip','shelf','floor','line'].map(key=>names.indexOf(key));
+    const order=['red','white','entry','east','ledge','lip','grate','shelf','floor','line'].map(key=>names.indexOf(key));
     const intersects=(a,b)=>a.x<b.x+b.w+3 && a.x+a.w+3>b.x && a.y<b.y+b.h+4 && a.y+a.h+4>b.y;
     const free=a=>!occupied.some(b=>intersects(a,b));
     if(active>=0 && active<pins.length) order.unshift(...order.splice(order.indexOf(active),1));
@@ -63,20 +67,26 @@ globalThis.SpringPlaces = (() => {
       const p=project(new world.T.Vector3(x,y,z));
       const frame=key==='red'||key==='white';
       let text=spots[key][0];
+      if (key==='grate') {
+        text=section?'Show grate':'Grate · No entry';
+        pin.classList.toggle('locator',section);
+        pin.setAttribute('aria-label',text+'. Cave closed to entry.');
+      }
       if (frame && width>=315) {
         const depth=metric ? (-y).toFixed(1)+' m' : Math.round(-y/.3048)+' ft';
         text=(key==='red'?'Red':'White')+' · ≈'+depth;
       }
       if (pin.lastChild.textContent!==text) pin.lastChild.textContent=text;
-      pin.hidden= !enabled || !p.visible || (!cut && names[active]==='line' && key!=='line') || (cut && x>world.model.cx+.001) ||
+      pin.hidden= !enabled || !p.visible || (buoy && key!=='line') || (close && key!=='grate') ||
+        (key==='grate' && (overhead || (!section && world.grateBehind?.()))) || (cut && x>world.model.cx+.001) ||
         (!cut && key==='floor') || (!fill && ['entry','east','lip'].includes(key)) ||
         p.y<top+10 || p.y>height-bottom-8 || p.x<margin+6 || p.x>width-margin-6;
       if(pin.hidden) continue;
       const w=pin.offsetWidth,h=pin.offsetHeight;
       pin.classList.remove('leader');
-      if(section || overhead) {
+      if(section || overhead || close || buoy) {
         const row=['east','entry','shelf'].indexOf(key);
-        const low=['floor','red'].indexOf(key);
+        const low=['grate','red'].indexOf(key);
         if(section && row<0 && low<0) {pin.hidden=true;continue;}
         const usable=height-top-bottom;
         const nx=row>=0?(row+.5)/3:low===0?.23:.63;
@@ -98,15 +108,20 @@ globalThis.SpringPlaces = (() => {
           if(tall && key==='east') ty=height-bottom-h;
           if(tall && key==='ledge') ty=top+(usable-h)*.78;
         }
+        if(close || buoy) {
+          const right=width-margin-w;
+          tx=Math.min(right,Math.max(margin,p.x+Math.min(100,width*.19)));
+          ty=Math.max(top,Math.min(height-bottom-h,p.y-h-(close?Math.min(128,height*.22):53)));
+          if (buoy || (!tall && height<365)) ty=Math.min(height-bottom-h,Math.max(top,p.y+13));
+        }
+        if (section && tall && low===0 && ty < p.y+11) {
+          tx=margin;
+          ty=p.y-h-28;
+        }
         const box={x:tx,y:ty,w,h};
         if(!free(box)) {pin.hidden=true;continue;}
-        if(tall && low===0 && ty < p.y+11) {
-          // A short phone has no clear gutter beneath the floor.
-          // Let the rock itself mark the lowest point.
-          pin.hidden=true;continue;
-        }
         const sx=tall && section?w/2:Math.min(w,Math.max(0,p.x-tx));
-        const sy=tall && section?row>=0?h:0:Math.min(h,Math.max(0,p.y-ty));
+        const sy=tall && section?ty<p.y?h:0:Math.min(h,Math.max(0,p.y-ty));
         const dx=p.x-tx-sx, dy=p.y-ty-sy;
         if(Math.hypot(dx,dy)<9) {pin.hidden=true;continue;}
         pin.classList.remove('below');

@@ -1,9 +1,9 @@
 // BH-005, BH-011. One right-handed frame. All positions and controls use metres.
 (function (root) {
   'use strict';
-  const digest = 'ee94d579a044b4918b83148f1b27af73798825ff74a1d7ae114f2918cb883e54';
-  const size = 5882004, vertices = 167361, faces = 266925;
-  const terrain = 166577, terrainFaces = 265389;
+  const digest = 'a7d35bfda139b30da3f329aaab1aa376e714ed7e10b203600ce33dfde48db955';
+  const size = 6327500, vertices = 180644, faces = 286331;
+  const terrain = 179761, terrainFaces = 284645;
   const land = 97118, original = 100422;
   const underwater = i => i < 93665 || (i >= original && i < terrain);
   // A quarter turn about Y for the central cut. Preserve every length and handedness.
@@ -22,7 +22,7 @@
     const positions = new Float32Array(buffer, start + indices.byteLength, vertices * 3);
     const colors = new Uint8Array(buffer, start + indices.byteLength + positions.byteLength);
     if (view.getUint32(0,true) !== 0x46546c67 || view.getUint32(4,true) !== 2 ||
-        start !== 1128 || colors.length !== vertices * 4 ||
+        start !== 1224 || colors.length !== vertices * 4 ||
         indices.some(i => i >= vertices) || !positions.every(v => Number.isFinite(v) && Math.abs(v) < 40))
       throw Error('Invalid geometry');
     // Rotate a copy. Leave the checked GLB available for independent verification.
@@ -255,6 +255,164 @@
     [985,-5158,5504],[996,-5170,5514],[970,-5140,5519],[962,-5139,5524],[928,-5111,5528],
     [1038,-5140,5530],[945,-5120,5550]
   ];
+  // Subdivide a local part of the estimated shell to a chosen projected
+  // edge length. A zero length preserves an edge. Share new vertices.
+  function refine(points,faces,project,length) {
+    const chart = [];
+    function vertex(i) {
+      const k=3*i;
+      return chart[i] ||= project(points[k],points[k+1],points[k+2]);
+    }
+    // Split a shared edge at the same vertex from either side. Test
+    // its original midpoint before moving any part of the surface.
+    const halves = new Map();
+    function size(a,b) {
+      const u=vertex(a), v=vertex(b);
+      const r = ((u[0]+v[0])**2+(u[1]+v[1])**2)*.25;
+      const edge=length(r,u,v);
+      if(!edge) return 0;
+      const d=(u[0]-v[0])**2+(u[1]-v[1])**2;
+      return d > edge*edge ? d : 0;
+    }
+    function split(a,b,c) {
+      const ab=size(a,b), bc=size(b,c), ca=size(c,a);
+      if(!(ab||bc||ca)) {faces.push(a,b,c);return;}
+      if (bc>ab && bc>=ca) [a,b,c]=[b,c,a];
+      else if (ca>ab && ca>bc) [a,b,c]=[c,a,b];
+      const key=Math.min(a,b)*65536+Math.max(a,b);
+      let i=halves.get(key);
+      if (i===undefined) {
+        i=points.length/3;
+        for(let j=0;j<3;j++) points.push((points[a*3+j]+points[b*3+j])/2);
+        halves.set(key,i);
+      }
+      split(a,i,c);
+      split(i,b,c);
+    }
+    const old=faces.splice(0);
+    for(let i=0;i<old.length;i+=3) split(old[i],old[i+1],old[i+2]);
+    return chart;
+  }
+  function fade(t) {
+    const u=Math.max(0,Math.min(1,t));
+    return u*u*(3-2*u);
+  }
+
+  // BH-022. These isolated exterior observations are in site millimetres.
+  // Use them to guide the hatching only. They have no measured connectivity.
+  const apronContacts = [
+    [-11797,-27181,2644],[-12000,-27114,2578],[-11146,-26796,4542],[-8778,-25543,1864],
+    [-9188,-25968,2282],[-10928,-26890,4336],[-11974,-26935,4737],[-8734,-26433,2155],
+    [-9901,-26748,3197],[-10829,-27088,3250],[-11208,-26625,5059],[-11703,-27107,4246],
+    [-11512,-27098,4096],[-9405,-25326,2246],[-8828,-26382,2478],[-9182,-26164,2325],
+    [-9204,-25649,2199],[-9705,-26040,2618],[-8848,-25833,2014],[-12352,-26685,4808],
+    [-10744,-26808,4583],[-9477,-26536,2855],[-9026,-26564,3080],[-9740,-26756,3454],
+    [-12037,-26978,2207],[-12213,-26971,4745],[-12380,-26984,4614],[-11012,-27110,3654],
+    [-9607,-26731,3582],[-9125,-26552,3290],[-10498,-26998,3553],[-11632,-27198,3956],
+    [-9474,-25514,2345],[-10716,-26562,5064],[-9574,-25335,1991],[-9117,-25828,2181],
+    [-10449,-27039,3361],[-9522,-26240,2549],[-12129,-27093,2431],[-8551,-25840,1808],
+    [-8942,-25371,1930],[-11330,-27038,3083],[-11094,-26599,5226],[-10160,-26012,2452],
+    [-9340,-25743,2313],[-9921,-25567,1860],[-11133,-27107,3503],[-8685,-26062,2001],
+    [-8661,-26310,2432],[-10839,-26781,4061],[-9117,-26474,2711],[-9356,-26164,2407],
+    [-9085,-25408,2043],[-9759,-26700,3809],[-10587,-26951,3920],[-10414,-26154,2435],
+    [-8870,-26356,5262],[-8904,-26436,2655],[-10543,-26197,2576],[-9555,-25858,2496],
+    [-8975,-26480,2369],[-12174,-27229,4246],[-10000,-26747,3621],[-11216,-26771,4767],
+    [-10819,-27133,3533],[-9572,-26191,4852],[-10411,-26960,3711],[-10309,-26767,3973],
+    [-10735,-26980,4026],[-8958,-26008,2157],[-10002,-25948,2617],[-11411,-26695,4546],
+    [-8958,-26251,2193],[-12202,-27027,4496],[-10471,-26585,4451],[-10392,-26435,5352],
+    [-10005,-26826,4100],[-9081,-26281,4303],[-9556,-26707,3373],[-12395,-27154,4344],
+    [-12234,-27238,4077],[-11964,-27064,2358],[-11253,-26801,4187],[-12015,-27020,4578],
+    [-11077,-26818,3995],[-11370,-27012,2850],[-11104,-27119,3172],[-9790,-26757,3627],
+    [-11998,-27272,2713],[-9466,-26606,3599],[-12048,-26894,4902],[-10407,-26573,5217],
+    [-9581,-26381,2838],[-10039,-26268,2773],[-9415,-25963,2421],[-11017,-26353,2458],
+    [-9749,-26644,3141],[-10122,-26899,3530],[-11498,-26563,5407],[-9796,-26279,2664],
+    [-9628,-25546,2458],[-9332,-26190,4360],[-9669,-25353,1817],[-11083,-26437,5478],
+    [-11146,-27031,3011],[-8829,-25172,1805],[-8866,-26215,5027],[-10058,-26547,5355],
+    [-10553,-26638,4999],[-9098,-26219,4581],[-9270,-25443,2213],[-9851,-25815,2605],
+    [-10048,-25767,2063],[-10098,-26629,5069],[-9900,-25671,2239],[-11305,-26935,4048],
+    [-9603,-26407,2549],[-10008,-26403,4255],[-9235,-26055,4756],[-9378,-26412,2607],
+    [-9666,-26308,4070],[-11619,-27212,2776],[-11780,-27346,2873],[-11636,-26880,4307],
+    [-9258,-26517,2524],[-9770,-26230,4322],[-9295,-26126,5094],[-12303,-26715,5002],
+    [-8949,-26254,4797],[-9745,-26202,4912]
+  ];
+
+  // Query the same radial constraint as a full scan. The dense rubble
+  // contributes over ten thousand points near this one patch. A group
+  // cannot push the wall farther than its deepest point at the shortest
+  // possible planar distance. Keep the exact points for every fit.
+  function depthBounds(controls) {
+    const groups=new Map();
+    for(const p of controls) {
+      const [s,t,r]=p;
+      const key=Math.floor(4*s)+','+Math.floor(4*t);
+      if (!groups.has(key)) groups.set(key,{left:s,right:s,top:t,bottom:t,far:r,points:[]});
+      const b=groups.get(key);
+      b.left=Math.min(b.left,s); b.right=Math.max(b.right,s);
+      b.top=Math.min(b.top,t); b.bottom=Math.max(b.bottom,t);
+      b.far=Math.max(b.far,r);
+      b.points.push(p);
+    }
+    const tiles=Array.from(groups.values());
+    return function depthAt(u,v,depth) {
+      for(const b of tiles) {
+        const dx=Math.max(0,b.left-u,u-b.right), dy=Math.max(0,b.top-v,v-b.bottom);
+        const nearest=dx*dx+dy*dy;
+        if(nearest>9 || b.far+.135-1.46*Math.sqrt(nearest)<=depth) continue;
+        for(const p of b.points) {
+          const d2=(p[0]-u)**2+(p[1]-v)**2;
+          if(d2<=9) depth=Math.max(depth,p[2]+.135-1.46*Math.sqrt(d2));
+        }
+      }
+      return depth;
+    };
+  }
+
+  // Only adjust the illustrated surface near the grate. Work in a chart
+  // tangent to the sightline from the same origin as the angular bins.
+  // A radial displacement preserves the ordering of neighbouring rays.
+  function backGrate(positions, points, faces) {
+    const lx=3.446-cx, ly=-27.324+9, lz=11.713-cz;
+    const H=Math.hypot(lx,lz), R=Math.hypot(H,ly);
+    function project(x,y,z) {
+      x-=cx; y+=9; z-=cz;
+      const w=(x*lx+y*ly+z*lz)/R;
+      if (w<R-9) return [100,100,w];
+      return [(x*lz-z*lx)*R/(H*w), (y*H*H-ly*(x*lx+z*lz))/(H*w), w];
+    }
+    const controls=apronContacts.map(([x,y,z])=>project(z*.001,y*.001,-x*.001));
+    for(let i=0;i<terrain;i++) {
+      const k=i*3;
+      if (!underwater(i) || positions[k+1]>-23 || positions[k+2]<6) continue;
+      const pt=project(positions[k],positions[k+1],positions[k+2]);
+      if(pt[0]**2+pt[1]**2<16) controls.push(pt);
+    }
+    // Do not fill in any missing bar. Leave the drawn wall just behind
+    // the illustrated closure. These limits do not enter terrain metrics.
+    // Corners of the illustrated backing expressed as a top face in
+    // the local frame, independent of the measured terrain arrays.
+    for(let i=0;i<=20;i++) for(let j=0;j<=14;j++) {
+      const u=i/20, v=j/14;
+      controls.push(project(3.927+.327*u-1.238*v,
+        -27.484+.296*u-.209*v,13.230-1.886*u-.248*v));
+    }
+    const depthAt=depthBounds(controls);
+    const chart=refine(points,faces,project,(r,u,v)=>{
+      if (r>4.35**2 || u[2]+v[2]<2*(R-6)) return 0;
+      return r<1.55**2?.105:r<2.65**2?.20:.37;
+    });
+    chart.forEach(([u,v,w],i)=>{
+      const radius=Math.hypot(u,v);
+      if(radius>=4 || w<R-6) return;
+      const depth=depthAt(u,v,w);
+      const blend=fade((4-radius)/1.35)*fade((w-(R-6))/2);
+      const f=(depth-w)*blend/w;
+      const k=3*i;
+      points[k]+=(points[k]-cx)*f;
+      points[k+1]+=(points[k+1]+9)*f;
+      points[k+2]+=(points[k+2]-cz)*f;
+    });
+  }
+
   // Build only the lined illustration under the V. Use a local tangent
   // chart on the shelf, independent of the live camera. The original grid
   // undershoots this overhanging edge when seen from above.
@@ -276,44 +434,12 @@
     // Ease one row of the interpolated shoulder before projecting it.
     // Otherwise neighbouring grid faces turn back on each other at the V.
     points[3*(3*96+39)+1]+=.16;
-    const chart = [];
-    function vertex(i) {
-      const k=3*i;
-      return chart[i] ||= project(points[k],points[k+1],points[k+2]);
-    }
-    // Split a shared edge at the same vertex from either side. Test
-    // its original midpoint before moving any part of the surface.
-    const halves = new Map();
-    function size(a,b) {
-      const u=vertex(a), v=vertex(b);
-      const r = ((u[0]+v[0])**2+(u[1]+v[1])**2)*.25;
+    const chart=refine(points,faces,project,(r,u,v)=>{
       if (r>1.68**2 || Math.abs(u[2]+v[2])>5) return 0;
-      const d=(u[0]-v[0])**2+(u[1]-v[1])**2;
-      return d > (r<1.10**2 ? .072 : .135)**2 ? d : 0;
-    }
-    function split(a,b,c) {
-      const ab=size(a,b), bc=size(b,c), ca=size(c,a);
-      if(!(ab||bc||ca)) {faces.push(a,b,c);return;}
-      if (bc>ab && bc>=ca) [a,b,c]=[b,c,a];
-      else if (ca>ab && ca>bc) [a,b,c]=[c,a,b];
-      const key=Math.min(a,b)*65536+Math.max(a,b);
-      let i=halves.get(key);
-      if (i===undefined) {
-        i=points.length/3;
-        for(let j=0;j<3;j++) points.push((points[a*3+j]+points[b*3+j])/2);
-        halves.set(key,i);
-      }
-      split(a,i,c);
-      split(i,b,c);
-    }
-    const old=faces.splice(0);
-    for(let i=0;i<old.length;i+=3) split(old[i],old[i+1],old[i+2]);
+      return r<1.10**2 ? .072 : .135;
+    });
     // Fit behind nearby controls. Turn back smoothly towards the old wall
     // where rock support runs out. These are drawing offsets, not survey data.
-    function fade(t) {
-      const u=Math.max(0,Math.min(1,t));
-      return u*u*(3-2*u);
-    }
     chart.forEach(([u,v,w],i)=>{
       const radius=Math.hypot(u,v);
       if (radius>=1.42 || Math.abs(w)>=2.2) return;
@@ -462,6 +588,7 @@
     }
     const landing = entry(positions,points,faces,n);
     backShelf(positions,points,faces);
+    backGrate(positions,points,faces);
     // Columns along +/- Z follow the same plane as the real intersections.
     function profile(i) {
       return Array.from({length:rows + 1}, (_,j) => {
@@ -561,6 +688,18 @@
     return {rims,ties};
   }
 
+  // BH-022. Attach the marker to one exposed strip, slightly off its
+  // shared triangle diagonal so a pick cannot fall between the two faces.
+  const grateStart=terrain+2*392;
+  function gratePoint(p) {
+    const mark=[0,0,0];
+    for(const corner of [1,3,5,7]) {
+      const k=3*(grateStart+16+corner);
+      for(let i=0;i<3;i++) mark[i]+=p[k+i]*(corner<4?.29:.21);
+    }
+    return mark;
+  }
+
   // Focus on a sampled point central to the deepest 60 cm of visible rock.
   // This is an endpoint for the camera, never a claim about maximum dive depth.
   function lowPoint(p) {
@@ -611,7 +750,7 @@
     return {buoy,foot,bars,cords};
   }
 
-  const api = {descent,eastEntry,eastFocus,entryEdge, landingFocus, vPoint, lowPoint, surround, extent, guide, decode, digest, size, vertices, faces, underwater, land, original, terrain, terrainFaces, equipment, rim, cx, cz, section};
+  const api = {gratePoint,grateStart,descent,eastEntry,eastFocus,entryEdge, landingFocus, vPoint, lowPoint, surround, extent, guide, decode, digest, size, vertices, faces, underwater, land, original, terrain, terrainFaces, equipment, rim, cx, cz, section};
   if (typeof module !== 'undefined') module.exports = api;
   else root.BlueHole = api;
 })(globalThis);

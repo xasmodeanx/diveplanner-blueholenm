@@ -3,11 +3,11 @@
   'use strict';
   const get = id => document.getElementById(id);
   const message = get('message');
-  if (!message || document.documentElement.dataset.edition !== '9-map') {
+  if (!message || document.documentElement.dataset.edition !== '10-map') {
     if (message) {
       message.hidden = false;
       message.querySelector('p').textContent = 'Explore was updated. Reload for the new model.';
-      message.querySelector('a').href = './?edition=9-map';
+      message.querySelector('a').href = './?edition=10-map';
     }
     return;
   }
@@ -33,6 +33,7 @@
   get('back').onclick=get('close').onclick=()=>note.close();
   note.onclose=()=>{(opening||get('about')).focus({preventScroll:true});};
   function fail(text) {
+    const showing=!!world;
     world?.release();
     world=null;
     get('map').replaceChildren();
@@ -40,6 +41,13 @@
     units.disabled=cut.disabled=reset.disabled=above.disabled=guide.disabled=labels.disabled=true;
     message.hidden=false;
     message.querySelector('p').textContent=text;
+    if (showing) {
+      // Leave readable model notes open. A guide full of camera controls
+      // needs to yield to the reload action when the scene is lost.
+      opening=message.querySelector('a');
+      if(note.open && !stops.hidden) note.close();
+      if(!note.open) opening.focus({preventScroll:true});
+    }
   }
   function checkArt() {
     const missing=!globalThis.CoveCels?.ready;
@@ -59,7 +67,7 @@
     get('gesture').textContent=on(fill)?'Drag to rotate · Pinch to zoom':'Gaps show missing rock data';
     SpringPlaces.arrange(world,pins,state,{
       enabled:on(labels),fill:on(fill),metric:units.textContent==='m',active:selected,
-      top:(here.hidden?4:60)+(cut?31:0),bottom:narrow?7:64,margin:narrow?112:6
+      top:(here.hidden?4:60)+(get('section-note').hidden?0:31),bottom:narrow?7:64,margin:narrow?112:6
     });
   }
   function clear() {
@@ -78,12 +86,12 @@
     }
     if(['east','entry','lip'].includes(key) && !on(fill)) fill.click();
     pins.forEach((p,j)=>p.classList.toggle('active',j===i));
-    get('subject').textContent=name;
+    get('subject').textContent=key==='grate'?'About the grate':name;
     get('speaker').textContent=speaker;
     get('line').textContent=copy;
     here.hidden=false;
     get('detail').open=false;
-    get('detail').querySelector('summary').setAttribute('aria-label',name+'. '+detail+'. Read the field note');
+    get('detail').querySelector('summary').setAttribute('aria-label',get('subject').textContent+'. '+detail+'. Read the field note');
     SpringPlaces.visit(world,key);
     world.draw();
     world.canvas.focus({preventScroll:true});
@@ -95,7 +103,7 @@
       const sub=document.createElement('span');
       pin.textContent=b.textContent=name;
       pin.dataset.place=b.dataset.place=key;
-      pin.setAttribute('aria-label','Look at '+name);
+      pin.setAttribute('aria-label','Look at '+name+(key==='grate'?'. Cave closed to entry.':''));
       sub.textContent=detail;
       b.append(sub);
       get('spots').append(b);
@@ -105,7 +113,7 @@
     });
     get('previous-stop').onclick=()=>visit((selected+pins.length-1)%pins.length);
     get('next-stop').onclick=()=>visit((selected+1)%pins.length);
-    get('dismiss').onclick=()=>{clear();update(last);world.canvas.focus({preventScroll:true});};
+    get('dismiss').onclick=()=>{clear();world.draw();world.canvas.focus({preventScroll:true});};
     labels.onclick=()=>{labels.setAttribute('aria-pressed',String(!on(labels)));update(last);};
     units.onclick=()=>{
       const metric=units.textContent==='ft';
