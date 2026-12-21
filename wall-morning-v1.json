@@ -1,0 +1,220 @@
+{
+  "frame": "unified-v1",
+  "units": "Approximate site metres. Y up from provisional water zero. Display coordinates are Z, Y, negative X.",
+  "operation": "Append once at identity to E11 plus rope-rock-v1, before fixtures. Preserve earlier coordinates. No shelf adjustment. Independent of the illustrated shell.",
+  "scope": "Rock below the entry-side ledges and adjoining strata.",
+  "source": "Morning native dual lenses",
+  "vertexCount": 5311,
+  "distinctInputSlots": 5310,
+  "distinctXYZ": 5310,
+  "triangleCount": 9357,
+  "areaM2": 8.190607,
+  "edgeComponents": 20,
+  "boundsXYZ": [
+    [
+      2.51362,
+      -17.563,
+      1.47924
+    ],
+    [
+      12.26057,
+      -8.92,
+      10.21073
+    ]
+  ],
+  "maxEdgeM": 0.148423,
+  "reconstruction": "Four frame selections search radial range on a 0.226 degree by 51 mm grid at 127.5 mm trial steps. Local peak refinement and edge-preserving averaging. Faces require adjacent supported samples with similar normals. Open gaps remain.",
+  "footprint": {
+    "originXZ": [
+      3.6635826265091853,
+      11.17482076592508
+    ],
+    "azimuth": "atan2(Z-Z0,X-X0), degrees from positive X toward positive Z. Depth and angle bounds include gaps. Longitudes spanning the seam may continue above 180 degrees.",
+    "sections": [
+      {
+        "firstVertex": 0,
+        "vertices": 3661,
+        "firstTriangle": 0,
+        "triangles": 6545,
+        "areaM2": 5.66142,
+        "depthM": [
+          10.734,
+          17.313
+        ],
+        "azimuthBounds": [
+          -64.77,
+          -6.47
+        ],
+        "radiusM": [
+          7.2984,
+          7.4957,
+          8.1387
+        ]
+      },
+      {
+        "firstVertex": 3661,
+        "vertices": 793,
+        "firstTriangle": 6545,
+        "triangles": 1314,
+        "areaM2": 1.10283,
+        "depthM": [
+          8.92,
+          12.541
+        ],
+        "azimuthBounds": [
+          -98.05,
+          -70.03
+        ],
+        "radiusM": [
+          7.7191,
+          7.814,
+          8.2102
+        ]
+      },
+      {
+        "firstVertex": 4454,
+        "vertices": 857,
+        "firstTriangle": 7859,
+        "triangles": 1498,
+        "areaM2": 1.42636,
+        "depthM": [
+          15.37,
+          17.563
+        ],
+        "azimuthBounds": [
+          -85.46,
+          -63.54
+        ],
+        "radiusM": [
+          8.2353,
+          8.3584,
+          8.794
+        ]
+      }
+    ]
+  },
+  "appearance": "Terrain color only. Multi-view robust medians with per-view exposure compensation, local tone and normalized linear RGBA8. No UV map or images.",
+  "comparisons": {
+    "order": "Three-value summaries give 10th percentile, median and 90th percentile per distinct input slot. Five-value scores follow the listed offsets. Larger signed local contrast correlation is better.",
+    "axis": "outward horizontal radius",
+    "offsetsM": [
+      -0.57,
+      -0.24,
+      0,
+      0.24,
+      0.57
+    ],
+    "splitStatistic": "Largest absolute deviation of four pre-filter radius fits from their median",
+    "splitStatisticM": [
+      0.025,
+      0.0578,
+      0.1261
+    ],
+    "referenceSupport": [
+      92.0,
+      171.0,
+      200.0
+    ],
+    "additionalSupport": [
+      21.0,
+      52.0,
+      68.0
+    ],
+    "additionalAngularSpanLowerBoundDegrees": [
+      21.1375,
+      30.9868,
+      43.2369
+    ],
+    "appearanceSupport": [
+      78.0,
+      149.0,
+      181.0
+    ],
+    "selectedSlotMedianCorrelations": [
+      -0.0856,
+      0.1026,
+      0.6917,
+      0.1449,
+      -0.0874
+    ],
+    "method": "Reference and further projection sets informed selection. A separate verification set uses different frames and frozen coordinates. Each comparison uses the same lens and clear samples at all five offsets. Scores use local band-pass contrast and clipping. Test views have at least 100 usable points. A block pools nearby views.",
+    "beforeFinalVeto": {
+      "views": 65,
+      "timeBlocks": 20,
+      "medianPerView": [
+        -0.0484,
+        0.102,
+        0.715,
+        0.1994,
+        -0.1058
+      ],
+      "blockMedian": [
+        -0.0592,
+        0.1327,
+        0.689,
+        0.1858,
+        -0.1007
+      ],
+      "viewsWithCentralPeak": 61,
+      "blocksWithCentralPeak": 20,
+      "centerWinnersOverBothWide": 65,
+      "fractionTestedInFiveViews": 0.9993
+    },
+    "finalVeto": "Removed whole components whose median test correlation did not favor the centre over each offset by at least 0.015, or had too little contrast or support. No coordinates changed.",
+    "removedGroups": 1,
+    "removedAreaM2": 0.09376,
+    "verification": {
+      "views": 65,
+      "timeBlocks": 20,
+      "medianPerView": [
+        -0.0611,
+        0.0958,
+        0.7152,
+        0.1994,
+        -0.1099
+      ],
+      "blockMedian": [
+        -0.0659,
+        0.1295,
+        0.6907,
+        0.188,
+        -0.1032
+      ],
+      "viewsWithCentralPeak": 61,
+      "blocksWithCentralPeak": 20,
+      "centerWinnersOverBothWide": 65,
+      "fractionTestedInFiveViews": 0.9992
+    },
+    "otherRecordingMedianPerView": [
+      -0.017,
+      0.0052,
+      0.1466,
+      0.1964,
+      0.0924
+    ],
+    "otherRecordingViews": 61,
+    "crossCheck": "The other recording has much weaker contrast agreement and can prefer an offset. Keep these patches in the source registration. Inter-recording placement remains uncertain."
+  },
+  "overlap": {
+    "method": "Previous terrain is E11 plus rope-rock-v1. Check all triangle crossings, then test texel centres at 4096 by 1400 over 28 m depth. Counts for wrap v2 are ordered measured rock, illustrated wall. Invalidate estimate samples under new hits and repeat footprint checks.",
+    "triangleCrossings": 0,
+    "width": 4096,
+    "height": 1400,
+    "sampledRayHits": 30666,
+    "additionalRayHits": 30666,
+    "nearerThanPrevious": 30666,
+    "overlapOtherNew": 0,
+    "wrapV2Hits": [
+      0,
+      187
+    ],
+    "wrapV2WithinOneTexel": [
+      0,
+      205
+    ],
+    "nearestEarlierTriangleFromVertexM": 0.274,
+    "edgeBasedSeparationLowerBoundM": 0.12558
+  },
+  "limits": "Sample spacings and split differences describe local repeatability. Shared scale, pose and water calibration may bias all sets together. Unobserved rock and hidden faces are omitted. No survey or navigation use.",
+  "sha256": "e585a5bec763ad979b683316cb88115f5a5a0ea07e998f7b67920b02ab394029"
+}
