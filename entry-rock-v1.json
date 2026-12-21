@@ -1,0 +1,1269 @@
+{
+  "frame": "unified-v1",
+  "units": "Approximate site metres. Y up from nominal water level. Display axes Z, Y, negative X.",
+  "operation": "Append once at identity immediately after wall-crown-v1, before fixtures. No additional shelf or shoreline transform on this mesh.",
+  "zeroBasedAppend": {
+    "firstVertex": 232564,
+    "firstTriangle": 373810
+  },
+  "scope": "Thirteen observed rock patches below the entry landing, set back from the projecting tip. No concrete, fixtures or inferred connectors.",
+  "vertexCount": 3991,
+  "distinctXYZ": 3981,
+  "triangleCount": 6665,
+  "areaM2": 0.9304307,
+  "edgeComponents": 13,
+  "boundsXYZ": [
+    [
+      -3.434322,
+      -4.358435,
+      1.713316
+    ],
+    [
+      0.771745,
+      -2.935108,
+      3.03596
+    ]
+  ],
+  "maxEdgeM": 0.033232,
+  "appearance": "Screened rock only. Bounded exposure normalization and robust medians of repeat observations. Linear normalized RGBA8.",
+  "reconstruction": "Calibrated afternoon native lens pair. Three sloping grids, four disjoint interleaved sets of views per grid. Geometry uses only the first two sets and local peak refinement. Other sets, contiguous block regressions and separate return images serve as gates. Faces use adjacent valid samples only.",
+  "checks": {
+    "summaryOrder": "p10, median, p90",
+    "trainingSplitM": [
+      0.00046,
+      0.00255,
+      0.00857
+    ],
+    "otherTwoDepthErrorsM": [
+      0.00041,
+      0.00232,
+      0.00798
+    ],
+    "colorSamples": [
+      41.0,
+      59.0,
+      67.0
+    ],
+    "colorParallaxDegrees": [
+      32.28319,
+      42.92092,
+      48.56698
+    ],
+    "acceptedColorObservationsByLens": [
+      0,
+      224396
+    ],
+    "farReturn": "Two disjoint sets from the afternoon return. Each row gives mean normalized match scores at approximately -0.19, 0, +0.19 m along the trial normal. Return checks affected selection. The morning view has strong lighting changes and partial occlusion. It could flag conflicts but provided little independent depth support.",
+    "returnPeakRangeM": [
+      -0.023,
+      0.05
+    ],
+    "withheld": "35 paired exposures interleaved between source views, disjoint from depth and color exposures. Compare equal-visibility contrast for 5.7 to 19 cm vertex pairs at each offset. Clipped uncentered contrast correlation, summarized per component and usable view. Validation does not move vertices. The early subset also excludes the full-rate tracking interval.",
+    "offsetM": [
+      -0.21,
+      -0.11,
+      -0.055,
+      0.0,
+      0.055,
+      0.11,
+      0.21
+    ],
+    "componentViewComparisons": 435,
+    "centralWinsAt11cm": 421,
+    "medianContrast": [
+      0.1755,
+      0.4542,
+      0.7033,
+      0.9183,
+      0.5986,
+      0.3207,
+      0.1025
+    ],
+    "earlyOnlyMedian": [
+      0.2793,
+      0.4836,
+      0.7505,
+      0.9271,
+      0.6654,
+      0.3936,
+      0.1869
+    ],
+    "limitations": "Interleaved measurements share nearby times, calibration and pose constraints. Neighbouring grid samples overlap. Split differences and contrast peaks test local consistency, not absolute accuracy. Global scale, heading and waterline remain provisional. Gaps are intentional. Unsuitable for navigation."
+  },
+  "overlap": {
+    "earlierTriangleIntersections": 0,
+    "extraSelfIntersections": 0,
+    "minimumDistanceToEarlierTrianglesM": [
+      0.51812,
+      0.14382
+    ],
+    "comparison": "First number uses the prior placement. Second uses the alternate shelf fit for comparison only. Both include fixtures. Conservative angular boxes found five possible prior pairs, all at least 2.60 m behind. None with the alternate fit or between these new groups.",
+    "wrapV2RockWithinOneCell": 0,
+    "wrapV2IllustrationWithinOneCell": 0,
+    "wrapV3WithinOneCell": 0,
+    "existingFirstHitsDisplaced": 0,
+    "additionalSamples": [
+      {
+        "width": 720,
+        "height": 280,
+        "count": 47
+      },
+      {
+        "width": 2048,
+        "height": 700,
+        "count": 344
+      },
+      {
+        "width": 2048,
+        "height": 1024,
+        "count": 503
+      },
+      {
+        "width": 4096,
+        "height": 1400,
+        "count": 1366
+      }
+    ]
+  },
+  "footprint": {
+    "originXZ": [
+      3.6635826265091853,
+      11.17482076592508
+    ],
+    "azimuth": "atan2(Z-Z0,X-X0) in degrees. Spans may contain gaps.",
+    "sections": [
+      {
+        "firstVertex": 0,
+        "firstTriangle": 0,
+        "vertices": 832,
+        "triangles": 1424,
+        "areaM2": 0.187282,
+        "boundsXYZ": [
+          [
+            -1.6901,
+            -3.7431,
+            1.8999
+          ],
+          [
+            -0.5245,
+            -3.2822,
+            2.3777
+          ]
+        ],
+        "azimuthDegrees": [
+          -120.245,
+          -115.005
+        ],
+        "sampleSpacingM": 0.015,
+        "stepM": 0.023,
+        "normal": [
+          0.090674,
+          0.888958,
+          0.448924
+        ],
+        "alternatingDepthSplitM": [
+          0.00033,
+          0.00218,
+          0.00641
+        ],
+        "otherTwoDepthErrorsM": [
+          0.00053,
+          0.00248,
+          0.00554
+        ],
+        "colorSamples": [
+          50.0,
+          59.0,
+          67.0
+        ],
+        "colorParallaxDegrees": [
+          34.90258,
+          43.05191,
+          48.26136
+        ],
+        "returnPeakOffsetM": [
+          0.023,
+          0.023
+        ],
+        "returnScores": [
+          [
+            0.0698,
+            0.2523,
+            0.0718
+          ],
+          [
+            0.0824,
+            0.2771,
+            0.0861
+          ]
+        ],
+        "holdViews": 35,
+        "centralWinsAt11cm": 35,
+        "contrastMedian": [
+          -0.0191,
+          0.2619,
+          0.5738,
+          0.8949,
+          0.5683,
+          0.2992,
+          0.0913
+        ],
+        "earlyHoldViews": 20,
+        "earlyContrastMedian": [
+          0.0962,
+          0.4861,
+          0.7201,
+          0.9193,
+          0.689,
+          0.4649,
+          0.1324
+        ]
+      },
+      {
+        "firstVertex": 832,
+        "firstTriangle": 1424,
+        "vertices": 665,
+        "triangles": 1179,
+        "areaM2": 0.155478,
+        "boundsXYZ": [
+          [
+            -1.6657,
+            -4.0122,
+            2.4312
+          ],
+          [
+            -0.6787,
+            -3.8191,
+            2.8815
+          ]
+        ],
+        "azimuthDegrees": [
+          -121.486,
+          -117.384
+        ],
+        "sampleSpacingM": 0.015,
+        "stepM": 0.023,
+        "normal": [
+          0.090674,
+          0.888958,
+          0.448924
+        ],
+        "alternatingDepthSplitM": [
+          0.00039,
+          0.00185,
+          0.0052
+        ],
+        "otherTwoDepthErrorsM": [
+          0.00046,
+          0.0024,
+          0.00705
+        ],
+        "colorSamples": [
+          52.0,
+          63.0,
+          66.0
+        ],
+        "colorParallaxDegrees": [
+          36.93944,
+          45.51018,
+          48.98586
+        ],
+        "returnPeakOffsetM": [
+          0.0,
+          0.0
+        ],
+        "returnScores": [
+          [
+            0.0944,
+            0.2332,
+            0.0315
+          ],
+          [
+            0.1053,
+            0.3069,
+            0.0598
+          ]
+        ],
+        "holdViews": 35,
+        "centralWinsAt11cm": 35,
+        "contrastMedian": [
+          0.436,
+          0.5425,
+          0.7053,
+          0.9236,
+          0.6142,
+          0.4775,
+          0.3185
+        ],
+        "earlyHoldViews": 20,
+        "earlyContrastMedian": [
+          0.4677,
+          0.6296,
+          0.8047,
+          0.9299,
+          0.7257,
+          0.5115,
+          0.3959
+        ]
+      },
+      {
+        "firstVertex": 1497,
+        "firstTriangle": 2603,
+        "vertices": 480,
+        "triangles": 763,
+        "areaM2": 0.098365,
+        "boundsXYZ": [
+          [
+            0.1577,
+            -3.9387,
+            1.752
+          ],
+          [
+            0.7717,
+            -3.5957,
+            2.3212
+          ]
+        ],
+        "azimuthDegrees": [
+          -110.56,
+          -107.828
+        ],
+        "sampleSpacingM": 0.015,
+        "stepM": 0.023,
+        "normal": [
+          0.090674,
+          0.888958,
+          0.448924
+        ],
+        "alternatingDepthSplitM": [
+          0.00029,
+          0.00136,
+          0.00343
+        ],
+        "otherTwoDepthErrorsM": [
+          0.00027,
+          0.00132,
+          0.00342
+        ],
+        "colorSamples": [
+          28.0,
+          48.0,
+          61.0
+        ],
+        "colorParallaxDegrees": [
+          44.23254,
+          48.73078,
+          51.19124
+        ],
+        "returnPeakOffsetM": [
+          0.0,
+          0.0
+        ],
+        "returnScores": [
+          [
+            0.0529,
+            0.2174,
+            0.0717
+          ],
+          [
+            0.0601,
+            0.199,
+            0.0674
+          ]
+        ],
+        "holdViews": 35,
+        "centralWinsAt11cm": 35,
+        "contrastMedian": [
+          -0.0279,
+          0.0503,
+          0.2019,
+          0.8823,
+          0.2813,
+          0.0747,
+          -0.0946
+        ],
+        "earlyHoldViews": 20,
+        "earlyContrastMedian": [
+          -0.0564,
+          0.092,
+          0.3496,
+          0.9228,
+          0.4169,
+          0.1719,
+          -0.0915
+        ]
+      },
+      {
+        "firstVertex": 1977,
+        "firstTriangle": 3366,
+        "vertices": 396,
+        "triangles": 703,
+        "areaM2": 0.097214,
+        "boundsXYZ": [
+          [
+            -1.6014,
+            -4.274,
+            2.7799
+          ],
+          [
+            -1.0251,
+            -4.0644,
+            3.036
+          ]
+        ],
+        "azimuthDegrees": [
+          -122.169,
+          -119.549
+        ],
+        "sampleSpacingM": 0.015,
+        "stepM": 0.023,
+        "normal": [
+          0.090674,
+          0.888958,
+          0.448924
+        ],
+        "alternatingDepthSplitM": [
+          0.001,
+          0.00416,
+          0.00725
+        ],
+        "otherTwoDepthErrorsM": [
+          0.0004,
+          0.00211,
+          0.00472
+        ],
+        "colorSamples": [
+          44.0,
+          56.0,
+          64.0
+        ],
+        "colorParallaxDegrees": [
+          41.8305,
+          43.59942,
+          45.08943
+        ],
+        "returnPeakOffsetM": [
+          0.0,
+          0.0
+        ],
+        "returnScores": [
+          [
+            0.1921,
+            0.3775,
+            0.0932
+          ],
+          [
+            0.1964,
+            0.3851,
+            0.1873
+          ]
+        ],
+        "holdViews": 22,
+        "centralWinsAt11cm": 22,
+        "contrastMedian": [
+          -0.0881,
+          0.3596,
+          0.604,
+          0.8832,
+          0.6179,
+          0.4046,
+          0.1523
+        ],
+        "earlyHoldViews": 7,
+        "earlyContrastMedian": [
+          -0.0666,
+          0.3486,
+          0.6624,
+          0.9371,
+          0.7622,
+          0.5445,
+          0.2785
+        ]
+      },
+      {
+        "firstVertex": 2373,
+        "firstTriangle": 4069,
+        "vertices": 319,
+        "triangles": 527,
+        "areaM2": 0.069704,
+        "boundsXYZ": [
+          [
+            -1.7443,
+            -3.723,
+            2.0526
+          ],
+          [
+            -1.0313,
+            -3.5082,
+            2.5076
+          ]
+        ],
+        "azimuthDegrees": [
+          -120.66,
+          -118.291
+        ],
+        "sampleSpacingM": 0.015,
+        "stepM": 0.023,
+        "normal": [
+          0.090674,
+          0.888958,
+          0.448924
+        ],
+        "alternatingDepthSplitM": [
+          0.00034,
+          0.00188,
+          0.00511
+        ],
+        "otherTwoDepthErrorsM": [
+          0.00021,
+          0.00118,
+          0.00378
+        ],
+        "colorSamples": [
+          54.0,
+          60.0,
+          66.0
+        ],
+        "colorParallaxDegrees": [
+          34.3422,
+          41.45522,
+          45.89703
+        ],
+        "returnPeakOffsetM": [
+          0.0,
+          0.023
+        ],
+        "returnScores": [
+          [
+            0.053,
+            0.3237,
+            0.1944
+          ],
+          [
+            0.0667,
+            0.3406,
+            0.1685
+          ]
+        ],
+        "holdViews": 35,
+        "centralWinsAt11cm": 35,
+        "contrastMedian": [
+          0.1511,
+          0.3403,
+          0.5779,
+          0.8929,
+          0.4268,
+          0.2337,
+          0.0378
+        ],
+        "earlyHoldViews": 20,
+        "earlyContrastMedian": [
+          0.3035,
+          0.3641,
+          0.6651,
+          0.9055,
+          0.5914,
+          0.248,
+          0.0969
+        ]
+      },
+      {
+        "firstVertex": 2692,
+        "firstTriangle": 4596,
+        "vertices": 237,
+        "triangles": 411,
+        "areaM2": 0.055118,
+        "boundsXYZ": [
+          [
+            -2.5117,
+            -3.9365,
+            2.0952
+          ],
+          [
+            -2.1413,
+            -3.8334,
+            2.3636
+          ]
+        ],
+        "azimuthDegrees": [
+          -124.636,
+          -123.337
+        ],
+        "sampleSpacingM": 0.015,
+        "stepM": 0.023,
+        "normal": [
+          0.090674,
+          0.888958,
+          0.448924
+        ],
+        "alternatingDepthSplitM": [
+          0.00215,
+          0.00577,
+          0.0091
+        ],
+        "otherTwoDepthErrorsM": [
+          0.00063,
+          0.00349,
+          0.00711
+        ],
+        "colorSamples": [
+          40.6,
+          61.0,
+          68.0
+        ],
+        "colorParallaxDegrees": [
+          29.79317,
+          33.28027,
+          34.36904
+        ],
+        "returnPeakOffsetM": [
+          -0.023,
+          -0.023
+        ],
+        "returnScores": [
+          [
+            0.065,
+            0.3766,
+            0.0276
+          ],
+          [
+            0.0358,
+            0.4049,
+            0.0287
+          ]
+        ],
+        "holdViews": 35,
+        "centralWinsAt11cm": 34,
+        "contrastMedian": [
+          0.7703,
+          0.8905,
+          0.9551,
+          0.9802,
+          0.9526,
+          0.8962,
+          0.5271
+        ],
+        "earlyHoldViews": 20,
+        "earlyContrastMedian": [
+          0.8111,
+          0.9085,
+          0.9557,
+          0.9858,
+          0.963,
+          0.937,
+          0.7719
+        ]
+      },
+      {
+        "firstVertex": 2929,
+        "firstTriangle": 5007,
+        "vertices": 210,
+        "triangles": 325,
+        "areaM2": 0.04233,
+        "boundsXYZ": [
+          [
+            -0.4119,
+            -3.6427,
+            1.7133
+          ],
+          [
+            -0.1722,
+            -3.511,
+            1.9852
+          ]
+        ],
+        "azimuthDegrees": [
+          -113.664,
+          -112.151
+        ],
+        "sampleSpacingM": 0.015,
+        "stepM": 0.023,
+        "normal": [
+          0.090674,
+          0.888958,
+          0.448924
+        ],
+        "alternatingDepthSplitM": [
+          0.00037,
+          0.00187,
+          0.00603
+        ],
+        "otherTwoDepthErrorsM": [
+          0.0002,
+          0.00105,
+          0.00354
+        ],
+        "colorSamples": [
+          42.0,
+          52.0,
+          62.3
+        ],
+        "colorParallaxDegrees": [
+          41.59153,
+          46.1366,
+          47.16882
+        ],
+        "returnPeakOffsetM": [
+          0.0,
+          0.023
+        ],
+        "returnScores": [
+          [
+            0.0544,
+            0.2392,
+            0.0552
+          ],
+          [
+            0.043,
+            0.2665,
+            0.034
+          ]
+        ],
+        "holdViews": 35,
+        "centralWinsAt11cm": 35,
+        "contrastMedian": [
+          -0.077,
+          -0.0449,
+          0.3004,
+          0.9305,
+          0.3152,
+          -0.1258,
+          -0.0992
+        ],
+        "earlyHoldViews": 20,
+        "earlyContrastMedian": [
+          -0.1817,
+          0.1189,
+          0.6721,
+          0.9338,
+          0.5093,
+          -0.0231,
+          -0.1124
+        ]
+      },
+      {
+        "firstVertex": 3139,
+        "firstTriangle": 5332,
+        "vertices": 373,
+        "triangles": 601,
+        "areaM2": 0.099168,
+        "boundsXYZ": [
+          [
+            -2.4217,
+            -3.3417,
+            1.7474
+          ],
+          [
+            -1.7042,
+            -3.1018,
+            1.977
+          ]
+        ],
+        "azimuthDegrees": [
+          -122.978,
+          -120.261
+        ],
+        "sampleSpacingM": 0.016,
+        "stepM": 0.022,
+        "normal": [
+          -0.178687,
+          0.538531,
+          0.823441
+        ],
+        "alternatingDepthSplitM": [
+          0.00158,
+          0.01275,
+          0.03446
+        ],
+        "otherTwoDepthErrorsM": [
+          0.00132,
+          0.00804,
+          0.01906
+        ],
+        "colorSamples": [
+          46.0,
+          59.0,
+          67.0
+        ],
+        "colorParallaxDegrees": [
+          33.10001,
+          34.76226,
+          36.19875
+        ],
+        "returnPeakOffsetM": [
+          0.0,
+          -0.022
+        ],
+        "returnScores": [
+          [
+            0.1883,
+            0.4752,
+            0.2685
+          ],
+          [
+            0.2035,
+            0.4797,
+            0.2961
+          ]
+        ],
+        "holdViews": 35,
+        "centralWinsAt11cm": 35,
+        "contrastMedian": [
+          0.4774,
+          0.4328,
+          0.627,
+          0.8085,
+          0.6521,
+          0.4413,
+          0.3568
+        ],
+        "earlyHoldViews": 20,
+        "earlyContrastMedian": [
+          0.5918,
+          0.4311,
+          0.6291,
+          0.8381,
+          0.6659,
+          0.4283,
+          0.271
+        ]
+      },
+      {
+        "firstVertex": 3512,
+        "firstTriangle": 5933,
+        "vertices": 178,
+        "triangles": 276,
+        "areaM2": 0.045272,
+        "boundsXYZ": [
+          [
+            -2.8442,
+            -4.3584,
+            2.2172
+          ],
+          [
+            -2.5859,
+            -4.1014,
+            2.406
+          ]
+        ],
+        "azimuthDegrees": [
+          -126.276,
+          -125.175
+        ],
+        "sampleSpacingM": 0.016,
+        "stepM": 0.022,
+        "normal": [
+          -0.178687,
+          0.538531,
+          0.823441
+        ],
+        "alternatingDepthSplitM": [
+          0.00061,
+          0.00229,
+          0.00775
+        ],
+        "otherTwoDepthErrorsM": [
+          0.00054,
+          0.00364,
+          0.00789
+        ],
+        "colorSamples": [
+          58.7,
+          67.0,
+          69.0
+        ],
+        "colorParallaxDegrees": [
+          31.13922,
+          31.87615,
+          32.53909
+        ],
+        "returnPeakOffsetM": [
+          0.0,
+          -0.022
+        ],
+        "returnScores": [
+          [
+            0.0733,
+            0.2791,
+            0.0197
+          ],
+          [
+            0.109,
+            0.2933,
+            0.0549
+          ]
+        ],
+        "holdViews": 30,
+        "centralWinsAt11cm": 30,
+        "contrastMedian": [
+          -0.1353,
+          0.5731,
+          0.8167,
+          0.9601,
+          0.7026,
+          0.0306,
+          -0.2834
+        ],
+        "earlyHoldViews": 15,
+        "earlyContrastMedian": [
+          -0.3031,
+          0.4837,
+          0.8027,
+          0.9629,
+          0.7067,
+          0.1241,
+          -0.0538
+        ]
+      },
+      {
+        "firstVertex": 3690,
+        "firstTriangle": 6209,
+        "vertices": 73,
+        "triangles": 113,
+        "areaM2": 0.018504,
+        "boundsXYZ": [
+          [
+            -1.695,
+            -3.2296,
+            1.76
+          ],
+          [
+            -1.4629,
+            -3.1466,
+            1.8773
+          ]
+        ],
+        "azimuthDegrees": [
+          -119.705,
+          -118.854
+        ],
+        "sampleSpacingM": 0.016,
+        "stepM": 0.022,
+        "normal": [
+          -0.178687,
+          0.538531,
+          0.823441
+        ],
+        "alternatingDepthSplitM": [
+          0.00124,
+          0.00753,
+          0.02365
+        ],
+        "otherTwoDepthErrorsM": [
+          0.00115,
+          0.00614,
+          0.0113
+        ],
+        "colorSamples": [
+          38.2,
+          46.0,
+          60.8
+        ],
+        "colorParallaxDegrees": [
+          33.49081,
+          36.48068,
+          39.09269
+        ],
+        "returnPeakOffsetM": [
+          0.0,
+          0.0
+        ],
+        "returnScores": [
+          [
+            0.0841,
+            0.2508,
+            0.0677
+          ],
+          [
+            0.0348,
+            0.3241,
+            0.0551
+          ]
+        ],
+        "holdViews": 35,
+        "centralWinsAt11cm": 31,
+        "contrastMedian": [
+          0.3091,
+          0.322,
+          0.7339,
+          0.8732,
+          0.061,
+          -0.2308,
+          0.636
+        ],
+        "earlyHoldViews": 20,
+        "earlyContrastMedian": [
+          0.2947,
+          0.3887,
+          0.7609,
+          0.7924,
+          0.0362,
+          -0.1478,
+          0.6689
+        ]
+      },
+      {
+        "firstVertex": 3763,
+        "firstTriangle": 6322,
+        "vertices": 73,
+        "triangles": 110,
+        "areaM2": 0.017272,
+        "boundsXYZ": [
+          [
+            -3.4343,
+            -3.061,
+            1.9643
+          ],
+          [
+            -3.2586,
+            -2.9351,
+            2.0769
+          ]
+        ],
+        "azimuthDegrees": [
+          -127.709,
+          -127.058
+        ],
+        "sampleSpacingM": 0.016,
+        "stepM": 0.022,
+        "normal": [
+          -0.178687,
+          0.538531,
+          0.823441
+        ],
+        "alternatingDepthSplitM": [
+          0.0013,
+          0.0043,
+          0.00771
+        ],
+        "otherTwoDepthErrorsM": [
+          0.00216,
+          0.0067,
+          0.00931
+        ],
+        "colorSamples": [
+          65.0,
+          68.0,
+          69.0
+        ],
+        "colorParallaxDegrees": [
+          28.8647,
+          29.19835,
+          29.60875
+        ],
+        "returnPeakOffsetM": [
+          0.044,
+          0.044
+        ],
+        "returnScores": [
+          [
+            0.0206,
+            0.3228,
+            0.0438
+          ],
+          [
+            0.0396,
+            0.3414,
+            0.0652
+          ]
+        ],
+        "holdViews": 35,
+        "centralWinsAt11cm": 30,
+        "contrastMedian": [
+          0.3797,
+          0.918,
+          0.8704,
+          0.9705,
+          0.8893,
+          0.5438,
+          -0.8094
+        ],
+        "earlyHoldViews": 20,
+        "earlyContrastMedian": [
+          0.7809,
+          0.8647,
+          0.8718,
+          0.9697,
+          0.916,
+          0.5232,
+          -0.8546
+        ]
+      },
+      {
+        "firstVertex": 3836,
+        "firstTriangle": 6432,
+        "vertices": 73,
+        "triangles": 105,
+        "areaM2": 0.017025,
+        "boundsXYZ": [
+          [
+            -1.7804,
+            -3.7559,
+            2.0993
+          ],
+          [
+            -1.5079,
+            -3.6207,
+            2.3324
+          ]
+        ],
+        "azimuthDegrees": [
+          -120.97,
+          -120.26
+        ],
+        "sampleSpacingM": 0.016,
+        "stepM": 0.022,
+        "normal": [
+          -0.178687,
+          0.538531,
+          0.823441
+        ],
+        "alternatingDepthSplitM": [
+          0.00041,
+          0.00128,
+          0.00272
+        ],
+        "otherTwoDepthErrorsM": [
+          0.00026,
+          0.0008,
+          0.00212
+        ],
+        "colorSamples": [
+          52.2,
+          58.0,
+          64.8
+        ],
+        "colorParallaxDegrees": [
+          34.06699,
+          38.48494,
+          40.81675
+        ],
+        "returnPeakOffsetM": [
+          0.0,
+          0.022
+        ],
+        "returnScores": [
+          [
+            0.0999,
+            0.2065,
+            0.0015
+          ],
+          [
+            0.1071,
+            0.2334,
+            0.0067
+          ]
+        ],
+        "holdViews": 35,
+        "centralWinsAt11cm": 35,
+        "contrastMedian": [
+          0.0443,
+          0.2578,
+          0.832,
+          0.874,
+          -0.1871,
+          0.1768,
+          0.3531
+        ],
+        "earlyHoldViews": 20,
+        "earlyContrastMedian": [
+          0.3771,
+          0.3801,
+          0.8443,
+          0.8855,
+          -0.225,
+          0.2417,
+          0.5645
+        ]
+      },
+      {
+        "firstVertex": 3909,
+        "firstTriangle": 6537,
+        "vertices": 82,
+        "triangles": 128,
+        "areaM2": 0.027698,
+        "boundsXYZ": [
+          [
+            -3.0594,
+            -3.8828,
+            2.1968
+          ],
+          [
+            -2.781,
+            -3.7296,
+            2.2862
+          ]
+        ],
+        "azimuthDegrees": [
+          -127.04,
+          -125.835
+        ],
+        "sampleSpacingM": 0.019,
+        "stepM": 0.025,
+        "normal": [
+          -0.240745,
+          0.383409,
+          0.89165
+        ],
+        "alternatingDepthSplitM": [
+          0.00415,
+          0.00758,
+          0.01792
+        ],
+        "otherTwoDepthErrorsM": [
+          0.00121,
+          0.00619,
+          0.01664
+        ],
+        "colorSamples": [
+          33.0,
+          34.0,
+          34.0
+        ],
+        "colorParallaxDegrees": [
+          14.21286,
+          14.46645,
+          14.77469
+        ],
+        "returnPeakOffsetM": [
+          0.05,
+          0.025
+        ],
+        "returnScores": [
+          [
+            0.2455,
+            0.4079,
+            0.303
+          ],
+          [
+            0.2944,
+            0.5002,
+            0.3366
+          ]
+        ],
+        "holdViews": 33,
+        "centralWinsAt11cm": 29,
+        "contrastMedian": [
+          0.4135,
+          0.8174,
+          0.8448,
+          0.9586,
+          0.922,
+          0.8814,
+          0.577
+        ],
+        "earlyHoldViews": 18,
+        "earlyContrastMedian": [
+          0.2307,
+          0.8132,
+          0.8203,
+          0.9481,
+          0.9126,
+          0.8798,
+          0.4499
+        ]
+      }
+    ]
+  },
+  "sha256": "546aef209ef0a330c9025c1d5a321737e5ebe01034ad244c35a2b81090f1d53d"
+}
