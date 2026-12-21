@@ -1,0 +1,185 @@
+{
+  "frame": "unified-v1",
+  "units": "Provisional site metres, Y up from estimated water. Use the established display transform only.",
+  "operation": "Append at identity once as underwater terrain to E11. No shelf adjustment. Existing surfaces remain unchanged.",
+  "scope": "Visible exterior slab top and separate rubble patches near the single line. No rope, anchor, hidden rock, invented connections or side face.",
+  "vertexCount": 3055,
+  "triangleCount": 4335,
+  "areaM2": 1.090285,
+  "edgeComponents": 40,
+  "maxEdgeM": 0.04913,
+  "boundsXYZ": [
+    [
+      3.659,
+      -22.60011,
+      9.989
+    ],
+    [
+      6.134,
+      -21.62751,
+      11.933
+    ]
+  ],
+  "evidence": "Two disjoint sets of 39 native dual-lens views across approach and return. Local height sweeps, normalized patch agreement and neighborhood continuity. Require distinct views from each pass and checks at additional separated angles. Only observed regions survive.",
+  "checks": "The third set of 21 outside views tests fixed positions at alternative Y shifts. The same clear views are compared across all offsets at each point. Group and point screening uses this check. Remaining views share camera calibration and a local reference, so split differences describe repeatability only.",
+  "checkOffsetsYMetres": [
+    -0.12,
+    -0.08,
+    -0.04,
+    0,
+    0.04,
+    0.08,
+    0.12
+  ],
+  "summaryOrder": "Arrays of three values for split differences and camera counts use the 10th, 50th and 90th percentiles. Correlations follow Y offsets. Section vertex and triangle ranges are consecutive in the listed order.",
+  "sections": [
+    {
+      "section": "Upper slab",
+      "vertexCount": 1287,
+      "distinctVertexPositions": 1279,
+      "triangleCount": 1742,
+      "areaM2": 0.363582,
+      "boundsXYZ": [
+        [
+          5.063,
+          -21.90436,
+          10.048
+        ],
+        [
+          6.134,
+          -21.62751,
+          11.868
+        ]
+      ],
+      "components": 19,
+      "medianViewsPerPosition": 33.0,
+      "minViewsPerPosition": 7,
+      "minViewsPerPass": [
+        2,
+        5
+      ],
+      "medianConservativeAngularSpreadDegrees": 81.48,
+      "splitAbsHeightDifferenceM": [
+        0.0006,
+        0.0024,
+        0.0061
+      ],
+      "extraCamerasWithAllShifts": [
+        4.0,
+        10.0,
+        12.0
+      ],
+      "extraCheckBeforeSelection": 13156,
+      "beforeSelectionMedianCorrelation": [
+        0.1373,
+        0.1927,
+        0.2764,
+        0.3997,
+        0.2311,
+        0.1481,
+        0.1008
+      ],
+      "exportMedianCorrelation": [
+        0.1514,
+        0.2034,
+        0.2849,
+        0.4185,
+        0.2436,
+        0.1603,
+        0.1195
+      ],
+      "rejectedWeakGroups": 1
+    },
+    {
+      "section": "Rubble below slab",
+      "vertexCount": 1768,
+      "distinctVertexPositions": 1761,
+      "triangleCount": 2593,
+      "areaM2": 0.726703,
+      "boundsXYZ": [
+        [
+          3.659,
+          -22.60011,
+          9.989
+        ],
+        [
+          5.259,
+          -22.25238,
+          11.933
+        ]
+      ],
+      "components": 21,
+      "medianViewsPerPosition": 43.0,
+      "minViewsPerPosition": 8,
+      "minViewsPerPass": [
+        2,
+        3
+      ],
+      "medianConservativeAngularSpreadDegrees": 77.64,
+      "splitAbsHeightDifferenceM": [
+        0.0004,
+        0.0024,
+        0.0079
+      ],
+      "extraCamerasWithAllShifts": [
+        11.0,
+        15.0,
+        16.0
+      ],
+      "extraCheckBeforeSelection": 22874,
+      "beforeSelectionMedianCorrelation": [
+        0.3286,
+        0.4093,
+        0.4906,
+        0.5529,
+        0.409,
+        0.306,
+        0.2404
+      ],
+      "exportMedianCorrelation": [
+        0.327,
+        0.4142,
+        0.507,
+        0.5892,
+        0.4453,
+        0.3372,
+        0.2755
+      ],
+      "rejectedWeakGroups": 9
+    }
+  ],
+  "lineRegion": {
+    "nearestRockToUpperAndLowerReferenceXYZ": [
+      [
+        5.063,
+        -21.87774,
+        11.028
+      ],
+      [
+        4.875,
+        -22.4055,
+        10.773
+      ]
+    ],
+    "separationsM": [
+      0.20587,
+      0.16015
+    ],
+    "interpretation": "Nearest observed samples only. Both contact gaps remain open."
+  },
+  "minVertexToPreviousTriangleM": 0.16056,
+  "conservativeSeparationM": 0.11142,
+  "texture": {
+    "width": 4096,
+    "height": 1400,
+    "newFirstHits": 6323,
+    "formerlyNoMeasuredHit": 5517,
+    "invalidatedWrapV2": {
+      "rock": 0,
+      "estimate": 0
+    }
+  },
+  "appearance": "Multi-view screened rock medians, local contrast, linear normalized RGBA8. No images or mapped fixtures.",
+  "limits": "The narrow edge and shadowed face failed independent displacement checks. Sparse fragments are intentional. Placement inherits site scale and registration uncertainty. No survey or navigation use.",
+  "sha256": "d634c82db48d998460ef2f4cd977a6edfa4a1a5c0b54f5d89005b4d1e2659769"
+}
