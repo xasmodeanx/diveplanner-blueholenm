@@ -1,0 +1,93 @@
+{
+  "frame": "unified-v1",
+  "units": "Provisional metres, same local X, Y up from approximate water level and Z into pool.",
+  "operation": "Append once at identity after wall-parallax-v1. No shelf correction. Separate open surfaces with gaps.",
+  "source": "Two dual-fisheye recordings of static layered rock with different lighting and viewing directions. Both recordings provide direct texture support for every retained vertex.",
+  "scope": "Small opposing wall patches. Excludes the warning plaque, a narrow bright feature, the distant marker, moving obstructions and conflict zones with older mapped rock. No connections over missing data.",
+  "sha256": "d4cac1c9f129c6d77f39855de8e30b6bacacbac700987aadf69cbd8ad1c877cf",
+  "bytes": 63972,
+  "vertices": 1768,
+  "uniquePositions": 1766,
+  "triangles": 2895,
+  "edgeComponents": 15,
+  "surfaceArea": 9.7708,
+  "largestArea": 2.78899,
+  "bounds": [
+    [
+      12.48056,
+      -19.27286,
+      11.37887
+    ],
+    [
+      15.92723,
+      -11.02205,
+      25.26725
+    ]
+  ],
+  "maxEdgeM": 0.19262,
+  "minPriorVertexDistanceM": 1.0218,
+  "azimuth": "degrees atan2(3.66358263 - X, Z - 11.17482077). Range includes gaps.",
+  "azimuthRange": [
+    -88.7511,
+    -33.4064
+  ],
+  "placement": "Same dual-camera fit and site similarity as wall-parallax-v1. Scale 1.03162916 applied once to new local distances. The two nominal platform depths were not used as surveyed controls.",
+  "method": "Depth-aware accumulation on trial surfaces over 6.8 to 22 local radial units. Two disjoint image sets with separate contrast bands, time groups and window sizes. Require within-recording and cross-recording texture checks. A third disjoint set estimates distances again and checks both templates. Average only the first two distances, smooth locally within support, connect adjacent accepted cells only.",
+  "checks": {
+    "sharedCameraFitCount": 288,
+    "firstSweep": {
+      "morning": 133,
+      "afternoon": 155
+    },
+    "secondSweep": {
+      "morning": 92,
+      "afternoon": 147
+    },
+    "thirdSweep": {
+      "morning": 43,
+      "afternoon": 74
+    },
+    "angularStepDegrees": 0.36,
+    "radialStepMetres": 0.1032,
+    "minimumLensHitsAcrossFirstTwoSweeps": [
+      36,
+      4
+    ],
+    "minimumThirdSweepMatchedViewsPerRecording": [
+      3,
+      3
+    ],
+    "medianThirdSweepMatchedViewsPerRecording": [
+      28,
+      14
+    ],
+    "medianThirdSweepSupportAngleDeg": 59.57,
+    "minThirdSweepSupportAngleDeg": 28.74,
+    "radialDifferenceMedianP90M": [
+      0.029,
+      0.09
+    ],
+    "thirdSweepVsMeanMedianP90M": [
+      0.028,
+      0.098
+    ],
+    "maxDifferenceM": 0.242,
+    "medianCrossRecordingNCCAtPeak": [
+      0.744,
+      0.704,
+      0.672
+    ],
+    "medianJointScore": [
+      0.723,
+      0.609,
+      0.61
+    ],
+    "medianRotationOnlyScores": [
+      -0.056,
+      -0.032,
+      -0.023
+    ]
+  },
+  "colors": "Opaque linear vertex RGBA8 from screened RGB medians across matching rock views. Bounded color and contrast adjustment.",
+  "limits": "Statistics after selection. The three sets share calibration, timing context and near-field camera controls. Neighboring cells share pixels. Reprojection checks do not establish absolute accuracy. Global registration can differ by metres. For illustration only. No surveyed positions, navigation or clearance."
+}
