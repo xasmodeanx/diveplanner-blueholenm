@@ -250,6 +250,19 @@
         float edge = smoothstep(.04,.45,abs(dot(eye,n)));
         vec3 body = vColor * (.93+.31*light);
         color = mix(vec3(.025,.16,.21),body,edge);
+        if(vPoint.y>-.285 && vColor.r>.74){
+          // A weathered float picks up the sky and the blue reflected
+          // from below. Preserve the red and white group colors.
+          vec3 sky=reflect(-eye,n);
+          float high=smoothstep(-.6,.98,sky.y);
+          float rim=pow(1.-max(.0,dot(eye,n)),2.);
+          float spec=pow(max(0.,dot(sky,normalize(vec3(.31,.87,.42)))),38.);
+          vec3 plastic=mix(vColor,vec3(.8,.88,1.),.035+.075*high);
+          plastic*=.56+.44*light+.12*n.y;
+          plastic+=vec3(.22,.26,.34)*rim+.52*spec;
+          plastic+=vec3(.018,.056,.069)*(1.-high);
+          color=mix(color,plastic,edge);
+        }
         // Round cover and separate return. Give the exposed rim a worn
         // edge without painting the surrounding bed onto the hardware.
         vec3 off=vPoint-lidRock;
@@ -315,7 +328,7 @@
         if(strength<.045) {
           vec3 joint=vec3(.66,.60,.52)*(.71+.32*sky+.18*light);
           float detail=clamp(dot(color,vec3(.32,.56,.12))-.42,-.25,.28);
-          color=mix(color,joint+detail*.68,.84);
+          color=rimLight>.5?stoneWall(vDay,detail):mix(color,joint+detail*.68,.84);
         }else{
           // Only borrow luminance variation from the sunlit material.
           float stain=clamp(dot(sqrt(vColor),vec3(.31,.59,.10))-.48,-.31,.31);
@@ -374,6 +387,7 @@
     }`;
   const landing = `
     uniform vec2 front;
+    varying float strength;
     void main() {
       clipSite();
       vec3 n=normalize(vNormal);
@@ -391,6 +405,12 @@
       vec3 concrete=mix(vec3(.309,.489,.5),vec3(.133,.307,.278),turf*damp);
       vec3 color=mix(concrete,vec3(.715,.76,.659),up);
       color*=.88+.22*p+.18*(grit-.47);
+      // Inside the recess the retaining wall darkens at the waterline.
+      if(strength>.5){
+        float fade=smoothstep(.01,.65,-vPoint.y);
+        vec3 dampWall=mix(vec3(.21,.27,.19),vec3(.285,.472,.421),fade);
+        color=dampWall+.18*(grit-.5)+.12*(stain-.5)+.067*(p-.5);
+      }
       // Damp, irregular streaks on the face stay fixed as the view turns.
       float mark=abs(vPoint.z-.72-.018*stain-.012*grit);
       float streak=(1.-smoothstep(.006,.057,mark))*(1.-smoothstep(.16,.38,abs(vPoint.y+2.05)));
@@ -399,7 +419,7 @@
       color-=vec3(.106,.16,.16)*(1.-smoothstep(.084,.164,fleck));
       color+=vec3(.17,.17,.086)*smoothstep(.12,.148,fleck)*(1.-smoothstep(.158,.193,fleck))*max(0.,.25-3.8*(vPoint.y+2.3));
       float glint=.5+.5*sin(10.*vPoint.x+2.*vPoint.z+sin(8.*vPoint.z)+2.*p);
-      color += vec3(.11,.19,.156)*pow(glint,5.)*up;
+      color += vec3(.11,.19,.156)*pow(glint,5.)*mix(up,.38,strength);
       color += vec3(.16,.128,.07)*(1.-smoothstep(.014,.064,edge))*up;
       color += vec3(.095,.115,.103)*line*(1.-.5*immersive);
       gl_FragColor=vec4(expose(color),1.);
@@ -411,9 +431,13 @@
       clipSite();
       vec3 n = normalize(vNormal);
       vec3 ray = normalize(cameraPosition-vPoint);
-      // Match opaqueWall. The inside of the basin writes depth so a more
-      // distant wall cannot show through a nearer shoulder when seen from above.
-      if(dot(n,ray)>-.02) discard;
+      // The shell is wound outward. Keep its inside all the way to
+      // the silhouette. A smoothed lighting normal can turn away at a
+      // sharp bend and reveal a piece of the wall behind it.
+      // Looking inward through the near bank, a tight fold can
+      // present a single interior face through the back of the wall.
+      // Reject it when the surrounding wall faces away from the eye.
+      if(gl_FrontFacing || (dot(vPoint.xz-center,ray.xz)>0. && dot(n,ray)>-.02)) discard;
       float shine = 1.-abs(dot(n,ray));
       float line = smoothstep(.84,.965,cos(.48*(gl_FragCoord.x+gl_FragCoord.y)/pixelRatio));
       float t = max(0.,1.+vPoint.y/26.);
@@ -534,7 +558,7 @@
       const plain=colors ? 'vec3 wallColor(vec3 c,float layer,vec3 face){return c;}' : '';
       const paint=wall?.shader || plain;
       const material=new T.ShaderMaterial({
-        uniforms:{lineRock:{value:new T.Vector3(...model.slabPoint(data.positions))},
+        uniforms:{rimLight:{value:0},lineRock:{value:new T.Vector3(...model.slabPoint(data.positions))},
           lidRock:{value:new T.Vector3(...model.fixture().top)},...wall?.uniforms,cut,mirrorPass,drawn:{value:meadow?1:0},soil:{value:meadow?.paint || null},sunLevel:lighting.light,haze:lighting.haze,contours:lighting.contours,
           immersive:lighting.immersive,torch:lighting.torch,detailed:{value:display?1:0},
           pixelRatio:{value:pixelRatio},center:{value:new T.Vector2(cx,cz)},extent:{value:model.extent}},
@@ -544,7 +568,7 @@
           uniform float cut, pixelRatio, extent, mirrorPass;
           uniform vec2 center;
           uniform sampler2D soil;
-          uniform float drawn, contours;
+          uniform float drawn, contours, rimLight;
           float grain(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
           varying vec3 vPoint, vNormal;
           float mottled(vec2 p) {
@@ -579,6 +603,29 @@
             float light=.285+.74*smoothstep(.0,.89,sky)+.15*sun+.053*n.y;
             return tone*light*vec3(1.-.31*wet,1.-.26*wet,1.-.30*wet)+vec3(.0,.013,.023)*(1.-sky);
           }
+          // Use the same coursing on the filmed masonry and its
+          // illustrated returns. Vary the blocks around the opening.
+          vec3 stoneWall(float sky,float detail){
+            vec2 p=vPoint.xz+vec2(.24,.85)*vPoint.y;
+            float rough=mottled(13.*p)-.5;
+            float fleck=grain(floor(102.*p))-.5;
+            vec2 d=vPoint.xz-center;
+            vec2 wall=vec2(10.6*atan(d.y,-d.x),vPoint.y);
+            float drift=mottled(wall*vec2(1.1,3.2))-.5;
+            wall+=vec2(.058*drift+.026*rough,.018*drift+.017*rough)+.007*fleck;
+            float row=floor(wall.y*4.76);
+            vec2 cell=vec2(wall.x*(1.77+.68*grain(vec2(row,7.)))+.45*row,wall.y*4.76);
+            vec2 edge=abs(fract(cell)-.5);
+            float joint=smoothstep(.422,.513,max(edge.x,edge.y));
+            float tile=grain(floor(cell));
+            float clay=grain(floor(cell)+vec2(.5,83.));
+            vec3 lime=mix(vec3(.623,.621,.612),vec3(.83,.675,.52),clay);
+            vec3 dry=lime+.188*(tile-.5)-.123*joint+.176*drift;
+            vec3 base=mix(vec3(.54,.535,.49)+.106*drift,dry,smoothstep(.321,.347,wall.y));
+            float wet=1.-smoothstep(.03,.236,vPoint.y+.089*rough);
+            float light=.53+.66*smoothstep(.05,.91,sky);
+            return (base+.128*rough+.101*fleck+.122*detail)*light*(1.-wet*vec3(.42,.34,.48));
+          }
           vec3 drawGround(float lightAmount) {
             vec2 p=vPoint.xz;
             vec2 uv=(p-center)/164.+.5;
@@ -611,6 +658,18 @@
               float beam = dot(normalize(eye),vec3(viewMatrix[0][2], viewMatrix[1][2],viewMatrix[2][2]));
               color += torch*vec3(1.,.94,.76)*smoothstep(.88,.995,beam)*(.13+.76/(1.+.07*dot(eye,eye)));
               color = mix(color,deep,1.-exp(-fog));
+            }
+            if(cut<.5 && mirrorPass<.5 && sunLevel<2.5 && vPoint.y<0. && cameraPosition.y>0. &&
+                length(vPoint.xz-center)<extent){
+              // Only the length of sightline in the water cools the
+              // near wall and landing. Preserve contrast down to the
+              // floor by limiting the illustrative tint at depth.
+              float distanceWet=min(15.,length(eye)*(-vPoint.y)/max(.001,eye.y));
+              float power=smoothstep(0.,.68,cameraPosition.y)*(1.-.57*min(1.,haze*20.));
+              vec3 trans=exp(-vec3(.123,.039,.015)*distanceWet*power);
+              vec3 water=vec3(.004,.112,.473);
+              color=mix(water,color,trans);
+              color.b+=.056*(1.-trans.r);
             }
             return color;
           }
@@ -667,6 +726,10 @@
     }
     const guideData = model.guide(data.positions);
     const deck = new T.Mesh(geometry(guideData.landing),shader(landing,false));
+    const sideMask=new Uint8Array(deck.geometry.attributes.position.count*4);
+    if(Number.isInteger(guideData.landing.jambStart))
+      sideMask.fill(255,12*guideData.landing.jambStart);
+    deck.geometry.setAttribute('pigment',new T.BufferAttribute(sideMask,4,true));
     deck.material.uniforms.front={value:new T.Vector2(...model.entryEdge)};
     deck.name = 'Entry platform';
     scene.add(deck);
@@ -681,10 +744,11 @@
     fill.name = 'Lined ground estimate';
     scene.add(fill);
     meadow?.extend(land.edge,geometry,fill.material);
-    const face = new T.Mesh(geometry({
-      positions:land.border.flat(),
-      indices:T.ShapeUtils.triangulateShape(land.border.map(([,y,z]) => new T.Vector2(z,y)),[]).flat()
-    }),shader(plate,false));
+    const cap=border=>geometry({
+      positions:border.flat(),
+      indices:T.ShapeUtils.triangulateShape(border.map(([,y,z]) => new T.Vector2(z,y)),[]).flat()
+    });
+    const face = new T.Mesh(cap(land.border),shader(plate,false));
     // Draw behind all real observations, even those projecting beyond the estimate.
     face.renderOrder = -5;
     face.material.depthWrite = false;
@@ -706,6 +770,9 @@
     pool.renderOrder = 2;
     scene.add(pool);
     const edge = lines(polygon.positions,0xbafff1,.92,T.LineLoop);
+    edge.onBeforeRender=()=>{
+      edge.material.opacity=lighting.immersive.value ? .09 :.92;
+    };
     // One small screen-space stroke around each GLB frame axis. Depth-test the
     // stroke against the scene and clip at the same plane, including at high zoom.
     // One screen pixel still shows a frame whose pipe is narrower than a pixel.
@@ -831,19 +898,28 @@
     marks.add(face,highlight,trace,key);
     scene.add(marks);
 
-    let lastCut, rimMask;
+    let lastCut,rimMask,bankFace,bankTrace;
     function showRim(active) {
       if(!section.rim)return;
       section.rim.visible=active;
-      rimMask(active);
+      entry.visible=face.visible=!active && sketch.visible;
+      highlight.visible=!active;
+      bankFace.visible=bankTrace.visible=active;
+      rimMask.showLayer(active);
       meadow?.showRim?.(active);
     }
-    // The new silhouettes and all their seams lie beyond the cut.
-    // One old ground triangle straddles it, so restore the full original
-    // index on the retained side, including when fill is switched off.
+    // The section follows the true profile through both illustrated
+    // banks. Gold remains reserved for the displayed original terrain.
     section.installRim=(api,mesh)=>{
-      if(section.rim || (section.water && !section.water.refreshBank))
+      if(section.rim || !api.sectionBorder || (section.water && !section.water.refreshBank))
         throw Error('Incompatible rim layer');
+      const edge=api.sectionBorder(model,mesh,path);
+      const mask=api.overlay(mesh,fill,surface,data);
+      const profile=cap(edge);
+      if(profile.index.count!==(edge.length-2)*3)throw Error('Incomplete rim section');
+      const source=model.section({positions:data.positions,indices:mask.masked},model.extent);
+      const trace=new T.BufferGeometry();
+      trace.setAttribute('position',new T.Float32BufferAttribute(source,3));
       const g=geometry(mesh);
       g.setAttribute('pigment',new T.BufferAttribute(mesh.colors,4,true));
       g.setAttribute('daylight',new T.BufferAttribute(mesh.light,1,true));
@@ -851,25 +927,36 @@
       part.name='Illustrated cliffs';
       part.layers.enable(1);
       meadow?.plant?.(mesh);
-      rimMask=api.overlay(mesh,fill,surface,data);
+      bankFace=new T.Mesh(profile,face.material);
+      bankFace.name='Rim section';
+      bankFace.renderOrder=face.renderOrder;
+      bankTrace=new T.LineSegments(trace,highlight.material);
+      bankTrace.name='Terrain at the rim section';
+      bankTrace.renderOrder=highlight.renderOrder;
+      marks.add(bankFace,bankTrace);
+      rimMask=mask;
       section.rim=part;
+      solids.add(part);
+      if(section.joins)protect(part);
       scene.add(part);
-      showRim(!lastCut && sketch.visible);
+      showRim(sketch.visible);
     };
     section.dropRim=()=>{
       const part=section.rim;
       if(!part)return;
       showRim(false);
       scene.remove(part);
-      part.geometry.dispose();
+      marks.remove(bankFace,bankTrace);
+      solids.delete(part);
+      for(const o of [bankFace,bankTrace,part])o.geometry.dispose();
       part.material.dispose();
-      section.rim=rimMask=null;
+      section.rim=rimMask=bankFace=bankTrace=null;
     };
     function section(active,illustrate = true) {
       meadow?.show(!active && illustrate);
-      showRim(!active && illustrate);
       if(section.joins) section.joins.visible=illustrate;
       for (const part of [sketch,fill,face,trace,deck,entry]) part.visible = illustrate;
+      showRim(illustrate);
       cut.value = active ? 1 : 0;
       if (lastCut === active) return;
       lastCut = active;
@@ -883,8 +970,13 @@
     // been drawn by the opposite wall. Release only the pixels where the
     // shell actually passed the facing, cut and depth tests. Keep the
     // rock, deck and hardware that remain visible in the base view.
-    const solids=[surface,deck,entry,scene.getObjectByName('Descent line'),
-      scene.getObjectByName('Round fixture')];
+    // The new rails reach the submerged treads. Whichever layer arrives
+    // first, mark the rails too and forget them on fallback.
+    const solids=new Set([surface,deck,entry,scene.getObjectByName('Descent line'),
+      scene.getObjectByName('Round fixture')]);
+    function protect(obj){
+      Object.assign(obj.material,{stencilWrite:true,stencilRef:1,stencilZPass:T.ReplaceStencilOp});
+    }
     section.connect=mesh=>{
       // Narrow returns can have nearly vertical sides. Continue the measured
       // shading at the seam and turn gradually toward the backing. Letting
@@ -912,9 +1004,7 @@
       part.name='Estimated rock joins';
       part.visible=sketch.visible;
       part.renderOrder=1.1;
-      for (const obj of solids) Object.assign(obj.material,{
-        stencilWrite:true,stencilRef:1,stencilZPass:T.ReplaceStencilOp
-      });
+      for(const obj of solids)protect(obj);
       Object.assign(sketch.material,{
         stencilWrite:true,stencilRef:0,stencilZPass:T.ReplaceStencilOp
       });

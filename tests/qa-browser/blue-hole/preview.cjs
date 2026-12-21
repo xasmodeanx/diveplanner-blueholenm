@@ -97,13 +97,33 @@ function observe() {
         scene.onBeforeRender = (renderer,s,camera) => {
           if(renderer.getRenderTarget())return; // Only the visitor’s camera can navigate.
           if(!eye) window.finishForCapture=()=>renderer.getContext().finish();
+          if(!eye)window.eastFold=()=>{
+            const gl=renderer.getContext(),outline=art[2];
+            const read=show=>{
+              outline.visible=show;
+              renderer.render(scene,camera);
+              const p=new Uint8Array(4);
+              const sample=(u,v)=>{
+                gl.readPixels(Math.floor(gl.drawingBufferWidth*u),Math.floor(gl.drawingBufferHeight*(1-v)),
+                  1,1,gl.RGBA,gl.UNSIGNED_BYTE,p);
+                return Array.from(p);
+              };
+              return [sample(.45,.10),sample(.558,.21)];
+            };
+            if(!outline.visible)throw Error('Missing wall for east turn');
+            try {return [read(true),read(false)];}
+            finally {read(true);}
+          };
           eye ||= camera;
           first.renders++;
           const box=renderer.domElement.getBoundingClientRect();
           const buoy=new args[0].Vector3(...args[1].descent().buoy).project(camera);
           first.size=[box.width,box.height];
           first.buoyY=box.y+box.height*(1-buoy.y)/2;
-          first.illustrated=art.map(o=>o.visible);
+          const [landing,east,outline]=art;
+          const access=!!scene.getObjectByName('Illustrated cliffs')?.visible;
+          first.illustrated=[landing.visible,east.visible || access,outline.visible];
+          first.stable &&= !(east.visible && access);
           first.stable &&= s===scene && camera===eye && rock.parent===scene &&
             rock.geometry===geometry && geometry.getAttribute('position')===position;
           first.pose = [camera.position.toArray(),camera.quaternion.toArray()];
@@ -462,6 +482,10 @@ async function run() {
     await tap('cut');
     for(let i=0;i<3;i++) await canvas.press('ArrowDown');
     await shot('below-east');
+    // Two rays through a three-fold crease should show the same
+    // clear water with and without the estimated bank in front.
+    const [bank,openWater]=await page.evaluate(()=>window.eastFold());
+    assert.deepEqual(bank,openWater,'Isolated near fold above East entry');
     const extraStops=[
       ['lip','The overhang','about three metres'],
       ['red','Red frame','20 feet'],

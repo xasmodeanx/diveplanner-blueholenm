@@ -2,7 +2,7 @@
 // BH-011, BH-025. Compile only geometry and material IDs from the screened
 // transfers. The rock GLB and measured visibility masks are read-only inputs.
 const assert=require('node:assert/strict');
-const {createHash}=require('node:crypto');
+const {hash,descriptor,transfer,display}=require('./site-packet.cjs');
 const {readFileSync,writeFileSync}=require('node:fs');
 const {join}=require('node:path');
 const model=require('../explore/model.js');
@@ -11,48 +11,52 @@ const {exposure}=require('./rim-light.cjs');
 
 const packets=[
   ['east','20bea2aee70fe61020fcbed682d0747dcf27f274d7feca9f166ddaa72f54edc9'],
-  ['west','85b02b623f8ea78cb9d09a1ffa973143f750cc7a7f9564ae7a363a0d166ec6f8']
+  ['west','85b02b623f8ea78cb9d09a1ffa973143f750cc7a7f9564ae7a363a0d166ec6f8'],
+  ['access','860065d5d56466f77704dc9c624718073b24dc4e8c6b3ade664eff237c27adcb']
 ];
 // Each class has a distinct finish in the local renderer.
 const kinds=['bank','rubble','lowerRock','mainRock','ledge','recess','bedParting','return',
-  'masonry','joint','coping','walk','step','railYellow'];
-const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
+  'masonry','joint','coping','walk','step','railYellow',
+  'cutBank','copingLight','limeMortar','stoneFace','stonePale','stoneShade','plinth','outlet',
+  'concrete','stepEdge','brushedRail','tube','shoe','treadGrip','apron'];
 function expand(ranges) {
   return ranges.flatMap(([a,b])=>Array.from({length:b-a},(_,i)=>a+i));
 }
 function point(array,i) {return Array.from(array.subarray(3*i,3*i+3));}
 
-function transfer(dir,side,pin){
-  const name='topside-'+side+'-v1';
-  const descriptor=readFileSync(join(dir,name+'.json'));
-  assert.equal(hash(descriptor),pin);
-  const m=JSON.parse(descriptor);
-  const file=readFileSync(join(dir,name+'.glb'));
-  assert.equal(file.length,m.bytes);
-  assert.equal(hash(file),m.sha256);
-  assert.equal(m.parent.rawGlbSha256,model.digest);
-  assert.equal(file.toString('ascii',0,4),'glTF');
-  assert.equal(file.readUInt32LE(4),2);
-  assert.equal(file.readUInt32LE(8),file.length);
-  const n=file.readUInt32LE(12), start=28+n;
-  const json=JSON.parse(file.toString('utf8',20,20+n));
-  assert.deepEqual(json.buffers,[{byteLength:file.length-start}]);
-  assert.deepEqual(json.meshes,[{primitives:[{indices:0,attributes:{POSITION:1,COLOR_0:2},mode:4,material:0}]}]);
-  assert.deepEqual(json.nodes,[{mesh:0}]);
-  assert.deepEqual(json.bufferViews.map(v=>[v.byteOffset,v.byteLength]),
-    [[0,m.triangles*12],[m.triangles*12,m.vertices*12],[(m.triangles+m.vertices)*12,m.vertices*4]]);
-  assert.equal(start+12*m.triangles+16*m.vertices,file.length);
-  const f=new Uint32Array(file.buffer,file.byteOffset+start,m.triangles*3);
-  const p=new Float32Array(file.buffer,file.byteOffset+start+f.byteLength,m.vertices*3);
-  const positions=new Float32Array(p.length);
-  for(let i=0;i<p.length;i+=3){
-    // [site Z, site Y, -site X], one rotation, no elevation correction.
-    positions[i]=p[i+2];positions[i+1]=p[i+1];positions[i+2]=-p[i];
-    assert(p[i+2]>model.cx && p[i+1]>=0);
+// Both cliff pieces originally tapered to meet a temporary bank.
+// Check all original pins before replacing the interior crest rows on
+// copies. The packet and its correction are in the same site frame.
+function crest(dir,parts){
+  const packet=descriptor(dir,'topside-crest-v1',
+    'ea8c09bb11eb51396790a0429138ca88c076168b4e16f5e42f03e21d6b3f5e24');
+  const bytes=readFileSync(join(dir,packet.file));
+  assert.equal(hash(bytes),packet.sha256);
+  const triples=new Float32Array(bytes.buffer,bytes.byteOffset,bytes.length/4);
+  let count=0;
+  for(const change of packet.changes){
+    const part=parts.get(change.side);
+    const {p,m}=part;
+    assert.equal(hash(p),change.originalPositionSha256);
+    assert.equal(m.sha256,change.glbSha256);
+    const ids=expand(change.packetVertexRuns);
+    assert.equal(ids.length,change.count);
+    assert.equal(change.firstTriple,count);
+    const copy=p.slice();
+    for(const k of ids){
+      copy.set(triples.subarray(3*count,3*count+3),3*k);
+      count++;
+    }
+    assert.equal(hash(copy),change.adjustedPositionSha256);
+    part.positions=display(copy);
+    assert.equal(hash(part.positions),change.displayPositionSha256);
   }
-  assert(positions.every(v=>Number.isFinite(v) && Math.abs(v)<40));
-  assert(f.every(i=>i<m.vertices));
-  return {m,f,positions};
+  assert.equal(3*count,triples.length);
+  const end=(side,name)=>{
+    const {m,positions}=parts.get(side);
+    return m.integrate.seams[0].packetBoundary[name].map(i=>point(positions,i));
+  };
+  assert.deepEqual(end('east','finish'),end('west','start'));
 }
 
 async function assemble(dir) {
@@ -66,9 +70,15 @@ async function assemble(dir) {
     if(data.indices[i]===data.indices[i+1])omit.push(i/3);
   assert.equal(omit.length,822);
   const ground=new Set(), XYZ=[], triangles=[], color=[];
+  const parts=new Map();
   let replaced=0;
   for(const [side,pin] of packets){
-    const {m,f,positions}=transfer(dir,side,pin);
+    const part=transfer(dir,'topside-'+side+'-v1',pin);
+    const {m,positions}=part;
+    parts.set(side,part);
+    for(let i=0;i<positions.length;i+=3)
+      assert(side==='access'?positions[i+1]>=-1.1:positions[i]>model.cx && positions[i+1]>=0);
+    assert(positions.every(v=>Math.abs(v)<40));
     assert.equal(hash(site),m.parent.surroundSiteXYZFloat32Sha256);
     assert.equal(hash(omit.join(',')),m.parent.displayMaskSha256);
     const {seams,recordedBoundary,rawGroundContactFaces}=m.integrate;
@@ -79,17 +89,17 @@ async function assemble(dir) {
       replaced=b*30;
       const same=(k,j)=>assert.deepEqual(point(positions,k),point(base,j));
       for(let j=a;j<=b;j++){
-        same(water[j-a],j*16);
-        same(edge[j-a],j*16+15);
+        same(water[j-a],(j%192)*16);
+        same(edge[j-a],(j%192)*16+15);
       }
       for(let j=0;j<16;j++){
         same(start[j],a*16+j);
-        same(finish[j],b*16+j);
+        same(finish[j],(b%192)*16+j);
       }
     }
     if(recordedBoundary){
       const raw=expand(recordedBoundary.rawVertexRuns), rim=expand(recordedBoundary.packetVertexRuns);
-      assert.equal(raw.length,624);assert.equal(raw.length,rim.length);
+      assert.equal(raw.length,side==='access'?444:624);assert.equal(raw.length,rim.length);
       raw.forEach((id,i)=>assert.deepEqual(point(data.positions,id),point(positions,rim[i])));
     }
     for(const id of expand(rawGroundContactFaces)) {
@@ -97,6 +107,9 @@ async function assemble(dir) {
       assert(source.every(v=>v>=model.land && v<model.original) && new Set(source).size===3);
       ground.add(id);
     }
+  }
+  crest(dir,parts);
+  for(const {m,positions,f} of parts.values()){
     // A corner can be shared across multiple finishes. Split only the
     // display vertex there. Every position and triangle is preserved.
     let offset=0;
@@ -115,36 +128,30 @@ async function assemble(dir) {
     }
     assert.equal(offset,m.triangles);
   }
-  assert.equal(ground.size,187);
-  // The packets identify intersections. Some old ground also hangs
-  // entirely above a new walk. Withdraw competing historical triangles
-  // across the same sector while both new slopes are in view.
-  const bearing=(x,z)=>Math.atan2(z-model.cz,x-model.cx);
-  const startAngle=bearing(base[0],base[2]);
-  const endAngle=bearing(base[86*48],base[86*48+2]);
+  assert.equal(ground.size,435);
+  // Intersections alone miss old triangles above a new walk. Suppress
+  // the entire historical layer inside the illustrated ring, including
+  // any triangles crossing its visible boundary.
   for(let i=0;i<data.indices.length;i+=3){
     const a=data.indices[i];
     if(a<model.land || a>=model.original || a===data.indices[i+1])continue;
     const tri=point(data.indices,i/3);
     assert(tri.every(k=>k>=model.land && k<model.original));
     const x=k=>data.positions[k*3], z=k=>data.positions[k*3+2];
-    if(!tri.some(k=>Math.hypot(x(k)-model.cx,z(k)-model.cz)<=model.extent))continue;
-    if(tri.some(k=>{
-      const t=bearing(x(k),z(k));
-      return t>=endAngle && t<=startAngle;
-    }))ground.add(i/3);
+    if(tri.some(k=>Math.hypot(x(k)-model.cx,z(k)-model.cz)<=model.extent))ground.add(i/3);
   }
-  console.log(ground.size,'historical faces including 187 contacts');
+  console.log(ground.size,'historical faces including 435 contacts');
   for(const id of [155977,159916,161470])assert(ground.has(id));
-  assert.equal(replaced,2580);
-  assert.equal(triangles.length,36421*3);
+  assert.equal(ground.size,2105);
+  assert.equal(replaced,5760);
+  assert.equal(triangles.length,51961*3);
   assert(XYZ.length/3<65536);
-  const header=[0x31524842,XYZ.length/3,triangles.length/3,replaced,ground.size];
-  const parts=[new Uint32Array(header),new Uint32Array([...ground].sort((a,b)=>a-b)),
+  const header=[0x32524842,XYZ.length/3,triangles.length/3,replaced,ground.size];
+  const bytesByField=[new Uint32Array(header),new Uint32Array([...ground].sort((a,b)=>a-b)),
     new Float32Array(XYZ),new Uint8Array(color),new Uint16Array(triangles)];
-  parts.push(exposure(parts[2],parts[4],data));
-  const bytes=Buffer.concat(parts.map(a=>Buffer.from(a.buffer)));
-  assert.equal(bytes.toString('ascii',0,4),'BHR1');
+  bytesByField.push(exposure(bytesByField[2],bytesByField[4],data));
+  const bytes=Buffer.concat(bytesByField.map(a=>Buffer.from(a.buffer)));
+  assert.equal(bytes.toString('ascii',0,4),'BHR2');
   return bytes;
 }
 if(require.main===module) {
@@ -152,7 +159,7 @@ if(require.main===module) {
   if(!dir || !target)throw Error('Use node tools/build-rim.cjs INPUT_DIRECTORY NEW_FILE');
   assemble(dir).then(bytes=>{
     writeFileSync(target,bytes,{flag:'wx'});
-    console.log('BHR1',bytes.readUInt32LE(4),'vertices,',bytes.readUInt32LE(8),'faces,',bytes.length,'bytes');
+    console.log('BHR2',bytes.readUInt32LE(4),'vertices,',bytes.readUInt32LE(8),'faces,',bytes.length,'bytes');
     console.log(hash(bytes));
   });
 }

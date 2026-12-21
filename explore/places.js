@@ -90,7 +90,7 @@ globalThis.SpringPlaces = (() => {
       pin.hidden= !enabled || !p.visible || (buoy && key!=='line') || (close && key!=='grate') ||
         (['wall','slab','lid'].includes(key) ? !wall || key!==face || world.wallBehind?.(key) : wall) ||
         (key==='grate' && (overhead || (!section && world.grateBehind?.()))) || (cut && x>world.model.cx+.001) ||
-        (!cut && key==='floor') || (!fill && ['entry','east','lip'].includes(key)) ||
+        (key==='floor' && (!cut || world.floorBehind?.())) || (!fill && ['entry','east','lip'].includes(key)) ||
         p.y<top+10 || p.y>height-bottom-8 || p.x<margin+6 || p.x>width-margin-6;
       if(pin.hidden) continue;
       const w=pin.offsetWidth,h=pin.offsetHeight;

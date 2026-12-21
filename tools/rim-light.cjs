@@ -6,18 +6,19 @@
 const assert=require('node:assert/strict');
 
 function exposure(positions,indices,data){
-  const start=95147, end=97096, n=positions.length/3;
+  const start=93665, end=97096, n=positions.length/3;
   const ledge=data.positions.subarray(start*3,end*3);
   const p=new Float32Array(positions.length+ledge.length);
   p.set(positions);
   p.set(ledge,positions.length);
-  const f=new Uint32Array(indices.length+3295*3);
+  const f=new Uint32Array(indices.length+5827*3);
   f.set(indices);
-  const recorded=data.indices.subarray(152614*3,155909*3);
+  const recorded=data.indices.subarray(150082*3,155909*3);
   for(let i=0;i<recorded.length;i++){
     assert(recorded[i]>=start && recorded[i]<end);
     f[indices.length+i]=recorded[i]-start+n;
   }
+  const {cx,cz}=require('../explore/model.js');
   const size=1280, scale=size/52, count=p.length/3;
   const x=new Float64Array(count), y=x.slice(), z=x.slice(), light=x.slice();
   const depth=new Float32Array(size*size);
@@ -27,7 +28,7 @@ function exposure(positions,indices,data){
     const c=Math.cos(a),s=Math.sin(a);
     const up=(ray+.5)/rays,h=Math.sqrt(1-up*up);
     for(let i=0,k=0;i<count;i++,k+=3){
-      const dx=p[k]-20,dy=p[k+1]-2,dz=p[k+2]+2;
+      const dx=p[k]-cx,dy=p[k+1]-2,dz=p[k+2]-cz;
       const radial=c*dx+s*dz;
       x[i]=size/2+scale*(s*dx-c*dz);
       y[i]=size/2+scale*(h*dy-up*radial);

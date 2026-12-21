@@ -15,11 +15,11 @@ const drawing = terrain.then(data => joins.decode(bytes,model,data));
 const digest = x => createHash('sha256').update(x).digest('hex');
 
 test('BH-008 BH-024 · reject truncated and stale returns, including a changed backing', async () => {
-  assert.equal(bytes.length,1485204);
-  assert.equal(digest(bytes),'6837c1f9a2ae32c8ce27bcd19a2913e4bf0596a2601dac74e30c5b5ca958e16e');
+  assert.equal(bytes.length,1485132);
+  assert.equal(digest(bytes),'ee7577c1a006515dd69b43ba3c727fb3c14d754c4bf2e32cdcc50661b03c3ab0');
   const source = readFileSync(require.resolve('../explore/model.js'),'utf8').replaceAll('\r\n','\n');
   assert.equal(digest(Buffer.concat([Buffer.from(source),bytes])),
-    '8d5a17ef41cd056e1b4fbf37fc1b1171187820c1535c39c1f8058ce8d5bae3dd');
+    '897705d1b4f00dcbd5f3666e34af8956cb6797099483c8d5e944cf51e3b25bff');
   const bad = bytes.slice();
   bad[bad.length-1] ^= 1;
   await assert.rejects(joins.decode(bad,model,await terrain),/revision/);
@@ -30,8 +30,8 @@ test('BH-024 · join both walls, lower V, bed and outer apron to actual open sid
   const data = await terrain;
   const {positions:p,indices:t,colors} = await drawing;
   const [magic,n,bridges,pairs,triangles] = new Uint32Array(bytes.buffer,0,5);
-  assert.deepEqual([magic,n,bridges,pairs,triangles],[0x314a4842,49701,21144,54530,230618]);
-  assert.equal(p.length,3*167724);
+  assert.deepEqual([magic,n,bridges,pairs,triangles],[0x314a4842,49699,21142,54528,230608]);
+  assert.equal(p.length,3*167718);
   assert.equal(t.length,3*triangles);
   const root = new Map();
   const words = new Uint32Array(bytes.buffer);

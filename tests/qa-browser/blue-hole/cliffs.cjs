@@ -37,7 +37,10 @@ function watch(mode){
   window.matches=(on,mirror=false)=>{
     const {data,rock,ground,clip}=w;
     const scene=rock.parent;
-    if(!!clip.rim?.visible!==on || !!scene.getObjectByName('Vegetation on the cliff')?.visible!==on ||
+    if(w.east.visible!==(w.hull.visible && !on) ||
+        rock.material.uniforms.rimLight.value!==(on?1:0) ||
+        (on && !clip.rim.material.stencilWrite) ||
+        !!clip.rim?.visible!==on || !!scene.getObjectByName('Vegetation on the cliff')?.visible!==on ||
         ground.geometry.drawRange.start!==(on?mesh.replace*3:0))return false;
     const f=rock.geometry.index.array,p=data.positions;
     const other=scene.getObjectByName('Bank reflection');
@@ -170,7 +173,7 @@ async function review(browser,mode){
         assert(!(await page.evaluate(warning)));
         assert(await page.evaluate(()=>window.matches(true)));
         await click('cut');
-        assert(await page.evaluate(()=>w.cut && matches(false)));
+        assert(await page.evaluate(()=>w.cut && matches(true)));
         await click('cut');
         assert(await page.evaluate(()=>!w.cut && matches(true)));
         await click('layers');

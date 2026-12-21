@@ -92,6 +92,35 @@ test('BH-019 one last riser lands on the concrete along the wall above the filme
   assert(points.every(p=>p.x<model.cx) && ledge.x<model.cx);
 });
 
+test('BH-019 · two lanes share a wet tread and a vertical rise back to the lip',async()=>{
+  const {positions}=await parsed, hull=model.guide(positions);
+  const panels=triangles(hull.landing);
+  const rock=triangles(hull).filter(t=>t.some(p=>p.x<0 && p.y>-.35));
+  const left=v(positions,97116),mid=v(positions,97117);
+  const right=mid.clone().multiplyScalar(2).sub(left);
+  const rear=[43,44].map(i=>v(hull.positions,i));
+  // The three previous shell faces descended 14–20 cm over this run.
+  // Check for the tread in both lanes and exclude an overlapping slope.
+  for(const a of [.02,.16,.35,.5,.69,.83,.985]){
+    const lip=rear[0].clone().lerp(rear[1],a);
+    const front=left.clone().lerp(right,a);
+    assert.equal(lip.y,0);
+    const heel=lip.clone().setY(front.y);
+    assert(heel.distanceTo(front)>.3 && heel.distanceTo(front)<.33);
+    const q=new Vector3();
+    for(const t of [.032,.46,.925]){
+      const p=heel.clone().lerp(front,t);
+      const ray=new Ray(p.clone().setY(.1),new Vector3(0,-1,0));
+      const heights=panels.flatMap(f=>ray.intersectTriangle(...f,false,q)?[q.y]:[]);
+      assert(heights.length && heights.every(y=>Math.abs(y-front.y)<.002),[a,t,heights].join('/'));
+      assert(!rock.some(f=>ray.intersectTriangle(...f,false,q) && q.y>-.3));
+      const rise=heel.clone().lerp(lip,t);
+      const back=new Ray(rise.clone().add(new Vector3(.14,0,0)),new Vector3(-1,0,0));
+      assert(panels.some(f=>back.intersectTriangle(...f,false,q) && q.distanceTo(rise)<.00001));
+    }
+  }
+});
+
 test('BH-019 the wall clears every step and the platform, including the former stair intersection', async () => {
   const data=await parsed;
   const hull=model.guide(data.positions);
@@ -250,7 +279,8 @@ test('BH-019 estimated shelf meets the filmed patch behind its surface without n
     if(count===1) rim.push(edge);
     else assert.equal(count,2,edge);
   }
-  assert.equal(rim.length,96);
+  // 34 additional corners across 32 previous chords.
+  assert.equal(rim.length,130);
   for(const line of rim) for(const end of line.split('/'))
     assert(Math.abs(+end.split(',')[1])<1e-6);
 });
@@ -604,7 +634,16 @@ test('BH-018 every new wall vertex is in front of the estimated fill from the ba
 test('BH-019 and BH-020 orient cap, front, deck and two different ends into the light',async () => {
   const face=t=>new Triangle(...t).getNormal(new Vector3());
   const {positions}=await parsed;
-  const stair=triangles(model.guide(positions).landing).map(face);
+  const {landing}=model.guide(positions);
+  const normals=triangles(landing).map(face);
+  const stair=normals.slice(0,landing.jambStart),sides=normals.slice(landing.jambStart);
+  assert.equal(sides.length,28);
+  // At the foot the near wall turns back toward the pool for two
+  // faces. The remaining panels face into the recess on both sides.
+  for(const [i,n] of sides.entries()) {
+    if(i===0 || i===2)assert(n.x>.99);
+    else assert(i%2?n.z>.25:n.z<-.25,n.toArray());
+  }
   const top=stair.filter(n=>n.y>.95), straight=stair.filter(n=>n.x>.9);
   assert(top.length>60 && straight.length>125);
   assert.equal(top.length+straight.length+2,stair.length);

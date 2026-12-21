@@ -18,7 +18,9 @@ const samples=[
   ['cord',[11,-10,-4.8],[11,-22,-5]],
   ['floor',[6,-20,2],[11,-22,-5]],
   ['grate',[8,-23,3],[3.45,-25.9,12.17]],
-  ['rim',[6.1,.36,1.3],[18,-1.4,-4]]
+  ['rim',[6.1,.36,1.3],[18,-1.4,-4]],
+  ['jamb',[1.75,1.46,2.27],[.0046,-1.0526,.0141]],
+  ['bend',[7,-.2,6],[5.2021965,-.0666509,6.2699146]]
 ];
 function watch() {
   let bridge;
@@ -60,7 +62,7 @@ async function images(page) {
 
 function coverage(poses) {
   const w=window.basin,scene=w.rock.parent,gl=w.canvas.getContext('webgl2');
-  const targets=[w.rock,w.hull,w.joins,w.landing,w.east,w.line,w.fixture];
+  const targets=[w.rock,w.hull,w.joins,w.landing,w.east,w.line,w.fixture,w.clip.rim];
   // Color only the final surviving fragments. Keep clipping, discards,
   // ordering, depth and the stencil settings of the displayed materials.
   scene.background=new w.T.Color(0);
@@ -100,6 +102,14 @@ function coverage(poses) {
       joins++;
       if(none[i+2]===255 && !none[i] && !before[i+1])restored++;
     }
+    // The near bend must fill the center. Looking through it formerly
+    // returned the plinth, which has a different diagnostic color.
+    if(sample[0]==='bend'){
+      const x=gl.drawingBufferWidth>>1,y=gl.drawingBufferHeight>>1;
+      const at=4*(y*gl.drawingBufferWidth+x);
+      if(after[at]!==0 || after[at+1]!==0 || after[at+2]!==255)
+        throw Error('Expected submerged wall at the bend, got '+after.slice(at,at+3));
+    }
     rows.push({pose:sample[0],sampleCount,hardware,joins,replaced,restored});
   }
   return rows;
@@ -116,7 +126,7 @@ function coverage(poses) {
     await p.route('**/*',r=>new URL(r.request().url()).origin===host.origin?r.continue():r.abort());
     await p.addInitScript(watch);
     await p.goto(host.href);
-    await p.waitForFunction(()=>window.basin?.joins && basin.rock.material.uniforms.wallTiles?.value && basin.clip.water);
+    await p.waitForFunction(()=>window.basin?.joins && basin.rock.material.uniforms.wallTiles?.value && basin.clip.water && basin.clip.rim);
     await p.evaluate(()=>{
       const w=window.basin;
       w.canvas.style.setProperty('height','742px','important');

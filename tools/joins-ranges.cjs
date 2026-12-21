@@ -36,9 +36,9 @@ function surfaces(positions, indices, smooth = false) {
     return {box,left:branch(faces.slice(0,half)),right:branch(faces.slice(half))};
   }
 
+  const weight=new V(), normal=new V(), vertex=new V();
   const root = branch(faces);
   const found = new V(), ray = new T.Ray();
-  const weight=new V(), normal=new V(), vertex=new V();
   let distance, facing;
   function intersect(node) {
     if (!ray.intersectsBox(node.box) || node.box.distanceToPoint(ray.origin)**2 > distance) return;
@@ -48,16 +48,20 @@ function surfaces(positions, indices, smooth = false) {
       return;
     }
     for (const {a,b,c,i} of node.faces) {
-      if (!ray.intersectTriangle(a,b,c,false,found)) continue;
+      // For the visible guide, keep the inside of the outward-wound
+      // shell. The renderer and picker use the same face direction.
+      if (!(facing?ray.intersectTriangle(c,b,a,true,found):
+          ray.intersectTriangle(a,b,c,false,found))) continue;
       const d = ray.origin.distanceToSquared(found);
       if (d <= 1e-10 || d >= distance) continue;
-      if (facing) {
-        // As in Explore picking, ignore the reverse of the drawn shell.
+      // On an inward ray a short fold on the near bank can show
+      // its reverse in isolation. Match the draw and pick tests.
+      if (facing && (found.x-model.cx)*ray.direction.x+(found.z-model.cz)*ray.direction.z<0) {
         T.Triangle.getBarycoord(found,a,b,c,weight);
         normal.set(0,0,0);
         for (let k=0;k<3;k++)
           normal.addScaledVector(vertex.fromBufferAttribute(normals,indices[3*i+k]),weight.getComponent(k));
-        if (normal.normalize().dot(ray.direction) < .02) continue;
+        if (normal.normalize().dot(ray.direction)<.02) continue;
       }
       distance = d;
     }

@@ -108,19 +108,20 @@
       uv+=vec2(.057*tilt.x,.158*ripple)*smoothstep(.0,.12,y);
       vec4 sampleBank=texture2D(bank,clamp(uv,.002,.998));
       vec3 reflected=mix(sky,sampleBank.rgb,mirrorWeight*sampleBank.a);
-      vec3 deep=mix(vec3(.002,.245,.608),vec3(.02,.38,.50),min(1.,haze*19.));
+      vec3 deep=mix(vec3(.002,.204,.627),vec3(.02,.38,.50),min(1.,haze*19.));
       deep=mix(deep,vec3(.009,.048,.13),night);
-      vec3 body=deep*(1.+.53*ripple);
+      vec3 body=deep*(1.+.65*ripple-.17*broad.y);
       float glint=pow(clamp(dot(specular,sunward()),0.,1.),210.);
       float bright=smoothstep(.142,.32,ripple);
       float margin=smoothstep(.44,.96,y);
       float shimmer=bright*(.48-.32*margin)+glint;
-      vec3 color=mix(body,reflected*vec3(.89,.98,1.03),min(1.,.067+.998*grazing));
+      float fresnel=.043+.957*pow(1.-face,3.36);
+      vec3 color=mix(body,reflected*vec3(.755,.91,.99),fresnel);
       color+=vec3(.42,.79,1.)*shimmer*(1.-.75*night);
       // Across the pool we see the rocky bank. Looking straight down,
       // leave clear sight of the frames, the two divers and the floor.
       float across=1.-smoothstep(.09,.55,y);
-      float alpha=.062+.055*(1.-y)+.67*across+.157*grazing+.35*shimmer;
+      float alpha=.068+.061*(1.-y)+.64*across+.19*grazing+.31*shimmer;
       if(cut>.5)alpha*=.46;
       gl_FragColor=vec4(color,min(alpha,measure>.5?.08:.98));
     }
