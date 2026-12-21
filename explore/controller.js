@@ -28,7 +28,8 @@ globalThis.SpringScene = (() => {
     // BH-008. File and web editions share the same checks. A missing
     // inline asset must never trigger a network request.
     if(globalThis.document?.documentElement?.dataset?.portable==='true') {
-      const id=name==='wall.bin'?'wall-bytes':name==='joins.bin'?'join-bytes':'basin-bytes';
+      const id={'wall.bin':'wall-bytes','joins.bin':'join-bytes','rim.bin':'rim-bytes','blue-hole.glb':'basin-bytes'}[name];
+      if(!id)throw Error('Unknown local asset');
       const data=document.getElementById(id)?.textContent;
       if(data?.length!==4*Math.ceil(ref.size/3))throw Error('Invalid local asset');
       const raw=atob(data);
@@ -95,9 +96,15 @@ globalThis.SpringScene = (() => {
     corners.forEach((i,j)=>n.addScaledVector(new T.Vector3().fromBufferAttribute(normal,i),weights[j]));
     return n.normalize().dot(direction)>=.02;
   }
+  // Same dry-land crop as the rock shader. The historical grid
+  // continues well past the visible edge, even with estimates hidden.
+  function cropped(part,point){
+    const rim=part.userData?.groundCrop;
+    return rim && point.y>0 && Math.hypot(point.x-rim.x,point.z-rim.z)>rim.radius;
+  }
   function visibleHit(T, ray, objects, limit, wall) {
     for (const hit of ray.intersectObjects(objects,false)) {
-      if(hit.point.x>limit) continue;
+      if(hit.point.x>limit || cropped(hit.object,hit.point)) continue;
       if(hit.object===wall) {
         const {a,b,c}=hit.face;
         if(!opaqueWall(T,wall,hit.point,[a,b,c],ray.ray.direction)) continue;
@@ -137,7 +144,7 @@ globalThis.SpringScene = (() => {
             const ia=ids[i], ib=ids[i+1], ic=ids[i+2];
             if(ia===ib)continue;
             a.fromBufferAttribute(pos,ia); b.fromBufferAttribute(pos,ib); c.fromBufferAttribute(pos,ic);
-            if(!ray.intersectTriangle(a,b,c,false,hit) || hit.x>limit || hit.distanceTo(eye)>=stop) continue;
+            if(!ray.intersectTriangle(a,b,c,false,hit) || hit.x>limit || cropped(obj,hit) || hit.distanceTo(eye)>=stop) continue;
             if(obj!==hull || opaqueWall(T,hull,hit,[ia,ib,ic],direction)) return true;
           }
         }
@@ -229,7 +236,16 @@ globalThis.SpringScene = (() => {
     const lid=new T.Vector3(...cap.mark), normal=new T.Vector3(...cap.up);
     const exterior = new T.Vector3(-.1888,.9746,.1204);
     // A guide label indicates the visible face, never the rear of the barrier.
-    const blocked=obscured(T,rock,hull,marker,line,landing,east,fixture);
+    // A late cliff layer replaces the scene's private display index.
+    // Rebuild occlusion blocks after attach, hide and rollback.
+    let blocker, pickVersion=-1;
+    function blocked(...args) {
+      if(pickVersion!==rock.geometry.index.version || !blocker){
+        blocker=obscured(T,rock,hull,marker,line,landing,east,fixture,clip.rim);
+        pickVersion=rock.geometry.index.version;
+      }
+      return blocker(...args);
+    }
     const grateBehind=()=>camera.position.clone().sub(marker).dot(exterior)<.02 ||
       blocked(camera.position,cut ? cx+.0001 : Infinity);
     const wallBehind=key=>cut || (key==='lid' && camera.position.clone().sub(lid).dot(normal)<.02) ||
@@ -294,6 +310,46 @@ globalThis.SpringScene = (() => {
       clip.addWater?.();
       repaint();
     },{once:true});
+    // BH-025. Keep the existing terrain while the optional, two-sided
+    // transfer loads. A slow decode cannot affect a later scene.
+    const rimRequest=new AbortController(), rimStatus=get('rim-status');
+    let pendingRim, startedRim=false, rimTimer;
+    if(rimStatus)rimStatus.hidden=true;
+    function stopRim(){
+      clearTimeout(rimTimer);
+      pendingRim=null;
+      rimRequest.abort();
+    }
+    function noRim(){
+      stopRim();
+      clip.dropRim?.();
+      blocker=null;
+      if(rimStatus && !stopped)rimStatus.hidden=false;
+    }
+    function attachRim(){
+      if(!pendingRim || stopped || measuring?.active || swimming)return;
+      const {api,mesh}=pendingRim;
+      pendingRim=null;
+      try {
+        clip.installRim(api,mesh);
+        blocker=null;
+      }catch{noRim();}
+    }
+    async function loadRim(){
+      const api=globalThis.SpringRim;
+      if(!api || startedRim || stopped || rimRequest.signal.aborted || !clip.installRim)return;
+      startedRim=true;
+      try{
+        const bytes=await asset('rim.bin',api.ref,rimRequest.signal);
+        const mesh=await api.decode(bytes,model,data);
+        if(stopped || rimRequest.signal.aborted)return;
+        clearTimeout(rimTimer);
+        pendingRim={api,mesh};
+        repaint();
+      }catch{
+        if(!stopped && !rimRequest.signal.aborted)noRim();
+      }
+    }
     function installJoins(data) {
       if (stopped) return;
       if (swimming) { waiting = data; return; }
@@ -333,11 +389,19 @@ globalThis.SpringScene = (() => {
       const lost=()=>renderer.getContext().isContextLost();
       const runnable=()=>!renderer.info.programs.some(p=>p.diagnostics?.runnable===false);
       // Picnic shades and trees cannot supply a ruler point.
+      attachRim();
       if(clip.furniture)clip.furniture.visible=!measuring?.active;
       clip.water?.reflect(renderer,camera,hull.visible,measuring?.active,waterTime);
       renderer.render(scene,camera);
       if(stopped || lost())return false;
       if(runnable())return true;
+      if(clip.rim && renderer.properties.get(clip.rim.material).currentProgram?.diagnostics?.runnable===false){
+        noRim();
+        clip.water?.reflect(renderer,camera,hull.visible,measuring?.active,waterTime);
+        renderer.render(scene,camera);
+        if(stopped || lost())return false;
+        if(runnable())return true;
+      }
       if(clip.water?.recover(renderer)){
         renderer.render(scene,camera);
         if(stopped || lost())return false;
@@ -360,6 +424,7 @@ globalThis.SpringScene = (() => {
         if(runnable())return true;
       }
       stopped=true;
+      stopRim();
       stopJoins();
       clip.water?.release();
       sky.wall?.dispose();
@@ -748,6 +813,8 @@ globalThis.SpringScene = (() => {
       if (released) return;
       stopped = released = true;
       if (joinStatus) joinStatus.hidden = true;
+      if (rimStatus) rimStatus.hidden = true;
+      stopRim();
       stopJoins();
       abort.abort(); cancel();
       clip.water?.release();
@@ -768,13 +835,14 @@ globalThis.SpringScene = (() => {
     function pick(x,y) {
       const ray = new T.Raycaster();
       ray.setFromCamera(new T.Vector2(2*x/lastW-1, 1-2*y/lastH),camera);
-      const targets = [rock,landing,east,line,fixture,hull,ground].filter(o=>o.visible);
+      const targets = [rock,landing,east,line,fixture,hull,ground,clip.rim].filter(o=>o?.visible);
       return visibleHit(T,ray,targets,cut ? cx+.0001 : Infinity,hull);
     }
     listen(canvas,'webglcontextlost',e => {
       e.preventDefault();
       if (stopped) return;
       stopped = true;
+      stopRim();
       stopJoins();
       clip.water?.release();
       sky.wall?.dispose();
@@ -804,6 +872,9 @@ globalThis.SpringScene = (() => {
       });
     }else colors(base);
     loadJoins();
+    rimTimer=setTimeout(noRim,25000);
+    if(globalThis.SpringRim)loadRim();
+    else listen(window,'spring-rim-ready',loadRim,{once:true});
     return {T,canvas,model,data,camera,orbit,rock,hull,ground,landing,east,line,fixture,pick,clip,project,heading,end,grateBehind,wallBehind,
       freshMeasure:()=>measuring?.fresh(), resetMeasure:()=>measuring?.reset(), attachRuler:r=>{measuring=r;},
       resize, draw, cancel, release, enter, firstPerson, exit,

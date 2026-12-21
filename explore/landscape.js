@@ -130,16 +130,86 @@ function createSpringLandscape(T,model,scene,lighting) {
     }
     return w?sum/(10*w):prior;
   }
-  // Merge the tiny faceted shapes into a single draw call.
-  const pts=[],colors=[], faces=[];
+  // A cutout of many tiny sprays, turned in space around actual forks.
+  // Generate it locally once. Distant leaves merge in the mip levels.
+  function leaves(){
+    const art=document.createElement('canvas');
+    art.width=art.height=512;
+    const g=art.getContext('2d');
+    const paint=(x,y,r,green,brighter)=>{
+      const lum=Math.max(45,Math.min(255,Math.round(green)));
+      g.fillStyle='rgb('+Math.floor(lum*(brighter?.98:.86))+','+lum+','+Math.floor(lum*.84)+')';
+      g.beginPath();
+      g.ellipse(x,y,r,r*(.32+.44*roll()),3.14*roll(),0,2*Math.PI);
+      g.fill();
+    };
+    for(let i=0;i<43;i++){
+      const a=i*2.4,length=80+131*roll(),x=256+length*Math.cos(a),y=256+length*Math.sin(a);
+      const shade=141+(.5-y/512)*99+roll()*76;
+      g.beginPath();
+      g.moveTo(256,256);
+      g.quadraticCurveTo(247+(x-256)*.55,231+(y-256)*.45,x,y);
+      g.lineWidth=2.9;
+      g.strokeStyle='#7b6852';
+      g.stroke();
+      for(let j=0;j<7;j++){
+        const u=(j+1)/7,phi=a+1.7*(j%2?1:-1);
+        const t=roll()*35;
+        const xx=256+(x-256)*u+Math.cos(phi)*t, yy=256+(y-256)*u+Math.sin(phi)*t;
+        const light=shade*(.59+.45*u);
+        for(let k=0;k<21;k++){
+          const angle=2.4*k, r=33*Math.sqrt(roll());
+          const px=xx+r*Math.cos(angle),py=yy+r*.78*Math.sin(angle);
+          paint(px,py,5+roll()*9,light+roll()*76-(py-yy)*1.86,k%3===0);
+        }
+      }
+    }
+    const texture=new T.CanvasTexture(art);
+    texture.anisotropy=2;
+    return texture;
+  }
+  const leafArt=leaves();
+  function bundle(){
+    return {wood:[],inks:[],faces:[],sprays:[],colors:[],indices:[],uv:[]};
+  }
+  let scatter=bundle();
+  const paintMaterials=[];
+  function tint(materials) {
+    const ink=[0xffffff,0xffece4,0xffab87,0x39537a][lighting.light.value]||0xffffff;
+    for(const material of materials)material.color.setHex(ink);
+  }
+  function draw(batch,name){
+    const parts=new T.Group();
+    parts.name=name;
+    const bark=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
+    const thicket=new T.MeshBasicMaterial({
+      vertexColors:true,side:T.DoubleSide,map:leafArt,alphaTest:.61
+    });
+    const mesh=(p,c,f,material,uv)=>{
+      const shape=new T.BufferGeometry();
+      shape.setAttribute('position',new T.Float32BufferAttribute(p,3));
+      shape.setAttribute('color',new T.Float32BufferAttribute(c,3));
+      if(uv)shape.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+      shape.setIndex(f);
+      const part=new T.Mesh(shape,material);
+      part.layers.enable(1);
+      parts.add(part);
+    };
+    mesh(batch.wood,batch.inks,batch.faces,bark);
+    mesh(batch.sprays,batch.colors,batch.indices,thicket,batch.uv);
+    // The visitor may have selected sunset or night before arrival.
+    tint([bark,thicket]);
+    paintMaterials.push(bark,thicket);
+    return parts;
+  }
   const light=new T.Vector3(-.18,.93,.36).normalize();
   function put(a,b,c,color,gain=1) {
     const tint=new T.Color(color);
     const n=new T.Vector3().subVectors(b,a).cross(new T.Vector3().subVectors(c,a)).normalize();
     tint.multiplyScalar(gain*(.73+.3*Math.abs(n.dot(light))));
     for(const v of [a,b,c]){
-      faces.push(pts.length/3);
-      pts.push(v.x,v.y,v.z);colors.push(tint.r,tint.g,tint.b);
+      scatter.faces.push(scatter.wood.length/3);
+      scatter.wood.push(v.x,v.y,v.z);scatter.inks.push(tint.r,tint.g,tint.b);
     }
   }
   // The spring is ringed by low scrub and small trees with irregular,
@@ -159,27 +229,34 @@ function createSpringLandscape(T,model,scene,lighting) {
     }
   }
   function crown(center,s,leaf,gain=1) {
-    const cap=center.clone(), bottom=center.clone();
-    cap.y+=s*.77; bottom.y-=s*.62;
-    const vertices=[];
-    for(let i=0;i<7;i++) {
-      const a=i*2*Math.PI/7,r=s*(.68+.48*roll());
-      vertices.push(new T.Vector3(center.x+Math.cos(a)*r,center.y+s*(roll()-.4)*.69,
-        center.z+Math.sin(a)*r));
-    }
-    for(let i=0;i<7;i++) {
-      const a=vertices[i],b=vertices[(i+1)%7];
-      const shade=gain*(.87+roll()*.4);
-      put(a,b,cap,leaf,shade*1.24);
-      put(b,a,bottom,leaf,shade*.71);
+    const {sprays,colors,indices,uv}=scatter;
+    const start=roll()*Math.PI;
+    for(let ring=0;ring<3;ring++){
+      const angle=start+ring*2.07,lean=(ring===2?1.32:.24)+.46*(roll()-.5);
+      const r=s*(1.12+.35*roll()), lift=r*Math.cos(lean),off=r*Math.sin(lean);
+      const a=new T.Vector3(r*Math.cos(angle),0,r*Math.sin(angle));
+      const b=new T.Vector3(-off*Math.sin(angle),lift,off*Math.cos(angle));
+      const first=sprays.length/3;
+      const tone=new T.Color(leaf);
+      const bright=gain*(.85+.38*roll());
+      for(const [x,y] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+        const p=center.clone().addScaledVector(a,x).addScaledVector(b,y);
+        sprays.push(p.x,p.y,p.z);
+        uv.push(.5+.5*x,.5+.5*y);
+        const t=bright*(ring===2?1.03:1+.22*y);
+        colors.push(tone.r*t,tone.g*t,tone.b*t);
+      }
+      indices.push(first,first+1,first+2,first,first+2,first+3);
     }
   }
   function bush(u,v,h,tree) {
     const [x,z]=here(u,v);
     if(Math.hypot(x-cx,z-cz)>78 || apron(x,z))return;
-    const y=height(x,z);
+    shrub(x,height(x,z),z,h,tree);
+  }
+  function shrub(x,y,z,h,tree) {
     const at=(dx,dy,dz)=>new T.Vector3(x+dx,y+dy,z+dz);
-    const palette=tree ? [0x37654a,0x496d46,0x425f36,0x3a6348] : [0x64733e,0x77814d,0x717236,0x838248];
+    const palette=tree ? [0x475b4d,0x546044,0x676849,0x3e584e] : [0x616a50,0x6a785e,0x888755,0x717c55];
     const leaf=palette[Math.floor(roll()*palette.length)];
     if(!tree){
       const tall=h*.73;
@@ -190,12 +267,12 @@ function createSpringLandscape(T,model,scene,lighting) {
       return;
     }
     const wood=0x665041;
-    const fork=at(h*.046,h*.37,-.06);
+    const fork=at(h*.046,h*.265,-.06);
     beam(at(0,-.9,0),fork,.037*h,.024*h,wood,7);
     for(let j=0;j<8;j++){
       const a=2.4*j, r=h*(.14+.23*roll())*(j===7?.24:1);
       const l=at(Math.cos(a)*r*.68,h*(.49+.14*roll()),Math.sin(a)*r*.67);
-      const t=at(Math.cos(a)*r,h*(j===7?.88:.62+.19*roll()),Math.sin(a)*r);
+      const t=at(Math.cos(a)*r,h*(j===7?.86:.55+.22*roll()),Math.sin(a)*r);
       beam(fork,l,.013*h,.009*h,wood);
       beam(l,t,.009*h,.003*h,wood);
       for(let i=0;i<5;i++){
@@ -204,7 +281,7 @@ function createSpringLandscape(T,model,scene,lighting) {
         v.x+=Math.cos(angle)*h*.107;v.z+=Math.sin(angle)*h*.107;
         v.y+=h*(roll()-.42)*.15;
         beam(t,v,.0035*h,.001*h,wood,3);
-        const size=(.077+.066*roll())*h;
+        const size=(.066+.074*roll())*h;
         crown(v,size,leaf);
         // Small sunlit tufts break the silhouette and leave sky gaps.
         v.x+=size*.59;v.y+=size*.48;
@@ -258,13 +335,68 @@ function createSpringLandscape(T,model,scene,lighting) {
       put(t,s,p(0,0,h+.84),roof,[.91,1.08,1.14,.84][i]);
     }
   }
-  const props = new T.BufferGeometry();
-  props.setAttribute('position',new T.Float32BufferAttribute(pts,3));
-  props.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-  props.setIndex(faces);
-  const propsMaterial=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
-  const furniture=new T.Mesh(props,propsMaterial);
+  const furniture=new T.Group();
+  const original=draw(scatter,'Illustrated trees and shelters');
+  furniture.add(original);
   group.add(furniture);
+  scatter=null;
+  let ridge;
+  // On the brow, plant explicitly on a surface in the replacement
+  // mesh. Omit anything that would land on a wall, stair or walkway.
+  function plant(mesh){
+    if(ridge)return;
+    const {positions:p,indices:f,colors}=mesh;
+    function ground(x,z){
+      let top=-Infinity,kind;
+      for(let i=0;i<f.length;i+=3){
+        const a=f[i]*3,b=f[i+1]*3,c=f[i+2]*3;
+        const u=x-p[a],v=z-p[a+2],ax=p[b]-p[a],az=p[b+2]-p[a+2];
+        const bx=p[c]-p[a],bz=p[c+2]-p[a+2],det=ax*bz-bx*az;
+        const s=(u*bz-v*bx)/det,t=(v*ax-u*az)/det;
+        if(!(s>=0 && t>=0 && s+t<=1))continue;
+        const y=p[a+1]+s*(p[b+1]-p[a+1])+t*(p[c+1]-p[a+1]);
+        if(y>top){ top=y; kind=colors[4*f[i]+3]; }
+      }
+      return kind<7?top:null;
+    }
+    scatter=bundle();
+    const brush=[
+      [22.3,-17.5,1.82],[24,-16.7,2.18],[24.6,-15,.8],[25.6,-15.3,1.24],
+      [26,-14,1.12],[27.5,-13,2.05],[28.2,-11,1.55],[28.35,-9.9,1.04],
+      [28.4,-9,1.29],[28.5,-8.2,.81],[28.2,-7,1.14],[28.1,-6.4,.72],
+      [28.3,-5,.93],[28,-3,1.04],[27.4,-1.7,.58],[27.6,.4,.97],
+      [26.8,2,1.26],[26.4,3.3,.79],[26.5,4.6,1.28],[26.2,5.8,.96],
+      [24.9,6,1.33],[24.2,7.3,1.52],[24,8.9,.91],[23,10,1.28],
+      [22.8,11.2,1.72],[20.7,11.5,1.85],[18.2,11.3,2.03],[16.5,11.6,1.26],
+      [23.7,-5.3,.79],[24.4,-5.51,.86],[24.5,-6.25,.51],[22.6,4.1,.45],
+      [20.6,5.88,.54],[19.7,6.89,.69],[18.7,7.8,.85],[17.3,8.24,.85],
+      [14.7,-16,.52],[14,-16.15,.69],[15.5,-16.1,.81]
+    ];
+    const timber=[[27.3,-13.8,4.5],[28.35,-10.3,5.3],[28.8,-7.4,2.88],
+      [28.25,-1.36,3.6],[27.5,3.66,2.29],[26.2,5.7,3.3],[24.35,9.4,4.1],[20.5,12,4.34]];
+    for(const list of [brush,timber])for(const [x,z,h] of list){
+      const y=ground(x,z);
+      if(y!=null)shrub(x,y,z,h,list===timber);
+    }
+    // Crevices by the west return and above the water on the east.
+    // Start on two exposed triangles of this pinned mesh.
+    for(const [face,s] of [[22043,.57],[14522,.93]]){
+      const root=new T.Vector3();
+      for(let j=0;j<3;j++)root.add(new T.Vector3().fromArray(p,3*f[3*face+j]));
+      root.multiplyScalar(1/3);
+      for(let i=0;i<12;i++){
+        const tip=root.clone();
+        tip.x-=s*(.3+roll()*.79);tip.z+=s*(roll()-.5)*1.38;tip.y+=s*(roll()-.68)*1.78;
+        beam(root,tip,.028,.011,0x514738,4);
+        crown(tip,s*(.29+.31*roll()),i%3?0x747d5e:0x566749);
+      }
+    }
+    ridge=draw(scatter,'Vegetation on the cliff');
+    ridge.visible=false;
+    furniture.add(ridge);
+    scatter=null;
+  }
+  function showRim(active){if(ridge)ridge.visible=active;}
   function extend(edge,geometry,material){
     const positions=[], indices=[], count=edge.length;
     const rows=31;
@@ -287,7 +419,7 @@ function createSpringLandscape(T,model,scene,lighting) {
   }
   function show(active){
     group.visible=active;
-    propsMaterial.color.setHex([0xffffff,0xffece4,0xffab87,0x39537a][lighting.light.value]||0xffffff);
+    tint(paintMaterials);
   }
-  return {paint,extend,show,furniture};
+  return {paint,extend,show,furniture,plant,showRim};
 }

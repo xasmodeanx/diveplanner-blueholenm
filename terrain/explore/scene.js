@@ -101,7 +101,7 @@
       for(let i=0;i<sun.length;i++)sun[i]=Math.round(255*sample(p,3*i));
       g.setAttribute('daylight',new T.BufferAttribute(sun,1,true));
     }
-    illuminate(rock);
+    if(!rock.attributes.daylight)illuminate(rock);
     illuminate(shell);
     return illuminate;
   }
@@ -317,7 +317,9 @@
           float detail=clamp(dot(color,vec3(.32,.56,.12))-.42,-.25,.28);
           color=mix(color,joint+detail*.68,.84);
         }else{
-          color=mix(color,bankStone(n),.53);
+          // Only borrow luminance variation from the sunlit material.
+          float stain=clamp(dot(sqrt(vColor),vec3(.31,.59,.10))-.48,-.31,.31);
+          color=bankStone(n,vDay)*(1.+stain*.21);
         }
       }
       gl_FragColor = vec4(expose(color),1.);
@@ -471,12 +473,13 @@
       outcrop*=1.-smoothstep(3.52,4.45,vPoint.y);
       // Pale shelves, recessed bedding and a darker wet line continue
       // around steep parts of the bank, including the west cutout.
-      float bluff=(1.-smoothstep(.53,.88,abs(n.y)))*
-        (1.-smoothstep(2.8,4.5,vPoint.y))*smoothstep(8.,10.6,length(radial));
+      float bluff=(1.-smoothstep(.57,.96,abs(n.y)))*
+        (1.-smoothstep(2.8,4.5,vPoint.y))*smoothstep(7.,9.,length(radial));
       outcrop=max(outcrop,bluff);
-      if (outcrop>.0) {
-        color=mix(color,bankStone(n)+.075*(ticks-.55)*(1.-.93*immersive),outcrop);
-      }
+      // bankStone filters the beds with screen-space derivatives.
+      // Evaluate it on both sides of the slope blend, including flat
+      // neighbours in the same pixel quad.
+      color=mix(color,bankStone(n,clamp(.53+.32*n.y,.1,.93))+.044*(ticks-.55)*(1.-.93*immersive),outcrop);
       gl_FragColor = vec4(expose(color),1.);
     }`;
   const plate = `
@@ -550,25 +553,31 @@
             a=a*a*(3.-2.*a);
             return mix(mix(grain(h),grain(h+vec2(1.,0.)),a.x),mix(grain(h+vec2(0.,1.)),grain(h+1.),a.x),a.y);
           }
-          // Join the dry nose to its inferred fabric. Keep an exposed
-          // overhang visibly brighter at the top than under the recess.
-          vec3 bankStone(vec3 n){
-            if (dot(n,cameraPosition-vPoint)<0.) n=-n;
-            vec2 p=vec2(.39*vPoint.x+.91*vPoint.z,vPoint.y+.105*vPoint.z);
-            float wash=mottled(vec2(p.x*2.,p.y*4.));
-            float rough=mottled(p*vec2(6.,23.)+wash);
-            float grit=grain(floor(p*76.));
-            vec3 tone=mix(vec3(.51,.397,.293),vec3(.905,.774,.573),.54*wash+.46*rough);
-            float light=max(0.,dot(n,normalize(vec3(-.38,.91,.13))));
-            float band=p.y+vPoint.x*.07+.18*mottled(p*.93)+.018*rough;
-            float gap=abs(fract(2.2*band)-.29);
-            float shadow=1.-smoothstep(.026,.17+fwidth(band),gap);
-            float brow=smoothstep(.25,1.6,vPoint.y+.46*n.y+.08*rough);
-            float wet=1.-smoothstep(.05,.57,vPoint.y+.29*wash-.14);
-            float grass=wet*smoothstep(.32,.54,.53*wash+.31*rough+.16*grit);
-            tone=mix(tone,vec3(.38,.426,.172),grass);
-            float sky=.64+.32*brow+.23*light-.24*shadow-.18*wet;
-            return tone*sky+.14*(grit-.48)+.113*(rough-.5);
+          // A single world-space limestone field crosses both shoulders
+          // and the recorded central ledge. Do not unwrap each triangle.
+          vec3 bankStone(vec3 n,float sky){
+            if(dot(n,cameraPosition-vPoint)<0.)n=-n;
+            vec2 q=vPoint.xz;
+            vec2 p=vec2(q.y+.34*q.x,vPoint.y+.026*q.x-.038*q.y);
+            float drift=mottled(q*.59)+mottled(p*vec2(.52,.66))-.94;
+            vec2 face=vec2(p.x+.28*drift,p.y+.16*drift);
+            float wash=mottled(face*vec2(1.73,3.9));
+            float drips=mottled(face*vec2(7.4,.71));
+            float bed=face.y+.074*wash+.048*mottled(q*3.6);
+            vec2 plane=q+vPoint.y*vec2(.69,.22);
+            float rough=.58*mottled(vec2(face.x*6.9,bed*24.)+wash)+.42*mottled(plane*15.);
+            float grit=grain(floor((plane+face)*65.));
+            float seam=abs(fract(1.93*bed+.041*rough+.5)-.5);
+            float notch=(1.-smoothstep(.007,.089+fwidth(bed),seam))*(.6+.4*wash);
+            float strata=.29*drift+.35*wash+.42*rough+.15*drips;
+            vec3 tone=mix(vec3(.55,.418,.314),vec3(1.,.9,.733),clamp(strata,0.,1.));
+            float sun=max(0.,dot(n,normalize(vec3(-.38,.91,.13))));
+            float wet=1.-smoothstep(.04,.57,vPoint.y+.19*wash-.068+.1*drift);
+            float moss=wet*smoothstep(.27,.52,.46*wash+.30*rough+.24*grit);
+            tone=mix(tone,vec3(.34,.441,.155),moss);
+            tone+=.11*(grit-.48)+.115*(rough-.5)-.15*notch;
+            float light=.285+.74*smoothstep(.0,.89,sky)+.15*sun+.053*n.y;
+            return tone*light*vec3(1.-.31*wet,1.-.26*wet,1.-.30*wet)+vec3(.0,.013,.023)*(1.-sky);
           }
           vec3 drawGround(float lightAmount) {
             vec2 p=vPoint.xz;
@@ -577,7 +586,12 @@
             float w=min(.084,max(.006,fwidth(vPoint.y)));
             vec3 base=texture2D(soil,uv).rgb;
             base *= (.78+.29*lightAmount);
-            base += .10*(mottled(p)-.5)+.11*(mottled(p*3.8)-.5)+.08*(mottled(p*17.)-.5)+.085*(grain(floor(p*30.))-.5);
+            // Fade grains smaller than a pixel at distant and grazing
+            // angles. Keep the broad wash and the filtered atlas.
+            float span=max(length(dFdx(p)),length(dFdy(p)));
+            vec4 detail=1.-smoothstep(vec4(.32),vec4(1.1),span*vec4(1.,3.8,17.,30.));
+            base+=dot(detail,vec4(.10*(mottled(p)-.5),.11*(mottled(p*3.8)-.5),
+              .08*(mottled(p*17.)-.5),.085*(grain(floor(p*30.))-.5)));
             return base * (1.-contours*.42*(1.-smoothstep(0.,w,h)));
           }
           uniform float sunLevel, haze, immersive, torch, detailed;
@@ -640,6 +654,7 @@
     surface.material.polygonOffset = true;
     surface.material.polygonOffsetFactor = surface.material.polygonOffsetUnits = 1;
     surface.name = 'Blue Hole';
+    surface.userData.groundCrop={x:cx,z:cz,radius:model.extent};
     scene.add(surface);
 
     function lines(points, color, opacity, kind=T.Line, extra={}) {
@@ -816,9 +831,43 @@
     marks.add(face,highlight,trace,key);
     scene.add(marks);
 
-    let lastCut;
+    let lastCut, rimMask;
+    function showRim(active) {
+      if(!section.rim)return;
+      section.rim.visible=active;
+      rimMask(active);
+      meadow?.showRim?.(active);
+    }
+    // The new silhouettes and all their seams lie beyond the cut.
+    // One old ground triangle straddles it, so restore the full original
+    // index on the retained side, including when fill is switched off.
+    section.installRim=(api,mesh)=>{
+      if(section.rim || (section.water && !section.water.refreshBank))
+        throw Error('Incompatible rim layer');
+      const g=geometry(mesh);
+      g.setAttribute('pigment',new T.BufferAttribute(mesh.colors,4,true));
+      g.setAttribute('daylight',new T.BufferAttribute(mesh.light,1,true));
+      const part=new T.Mesh(g,shader(api.fragment,false));
+      part.name='Illustrated cliffs';
+      part.layers.enable(1);
+      meadow?.plant?.(mesh);
+      rimMask=api.overlay(mesh,fill,surface,data);
+      section.rim=part;
+      scene.add(part);
+      showRim(!lastCut && sketch.visible);
+    };
+    section.dropRim=()=>{
+      const part=section.rim;
+      if(!part)return;
+      showRim(false);
+      scene.remove(part);
+      part.geometry.dispose();
+      part.material.dispose();
+      section.rim=rimMask=null;
+    };
     function section(active,illustrate = true) {
       meadow?.show(!active && illustrate);
+      showRim(!active && illustrate);
       if(section.joins) section.joins.visible=illustrate;
       for (const part of [sketch,fill,face,trace,deck,entry]) part.visible = illustrate;
       cut.value = active ? 1 : 0;
@@ -890,9 +939,10 @@
     section.furniture=meadow?.furniture;
     section.addWater=()=>{
       if(!display || !root.createSpringWater || section.water)return;
+      if(section.rim && !root.createSpringWater.refreshBank)return;
       const bank=[deck,entry,fill,scene.getObjectByName('Descent line'),
         scene.getObjectByName('Illustrated surroundings')];
-      section.water=root.createSpringWater(T,scene,pool,surface,bank,mirrorPass);
+      section.water=root.createSpringWater(T,scene,pool,surface,bank,mirrorPass,data.indices);
     };
     section.addWater();
     return section;

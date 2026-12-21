@@ -66,15 +66,15 @@
       float dist=length(path);
       vec3 ray=path/max(.0001,dist);
       vec2 q=mat2(.81,.59,-.59,.81)*point.xz;
-      vec2 broad=texture2D(weather,(q*vec2(1.6,2.7)+clock*vec2(.19,-.42))/128.).gb-.5;
-      vec2 at=q+.092*broad;
-      vec2 fine=texture2D(weather,(at*vec2(10.,22.)+clock*vec2(.54,-1.8))/128.).rg-.5;
+      vec2 broad=texture2D(weather,(q*vec2(1.34,2.4)+clock*vec2(.19,-.42))/128.).gb-.5;
+      vec2 at=q+.121*broad+vec2(.057,.045)*sin(3.6*q.yx+.48*clock);
+      vec2 fine=texture2D(weather,(at*vec2(8.,20.)+clock*vec2(.54,-1.8))/128.).rg-.5;
       vec4 phase=vec4(dot(at,vec2(3.,8.8)),dot(at,vec2(-5.9,18.4)),
                       dot(at,vec2(13.,32.2)),dot(at,vec2(-18.4,45.6)));
       vec4 waves=cos(phase-clock*vec4(2.4,3.7,4.8,6.1))*
         (1.-smoothstep(vec4(.7),vec4(3.),fwidth(phase)));
-      vec2 tilt=broad*.32+fine*.29+vec2(dot(waves,vec4(.038,-.043,.029,-.028)),
-                                         dot(waves,vec4(.103,.071,.059,.048)));
+      vec2 tilt=broad*.194+fine*.231+vec2(dot(waves,vec4(.038,-.043,.029,-.028)),
+                                         dot(waves,vec4(.075,.094,.051,.056)));
       float ripple=tilt.y-.36*tilt.x;
       vec3 normal=normalize(vec3(.29*tilt.x,1.,.29*tilt.y));
       float night=step(2.5,sunLevel);
@@ -100,27 +100,27 @@
       }
       float y=clamp(-ray.y,0.,1.);
       float face=clamp(-dot(ray,normal),.0,1.);
-      float grazing=pow(1.-face,3.7);
+      float grazing=pow(1.-face,2.84);
       vec3 specular=reflect(ray,normal);
       vec3 sky=firmament(specular);
       vec4 clip=mirrorClip*vec4(point,1.);
       vec2 uv=.5+.5*clip.xy/max(.001,clip.w);
-      uv+=vec2(.062*tilt.x,.195*ripple)*smoothstep(.0,.12,y);
+      uv+=vec2(.057*tilt.x,.158*ripple)*smoothstep(.0,.12,y);
       vec4 sampleBank=texture2D(bank,clamp(uv,.002,.998));
       vec3 reflected=mix(sky,sampleBank.rgb,mirrorWeight*sampleBank.a);
-      vec3 deep=mix(vec3(.008,.218,.50),vec3(.02,.38,.50),min(1.,haze*19.));
+      vec3 deep=mix(vec3(.002,.245,.608),vec3(.02,.38,.50),min(1.,haze*19.));
       deep=mix(deep,vec3(.009,.048,.13),night);
       vec3 body=deep*(1.+.53*ripple);
       float glint=pow(clamp(dot(specular,sunward()),0.,1.),210.);
-      float bright=smoothstep(.21,.48,ripple);
+      float bright=smoothstep(.142,.32,ripple);
       float margin=smoothstep(.44,.96,y);
       float shimmer=bright*(.48-.32*margin)+glint;
-      vec3 color=mix(body,reflected*vec3(.77,.88,.99),.076+.82*grazing);
+      vec3 color=mix(body,reflected*vec3(.89,.98,1.03),min(1.,.067+.998*grazing));
       color+=vec3(.42,.79,1.)*shimmer*(1.-.75*night);
       // Across the pool we see the rocky bank. Looking straight down,
       // leave clear sight of the frames, the two divers and the floor.
       float across=1.-smoothstep(.09,.55,y);
-      float alpha=.062+.055*(1.-y)+.74*across+.14*grazing+.35*shimmer;
+      float alpha=.062+.055*(1.-y)+.67*across+.157*grazing+.35*shimmer;
       if(cut>.5)alpha*=.46;
       gl_FragColor=vec4(color,min(alpha,measure>.5?.08:.98));
     }
@@ -128,13 +128,15 @@
 
   // Share just the dry faces with the reflection pass. This uses the
   // very same coordinates, attributes and materials as the visible view.
-  function bankFaces(T,source) {
+  function bankFaces(T,source,original) {
     const p=source.geometry.attributes.position.array;
-    const f=source.geometry.index.array;
-    const dry=[];
+    const f=original || source.geometry.index.array;
+    const dry=[], slots=[];
     for(let i=0;i<f.length;i+=3){
-      if(p[3*f[i]+1]>0 || p[3*f[i+1]+1]>0 || p[3*f[i+2]+1]>0)
+      if(p[3*f[i]+1]>0 || p[3*f[i+1]+1]>0 || p[3*f[i+2]+1]>0){
+        slots.push(i);
         dry.push(f[i],f[i+1],f[i+2]);
+      }
     }
     const g=new T.BufferGeometry();
     for(const [name,attr] of Object.entries(source.geometry.attributes))g.setAttribute(name,attr);
@@ -142,10 +144,25 @@
     const bank=new T.Mesh(g,source.material);
     bank.name='Bank reflection';
     bank.layers.set(1);
+    let last=-1;
+    // Keep the smaller index synchronized even if the cliffs arrived
+    // first. The primary geometry owns the positions and dry-face IDs.
+    bank.refresh=()=>{
+      const {version,array}=source.geometry.index;
+      if(last===version)return false;
+      last=version;
+      for(let i=0;i<slots.length;i++){
+        const j=slots[i];
+        g.index.array[3*i+1]=array[j+1];
+        g.index.array[3*i+2]=array[j+2];
+      }
+      g.index.needsUpdate=true;
+      return true;
+    };
     return bank;
   }
 
-  function createSpringWater(T,scene,pool,rock,rim,mirrorPass) {
+  function createSpringWater(T,scene,pool,rock,rim,mirrorPass,original) {
     const fallback=pool.material;
     const {cut,center,immersive,sunLevel,haze}=fallback.uniforms;
     const noise=texture(T);
@@ -171,14 +188,17 @@
         varying vec3 direction;
         void main(){
           vec3 d=normalize(direction);
-          if(d.y<-.04)discard;
-          gl_FragColor=vec4(firmament(d),1.);
+          if(d.y<-.36)discard;
+          vec3 haze=firmament(d);
+          float rise=.022*texture2D(weather,vec2(1.47*d.x,d.z)).r-.027;
+          float plains=1.-smoothstep(rise-.014,rise+.008,d.y);
+          gl_FragColor=vec4(haze*mix(vec3(1.),vec3(.68,.71,.69),plains),1.);
         }`
     }));
     sky.frustumCulled=false;
     sky.renderOrder=-10;
     sky.name='Spring sky';
-    const dry=bankFaces(T,rock);
+    const dry=bankFaces(T,rock,original);
     scene.add(sky,dry);
     pool.material=ripples;
     pool.name='Spring water';
@@ -204,6 +224,7 @@
       if(failed || !show || measuring || cut.value || height<=.05 ||
          height>=7 || sunLevel.value>2.5)return;
       mirrorWeight.value=1-T.MathUtils.smoothstep(height,2.1,7);
+      if(dry.refresh())previous=null;
       const pose=[...eye.position.toArray(),...eye.quaternion.toArray(),
         ...eye.projectionMatrix.elements,sunLevel.value,fallback.uniforms.contours.value];
       if(previous && pose.every((n,i)=>n===previous[i]))return;
@@ -272,8 +293,9 @@
       release();
       return true;
     }
-    return {reflect,recover,release};
+    return {reflect,recover,release,refreshBank:true};
   }
+  createSpringWater.refreshBank=true;
   root.createSpringWater=createSpringWater;
   root.dispatchEvent?.(new Event('spring-surface-ready'));
 })(globalThis);
