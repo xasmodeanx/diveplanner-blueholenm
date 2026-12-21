@@ -1,19 +1,83 @@
 // BH-005, BH-011. One right-handed frame. All positions and controls use metres.
 (function (root) {
   'use strict';
-  const digest = '33e2b4124ecf4edd70c9310ecd0027627e471ed26192c9aff7c81a62e93580b6';
-  const size = 8201048, vertices = 232246, faces = 373657;
+  const digest = '3b0ea9aa3b4a59b165db343690f7c40f4544a03eb2a85362bdebb6e647c0c118';
+  // BH-024. The optional returns are paired with this guide and terrain.
+  const joins = {size:1460964,digest:'6490d88c27c74c3162f3c8bcc890f8d8157ed5253986ab2153ef93b0daea4c92'};
+  const size = 8439604, vertices = 238977, faces = 384562;
   const wallStart = 179761, reverseStart = 194097, wallEnd = 197451;
   const slabEnd = 200506, sweepEnd = 208914, morningEnd = 214225;
   const screeEnd = 226188, bedEnd = 229077;
-  const terrain = 231363, terrainFaces = 371971;
+  const motionEnd = 231363, strataTurn = 231764;
+  const strataEnd = 232122, crownTurn = 232379;
+  const crownEnd = 232564, entryTurn = 236555;
+  const terrain = 238094, terrainFaces = 382876;
   const land = 97118, original = 100422;
   const underwater = i => i < 93665 || (i >= original && i < terrain);
+  // BH-005. Keep the raw survey intact and its triangle numbers stable.
+  // The old cap falls inside the fitted round fixture or its 7 cm rim allowance.
+  // Foreground faces separately contradicted by repeated views of the lid,
+  // loop or identifiable rock behind them are listed below.
+  // A 2016 ground triangle protrudes through the flight. Withdraw
+  // its three-face fan at 98390. Two triangles across the pool also
+  // intersect the recorded outcrop. Keep all five in the source.
+  const oldGround=[156007,156916,156917,157634,157635];
+  const cap = [
+    9422,9423,9428,9431,9432,9433,16126,16127,16128,16129,16130,16131,
+    16132,16133,16141,16142,16143,16205,16207,16208,16209,23618,23619,23620,
+    23621,23622,23623,23624,23625,23626,23627,23628,23629,23649,23650,23651,
+    23652,23654,23729,23730,23731,23732,23733,23734,23735,23740,23741,23742,
+    30288,30289,30290,30291,30292,30293,30294,30295,30296,30299,30303,30304,
+    30305,30306,30308,30309,30310,30311,30393,30394,30397,30398,30401,30402,
+    30403,30415,30416,30417,35395,35396,35397,35398,35399,35408,35409,35413
+  ];
+  const foreground = [
+    121989,122080,122081,122213,122566,122567,122568,122569,122729,
+    122730,122731,122929,122969,122996,122997,122998,122999,123026,
+    123248,123249,123250,123251,123252,123253,123488,124745,125157,
+    125158,125159,125723,125726,126118,126554,126555,126556,126637,
+    126638,126701,126702,126760,127326,127327,127442,127443,127444,
+    127445,127644
+  ];
+  // Points no retained face uses. Checked against the actual indices at build time.
+  // BH-005. Inclusive runs of redundant or isolated returns identified
+  // after tying the earlier shelf and shoulder into the later dive.
+  function expand(runs) {
+    return runs.flatMap(([a,b])=>Array.from({length:b-a+1},(_,i)=>a+i));
+  }
+  const overlap = expand([
+    [241248,241318],[241320,241321],[241325,241326],[241332,241332],[241339,241339],[241353,241393],
+    [241437,241437],[241443,241443],[241445,241446],[241574,241638],[241640,241640],[241643,241644],
+    [241648,241649],[241675,241713],[241756,241756],[241767,241769],[241836,241836],[241841,241843],
+    [241847,241848],[241853,241853],[241860,241860],[241868,241868],[241891,241892],[241933,241933],
+    [241938,242084],[242087,242087],[242089,242089],[242115,242169],[242253,242261],[242333,242333],
+    [242337,242339],[242343,242343],[242347,242347],[242354,242354],[242362,242363],[242384,242386],
+    [242426,242427],[242430,242573],[242575,242575],[242605,242654],[242737,242744],[242814,242814],
+    [242817,242817],[242896,242896],[242899,242899],[242940,242941],[242975,242975],[242981,242982]
+  ]);
+  const retired = expand([
+    [151862,151863],[151885,151888],[151905,151908],[151929,151930],[151949,151950],[151970,151971],
+    [152000,152001],[152029,152031],[152092,152093],[152110,152112],[152115,152117],[152122,152386],
+    [152388,152394],[152398,152399],[152406,152408],[152417,152418],[152432,152432],[152489,152493],
+    [152498,152619],[152779,152779],[152809,152810],[152812,152821],[152970,152970],[152976,152976],
+    [152982,152982],[152986,152987]
+  ]);
+  const unused = new Set([
+    ...retired,
+    6166,6167,6256,6257,6258,6259,6261,6262,6343,6344,6345,6346,
+    6347,6348,6426,6427,6428,6429,6430,6431,6507,6508,6509,6510,
+    6511,6512,6513,6589,6590,6591,6592,6593,6594,6595,6676,6677,
+    6678,6679,6680,6681,6772,6773,6774,6775,6776,78651,78674,78676,
+    78677,78678,78697,78700,78729,78743,78744,78750,78751,78753,78754,78758,
+    78759,78760,78761,78764,78765,78766,79961,79962,79986,79987,79996,79997,
+    80012,80021,80041,80045,80052,80071,80074
+  ]);
+  const observed = i => underwater(i) && !unused.has(i);
   // A quarter turn about Y for the central cut. Preserve every length and handedness.
   const plan = (x,z) => [z,-x];
 
   // A pinned, local GLB profile. Accept no external resources, transforms or alternate scenes.
-  async function decode(buffer) {
+  async function source(buffer) {
     if (buffer.byteLength !== size) throw Error('Wrong model length');
     const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', buffer));
     if (Array.from(hash, n => n.toString(16).padStart(2, '0')).join('') !== digest)
@@ -35,6 +99,18 @@
       oriented[i+2] = -positions[i];
     }
     return {indices, positions:oriented, colors};
+  }
+
+  async function decode(buffer) {
+    const raw = await source(buffer);
+    // Collapse the omitted faces only in the display index. They have no area,
+    // cannot win a pick, and contribute nothing to neighbouring normals.
+    const indices = raw.indices.slice();
+    for (const face of [...cap,...foreground,...overlap,...oldGround]) {
+      const j=3*face;
+      indices[j+1]=indices[j+2]=indices[j];
+    }
+    return {...raw,indices};
   }
 
   // Approximate plan trace of the old opening, supplemented by 2026 entry controls.
@@ -85,14 +161,48 @@
     [4.60,6.84,1.21,4.73,7.39],
     [5.18,6.23,1.22,4.88,7.11]
   ];
-  const rim=reference.slice(0,31).concat(bank.map(([x,z])=>[x,z]),
+  const seedRim=reference.slice(0,31).concat(bank.map(([x,z])=>[x,z]),
     [[6.28,6.61],[7.12,6.75]],reference.slice(37));
+
+  // The stair reference is a half flight ending at a center rail.
+  // Extend the recess on the drawing alone. Keep the reference centroid.
+  const rim=seedRim.slice();
+  rim[28]=[0,-2.358];
+  rim[29]=[-2.142,-2.045];
+  rim[30]=[-1.864,.25];
+
+  // BH-011. The rock above the water juts over the opening. Keep
+  // the historical lip outline separate from the wet edge under it.
+  // Illustrated radii begin at 3.75°, advancing by 3.75° per row.
+  // Measurements constrain the nose and setback. Intervening slopes
+  // and clearance behind the recorded triangles are drawn.
+  const levels=[0,.60,1.20,1.50,1.80,2.35,2.60,3.05,3.70,4.38];
+  const dryRadii=[
+    [12.50,12.7,13.05,13.3,13.45,13.8,14,14.4,15.2,15.9],
+    [14.55,14.68,14.75,14.72,14.70,14.75,14.95,15.04,15.24,15.4],
+    [14.52,14.55,14.33,14.26,14.41,14.76,14.67,14.91,15.02,15.1],
+    [13.23,13.12,13.14,13.21,13.36,13.65,13.53,14.06,14.15,14.6],
+    [13.15,12.98,12.65,12.52,12.59,12.68,12.83,13.77,13.99,14.5],
+    [14.45,14.28,13.28,12.33,12.14,12.22,12.35,12.92,13.54,14.5],
+    [14.83,14.69,14.06,13.03,11.95,12.13,12.28,12.65,13.8,14.5],
+    [14.97,14.84,14.41,13.51,12.54,12.37,12.42,12.78,13.8,14.65],
+    [15.20,15,14.67,14.21,13.45,13.04,13.15,13.4,14.1,14.78],
+    [14.44,14.15,13.93,13.70,13.65,13.50,13.73,14.1,14.44,15.1],
+    [14.11,14.20,14.30,14.38,14.44,14.65,14.80,15.1,15.4,15.7]
+  ];
+  const edgeAt=dryRadii.map(([r],i)=>{
+    const a=Math.PI*(1+i)/48;
+    return [cx+r*Math.cos(a),cz+r*Math.sin(a)];
+  });
+  const waterline=rim.slice(0,5).concat(edgeAt.slice().reverse(),rim.slice(9));
+  const lipPoint=p=>Array.from(p.slice(3*95881,3*95882));
 
   // Intersect only actual triangle edges. Do not close gaps or bridge adjacent observations.
   function section({positions:p,indices:f}, radius = Infinity) {
     const lines = [];
     // Equipment is clipped with the scene. Gold is reserved for the terrain.
     for (let i = 0; i < Math.min(f.length,3 * terrainFaces); i += 3) {
+      if (f[i]===f[i+1]) continue;
       const from = lines.length;
       let u = f[i + 2] * 3;
       for (let j = i; j < i + 3; j++) {
@@ -122,14 +232,25 @@
   }
 
   // View targets, in the same frame as the single scene and the plan map.
-  const entryEdge = [1.466,.0235];
-  const landingFocus = [.6,-1.25,1.18];
-  const vPoint = p => Array.from(p.slice(3*115822,3*115823));
+  // BH-019. Positions use display axes [site Z, site Y, -site X]. The
+  // visible front and contact trace are estimates from overlapping views.
+  // The rock below the concrete hides the base of the structure.
+  const entryEdge = [1.458,.0431];
+  const landingFocus = [.76,-1.274,1.47];
+  const landingTop = z => -1.323+.0133*z;
+  const rockContact = [
+    [3.95,-1.84],[3.20,-2.05],[2.45,-2.29],[1.70,-2.58],[.95,-2.73],
+    [.08,-2.93],[-.80,-3.03],[-1.67,-2.97],[-2.55,-3.00],[-3.80,-2.98]
+  ];
+  // The outer tip and the rock in the rescue footage are distinct.
+  // The latter still centers the local wall fit.
+  const vPoint = p => Array.from(p.slice(3*120921,3*120922));
+  const contactPoint = p => Array.from(p.slice(3*115822,3*115823));
   // BH-020. A projecting concrete entry through the east wall. The local
   // x axis runs along its front, positive toward the high ledge. The four
   // corners fit both recordings as one level rectangle. All in metres.
   const eastFocus = [6.020,.765,5.561];
-  function eastEntry() {
+  function eastEntry(includeStairs=false) {
     const dir=Math.hypot(.947,.323), c=.947/dir, s=.323/dir;
     function at(x,d,h) {
       return [eastFocus[0]+c*x-s*d,h,eastFocus[2]+s*x+c*d];
@@ -169,69 +290,254 @@
       if(i===1) quad(a,b,c,d,1);
       if(i===bank.length-1) quad(e,g,f,h,1);
     }
+    if(includeStairs) approach(quad);
     return {positions,indices,stone};
   }
 
-  // BH-019. The stair fit ends at the last nosing. One more riser joins
-  // the concrete. Two views constrain the outer edge on an assumed level
-  // plane. The ends, depth of the fascia and rock below are illustrative.
-  // Coordinates here are in the display frame [site Z, Y, -site X].
+  // BH-019. The upper flight, center rail and the backs of the stone
+  // walls are estimates. The two water corners coincide with the last
+  // underwater row. Heights stay independent of the 2016 ground returns.
+  function approach(quad) {
+    const raise=([x,,z],y)=>[x,y,z];
+    function strip(a,b,c,d,kind=1) { quad(a,b,c,d,kind); }
+    function course(a,b,c,d,start=true,finish=true) {
+      const [p,q,r,s]=[a,b,c,d].map(v=>raise(v,0));
+      strip(p,r,a,c);
+      strip(q,b,s,d);
+      strip(a,c,b,d);
+      strip(p,q,r,s);
+      if(start) strip(p,a,q,b);
+      if(finish) strip(r,s,c,d);
+    }
+    // A facing behind the small islands of filmed stone, following
+    // the change in offset toward the outside of the stair opening.
+    const west=[
+      [-.042,.94,-2.358],[-.07,.94,-2.72],[-.103,.936,-3.12],
+      [-.126,.926,-3.53],[-.147,.916,-4.12],[-.152,.901,-4.8],
+      [-.151,.89,-5.46],[-.15,.87,-5.81],[-.42,.81,-6.6]
+    ];
+    const back=([x,y,z])=>[x-.50,y,z];
+    for(let i=1;i<west.length;i++) {
+      const a=west[i-1], c=west[i];
+      course(a,back(a),c,back(c),i===1,i===west.length-1);
+    }
+    const step=(j,edge,h=j)=>{
+      const [x,z]=rim[30-edge];
+      return [x-.317*j,.1775*h,z+.039*j];
+    };
+    // Four rises to a short walk. The far edge sinks into old relief.
+    for(let i=1;i<=4;i++) {
+      const left=step(i-1,0,i),right=step(i-1,1,i);
+      strip(step(i-1,0),step(i-1,1),left,right,0);
+      strip(left,right,step(i,0),step(i,1),0);
+    }
+    const end=([x,y,z])=>[x-.67,y,z+.078];
+    const a=step(4,0), b=step(4,1);
+    strip(a,b,end(a),end(b),0);
+    strip(end(a),end(b),[-6.12,.03,.67],[-6.37,.03,-1.62],0);
+    // Keep the inside of the well clear and join the short side walls
+    // to the dry walk, then return to the two different cap heights.
+    for(const edge of [0,1]) {
+      let foot= edge ? west[0] : [-.54,1.16,.25];
+      const width=edge?-.39:.39;
+      const corners=[step(0,edge),step(4,edge),end(step(4,edge))];
+      const side=([x,y,z])=>[x,y,z+width];
+      for(const [i,c] of corners.entries()){
+        const top=raise(c,i===0 ? foot[1] : .8);
+        if(edge)course(side(foot),foot,side(top),top,i===0,i===corners.length-1);
+        else course(foot,side(foot),top,side(top),i===0,i===corners.length-1);
+        foot=top;
+      }
+    }
+
+    // A slim rail along the edge of the fitted half. The posts stop on
+    // treads. Color and tube size are illustrative.
+    function tube(a,b) {
+      const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2];
+      const h=Math.hypot(dx,dz),len=Math.hypot(h,dy);
+      const ux=h?dz/h:1,uz=h?-dx/h:0;
+      function ring(v,i){
+        const t=i*Math.PI/4,c=.027*Math.cos(t),s=.027*Math.sin(t)/len;
+        return [v[0]+c*ux+s*dy*uz,v[1]-s*(dx*uz-dz*ux),v[2]+c*uz-s*dy*ux];
+      }
+      for(let i=0;i<8;i++)strip(ring(a,i),ring(a,i+1),ring(b,i),ring(b,i+1),.5);
+    }
+    const posts=[[-.293,-1.102,-1.07],[-1.529,-.366,-.94],[-2.49,.343,-.84],[-3.51,.698,-.706]];
+    const grips=posts.map(([x,y,z])=>[x,y+.91,z]);
+    for(let i=0;i<posts.length;i++){
+      tube(posts[i],grips[i]);
+      if(i)tube(grips[i-1],grips[i]);
+    }
+  }
+
+  // BH-019. Anchor the two ends of the final stair independently. Run the
+  // top out to the front face and close the wall at its visible rock seam.
   function entry(p, points, faces, n) {
     const at = i => Array.from(p.slice(3*i,3*i+3));
     const stair = [at(97096),at(97097)];
     const [a,b] = stair.map(([x,y,z])=>[x-.00318,y-.17750,z+.00513]);
-    const middle = (a,b,f) => a.map((v,i)=>v+(b[i]-v)*f);
+    // Carry each fitted tread one equal width across the center rail.
+    // The original five rises stay in the GLB. Only the missing half
+    // and the common last riser use the estimated landing material.
+    const mirror=(l,r)=>l.map((x,i)=>2*r[i]-x);
+    const c=mirror(a,b), outer=mirror(...stair);
+    const more = v => {points.push(...v);return points.length/3-1;};
     const edge = (i,z) => {
       const [x,t]=rim[i], [u,v]=rim[i+1];
       return [x+(u-x)*(z-t)/(v-t),z];
     };
-    // Follow the actual rim corners either side of the stair recess. A
-    // direct strip to the first rock row would cut across the lower tread.
-    const lip = [rim[33],edge(32,4),rim[32],edge(31,1.94),rim[31],
-      rim[30],rim[29],rim[28],rim[27]];
-    lip.forEach(([x,z],j)=>points.splice(3*(38+j),3,x,0,z));
-    const back = lip.slice(1,8).map(([x,z],i)=>[x,i<5?a[1]:b[1],z]);
-    back[6]=b;
-    const inside = back.slice(0,4).concat([a,middle(a,b,.5),b]);
-    const outer = inside.map(([,y,z])=>[entryEdge[0]+entryEdge[1]*z,y,z]);
-    const underside = outer.map(([x,y,z])=>[x,y-.14,z]);
-    const more = v => {points.push(...v);return points.length/3-1;};
-    const wall = back.map(more), toe = underside.map(more);
-    const riser = more(a), mid = more(inside[5]);
-    for(let i=0;i<6;i++) {
-      const k=39+i, q=k+n;
+    // Return into the stair recess to clear the lower steps. Leave room
+    // to stand past both ends of the bottom nosing.
+    const lip = [rim[33],edge(32,4.09),rim[32],edge(31,1.94),rim[31],
+      rim[30],rim[29],rim[28],rim[27],edge(26,-3.2),edge(26,-4.11)];
+    lip.forEach(([x,z],i)=>points.splice(3*(38+i),3,x,0,z));
+    const back=lip.slice(1).map(([x,z],i)=>[x,i<5?a[1]:b[1],z]);
+    const inside=[...back.slice(0,4),a,b,c,...back.slice(6)];
+    const wall=back.map(more);
+    for (let i=0;i<wall.length-1;i++) {
+      if (i>=3 && i<6) continue;
+      const k=39+i;
       faces.push(k,k+1,wall[i],wall[i],k+1,wall[i+1]);
-      faces.push(toe[i],toe[i+1],q,q,toe[i+1],q+1);
     }
-    // Return under the fitted steps. The opaque deck meets this perimeter.
-    faces.push(wall[3],wall[4],riser, riser,wall[4],wall[5],
-      riser,wall[5],mid, mid,wall[5],wall[6]);
-    // Left and right shoulders taper back to the adjoining rock.
-    const shoulder = more([1.63,-1.5,4.34]);
-    faces.push(37+n,38,shoulder, 37+n,shoulder,38+n);
-    faces.push(38,39,wall[0], 38,wall[0],shoulder, shoulder,wall[0],toe[0],
-      shoulder,toe[0],38+n, 38+n,toe[0],39+n);
-    faces.push(45,46,wall[6], wall[6],46,46+n, wall[6],46+n,toe[6], toe[6],46+n,45+n);
+    // Close each side of the well at the actual corners of every tread.
+    // This keeps the side walls clear of the flight and closes the top
+    // without running a second surface through the lowest riser.
+    const left=[wall[3],more(a)],right=[wall[6],more(c)];
+    const flight=[];
+    for(let i=97096;i<97118;i+=2) {
+      const l=at(i),r=at(i+1),end=mirror(l,r);
+      left.push(more(l));
+      right.push(more(end));
+      flight.push([r,end]);
+    }
+    const mid=more(flight.at(-1)[0]);
+    faces.push(43,44,mid,43,mid,left.at(-1),44,right.at(-1),mid);
+    left.push(43);right.push(44);
+    for(let j=1;j<left.length;j++) {
+      faces.push(42,left[j],left[j-1],45,right[j-1],right[j]);
+    }
 
-    const positions=[], indices=[];
+    // Use a denser broken edge for the natural contact. No exposed bottom
+    // or assumed foundation. Both materials use exactly the same vertices.
+    const concrete=[], indices=[];
+    function triangle(A,B,C) {
+      const j=concrete.length/3;
+      concrete.push(...A,...B,...C);
+      indices.push(j,j+1,j+2);
+    }
     function quad(A,B,C,D) {
-      const j=positions.length/3;
-      positions.push(...A,...B,...C,...D);
-      indices.push(j,j+2,j+1, j+2,j+3,j+1);
+      triangle(A,C,B);
+      triangle(C,D,B);
     }
-    for(let i=0;i<6;i++) {
-      quad(inside[i],inside[i+1],outer[i],outer[i+1]);
-      quad(outer[i],outer[i+1],underside[i],underside[i+1]);
+    const front = z => [entryEdge[0]+entryEdge[1]*z,landingTop(z),z];
+    function footOfFace(z) {
+      const i=rockContact.findIndex(([s])=>z>=s);
+      if(i<0) return rockContact.at(-1)[1];
+      if(i===0) return rockContact[0][1];
+      const [s,h]=rockContact[i-1], [t,k]=rockContact[i];
+      return h+(k-h)*(z-s)/(t-s);
     }
-    // Two ends between the front of the deck and the wall shoulders.
-    for (const i of [0,6]) {
-      const j=positions.length/3;
-      positions.push(...inside[i],...outer[i],...underside[i]);
-      if(i===0) indices.push(j,j+2,j+1);
-      else indices.push(j,j+1,j+2);
+    const rails=[4.09,2.96,1.95,1.04,.26,-.32,-.86,-1.37,-1.93,-2.48,-3.06,-3.6,-4.11];
+    const stops=[...new Set([...inside.map(q=>q[2]),...rockContact.map(q=>q[0]),...rails])].sort((a,b)=>b-a);
+    const zs=[stops[0]];
+    for(let i=1;i<stops.length;i++) {
+      const z=stops[i-1], width=z-stops[i], count=Math.ceil(width/.15);
+      for(let j=1;j<count;j++) zs.push(z-width*j/count);
+      zs.push(stops[i]);
     }
+    const face=zs.map(front);
+    const toe=face.map(([x,,z])=>[x,footOfFace(z),z]);
+    let start=0;
+    for(let i=1;i<inside.length;i++) {
+      const stop=zs.indexOf(inside[i][2]);
+      const split=Math.floor((start+stop)/2);
+      for (let j=start;j<stop;j++)
+        triangle(inside[j<split?i-1:i],face[j],face[j+1]);
+      triangle(inside[i-1],face[split],inside[i]);
+      start=stop;
+    }
+    for(let j=1;j<toe.length;j++) quad(face[j-1],face[j],toe[j-1],toe[j]);
+    triangle(inside[0],toe[0],face[0]);
+    triangle(inside.at(-1),face.at(-1),toe.at(-1));
     quad(stair[0],stair[1],a,b);
-    return {positions,indices};
+    quad(stair[1],outer,b,c);
+    for(let i=1;i<flight.length;i++){
+      const [p,q]=flight[i-1], [r,s]=flight[i];
+      quad(p,r,q,s);
+    }
+    terrace(points,faces,n,wall,toe,rails);
+    return {positions:concrete,indices};
+  }
+
+  // Continue the contact down over the natural rock. The bands and
+  // irregular breaks between them are drawn. The reported top near 12 ft
+  // is above the point that the two recordings tie to the lower shelf.
+  function terrace(points,faces,n,wall,toe,rails) {
+    const add=p=>{points.push(...p);return points.length/3-1;};
+    // Guide cross-sections in displayed metres. The first row picks up the
+    // reported shallow shoulder. The following rows carry the V past its
+    // point and back under it. Keep successive depths in order here. The
+    // earlier angular interpolation folded the two sides over each other.
+    const anchors=[
+      [2.17,-2.75,4.25],[1.79,-3.10,2.81],[1.78,-3.26,1.82],
+      [2.08,-3.50,.96],[2.36,-3.86,.19],[2.28,-3.93,-.45],
+      [2.74,-3.94,-1.05],[2.07,-3.93,-1.61],[2.16,-3.95,-2.09],
+      [2.53,-3.96,-2.54],[2.77,-3.93,-3.09],[2.90,-3.88,-3.65],[2.97,-3.81,-4.16]
+    ];
+    const relief=[
+      [[2.02,2.96],[1.97,3.38],[2.14,3.73],[2.73,4.01],[2.92,4.28],[3.14,4.38],
+        [3.42,4.44],[3.78,4.53],[3.61,4.48],[3.12,4.47],[3.00,4.36],[3.06,4.29],[3.14,4.25]],
+      [[2.60,4.02],[2.52,4.06],[2.83,4.38],[3.31,4.82],[3.42,4.87],[3.58,4.93],
+        [3.79,5.08],[4.23,5.15],[5.02,5.18],[5.13,5.26],[4.11,5.11],[3.78,4.95],[3.82,4.98]],
+      [[3.03,4.97],[2.91,5.10],[3.31,5.38],[3.54,5.60],[3.67,5.62],[3.70,5.65],
+        [4.01,5.79],[4.46,5.72],[5.01,5.67],[5.00,5.67],[4.34,5.83],[4.39,5.87],[4.59,5.98]]
+    ];
+    anchors.forEach((q,i)=>{
+      points.splice(3*(n+37+i),3,...q);
+      relief.forEach((row,j)=>{
+        const k=3*((j+2)*n+37+i);
+        points[k]=row[i][0]; points[k+1]=-row[i][1];
+        points[k+2]=q[2]+[.07,0,-.08][j]*Math.sin(i*.57);
+      });
+    });
+    // Approach the ledge in shelves. The last two bands retreat under
+    // the upper lip. Join the existing overhang farther into the pool.
+    const bands=[[.08,.046],[.21,.075],[.235,.148],[.21,.192],
+      [.34,.245],[.46,.28],[.52,.345],[.50,.46],[.68,.505],
+      [.878,.55],[.902,.615],[.863,.696],[.89,.842]];
+    const left=[37,38,39,wall[0]],right=[49,48,wall.at(-1)];
+    let previous=toe.map(add);
+    left.push(previous[0]);
+    right.push(previous.at(-1));
+    for(const [distance,drop] of bands) {
+      const row=toe.map(([x,y,z])=>{
+        const k=rails.findIndex(w=>w<z);
+        const j=k<0?anchors.length-2:k-1;
+        const t=(z-rails[j])/(rails[j+1]-rails[j]);
+        const [u,h,v]=anchors[j].map((a,l)=>a+t*(anchors[j+1][l]-a));
+        const weather=Math.sin(drop*Math.PI);
+        const flake=.037*Math.sin(4*z+drop)+.025*Math.sin(9*z+drop*3)+.01*Math.sin(25*z);
+        const depth=y+(h-y)*drop+weather*(.032*Math.sin(3*z)+.4*flake);
+        const push=weather*(.074*Math.cos(2.6*z+.3)+flake);
+        return add([x+distance*(u-x)+push,depth,z+(v-z)*drop]);
+      });
+      for(let i=1;i<row.length;i++)
+        faces.push(previous[i-1],previous[i],row[i-1],row[i-1],previous[i],row[i]);
+      left.push(row[0]);right.push(row.at(-1));
+      previous=row;
+    }
+    // Tie a fine upper profile to the original lower ring. Every edge
+    // belongs to a pair of triangles, including the tapered end walls.
+    for(let i=1;i<rails.length;i++) {
+      const a=toe.findIndex(q=>q[2]===rails[i-1]), b=toe.findIndex(q=>q[2]===rails[i]);
+      const mid=Math.floor((a+b)/2), k=n+36+i;
+      for(let j=a;j<b;j++) faces.push(previous[j],previous[j+1],j<mid?k:k+1);
+      faces.push(k,previous[mid],k+1);
+    }
+    left.push(37+n);right.push(49+n);
+    const shoulder=add([1.54,-1.65,4.39]), end=add([1.32,-2.22,-4.53]);
+    for(let i=0;i<left.length;i++) faces.push(left[i],left[(i+1)%left.length],shoulder);
+    for(let i=0;i<right.length;i++) faces.push(right[(i+1)%right.length],right[i],end);
   }
 
   // BH-019. Additional rock features in the rescue recordings. Site XYZ
@@ -386,7 +692,7 @@
     const controls=apronContacts.map(([x,y,z])=>project(z*.001,y*.001,-x*.001));
     for(let i=0;i<terrain;i++) {
       const k=i*3;
-      if (!underwater(i) || positions[k+1]>-23 || positions[k+2]<6) continue;
+      if (!observed(i) || positions[k+1]>-23 || positions[k+2]<6) continue;
       const pt=project(positions[k],positions[k+1],positions[k+2]);
       if(pt[0]**2+pt[1]**2<16) controls.push(pt);
     }
@@ -417,47 +723,121 @@
     });
   }
 
-  // Build only the lined illustration under the V. Use a local tangent
-  // chart on the shelf, independent of the live camera. The original grid
-  // undershoots this overhanging edge when seen from above.
+  // All 97 rescue controls used the earlier shelf registration. Apply
+  // the same local fit as the two shelf pieces, then rotate for display.
+  function shelfControls(project) {
+    return contacts.map(q=>{
+      const [x,y,z]=q.map(v=>v/1000);
+      const X=.940090*x+.008931*y-.128555*z+2.229182;
+      const Y=-.010052*x+.948798*y-.007588*z-.003281;
+      const Z=.128473*x+.008879*y+.940102*z-.929940;
+      return project(Z,Y,-X);
+    });
+  }
+
+  // Fit the illustrated shelf behind its controls. Use a local chart of
+  // horizontal distance along the wall and true depth. Only the distance
+  // into the pool changes. Preserve the recess below the point.
+  // BH-019. The new rock below the landing sits well back from the
+  // projecting tip. Fit the illustrated shoulder in the plane of the
+  // landing face. Leave the concrete edge and the lower shelf alone.
+  function backEntry(p,points,faces) {
+    const samples=[];
+    const project=(x,y,z)=>[z-1.25,y+3.65,-x];
+    for(let i=crownEnd;i<terrain;i++)
+      samples.push(project(p[3*i],p[3*i+1],p[3*i+2]));
+    // Preserve the shared toe in the same plane as the concrete face.
+    const contact=q=>Math.abs(q[2]+entryEdge[0]+entryEdge[1]*(q[0]+1.25))<1e-6;
+    const chart=refine(points,faces,project,(_,a,b)=>{
+      // Do not split the concrete contact on just the rock side.
+      // The upper contour can share an edge with the separate deck.
+      if(contact(a) && contact(b)) return 0;
+      if(a[0]+b[0]>1.5 && a[0]+b[0]<6.35 && a[2]+b[2]<-1.45 && a[2]+b[2]>-6.4 &&
+          a[1]+b[1]>-1.5 && a[1]+b[1]<3.35) return .059;
+      if(Math.max(-a[2],-b[2])<=entryEdge[0]+entryEdge[1]*4.09) return 0;
+      if(a[2]+b[2]<-8.2 || Math.abs(a[1]+b[1])>1.96 || Math.abs(a[0]+b[0])>5.1) return 0;
+      return .074;
+    });
+    const bounds=depthBounds(samples,.126,1.32);
+    // The second patch wraps around the end of the deck. A shallower
+    // falloff keeps the shoulder behind the rock in the view from below.
+    const lip=depthBounds(samples.slice(entryTurn-crownEnd),.106,.92);
+    chart.forEach((point,i)=>{
+      const [u,v,w]=point;
+      if(u>.8 && u<3.17 && v>-.69 && v<1.66 && w<-.65 && w>-3.3) {
+        const d=bounds(u,v,w);
+        const near=fade((u-.8)/.26)*fade((v+.69)/.28);
+        const edge=d+near*(lip(u,v,d)-d);
+        if(!contact(point)) points[3*i]-=fade((1.66-v)/.21)*fade((3.17-u)/.25)*(edge-w);
+        return;
+      }
+      if(w< -4 || Math.abs(v)>.95 || Math.abs(u)>2.53) return;
+      const t=fade((2.53-Math.abs(u))/.32)*fade((.95-Math.abs(v))/.22);
+      points[3*i]-=t*(bounds(u,v,w)-w);
+    });
+  }
+
   function backShelf(positions, points, faces) {
-    const [x0,y0,z0] = vPoint(positions);
+    const [x0,y0,z0] = contactPoint(positions);
+    const project=(x,y,z)=>[z-z0,y-y0,x0-x];
+    const local=shelfControls(project);
+    for(let i=0;i<terrain;i++) {
+      const k=3*i, x=positions[k], y=positions[k+1], z=positions[k+2];
+      if(x<1.2 || x>6.9 || Math.abs(y-y0)>2.8 || Math.abs(z-z0)>3.7 || !observed(i)) continue;
+      local.push(project(x,y,z));
+    }
+    const chart=refine(points,faces,project,(r,u,v)=>{
+      if (r>2.75**2 || Math.abs(u[2]+v[2])>5.7 || u[1]+v[1]>3.12) return 0;
+      return r<1.28**2 ? .069 : r<1.9**2 ? .116 : .198;
+    });
+    const lower=depthBounds(local,.158,3.95);
+    chart.forEach(([u,v,w],i)=>{
+      if(w>2.90 || w< -2.80 || v>1.55) return;
+      const t=fade((2.87-Math.hypot(u,v))/.74)*fade((1.52-v)/.18);
+      if(!t) return;
+      const limit=lower(u,v,w);
+      points[3*i]-=t*(limit-w);
+    });
+    frontFit(positions, points, faces);
+  }
+
+  // Across the turn, multiple levels of the overhang can occupy a
+  // single horizontal slice. Refine the return seen from open water.
+  function frontFit(positions, points, faces) {
+    const [x0,y0,z0] = contactPoint(positions);
     const length = Math.hypot(1,.61,.43), axis = Math.hypot(1,.43);
     function project(x,y,z) {
       x-=x0; y-=y0; z-=z0;
       return [(.43*x+z)/axis, (-.61*x+axis*axis*y+.61*.43*z)/(length*axis),
         (x+.61*y-.43*z)/length];
     }
-    const local = contacts.map(([x,y,z])=>project(z/1000,y/1000,-x/1000));
+    const local=shelfControls(project);
     for(let i=0;i<terrain;i++) {
       const k=3*i, x=positions[k], y=positions[k+1], z=positions[k+2];
-      if(Math.abs(x-x0)>2.5 || Math.abs(y-y0)>2.5 || Math.abs(z-z0)>2.5 || !underwater(i)) continue;
+      if(Math.abs(x-x0)>2.5 || Math.abs(y-y0)>2.5 || Math.abs(z-z0)>2.5 || !observed(i)) continue;
       const p=project(x,y,z);
-      if(p[0]**2+p[1]**2 < 1.8**2 && Math.abs(p[2])<1.8) local.push(p);
+      if(p[0]**2+p[1]**2 < 2.35**2 && Math.abs(p[2])<2.25) local.push(p);
     }
-    // Ease one row of the interpolated shoulder before projecting it.
-    // Otherwise neighbouring grid faces turn back on each other at the V.
-    points[3*(3*96+39)+1]+=.16;
     const chart=refine(points,faces,project,(r,u,v)=>{
-      if (r>1.68**2 || Math.abs(u[2]+v[2])>5) return 0;
+      if (r>2.06**2 || Math.abs(u[2]+v[2])>5) return 0;
       return r<1.10**2 ? .072 : .135;
     });
     // Fit behind nearby controls. Turn back smoothly towards the old wall
     // where rock support runs out. These are drawing offsets, not survey data.
     chart.forEach(([u,v,w],i)=>{
       const radius=Math.hypot(u,v);
-      if (radius>=1.42 || Math.abs(w)>=2.2) return;
+      if (radius>=1.77 || Math.abs(w)>=2.2) return;
       let near=Infinity, limit=Infinity;
       for(let j=0;j<local.length;j++) {
         const p=local[j], d=(p[0]-u)**2+(p[1]-v)**2;
         if (d>.56**2) continue;
         near=Math.min(near,d);
-        limit=Math.min(limit,p[2]+1.9*Math.sqrt(d));
+        limit=Math.min(limit,p[2]+2.20*Math.sqrt(d));
       }
       if (!Number.isFinite(near)) return;
       limit-=1.7*Math.max(0,Math.sqrt(near)-.05);
-      const t=fade((1.42-radius)/.48)*fade((.50-Math.sqrt(near))/.32)*fade((2.2-Math.abs(w))/.6);
-      const dz=t*(limit-.10-w)/length;
+      const t=fade((1.77-radius)/.48)*fade((.34-Math.sqrt(near))/.26)*fade((2.2-Math.abs(w))/.6);
+      const dz=t*(limit-.114-w)/length;
       points[3*i]+=dz; points[3*i+1]+=.61*dz; points[3*i+2]-=.43*dz;
     });
   }
@@ -578,7 +958,7 @@
       const dx=positions[k]-positions[anchor];
       if(Math.abs(dx)>.42)continue;
       const dy=positions[k+1]-positions[anchor+1],dz=positions[k+2]-positions[anchor+2];
-      if(dx*dx+dy*dy+dz*dz<=.42**2 && underwater(k/3))
+      if(dx*dx+dy*dy+dz*dz<=.42**2 && observed(k/3))
         older.push(project(positions[k],positions[k+1],positions[k+2]));
     }
     const earlier=depthBounds(older);
@@ -621,8 +1001,10 @@
     for (let i = 0; i < n; i++) {
       const dx = Math.cos(tau * i / n), dz = Math.sin(tau * i / n);
       let radius = Infinity;
-      rim.forEach(([x,z],k) => {
-        const [u,v] = rim[(k + 1) % rim.length];
+      // Keep the polar chart independent of the detailed jambs and
+      // overhang. Both have their own fitted rows at the waterline.
+      seedRim.forEach(([x,z],k) => {
+        const [u,v] = seedRim[(k + 1) % seedRim.length];
         const den = dx * (v - z) - dz * (u - x);
         if (Math.abs(den) < 1e-10) return;
         const t = ((x - cx) * (v - z) - (z - cz) * (u - x)) / den;
@@ -637,7 +1019,7 @@
     // Keep the new slab out of the global median at the lower pole.
     // Its stepped profile is local to the line.
     for (let k = 0; k < 3 * wallEnd; k += 3) {
-      if (!underwater(k / 3)) continue;
+      if (!observed(k / 3)) continue;
       const x = positions[k] - cx, y = positions[k + 1] + level, z = positions[k + 2] - cz;
       const i = Math.round(n * (Math.atan2(z,x) / tau + 1)) % n;
       const elevation = Math.atan2(y,Math.hypot(x,z));
@@ -727,17 +1109,17 @@
         const r = radius[k] * Math.cos(angle);
         points.push(cx + r * Math.cos(tau * i / n), radius[k] * Math.sin(angle) - level,
           cz + r * Math.sin(tau * i / n));
-        if (j===0 && i>=38 && i<=45) continue; // Replaced by the fitted stair recess.
+        if (j===0 && i>=37 && i<=48) continue; // Replaced by the fitted stair recess.
         const next = (i + 1) % n + j * n;
         // The bottom ring converges at a single pole. Share its index so
         // adjacent triangles also share each midpoint when we refine them.
         if (j < rows) faces.push(k, next, j===rows-1 ? rows*n : k+n);
-        if (j < rows - 1 && !(j===0 && i===37)) faces.push(k + n, next, next + n);
+        if (j < rows - 1) faces.push(k + n, next, next + n);
       }
     }
     // Viewed from air, the lip and the stone near the waterline are at
-    // different radii. Keep the top edge and the common datum. Fit only the
-    // first illustrated row slightly below it. Ease back to the original
+    // different radii. Keep the common datum and fit the wet edge to
+    // the dry rock below. Ease the recess back to the original
     // interpolation by row four. Do not treat this as a submerged observation.
     // Angles run clockwise in the displayed X,Z plane. The outer shoulders
     // at 22.5 and 37.5 degrees are tapers. Interior anchors are in metres.
@@ -757,6 +1139,7 @@
         if (j === 1) points[k+1] = points[k+1]*(1-weight) - .24*weight;
       }
     }
+    edgeAt.forEach(([x,z],i)=>points.splice(3*(1+i),3,x,0,z));
     const landing = entry(positions,points,faces,n);
     backWall(positions,points,faces,wallStart,reverseStart,1);
     backWall(positions,points,faces,reverseStart,wallEnd,-1);
@@ -765,8 +1148,14 @@
     backWall(positions,points,faces,slabEnd,morningEnd,-1);
     // The motion panels straddle ±180° on the site chart.
     // Keep their local seam on the quarter turn away from them.
-    backWall(positions,points,faces,bedEnd,terrain,1);
+    backWall(positions,points,faces,bedEnd,strataTurn,1);
+    // Four shorter panels cross the other chart's seam near site -90°.
+    backWall(positions,points,faces,strataTurn,strataEnd,-1);
+    // Three small upper ledges lie on each side of the cut.
+    backWall(positions,points,faces,strataEnd,crownTurn,1);
+    backWall(positions,points,faces,crownTurn,crownEnd,-1);
     backShelf(positions,points,faces);
+    backEntry(positions,points,faces);
     backGrate(positions,points,faces);
     backLine(positions,points,faces);
     // The two meridians on the cut now include the shared midpoints of
@@ -805,6 +1194,7 @@
       return Math.max(.08,num / den - .15);
     }
     // Walk the rim by its own edges, including the recess by the steps.
+    const rim=waterline;
     const subdivisions = rim.map(([x,z],i) => {
       const [u,v] = rim[(i+1) % rim.length];
       return Math.max(1,Math.ceil(Math.hypot(u-x,v-z)*n/85));
@@ -820,10 +1210,24 @@
     for (let i = 0; i < count; i++) {
       const [x,z] = ring[i];
       const r = Math.hypot(x-cx,z-cz);
+      const col=Math.atan2(z-cz,x-cx)*48/Math.PI-1;
+      const blend=fade(Math.min(col/.57,(10-col)/2));
+      const a=Math.min(9,Math.max(0,Math.floor(col)));
+      const reach=k=>dryRadii[a][k]+(dryRadii[a+1][k]-dryRadii[a][k])*(col-a);
       for (let j = 0; j <= rows; j++) {
-        const f = 1 + (extent/r-1) * j/rows;
-        const u = cx+(x-cx)*f, v = cz+(z-cz)*f;
-        ground.push(u,j ? height(u,v) : 0,v);
+        let f=1+(extent/r-1)*j/rows;
+        if (blend && j && j<rows) {
+          const ridge=reach(9);
+          const d=j<10 ? reach(j) : ridge+(extent-ridge)*(j-9)/(rows-9);
+          f+=(d/r-f)*blend;
+        }
+        const u=cx+(x-cx)*f, v=cz+(z-cz)*f;
+        let y=j ? height(u,v) : 0;
+        if (j && j<10 && blend) {
+          const upper=fade(5.4-col);
+          y+=(levels[j]-y)*blend*(j<7 ? 1 : upper);
+        }
+        ground.push(u,y,v);
         if (j === rows) continue;
         const k = i*(rows+1)+j, l = (i+1)%count*(rows+1)+j;
         faces.push(k,l,k+1,k+1,l,l+1);
@@ -894,7 +1298,7 @@
   // Focus on a sampled point central to the deepest 60 cm of visible rock.
   // This is an endpoint for the camera, never a claim about maximum dive depth.
   function lowPoint(p) {
-    const visible = i => underwater(i / 3) && p[i] <= cx;
+    const visible = i => observed(i / 3) && p[i] <= cx;
     let y = Infinity, x = 0, z = 0, count = 0;
     for (let i = 0; i < 3 * vertices; i += 3)
       if (visible(i)) y = Math.min(y,p[i+1]);
@@ -914,6 +1318,26 @@
       }
     }
     return Array.from(p.subarray(index,index+3));
+  }
+
+  // A separate round fixture on the bed. The dark contact is just above
+  // the fitted lid. Start on its plane and follow the observed lower strand.
+  function fixture() {
+    const top=[14.94439,-22.01643,-3.64433];
+    const axis=[-.208162,.938928,-.274012];
+    const up=axis.map(x=>x/Math.hypot(...axis));
+    // A straight strand and a cubic curve share their endpoints. The bow
+    // is a fit through several views and can change with line tension.
+    const loop=[[14.92621,-22.00794,-3.64532],[14.66939,-21.98304,-3.76075],
+      [15.29627,-21.73160,-3.88571],[15.04518,-21.51833,-3.71781]];
+    const contact=loop[0];
+    const gap=up.reduce((s,v,i)=>s+v*(contact[i]-top[i]),0);
+    const base=contact.map((v,i)=>v-gap*up[i]);
+    const strand=[base,contact,loop[3],
+      [15.119,-21.126,-3.780],[15.486,-19.536,-4.001]];
+    // Spot on the upper face, leaving the loop clear of the place pin.
+    const mark=[top[0],top[1]-.18*up[2]/up[1],top[2]+.18];
+    return {top,up,radius:.2562,height:.31,strand,loop,mark};
   }
 
   // BH-021. The hanging assembly moved between passes. Connect the
@@ -958,7 +1382,7 @@
     return {buoy,top,foot,bars,cords,tail};
   }
 
-  const api = {slabPoint,wallPoint,wallStart,reverseStart,wallEnd,slabEnd,sweepEnd,morningEnd,screeEnd,bedEnd,gratePoint,grateStart,descent,eastEntry,eastFocus,entryEdge, landingFocus, vPoint, lowPoint, surround, extent, guide, decode, digest, size, vertices, faces, underwater, land, original, terrain, terrainFaces, equipment, rim, cx, cz, section};
+  const api = {joins,slabPoint,wallPoint,wallStart,reverseStart,wallEnd,slabEnd,sweepEnd,morningEnd,screeEnd,bedEnd,motionEnd,strataTurn,strataEnd,crownTurn,gratePoint,grateStart,descent,eastEntry,eastFocus,entryEdge, landingFocus, vPoint, contactPoint, lowPoint, surround, extent, guide, source, decode, observed, fixture, digest, size, vertices, faces, underwater, land, original, terrain, terrainFaces, equipment, rim, waterline, lipPoint, cx, cz, section};
   if (typeof module !== 'undefined') module.exports = api;
   else root.BlueHole = api;
 })(globalThis);

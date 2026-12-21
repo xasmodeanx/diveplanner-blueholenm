@@ -213,7 +213,7 @@ globalThis.CoveCels = (() => {
   };
 })();
 
-function createPixels(canvas, plain) {
+function createPixels(canvas, plain, { ascentReply = true } = {}) {
   const ctx = canvas.getContext('2d');
   let w, h, room, clearance, focal;
   function fit(width, height, deck, strip = 0, focalPixels = width) {
@@ -459,7 +459,7 @@ function createPixels(canvas, plain) {
       profile(true, signal(true), mid + w * 0.175, Math.max(insetTop, room * 0.045), height);
       ctx.globalAlpha = 1;
     }
-    if (['okay', 'sun', 'tire'].includes(key)) {
+    if (key === 'okay' || key === 'tire' || (key === 'sun' && ascentReply)) {
       frame(ctx, guest(key), mid + glove * 0.47, room + 9 - u * glove, glove);
     }
   }

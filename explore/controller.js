@@ -25,6 +25,18 @@ globalThis.SpringScene = (() => {
     } finally { reader.releaseLock(); }
   }
   async function asset(name,ref,signal) {
+    // BH-008. File and web editions share the same checks. A missing
+    // inline asset must never trigger a network request.
+    if(globalThis.document?.documentElement?.dataset?.portable==='true') {
+      const id=name==='wall.bin'?'wall-bytes':name==='joins.bin'?'join-bytes':'basin-bytes';
+      const data=document.getElementById(id)?.textContent;
+      if(data?.length!==4*Math.ceil(ref.size/3))throw Error('Invalid local asset');
+      const raw=atob(data);
+      if(raw.length!==ref.size)throw Error('Invalid asset length');
+      const bytes=new Uint8Array(raw.length);
+      for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+      return bytes;
+    }
     const response=await fetch('./explore/'+name+'?revision='+ref.digest.slice(0,12),
       {signal,mode:'same-origin',redirect:'error',credentials:'omit'});
     if(!response.ok)throw Error('Asset unavailable');
@@ -51,6 +63,8 @@ globalThis.SpringScene = (() => {
       const key=attempt ? '?retry=' + attempt : '';
       const current=++attempt;
       const libs = async () => {
+        if(globalThis.document?.documentElement?.dataset?.portable==='true' && !globalThis.THREE?.OrbitControls)
+          throw Error('Local graphics unavailable');
         if (!globalThis.THREE) await import('../vendor/three.min.js'+key);
         if (!globalThis.THREE?.OrbitControls) await import('../vendor/OrbitControls.js'+key);
       };
@@ -72,7 +86,7 @@ globalThis.SpringScene = (() => {
 
   // BH-014. The estimates can cover real terrain but cannot be measured.
   // On the striped wall, match the fragment shader's interpolated normal
-  // and its change from the see-through near side to the opaque far side.
+  // and its cutoff for the view into the spring.
   function opaqueWall(T,wall,point,corners,direction) {
     const {position,normal}=wall.geometry.attributes;
     const v=i=>new T.Vector3().fromBufferAttribute(position,i);
@@ -95,7 +109,7 @@ globalThis.SpringScene = (() => {
   // BH-022. In the section a dashed leader locates the grate even when a
   // nearer ledge covers it. Elsewhere a solid dot must actually touch the
   // visible strip. Skip whole blocks of nearby faces before testing a ray.
-  // The indexed rock, estimate, line and entry meshes use world coordinates.
+  // The indexed rock, estimate, equipment and entry meshes use world coordinates.
   function obscured(T,rock,hull,marker,...other) {
     const a=new T.Vector3(), b=new T.Vector3(), c=new T.Vector3(), hit=new T.Vector3();
     const ray=new T.Ray(), direction=new T.Vector3();
@@ -121,6 +135,7 @@ globalThis.SpringScene = (() => {
           if(block.box.min.x>limit || !ray.intersectsBox(block.box)) continue;
           for(let i=block.start;i<block.end;i+=3) {
             const ia=ids[i], ib=ids[i+1], ic=ids[i+2];
+            if(ia===ib)continue;
             a.fromBufferAttribute(pos,ia); b.fromBufferAttribute(pos,ib); c.fromBufferAttribute(pos,ic);
             if(!ray.intersectTriangle(a,b,c,false,hit) || hit.x>limit || hit.distanceTo(eye)>=stop) continue;
             if(obj!==hull || opaqueWall(T,hull,hit,[ia,ib,ic],direction)) return true;
@@ -148,7 +163,7 @@ globalThis.SpringScene = (() => {
     let cut = false, night = false, plan = 'above', pausedPose, subject;
     let lastW = 0, lastH = 0, onSize;
     const north = SpringAtlas.north, pair = [];
-    const renderer = new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'low-power'});
+    const renderer = new T.WebGLRenderer({canvas,antialias:true,alpha:true,stencil:true,powerPreference:'low-power'});
     const ratio = Math.min(2, devicePixelRatio || 1);
     renderer.setPixelRatio(ratio);
     renderer.localClippingEnabled = true;
@@ -202,6 +217,7 @@ globalThis.SpringScene = (() => {
     const landing = scene.getObjectByName('Entry platform');
     const east = scene.getObjectByName('East entry');
     const line = scene.getObjectByName('Descent line');
+    const fixture = scene.getObjectByName('Round fixture');
     const hull = scene.getObjectByName('Estimated outline');
     const ground = scene.getObjectByName('Lined ground estimate');
     const {cx,cz} = model;
@@ -209,12 +225,15 @@ globalThis.SpringScene = (() => {
     const marker = new T.Vector3(...model.gratePoint(data.positions));
     const wall = new T.Vector3(...model.wallPoint(data.positions));
     const slab = new T.Vector3(...model.slabPoint(data.positions));
+    const cap=model.fixture();
+    const lid=new T.Vector3(...cap.mark), normal=new T.Vector3(...cap.up);
     const exterior = new T.Vector3(-.1888,.9746,.1204);
     // A guide label indicates the visible face, never the rear of the barrier.
-    const blocked=obscured(T,rock,hull,marker,line,landing,east);
+    const blocked=obscured(T,rock,hull,marker,line,landing,east,fixture);
     const grateBehind=()=>camera.position.clone().sub(marker).dot(exterior)<.02 ||
       blocked(camera.position,cut ? cx+.0001 : Infinity);
-    const wallBehind=key=>cut || blocked(camera.position,Infinity,key==='slab'?slab:wall);
+    const wallBehind=key=>cut || (key==='lid' && camera.position.clone().sub(lid).dot(normal)<.02) ||
+      blocked(camera.position,Infinity,key==='slab'?slab:key==='lid'?lid:wall);
     let homeDistance, frame = 0;
     const cancel = () => { cancelAnimationFrame(frame); frame = 0; };
     const displacement = new T.Vector3();
@@ -247,6 +266,41 @@ globalThis.SpringScene = (() => {
                                forward.x*north[0]+forward.z*north[1]);
       return (360 + angle*180/Math.PI) % 360;
     }
+    // BH-024. The estimated return mesh can arrive after the first frame.
+    // Keep a running swim's collision buckets and visible solids in sync.
+    const joinRequest = new AbortController();
+    let waiting;
+    function stopJoins() {
+      waiting = null;
+      joinRequest.abort();
+    }
+    function unavailable() {
+      const note = get('join-status');
+      if (!stopped && note) note.hidden = false;
+    }
+    function installJoins(data) {
+      if (stopped) return;
+      if (cinema) { waiting = data; return; }
+      clip.connect(data);
+      draw();
+    }
+    async function loadJoins() {
+      if (stopped) return;
+      const gl = renderer.getContext();
+      if (!gl.getContextAttributes()?.stencil || !gl.getParameter(gl.STENCIL_BITS) ||
+          !model.joins || !globalThis.SpringJoins || !clip.connect) return unavailable();
+      const timeout = setTimeout(stopJoins,20000);
+      try {
+        const bytes = await asset('joins.bin',model.joins,joinRequest.signal);
+        const surface = await SpringJoins.decode(bytes,model,data);
+        if (!joinRequest.signal.aborted) installJoins(surface);
+        else unavailable();
+      } catch {
+        unavailable();
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
     const status=get('wall-status');
     function colors(text) {
       if(!status || stopped)return;
@@ -262,6 +316,13 @@ globalThis.SpringScene = (() => {
       renderer.render(scene,camera);
       if(stopped || lost())return false;
       if(runnable())return true;
+      if (clip.joins && renderer.properties.get(clip.joins.material).currentProgram?.diagnostics?.runnable === false) {
+        clip.disconnect();
+        unavailable();
+        renderer.render(scene,camera);
+        if (stopped || lost()) return false;
+        if (runnable()) return true;
+      }
       if(sky.wall && clip.withoutWall){
         sky.wall.dispose();
         sky.wall=null;
@@ -272,6 +333,7 @@ globalThis.SpringScene = (() => {
         if(runnable())return true;
       }
       stopped=true;
+      stopJoins();
       sky.wall?.dispose();
       failed('Unable to draw the full model.');
       return false;
@@ -282,29 +344,33 @@ globalThis.SpringScene = (() => {
       // Let the guest inspect the actual rock or rope without a character
       // between the camera and a close landmark. Keep normal layer choices.
       const grate=plan==='landmark' && subject==='grate';
-      const viewing=selected ? selected() : plan==='landmark' ? subject : null;
-      const hiddenWall=cut && !viewing && ['slab','wall'].includes(subject);
+      const choice=selected ? selected() : subject;
+      const viewing=preview || choice===subject ? choice : null;
+      const hiddenWall=cut && !viewing && ['slab','wall','lid'].includes(subject);
       const slabView=viewing==='slab' && (cut || plan==='landmark');
       const wallView=viewing==='wall' && (cut || plan==='landmark');
+      const lidView=viewing==='lid' && (cut || plan==='landmark');
       const lineView=viewing==='line' && (cut || plan==='landmark');
       const description=grate ? 'Exterior grate seen from open water.' :
         slabView ? cut ? 'Cutaway hides the marked rock by the line.' : 'The slab and rubble beside the bend. The fastening is unknown.' :
+        lidView ? cut ? 'Cutaway hides the round lid.' : 'A separate line and loop on a round lid. Their shapes and positions are estimates.' :
         lineView ? cut ? 'Cutaway hides the buoy and part of each bar.' : 'A single buoy with three suspended bars.' :
         wallView ? cut ? 'Cutaway hides the far wall.' : 'Facing the layers on the far wall.' :
         cut ? 'Cutaway hides the deeper of two estimated training platforms.' : 'Full basin.';
       const evidence=hull.visible ? 'Hide Estimated fill to see gaps in the rock.' : 'Gaps show missing rock data.';
-      const imageLabel='Blue Hole in 3D. '+description+' Cave closed to entry. Model dimensions are approximate. Stripes mark estimates. '+evidence+' Drag or use arrows to turn. Shift and arrows pan. Plus and minus zoom. Home resets.';
+      const imageLabel=measuring?.active ? 'Measure Blue Hole. Use the arrows to move the cursor. Press Enter to mark solid terrain.' : 'Blue Hole in 3D. '+description+' Cave closed to entry. Model dimensions are approximate. Stripes mark estimates. '+evidence+' Drag or use arrows to turn. Shift and arrows pan. Plus and minus zoom. Home resets.';
       if(canvas.getAttribute('aria-label')!==imageLabel) canvas.setAttribute('aria-label',imageLabel);
       const sectionText=grate ? 'View from open water' :
-        hiddenWall ? 'Turn off Cutaway or Reset to see the basin' :
+        hiddenWall ? (preview ? 'Turn off Cutaway or Reset to see the basin' : 'Turn off Cutaway to see the basin') :
         slabView && cut ? 'Turn off Cutaway to see the marked rock' :
+        lidView && cut ? 'Turn off Cutaway to see the lid' :
         lineView && cut ? 'Turn off Cutaway to see the whole line' :
         wallView && cut ? 'Turn off Cutaway to see the far wall' : trainingNote;
       if(cutNote.textContent!==sectionText) cutNote.textContent=sectionText;
       cutNote.hidden=!(grate || cut);
-      const descriptionIds=(preview?'key limit':'gauge')+(cutNote.hidden?'':' section-note');
+      const descriptionIds=(preview?'key limit':measuring?.active?'measure-keys gauge cave-limit':'gauge cave-limit')+(cutNote.hidden?'':' section-note');
       if(canvas.getAttribute('aria-describedby')!==descriptionIds) canvas.setAttribute('aria-describedby',descriptionIds);
-      const close=['line','wall','slab'].includes(viewing) || plan==='landmark' && ['ledge','grate'].includes(subject);
+      const close=['line','wall','slab','lid'].includes(viewing) || plan==='landmark' && ['ledge','grate','lip'].includes(subject);
       for (const sprite of pair) sprite.visible = !close &&
         (preview ? get('fill').getAttribute('aria-pressed')==='true' : get('diver-pair').checked) &&
         (!cut || sprite.position.x <= cx) && !measuring?.active;
@@ -339,7 +405,7 @@ globalThis.SpringScene = (() => {
             reserved.push({x:Math.max(55,p.x)-56,y:p.y-10,w:56,h:20});
         }
       });
-      update({project,heading:heading(),width:lastW,height:lastH,cut,focus:orbit.target,plan,subject,reserved});
+      update({project,heading:heading(),width:lastW,height:lastH,cut,focus:orbit.target,plan,subject,reserved,viewing});
       measuring?.draw();
     }
     function resize() {
@@ -360,9 +426,13 @@ globalThis.SpringScene = (() => {
       // A quarter turn can put the surface buoy behind the selected-place bar.
       // Reframe a preset only while the visitor has left its pose untouched.
       if (plan === 'landmark' && subject === 'line') return center(model.descent().buoy,subject);
+      if (plan === 'landmark' && subject === 'lid') return center(lid.toArray(),subject);
       if (plan === 'landmark' && subject === 'slab') return center(slab.toArray(),subject);
       if (plan === 'landmark' && subject === 'wall') return center(wall.toArray(),subject);
       if (plan === 'landmark' && subject === 'grate') return center(marker.toArray(),subject);
+      if (plan === 'landmark' && subject === 'lip') return center(model.lipPoint(data.positions),subject);
+      if (plan === 'landmark' && subject === 'entry') return center(model.landingFocus,subject);
+      if (plan === 'landmark' && subject === 'ledge') return center(model.vPoint(data.positions),subject);
       camera.position.sub(orbit.target).multiplyScalar(homeDistance/old).add(orbit.target);
       orbit.update();
       draw();
@@ -434,6 +504,18 @@ globalThis.SpringScene = (() => {
         const focus=new T.Vector3(10.994,-22.09,-5.023);
         return setPose(focus,new T.Vector3(-.10,.95,.32),fit(1.69,lastH<365?2.65:2.42),'landmark');
       }
+      if (view==='lid') {
+        // Keep the loop in profile above the rim at the same bearing on resize.
+        const focus=new T.Vector3(...cap.top);
+        focus.y+=.20;
+        // Short phones place the open note to the left of the model.
+        // Frame both strands beside it even when the note starts closed.
+        if(preview && matchMedia('(max-height:700px) and (orientation:portrait), (max-height:580px) and (orientation:landscape)').matches){
+          focus.x+=.065;
+          focus.z-=.37;
+        }
+        return setPose(focus,new T.Vector3(-.893,.423,-.157),fit(1.35,lastH<365?2.10:1.82),'landmark');
+      }
       if (view==='wall') {
         // Look from the water toward the new rock. A wider phone should
         // not push the eye outside the spring. Keep this line on resize.
@@ -449,6 +531,16 @@ globalThis.SpringScene = (() => {
       }
       if (view==='line') {
         const focus=new T.Vector3(...model.descent().bars[1].center);
+        // In the full planner the depth tools sit over the model. Keep the
+        // whole span between the toolbar and the dock at the first visit.
+        if(!preview){
+          const compact=matchMedia('(max-height:560px)').matches;
+          const upper=lastW>=530?52:99;
+          const lower=compact?(lastW>=540?63:118):157;
+          const span=Math.max(29,23.4*lastH/Math.max(94,lastH-upper-lower));
+          focus.y=-11+(upper-lower)*.5*span/lastH;
+          return setPose(focus,new T.Vector3(.81915,.117,-.57358),fit(12,span),'landmark');
+        }
         // On a short phone the selected-place bar covers the top 48 px.
         const short = lastH < 400 || lastH < 510 && lastW < 355;
         const tight = lastH < 250;
@@ -456,8 +548,21 @@ globalThis.SpringScene = (() => {
         // Look slightly down to clear filmed rock across the lower span.
         return setPose(focus,new T.Vector3(.81915,short ? .117 : .145,-.57358),fit(12,tight ? 43 : short ? 37 : 34),'landmark');
       }
-      if (view==='entry') return setPose(v,new T.Vector3(1,1.08,-.27),fit(7.95,7.6),'landmark');
-      if (view==='ledge') return setPose(v,new T.Vector3(1,.61,-.43),fit(6.7,6.7),'landmark');
+      if (view==='lip') {
+        // Look sideways across the water, under the projecting dry rock.
+        const target=new T.Vector3(23.55,0,-.10);
+        return setPose(target,new T.Vector3(-.829,.051,-.559),Math.min(21,fit(6.7,13.5)),'landmark');
+      }
+      if (view==='entry') {
+        const center=new T.Vector3(.78,-1.29,-.14);
+        return setPose(center,new T.Vector3(1,.98,.24),fit(9.7,lastH<395?10.1:7.6),'landmark');
+      }
+      if (view==='ledge') {
+        // See the projection against deeper water with the stairs behind it.
+        // The depth control follows the reported top. The pin stays on rock.
+        const center=new T.Vector3(2.89,-3.66,-1.56);
+        return setPose(center,new T.Vector3(1,.94,-.52),fit(9.4,lastH<395?14:11.9),'landmark');
+      }
       const distance = Math.max(14,fit(13,15));
       const offset = cut ? new T.Vector3(1,.38,.08) : new T.Vector3(-.32,1,.24);
       if (v.y < -11 && !cut) offset.set(0,1,-.16);
@@ -480,7 +585,7 @@ globalThis.SpringScene = (() => {
     }
     function travel(fraction, animate) {
       cancel();
-      if(animate) subject=null;
+      if(animate || !preview) subject=null;
       plan = 'manual';
       const start = orbit.target.clone();
       const from = start.y / end[1];
@@ -549,7 +654,7 @@ globalThis.SpringScene = (() => {
       }
       layers();
     }
-    function enter(onResize) {
+    function enter(onResize,swimming=false) {
       if (cinema) return;
       cancel();
       measuring?.reset();
@@ -559,6 +664,10 @@ globalThis.SpringScene = (() => {
       sky.immersive.value = 1;
       onSize = onResize;
       camera.fov = 72;
+      canvas.setAttribute('aria-label',swimming ?
+        'Blue Hole free swim. Hold W to swim. Use the arrow keys to steer. Release W to stop.' :
+        'Blue Hole adventure with Bubbles and Wink.');
+      canvas.setAttribute('aria-describedby','cave-note');
       get('vista').append(canvas);
       canvas.tabIndex = -1;
       layers();
@@ -579,6 +688,10 @@ globalThis.SpringScene = (() => {
     function exit() {
       if (!cinema) return;
       cinema = false;
+      if (waiting && !stopped) {
+        clip.connect(waiting);
+        waiting = null;
+      }
       onSize = null;
       sky.immersive.value = 0;
       camera.clearViewOffset();
@@ -596,6 +709,7 @@ globalThis.SpringScene = (() => {
     function release() {
       if (released) return;
       stopped = released = true;
+      stopJoins();
       abort.abort(); cancel();
       sky.wall?.dispose();
       cutNote.textContent=trainingNote;
@@ -614,13 +728,14 @@ globalThis.SpringScene = (() => {
     function pick(x,y) {
       const ray = new T.Raycaster();
       ray.setFromCamera(new T.Vector2(2*x/lastW-1, 1-2*y/lastH),camera);
-      const targets = [rock,landing,east,line,hull,ground].filter(o=>o.visible);
+      const targets = [rock,landing,east,line,fixture,hull,ground].filter(o=>o.visible);
       return visibleHit(T,ray,targets,cut ? cx+.0001 : Infinity,hull);
     }
     listen(canvas,'webglcontextlost',e => {
       e.preventDefault();
       if (stopped) return;
       stopped = true;
+      stopJoins();
       sky.wall?.dispose();
       failed('3D graphics stopped.');
     });
@@ -647,10 +762,12 @@ globalThis.SpringScene = (() => {
         if(active())colors(layer.uniforms.wallTiles.value ? 'The walls and floor include extra color from both dives. It adds no depth measurements.' : base);
       });
     }else colors(base);
-    return {T,canvas,model,data,camera,orbit,rock,hull,ground,pick,clip,project,heading,end,grateBehind,wallBehind,
+    loadJoins();
+    return {T,canvas,model,data,camera,orbit,rock,hull,ground,landing,east,line,fixture,pick,clip,project,heading,end,grateBehind,wallBehind,
       freshMeasure:()=>measuring?.fresh(), resetMeasure:()=>measuring?.reset(), attachRuler:r=>{measuring=r;},
       resize, draw, cancel, release, enter, firstPerson, exit,
       home, above, side, center, section, layers, travel, move, lighting:v=>{night=v; layers();},
+      get joins(){return clip.joins;},
       get cut(){return cut;}, get night(){return night;},
       get cinema(){return cinema;}, get stopped(){return stopped;}};
   }
