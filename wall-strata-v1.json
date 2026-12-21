@@ -1,0 +1,730 @@
+{
+  "frame": "unified-v1",
+  "units": "Approximate metres with Y up from nominal water zero. Display axes are Z, Y, negative X.",
+  "operation": "Append once at identity after wall-motion-v1, ahead of fixtures. All earlier transforms stay fixed.",
+  "zeroBasedE14Append": {
+    "firstVertex": 231363,
+    "firstTriangle": 371971
+  },
+  "scope": "Eight disjoint patches of submerged rock on two walls. Source groups remain separate.",
+  "vertexCount": 759,
+  "distinctXYZ": 759,
+  "triangleCount": 1167,
+  "areaM2": 0.946321,
+  "edgeComponents": 8,
+  "boundsXYZ": [
+    [
+      3.00157,
+      -20.23,
+      2.53871
+    ],
+    [
+      14.7838,
+      -7.902,
+      19.28609
+    ]
+  ],
+  "maxEdgeM": 0.149605,
+  "reconstruction": "Native paired lenses. Tangent-plane sweeps in three spatial bands over 21 slopes. Local quadratic peak and edge-preserving filter, no fill across missing samples.",
+  "appearance": "Reviewed terrain colors only. Exposure-adjusted medians, local tone, linear normalized RGBA8. No texture files.",
+  "footprint": {
+    "originXZ": [
+      3.6635826265091853,
+      11.17482076592508
+    ],
+    "azimuth": "atan2(Z-Z0,X-X0) degrees. Spans include gaps.",
+    "sections": [
+      {
+        "sweep": 0,
+        "firstVertex": 0,
+        "firstTriangle": 0,
+        "vertices": 53,
+        "triangles": 73,
+        "areaM2": 0.105969,
+        "depthM": [
+          14.612,
+          15.028
+        ],
+        "azimuthDegrees": [
+          26.459,
+          29.793
+        ],
+        "radiusM": [
+          12.1616,
+          12.2357,
+          12.3624
+        ],
+        "trialNormal": [
+          0.7431448,
+          0.0,
+          0.6691306
+        ],
+        "samplePitchM": 0.052,
+        "rangeStepM": 0.087,
+        "checkedPairs": 35,
+        "pairCounts": [
+          12,
+          23
+        ],
+        "centerWins": 11,
+        "blocks": 24,
+        "medianPerView": [
+          -0.043,
+          0.2883,
+          0.5381,
+          0.1617,
+          -0.1758
+        ],
+        "medianPerBlock": [
+          -0.0046,
+          0.267,
+          0.424,
+          0.2082,
+          -0.1301
+        ]
+      },
+      {
+        "sweep": 0,
+        "firstVertex": 53,
+        "firstTriangle": 73,
+        "vertices": 47,
+        "triangles": 60,
+        "areaM2": 0.157175,
+        "depthM": [
+          15.548,
+          16.12
+        ],
+        "azimuthDegrees": [
+          35.274,
+          37.647
+        ],
+        "radiusM": [
+          12.7734,
+          12.9958,
+          13.1504
+        ],
+        "trialNormal": [
+          0.7431448,
+          0.0,
+          0.6691306
+        ],
+        "samplePitchM": 0.052,
+        "rangeStepM": 0.087,
+        "checkedPairs": 28,
+        "pairCounts": [
+          9,
+          19
+        ],
+        "centerWins": 10,
+        "blocks": 18,
+        "medianPerView": [
+          0.3056,
+          0.5935,
+          0.679,
+          0.4308,
+          0.0075
+        ],
+        "medianPerBlock": [
+          0.1867,
+          0.501,
+          0.702,
+          0.4142,
+          -0.0517
+        ]
+      },
+      {
+        "sweep": 1,
+        "firstVertex": 100,
+        "firstTriangle": 133,
+        "vertices": 154,
+        "triangles": 240,
+        "areaM2": 0.100725,
+        "depthM": [
+          15.386,
+          15.834
+        ],
+        "azimuthDegrees": [
+          26.012,
+          27.719
+        ],
+        "radiusM": [
+          12.1906,
+          12.2048,
+          12.2461
+        ],
+        "trialNormal": [
+          0.8660254,
+          0.0,
+          0.5
+        ],
+        "samplePitchM": 0.028,
+        "rangeStepM": 0.049,
+        "checkedPairs": 33,
+        "pairCounts": [
+          11,
+          22
+        ],
+        "centerWins": 11,
+        "blocks": 24,
+        "medianPerView": [
+          0.041,
+          0.2975,
+          0.6295,
+          0.2904,
+          -0.2299
+        ],
+        "medianPerBlock": [
+          0.1151,
+          0.3048,
+          0.5819,
+          0.2938,
+          -0.2366
+        ]
+      },
+      {
+        "sweep": 1,
+        "firstVertex": 254,
+        "firstTriangle": 373,
+        "vertices": 147,
+        "triangles": 241,
+        "areaM2": 0.124932,
+        "depthM": [
+          19.726,
+          20.23
+        ],
+        "azimuthDegrees": [
+          24.659,
+          27.264
+        ],
+        "radiusM": [
+          10.0865,
+          10.172,
+          10.3364
+        ],
+        "trialNormal": [
+          0.8660254,
+          0.0,
+          0.5
+        ],
+        "samplePitchM": 0.028,
+        "rangeStepM": 0.049,
+        "checkedPairs": 26,
+        "pairCounts": [
+          6,
+          20
+        ],
+        "centerWins": 10,
+        "blocks": 19,
+        "medianPerView": [
+          0.1876,
+          0.4989,
+          0.6877,
+          0.6199,
+          0.4004
+        ],
+        "medianPerBlock": [
+          0.1999,
+          0.4857,
+          0.6772,
+          0.5596,
+          0.2811
+        ]
+      },
+      {
+        "sweep": 2,
+        "firstVertex": 401,
+        "firstTriangle": 614,
+        "vertices": 41,
+        "triangles": 59,
+        "areaM2": 0.059897,
+        "depthM": [
+          10.181,
+          10.454
+        ],
+        "azimuthDegrees": [
+          -94.444,
+          -92.81
+        ],
+        "radiusM": [
+          8.458,
+          8.5482,
+          8.6189
+        ],
+        "trialNormal": [
+          -0.1391731,
+          0.0,
+          -0.9902681
+        ],
+        "samplePitchM": 0.039,
+        "rangeStepM": 0.06,
+        "checkedPairs": 18,
+        "pairCounts": [
+          5,
+          13
+        ],
+        "centerWins": 10,
+        "blocks": 11,
+        "medianPerView": [
+          0.0478,
+          0.0834,
+          0.6301,
+          0.2077,
+          0.026
+        ],
+        "medianPerBlock": [
+          0.0969,
+          0.1023,
+          0.6547,
+          0.2035,
+          0.0406
+        ]
+      },
+      {
+        "sweep": 2,
+        "firstVertex": 442,
+        "firstTriangle": 673,
+        "vertices": 29,
+        "triangles": 35,
+        "areaM2": 0.029527,
+        "depthM": [
+          10.532,
+          10.649
+        ],
+        "azimuthDegrees": [
+          -94.342,
+          -91.927
+        ],
+        "radiusM": [
+          8.3066,
+          8.3507,
+          8.3657
+        ],
+        "trialNormal": [
+          -0.1391731,
+          0.0,
+          -0.9902681
+        ],
+        "samplePitchM": 0.039,
+        "rangeStepM": 0.06,
+        "checkedPairs": 17,
+        "pairCounts": [
+          5,
+          12
+        ],
+        "centerWins": 9,
+        "blocks": 11,
+        "medianPerView": [
+          -0.0406,
+          0.0858,
+          0.6146,
+          0.3163,
+          0.1337
+        ],
+        "medianPerBlock": [
+          -0.0406,
+          0.0858,
+          0.5799,
+          0.3163,
+          0.1349
+        ]
+      },
+      {
+        "sweep": 2,
+        "firstVertex": 471,
+        "firstTriangle": 708,
+        "vertices": 84,
+        "triangles": 125,
+        "areaM2": 0.093946,
+        "depthM": [
+          7.902,
+          8.434
+        ],
+        "azimuthDegrees": [
+          -87.608,
+          -84.13
+        ],
+        "radiusM": [
+          6.5833,
+          6.6485,
+          6.7037
+        ],
+        "trialNormal": [
+          0.544639,
+          0.0,
+          -0.8386706
+        ],
+        "samplePitchM": 0.038,
+        "rangeStepM": 0.055,
+        "checkedPairs": 25,
+        "pairCounts": [
+          5,
+          20
+        ],
+        "centerWins": 13,
+        "blocks": 16,
+        "medianPerView": [
+          0.2158,
+          0.5379,
+          0.7791,
+          0.5316,
+          0.2065
+        ],
+        "medianPerBlock": [
+          0.2112,
+          0.5102,
+          0.7318,
+          0.473,
+          0.1618
+        ]
+      },
+      {
+        "sweep": 2,
+        "firstVertex": 555,
+        "firstTriangle": 833,
+        "vertices": 204,
+        "triangles": 334,
+        "areaM2": 0.27415,
+        "depthM": [
+          8.244,
+          8.928
+        ],
+        "azimuthDegrees": [
+          -87.13,
+          -79.409
+        ],
+        "radiusM": [
+          6.4404,
+          6.4674,
+          6.507
+        ],
+        "trialNormal": [
+          0.544639,
+          0.0,
+          -0.8386706
+        ],
+        "samplePitchM": 0.038,
+        "rangeStepM": 0.055,
+        "checkedPairs": 27,
+        "pairCounts": [
+          5,
+          22
+        ],
+        "centerWins": 15,
+        "blocks": 16,
+        "medianPerView": [
+          0.1472,
+          0.6085,
+          0.8495,
+          0.5937,
+          0.3574
+        ],
+        "medianPerBlock": [
+          0.1039,
+          0.5393,
+          0.8294,
+          0.5566,
+          0.3544
+        ]
+      }
+    ]
+  },
+  "comparisons": {
+    "offsetsM": [
+      -0.61,
+      -0.235,
+      0,
+      0.235,
+      0.61
+    ],
+    "order": "Five scores in offset order along trial normal, higher is better. Triples denote p10, median and p90.",
+    "method": "Each view checks local contrast against the other pass at the same set of visible samples for all five offsets. Summaries use the median of per-view clipped mean correlations and equally weighted time blocks. Pairs count paired lens exposures.",
+    "independence": "Discovery, reference, local selection and final component checks use disjoint exposures within each sweep. Final checks veto weak groups without adjusting coordinates. The two afternoon grids share cameras and calibration. Early versus late and alternating block trials regroup discovery data.",
+    "filtering": "For each group the central position must beat both adjacent and distant offsets on held views and blocks. Ambiguous material and duplicates omitted after review. Nearby views and shared calibration correlate these checks.",
+    "sweeps": [
+      {
+        "sweep": 0,
+        "recording": "afternoon",
+        "discoveryPairs": 646,
+        "referencePairs": 195,
+        "shortBlocks": 125,
+        "candidateComponents": 12,
+        "passingVeto": 4,
+        "retained": 2,
+        "alternatingBlockDifferenceM": [
+          0.0016,
+          0.0098,
+          0.065
+        ],
+        "earlyLateDifferenceM": [
+          0.0227,
+          0.0723,
+          0.1564
+        ],
+        "angularScatterDegrees": [
+          11.8867,
+          13.1912,
+          15.0618
+        ],
+        "appearanceViews": [
+          25.0,
+          49.0,
+          59.0
+        ],
+        "localSelection": {
+          "inputViews": 107,
+          "usableViews": 61,
+          "passCounts": [
+            21,
+            40
+          ],
+          "medianPerView": [
+            0.0326,
+            0.3495,
+            0.5728,
+            0.3493,
+            -0.1701
+          ],
+          "usableBlocks": 28,
+          "centerWins": 17,
+          "medianPerBlock": [
+            0.0174,
+            0.3122,
+            0.5068,
+            0.286,
+            -0.183
+          ]
+        },
+        "finalCheck": {
+          "inputViews": 74,
+          "usableViews": 40,
+          "passCounts": [
+            12,
+            28
+          ],
+          "medianPerView": [
+            0.0372,
+            0.3455,
+            0.5779,
+            0.2222,
+            -0.1236
+          ],
+          "usableBlocks": 24,
+          "centerWins": 12,
+          "medianPerBlock": [
+            0.0271,
+            0.2863,
+            0.5479,
+            0.2334,
+            -0.1107
+          ]
+        }
+      },
+      {
+        "sweep": 1,
+        "recording": "afternoon",
+        "discoveryPairs": 646,
+        "referencePairs": 195,
+        "shortBlocks": 125,
+        "candidateComponents": 6,
+        "passingVeto": 3,
+        "retained": 2,
+        "alternatingBlockDifferenceM": [
+          0.0052,
+          0.0167,
+          0.0707
+        ],
+        "earlyLateDifferenceM": [
+          0.0115,
+          0.0537,
+          0.1292
+        ],
+        "angularScatterDegrees": [
+          9.8657,
+          14.0975,
+          18.1797
+        ],
+        "appearanceViews": [
+          22.0,
+          40.0,
+          54.0
+        ],
+        "localSelection": {
+          "inputViews": 107,
+          "usableViews": 58,
+          "passCounts": [
+            19,
+            39
+          ],
+          "medianPerView": [
+            0.0686,
+            0.3347,
+            0.6195,
+            0.456,
+            0.0802
+          ],
+          "usableBlocks": 26,
+          "centerWins": 15,
+          "medianPerBlock": [
+            0.1299,
+            0.3288,
+            0.5492,
+            0.3142,
+            0.0876
+          ]
+        },
+        "finalCheck": {
+          "inputViews": 74,
+          "usableViews": 34,
+          "passCounts": [
+            11,
+            23
+          ],
+          "medianPerView": [
+            0.1008,
+            0.396,
+            0.6489,
+            0.3945,
+            -0.0108
+          ],
+          "usableBlocks": 24,
+          "centerWins": 13,
+          "medianPerBlock": [
+            0.1759,
+            0.3459,
+            0.6486,
+            0.3512,
+            0.0111
+          ]
+        }
+      },
+      {
+        "sweep": 2,
+        "recording": "morning",
+        "discoveryPairs": 396,
+        "referencePairs": 202,
+        "shortBlocks": 72,
+        "candidateComponents": 8,
+        "passingVeto": 6,
+        "retained": 4,
+        "alternatingBlockDifferenceM": [
+          0.002,
+          0.0107,
+          0.0414
+        ],
+        "earlyLateDifferenceM": [
+          0.0097,
+          0.0594,
+          0.1312
+        ],
+        "angularScatterDegrees": [
+          14.6745,
+          17.1478,
+          24.0096
+        ],
+        "appearanceViews": [
+          62.0,
+          79.0,
+          94.0
+        ],
+        "localSelection": {
+          "inputViews": 69,
+          "usableViews": 47,
+          "passCounts": [
+            10,
+            37
+          ],
+          "medianPerView": [
+            0.0144,
+            0.3203,
+            0.7661,
+            0.4332,
+            0.2374
+          ],
+          "usableBlocks": 21,
+          "centerWins": 21,
+          "medianPerBlock": [
+            0.0149,
+            0.2634,
+            0.7301,
+            0.4445,
+            0.2491
+          ]
+        },
+        "finalCheck": {
+          "inputViews": 45,
+          "usableViews": 29,
+          "passCounts": [
+            6,
+            23
+          ],
+          "medianPerView": [
+            0.1336,
+            0.4155,
+            0.7726,
+            0.504,
+            0.2382
+          ],
+          "usableBlocks": 18,
+          "centerWins": 18,
+          "medianPerBlock": [
+            0.122,
+            0.3466,
+            0.7333,
+            0.4443,
+            0.2526
+          ]
+        }
+      }
+    ]
+  },
+  "overlap": {
+    "method": "Exact triangle intersections include earlier fixtures. Azimuth and depth bounding boxes clear previous rock and other new components. Wrap counts refer to earlier rock then illustrated samples at grid centers. Recheck illustrated footprints wherever new rock appears.",
+    "triangleIntersections": 0,
+    "nearestVertexToEarlierSurfaceM": 0.233243,
+    "conservativeGapBoundM": 0.083638,
+    "horizontalRays": [
+      {
+        "width": 720,
+        "height": 280,
+        "hits": 105,
+        "new": 105,
+        "additionalBackHits": 0,
+        "earlierFirstHitsDisplaced": 0
+      },
+      {
+        "width": 2048,
+        "height": 700,
+        "hits": 727,
+        "new": 727,
+        "additionalBackHits": 0,
+        "earlierFirstHitsDisplaced": 0
+      },
+      {
+        "width": 2048,
+        "height": 1024,
+        "hits": 1085,
+        "new": 1085,
+        "additionalBackHits": 0,
+        "earlierFirstHitsDisplaced": 0
+      },
+      {
+        "width": 4096,
+        "height": 1400,
+        "hits": 2977,
+        "new": 2977,
+        "additionalBackHits": 0,
+        "earlierFirstHitsDisplaced": 0,
+        "wrapV2Hits": [
+          0,
+          143
+        ],
+        "wrapV2WithinOneCell": [
+          0,
+          183
+        ]
+      }
+    ]
+  },
+  "limits": "Local consistency only. Pose, refraction, heading, provisional scale and placement may bias multiple views together. The groups leave gaps and do not establish absolute depths. Unsuitable for navigation.",
+  "sha256": "136b500c55671cc622fd64c98c6179acfca2848b8ae04c2836065b46ea38e22d"
+}
