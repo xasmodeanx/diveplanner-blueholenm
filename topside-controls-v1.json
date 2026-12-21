@@ -1,0 +1,129 @@
+{
+  "packet": "topside-controls-v1",
+  "basedOn": {
+    "exchange": "9d76ce515ddfd950ab932b6f2e37a9d4f3f874b0",
+    "feature": "4cc77dc9352aa8fda4af78d60dd88fbdf1f6ac3a",
+    "rawGlbSha256": "3b0ea9aa3b4a59b165db343690f7c40f4544a03eb2a85362bdebb6e647c0c118",
+    "maskSha256": "c6fefdfa1f978f21fa8901be2eedb1a73252f8134b44ebc220140222e911e0d2"
+  },
+  "frame": "unified-v1 site XYZ in nominal metres. Y up, water about zero, X along entry wall, Z into basin. Display [Z,Y,-X] once.",
+  "geometryEdits": {
+    "vertices": 0,
+    "triangles": 0,
+    "appendRanges": [],
+    "changedRanges": [],
+    "maskChanges": [],
+    "textureChanges": []
+  },
+  "status": "Drawing controls. Preserve raw E15 vertices, the reference centroid and the current waterline. Replace overlapping illustrated parts when adopting future surfaces. No new measurements of clearance or water level.",
+  "interface": {
+    "index": "E15 raw vertices, zero-based half-open intervals, before exclusions.",
+    "observedMasonry": [93665,95147],
+    "observedRock": [95147,97096],
+    "oneStairHalf": [97096,97118],
+    "historicalGround": [97118,100422],
+    "sectorIds": "Zero-based waterline rows of explore/model.js at the base revision. This is the wet outline with the extended recess and eleven cliff samples, not the original opening or seedRim.",
+    "rockAndRetaining": [4,23],
+    "westWalk": [19,23],
+    "wallNearSteps": [31,38],
+    "eastBankAndEntry": [38,50],
+    "terminal": "Illustration control only in illustrated-terminal-v1.json. Use separate systems.",
+    "overlapNote": "The first packet is an interface and footprint handoff. Do not add a duplicate east slab, west approach or dry radii. Retain those until new parts have been checked."
+  },
+  "westWalk": {
+    "observed": "Single yellow upper tube on short posts above a rising stone wall. A dark narrow gap below the sloping rock cut continues into a series of horizontal pale shelves. The wall cap runs uphill past the rail.",
+    "railCenterEndXYZ": [
+      [15.115,2.312,20.35],
+      [11.284,3.947,25.462]
+    ],
+    "fit": "Read existing dry camera solutions. Hand-picked ends over three lower and four upper sightings in one pass. Sight span 12.45 and 11.12 degrees. Individual residuals below 1.6 pixels on the 1600 pixel charts. End-to-end plan 6.39 m, rise 1.64 m.",
+    "independentCheck": "Oblique sightings from the other recording disagree near the low end. A combined fit shifts the low end about 0.96 m. Preserve the slope and use approximate placement only.",
+    "estimated": {
+      "postHeightAboveWall": 0.25,
+      "railDiameter": 0.047,
+      "postCount": 7,
+      "walkWidth": 1.55,
+      "wallThickness": 0.52
+    },
+    "drawing": "Set the walk back from the pool edge. Return the rail at the ends. Keep the cavity shaded and closed. The upper railing is separate from movable crowd barriers."
+  },
+  "jumpLedge": {
+    "fixedNoseVertex": 95881,
+    "fixedNoseXYZ": [-1.2801,1.7726,21.6729],
+    "observed": "Narrow projecting shelf on a thick, undercut pale block. Two thin weathered beds in the upper lip, darker under the main mass. A short stair cuts the high wall. On the positive X side a dark band separates pale horizontal ledges above the white float group.",
+    "drawing": "Fit the face around the recorded patch. Keep narrow recessed slots, stepped bedding, wall courses and irregular overhang silhouette. No passage. Vary the face at constant height instead of scaling a vertical outline.",
+    "rawPatchBoundsXYZ": [
+      [-1.812,0.324,21.673],
+      [2.012,4.351,25.902]
+    ]
+  },
+  "stair": {
+    "measured": "Submerged reference half only. Keep E15 unchanged. The above-water flight and rail dimensions are estimates.",
+    "lowerRowRaw": [97096,97097],
+    "upperRowRaw": [97116,97117],
+    "upperRowXYZ": [
+      [-0.1714,-0.143,-1.5642],
+      [0.9208,-0.1721,-1.7007]
+    ],
+    "waterCornersXYZ": [
+      [-0.25,0,-1.864],
+      [2.045,0,-2.142]
+    ],
+    "fittedOpeningScale": 2.4,
+    "drawn": {
+      "risesAboveWater": 4,
+      "rise": 0.1775,
+      "advanceXZ": [-0.039,-0.317],
+      "handrailTubeDiameter": 0.052,
+      "handrailHeight": 0.91
+    },
+    "finish": "Light hard treads and rounded metal handrail. The two entry walls show a smooth darker plinth beneath large irregular rectangular masonry with a thin continuous pale coping. The left and right crest heights differ."
+  },
+  "eastEntry": {
+    "topXYZ": [
+      [-5.748,0.765,6.569],
+      [-5.374,0.765,5.471],
+      [-6.585,0.765,5.058],
+      [-6.959,0.765,6.156]
+    ],
+    "fittedWidthProjection": [1.16,1.28],
+    "secondFitWidthProjection": [1.1504,1.2931],
+    "secondFitCorners": 66,
+    "secondFitViews": [12,10],
+    "lipMedianM": [0.151,0.14],
+    "waterToTopMedianM": [0.775,0.76],
+    "estimatedLipM": 0.15,
+    "wallSideDepthEstimateM": [0.24,0.25],
+    "localOutwardUnitXYZ": [0.947,0,0.323],
+    "placementSensitivityM": {
+      "plan": [0.4,0.6],
+      "elevation": 0.2
+    },
+    "finish": "Pale level concrete with a thin front, thicker near wall. Short stone returns step down behind the slab. Keep the projecting lip open underneath. Avoid a solid full-footprint column. Foundation is concealed."
+  },
+  "plaza": {
+    "confidence": "Illustration only. Coarse placement from the entry orientation, historical ground and dry views. No furniture was surveyed.",
+    "wallNearStairsXYZ": [
+      [2.358,0.94,-0.042],
+      [3.12,0.936,-0.103],
+      [4.8,0.901,-0.152],
+      [5.81,0.87,-0.15],
+      [6.6,0.81,-0.42]
+    ],
+    "wallNote": "Drawing follows the filmed west patch. Wall control at X=2.358 is immediately beside the stair opening. No need to redraw the front if retaining approach().",
+    "approachKeepClearXZ": [
+      [-0.95,0.05],
+      [2.85,0.05],
+      [2.45,-6.55],
+      [-1.55,-6.55]
+    ],
+    "suggestedStagingXZ": [
+      [-11,-4],
+      [-2,-4],
+      [-2,-12],
+      [-11,-12]
+    ],
+    "ground": "At X=-9, Z=-4,-8,-12 the historical ground medians are around 0.50, 0.30 and 0.20 m. Fit to local ground. Stage the picnic area and paved apron on the dry side, negative Z. Keep the visitor building sector at larger positive X distinct."
+  },
+  "transfer": "Self-contained drawing numbers and descriptions. No appearance textures. Preserve older fits. Linux owns materials, grounds, integration and deployment. Windows will provide separate, labeled illustrative meshes for rim, retaining faces and access details. Visualization only."
+}

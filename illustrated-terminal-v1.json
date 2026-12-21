@@ -1,0 +1,96 @@
+{
+  "packet": "illustrated-terminal-v1",
+  "basedOn": {
+    "exchange": "9d76ce515ddfd950ab932b6f2e37a9d4f3f874b0",
+    "feature": "4cc77dc9352aa8fda4af78d60dd88fbdf1f6ac3a",
+    "rawGlbSha256": "3b0ea9aa3b4a59b165db343690f7c40f4544a03eb2a85362bdebb6e647c0c118",
+    "maskSha256": "c6fefdfa1f978f21fa8901be2eedb1a73252f8134b44ebc220140222e911e0d2"
+  },
+  "frame": "unified-v1 site XYZ in nominal metres. Y up, water about zero, X along entry wall, Z into basin. Display [Z,Y,-X] once.",
+  "geometryEdits": {
+    "vertices": 0,
+    "triangles": 0,
+    "appendRanges": [],
+    "changedRanges": [],
+    "maskChanges": [],
+    "textureChanges": []
+  },
+  "status": "Independent review of the two lower systems. Illustration only. Keep previous visible controls. The final attachment and concrete material are unconfirmed.",
+  "draw": {
+    "surfaceReference": [5.75,0,11.53],
+    "redBuoyDiameter": 0.45,
+    "nominalBarDepths": [5.24,11.01,17.04],
+    "nominalBarLengths": [0.93,0.93,0.87],
+    "straightInclinationDeg": 2.533,
+    "slabBowXYZ": [
+      [4.947,-22.04,10.977],
+      [4.90913,-22.14076,10.89059],
+      [4.918,-22.273,10.852]
+    ],
+    "curve": "Bow through parameter 0, 0.5, 1. Let the short tip disappear into darkness at the slab edge. Do not extend any cord across to the round cap. An attachment hidden there or beyond the lip remains possible.",
+    "mobility": "Different lower bar positions differ by about 0.85 m. Draw one plausible instant. Avoid a rigid polyline through different sightings."
+  },
+  "separate": {
+    "topCenterXYZ": [3.64433,-22.01643,14.94439],
+    "axisUp": [0.27401,0.93893,-0.20816],
+    "radius": 0.2562,
+    "exposedHeight": 0.31,
+    "gapXZFromVisibleTip": 4.286,
+    "connection": "Separate loop and thin ascending strand. Upper attachment uncertain. No claim about material."
+  },
+  "checks": {
+    "barPlanes": {
+      "count": 18,
+      "byRecording": [11,7],
+      "closerToBend": 18,
+      "heldMiddleBarMedian": 0.024,
+      "stemViews": 10,
+      "stemMedian": 0.0408,
+      "bendMedian": 0.0753,
+      "roundMedian": 3.5914,
+      "method": "Perpendicular offsets from upper and lower bar viewing planes. Reused marks in slab-oriented charts. Moving bars and shared poses limit independence."
+    },
+    "freshLowerViews": {
+      "planned": 93,
+      "scope": "Frame pairs disjoint from prior lower-line detections and initial discovery samples. Two separate search windows. Tested both original lens sectors and both recordings.",
+      "slabWindow": {
+        "accepted": 32,
+        "byRecording": [5,27],
+        "within10cmBend": 31,
+        "within10cmRound": 0
+      },
+      "roundWindow": {
+        "accepted": 25,
+        "within10cmBend": 4,
+        "within10cmRound": 24
+      },
+      "bothAccepted": 13,
+      "distinct": 10,
+      "sameLens": 6,
+      "oppositeLens": 4,
+      "criterion": "Two simultaneous strokes, each plane within 0.12 m of its own target and more than 0.60 m from the other. Several strokes can be obscured or coincident in projection."
+    },
+    "localFixedTracks": {
+      "count": 772,
+      "separateTraversalMedian": 0.02104,
+      "p90": 0.07454,
+      "method": "Re-triangulated nearby stationary candidates separately across outbound and return, excluding both fixtures and cords. Shared camera solution and track associations."
+    },
+    "visibleTip": {
+      "outboundPicks": 5,
+      "returnPicks": 4,
+      "heldMedianRayMiss": 0.033,
+      "betweenFitDisagreement": 0.204,
+      "decision": "Neither endpoint nor hidden contact is a precision control. Only one recording passes close enough for these tip checks."
+    },
+    "shape": {
+      "controlArcMatches": 14,
+      "controlViews": 16,
+      "slabArcMatches": 0,
+      "slabEligibleViews": 11,
+      "method": "Test of a pale top over a dark skirt using the known radius and fixed orientation at each of the two reference positions. The same template responded in 14 of 16 control views. At the slab, 11 of 16 views could support the check. Misses do not exclude a shifted, tilted, obscured, buried or different attachment.",
+      "slabPlanned": 16
+    }
+  },
+  "limits": "Several checks are correlated and conditioned on visibility. The bend is the better-supported lower path. A distinct concealed third attachment is possible. These distances are internal model comparisons. No deployment, survey or navigation use."
+}
