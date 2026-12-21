@@ -1,0 +1,197 @@
+{
+  "packet": "bucket-probes-v1",
+  "forShape": "illustrated-bucket-v1",
+  "classification": "Synthetic geometry checks on the released Edition 18 interior. No reference images, camera tracks or new measurements.",
+  "base": {
+    "edition": 18,
+    "feature": "c8e76050dc415f9457d1dd222d694d32b52e2a2c",
+    "exchange": "eec64ec483e90757360d55ffdd01615d482a9bc3",
+    "previousTerminal": "5af12524d9c252457a1f130e162e9a4b482f8da2",
+    "glbSha256": "3b0ea9aa3b4a59b165db343690f7c40f4544a03eb2a85362bdebb6e647c0c118",
+    "activeRawMaskSha256": "c6fefdfa1f978f21fa8901be2eedb1a73252f8134b44ebc220140222e911e0d2",
+    "joinsSha256": "ee7577c1a006515dd69b43ba3c727fb3c14d754c4bf2e32cdcc50661b03c3ab0"
+  },
+  "fit": {
+    "positions": 354,
+    "faces": 704,
+    "closed": true,
+    "outward": true,
+    "euler": 2,
+    "selfIntersections": 0,
+    "positionsFloat32LESha256": "0f1f32d511f1c310fa37df4dfbf16cc942dedeb58f35c8227fd59aa1be1d3878",
+    "trianglesUint16LESha256": "374884e34ddc53b0cd9e285963745edf82cebe0ddda45a7c6ce4a2aff786b913",
+    "entryXYZ": [10.8546851,-22.259,-4.9159643],
+    "fullCordEndBurialAtLeastM": 0.012,
+    "lateralCordAllowanceAtLeastM": 0.0064,
+    "cordContact": "Only the last tube pierces the flat fill. All four original tubes are clear of the guide, active raw faces and returns.",
+    "footprint": [
+      {
+        "radiusM": 0.113,
+        "guideFaces": 384,
+        "uncoveredAreaM2": 0,
+        "projectedOverlapM2": 0,
+        "dropFromFillM": [0.057729,0.276267]
+      },
+      {
+        "radiusM": 0.145,
+        "guideFaces": 654,
+        "uncoveredAreaM2": 0,
+        "projectedOverlapM2": 0,
+        "dropFromFillM": [0.006903,0.276267]
+      }
+    ],
+    "skirtOnly": {
+      "raw": {
+        "sideContacts": 57,
+        "distinctFaces": 30
+      },
+      "guide": {
+        "sideContacts": 201,
+        "distinctFaces": 137,
+        "continuousLoop": true,
+        "loopDropFromFillM": [0.022149,0.253211]
+      },
+      "joins": {
+        "sideContacts": 148,
+        "distinctFaces": 75
+      }
+    },
+    "bottomBuriedAtLeastM": 0.023,
+    "topRimContacts": 0,
+    "landingContacts": 0,
+    "lidSeparationXZFromLineTipM": 4.28601,
+    "lidSeparationXZFromFillCenterM": 4.30629,
+    "independentFixtureMinXGapM": 3.43318
+  },
+  "contactMethod": "Intersect exact float32 positions. Every non-adjacent pair in the optional mesh is clear. Clip the projected local guide faces to the two regular 32-sided footprints and evaluate their planes at the resulting corners. Areas below 1e-12 square metres are recorded as zero. Follow the side-to-guide intersection segments at 1e-7 m tolerance. The single simple loop encloses the axis. All raw contact is on the original slab, GLB face range [315150,319485). All reported terrain contacts are intentional burial of the tapered side. Keep the hidden foot.",
+  "conventions": "Display XYZ metres, Y up, perspective vertical field in degrees. Pixel centers. Ranges 0.012 to 72 m. Use the existing raw mask, two-sided deck and rock, Edition 18 guide, and the original solid-preserving return stencil. Then take the closest opaque bucket and five final 10-sided cord tubes of radius 0.007 m. No screen strokes, other hardware, foliage, water effects, shadows, cut or radiometric tests. Recheck using the actual renderer.",
+  "variants": "In order, released keeps the Edition 18 guide rule. FaceOnly keeps the true inward view of the outward-wound guide, dot(faceNormal, rayFromEye) > 0, without its additional near-bank smooth-normal rejection. Only test this second rule for a confirmed interior camera. Exterior cameras still need the fold rejection.",
+  "openWater": "From the model center at Y -9 to each synthetic eye, the first two-sided raw, guide, return or deck intersection must lie over 0.12 m beyond the eye. This is a model ray test only.",
+  "grid": {
+    "measurements": {
+      "eyes": 487,
+      "raysPerEye": 1344,
+      "bucketReach": [455,455],
+      "footRays": [6,0],
+      "footViews": [1,0],
+      "voidRays": [0,0]
+    },
+    "method": "For each a in 0..345 by 15 degrees, r in [0.58,1.2,2.25,3.8] and h in [0.07,0.2,0.4,0.75,1.5,3,6], add [-r sin(a),h,r cos(a)] to the flat fill center. Round XYZ to millimetres. Keep the open-water eyes above. Aim at every triangle centroid. For foot bevel and long skirt triangles also aim at the five barycentric points below. Count any frontmost bucket hit as reach, and a hit on its underside or foot bevel as a foot ray. Pair values are [released, faceOnly].",
+    "weights": [
+      [0.75,0.13,0.12],
+      [0.1,0.76,0.14],
+      [0.12,0.08,0.8],
+      [0.35,0.05,0.6],
+      [0.12,0.45,0.43]
+    ]
+  },
+  "size": [432,336],
+  "columns": [
+    "any bucket",
+    "flat concrete",
+    "rim and shoulder",
+    "tapered side",
+    "buried foot",
+    "visible four-segment bend",
+    "no hit"
+  ],
+  "views": {
+    "close": {
+      "eye": [11.302,-21.859,-4.524],
+      "aim": [10.827,-22.212,-4.852],
+      "vfov": 46.0,
+      "approachMarginM": 0.6251,
+      "released": [20064,9635,3633,6796,0,1259,0],
+      "faceOnly": [20064,9635,3633,6796,0,1259,0]
+    },
+    "open": {
+      "eye": [10.8,-21.859,-3.614],
+      "aim": [10.826,-22.185,-4.862],
+      "vfov": 37.0,
+      "approachMarginM": 0.5507,
+      "released": [8513,2421,1553,4539,0,504,0],
+      "faceOnly": [8513,2421,1553,4539,0,504,0]
+    },
+    "side": {
+      "eye": [10.22,-22.059,-4.814],
+      "aim": [10.802,-22.212,-4.811],
+      "vfov": 48.0,
+      "approachMarginM": 0.3567,
+      "released": [20356,6319,4021,10016,0,1036,0],
+      "faceOnly": [20298,6319,4021,9958,0,1036,0]
+    },
+    "far": {
+      "eye": [11.925,-21.509,-2.865],
+      "aim": [10.826,-22.113,-4.836],
+      "vfov": 34.0,
+      "approachMarginM": 0.9491,
+      "released": [3007,819,513,1675,0,182,0],
+      "faceOnly": [3007,819,513,1675,0,182,0]
+    },
+    "low": {
+      "eye": [8.851,-22.059,-3.689],
+      "aim": [10.8,-22.31,-4.814],
+      "vfov": 26.0,
+      "approachMarginM": 0.2428,
+      "released": [860,194,516,149,1,257,63],
+      "faceOnly": [777,194,507,76,0,254,0]
+    },
+    "lip": {
+      "eye": [10.8,-20.759,-6.014],
+      "aim": [10.826,-22.166,-4.864],
+      "vfov": 34.0,
+      "approachMarginM": 0.8947,
+      "released": [1369,1047,315,7,0,110,0],
+      "faceOnly": [1360,1039,314,7,0,110,0]
+    },
+    "opposite": {
+      "eye": [10.8,-20.759,-7.064],
+      "aim": [10.838,-22.166,-4.864],
+      "vfov": 36.0,
+      "approachMarginM": 0.4533,
+      "released": [17,0,17,0,0,24,0],
+      "faceOnly": [13,0,13,0,0,24,0]
+    },
+    "down": {
+      "eye": [11.09,-19.259,-5.316],
+      "aim": [10.852,-22.25,-4.918],
+      "vfov": 26.0,
+      "approachMarginM": 2.4835,
+      "released": [3548,2878,670,0,0,106,0],
+      "faceOnly": [3548,2878,670,0,0,106,0]
+    },
+    "behind": {
+      "eye": [9.675,-20.759,-6.763],
+      "aim": [10.9,-22.15,-4.937],
+      "vfov": 30.0,
+      "approachMarginM": 1.061,
+      "released": [103,99,4,0,0,1,0],
+      "faceOnly": [94,90,4,0,0,0,0]
+    },
+    "basin": {
+      "eye": [11.175,-14.0,-3.664],
+      "aim": [10.852,-22.273,-4.918],
+      "vfov": 48.0,
+      "approachMarginM": 8.466,
+      "released": [131,105,26,0,0,3,0],
+      "faceOnly": [131,105,26,0,0,3,0]
+    },
+    "near": {
+      "eye": [11.09,-22.059,-4.312],
+      "aim": [10.816,-22.223,-4.844],
+      "vfov": 42.0,
+      "approachMarginM": 0.3852,
+      "released": [29991,8531,5423,16037,0,1799,0],
+      "faceOnly": [29991,8531,5423,16037,0,1799,0]
+    },
+    "angled": {
+      "eye": [9.761,-21.859,-4.214],
+      "aim": [10.82,-22.205,-4.84],
+      "vfov": 36.0,
+      "approachMarginM": 0.3887,
+      "released": [7309,2556,1636,3117,0,478,0],
+      "faceOnly": [7300,2556,1636,3108,0,478,0]
+    }
+  },
+  "sensitivity": "From low, the near floor hides part of the side. With the released fold test, an unrelated interior guide face near [9.436,-22.215,-4.063] also drops out and exposes a sliver of the buried foot. Check this view before adding the form and again with it present. Retaining the geometric inside face for a known interior eye removes the sliver and the empty pixels. Preserve the exterior East entry test. Counts may vary at silhouettes and subpixel seams."
+}

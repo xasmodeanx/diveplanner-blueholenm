@@ -1,0 +1,52 @@
+{
+  "packet": "illustrated-bucket-v1",
+  "classification": "Optional estimated equipment. One possible partly buried concrete-filled bucket beneath the slab lip. No measured geometry, identity, dimensions or fastening inferred from this drawing.",
+  "base": {
+    "edition": 18,
+    "feature": "c8e76050dc415f9457d1dd222d694d32b52e2a2c",
+    "exchange": "eec64ec483e90757360d55ffdd01615d482a9bc3",
+    "previousTerminal": "5af12524d9c252457a1f130e162e9a4b482f8da2",
+    "glbSha256": "3b0ea9aa3b4a59b165db343690f7c40f4544a03eb2a85362bdebb6e647c0c118",
+    "activeRawMaskSha256": "c6fefdfa1f978f21fa8901be2eedb1a73252f8134b44ebc220140222e911e0d2",
+    "joinsSha256": "ee7577c1a006515dd69b43ba3c727fb3c14d754c4bf2e32cdcc50661b03c3ab0"
+  },
+  "probes": {
+    "file": "bucket-probes-v1.json",
+    "bytes": 8205,
+    "sha256": "a2ff6da5f84f27b5772010cecc2ff40ed719449e4a510066cc9324be8927c98d"
+  },
+  "evidence": "The diver reports a bucket. Both recordings favor the existing short bend. The earlier terminal check found no matching pale lid arc here. The two fitted ends differed by about 0.20 m. This is an illustration of a possible concealed attachment. A different attachment remains possible.",
+  "frame": "Already in display XYZ metres, Y up and water zero. Do not rotate again. All radii and offsets are estimates.",
+  "solid": {
+    "flatFillCenter": [10.8,-22.259,-4.814],
+    "up": [0,1,0],
+    "segments": 32,
+    "radiusAndYOffset": [
+      [0.106,-0.3],
+      [0.113,-0.293],
+      [0.138,-0.01],
+      [0.143,-0.008],
+      [0.145,-0.005],
+      [0.145,0.005],
+      [0.142,0.009],
+      [0.136,0.009],
+      [0.132,0.005],
+      [0.132,0.002],
+      [0.13,0.0]
+    ],
+    "build": "Start at the bottom center, then all rings in the listed order, then the flat fill center. Ring sample j is center + [r cos(a), yOffset, r sin(a)] for a = 2 pi j / 32, j = 0..31. Wrap the ring. Use float32 positions and outward winding.",
+    "topology": "On the bottom use [center,j,next]. Between consecutive rings A and B, use [Aj,Bj,Bnext] then [Aj,Bnext,Anext]. On the top use [j,center,next]. Reference before normal splits is 354 points and 704 triangles.",
+    "finish": "The long taper runs from ring 1 to 2, numbered from zero. A small lip turns back to the flat inset fill. Keep the circular caps flat and split shading at sharp edges. Use subdued, weathered material. Avoid a bright disc like the separate lid."
+  },
+  "connection": {
+    "bendStart": [10.977,-22.04,-4.947],
+    "bendControl": [10.867,-22.125,-4.886],
+    "end": [10.852,-22.273,-4.918],
+    "existingTubeRadius": 0.007,
+    "entryXYZ": [10.8546851,-22.259,-4.9159643],
+    "centerlineBurialM": 0.014,
+    "method": "Keep descent().tail unchanged. The last segment enters the concrete off center near the back. The entire tube end sits inside. Do not add a connector, hook, chain, handle or a second line. Leave the independent round lid, loop and strand alone."
+  },
+  "integration": "Use a removable, depth-tested estimated part with normal cut and light handling. Hide it with the estimated ground, including fallback. Keep the existing cord and controls. Do not stamp the exposed rock, edit raw arrays, change masks, joins, guide, light data, line fitting, measured counts, picking, wall or replay. The tapered side intersects the slab and ground deliberately. Keep ordinary depth occlusion by nearer rock.",
+  "check": "The guide meets the side in one closed loop. The foot is buried by over 0.023 m. Retest close, side, low, opposite and down in the companion probes. For low, check the near floor fold filter from within the water. Keep the outside-bank fix for exterior views. No survey or navigation use."
+}
