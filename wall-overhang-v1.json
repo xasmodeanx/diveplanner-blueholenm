@@ -1,0 +1,52 @@
+{
+  "frame": "unified-v1",
+  "units": "Provisional metres, X along the entrance, Y up from estimated water, Z into basin. Same scale as fixed basin at 2 m per unit.",
+  "sha256": "292af07e0743d6fcda7465726afb621b7523be2128cc4c14eff1cd2f8f6346ee",
+  "bytes": 31088,
+  "vertices": 905,
+  "triangles": 1298,
+  "surfaceArea": 0.639646,
+  "bounds": [
+    [
+      7.3748,
+      -12.1507,
+      6.1184
+    ],
+    [
+      8.2461,
+      -10.4877,
+      8.3305
+    ]
+  ],
+  "edgeComponents": 3,
+  "maxEdgeM": 0.07922,
+  "method": "Calibrated stereo in angular epipolar coordinates. Locally normalized green channel. Semi-global matching with reverse disparity and patch correlation tests. Accept grid cells with at least three agreeing stereo pairs including two with no shared frames. Compare the best correlated pair to the median of agreeing pairs with disjoint frames. Smooth only supported cells. Adjacent triangles only. Median rock colors with underwater color correction.",
+  "limits": "Within-fit checks share calibration and camera poses. Distances are in the estimated model frame. Global placement can err by metres. No inferred links or extrapolation. Illustration only.",
+  "operation": "Append once at identity in fixed basin frame after 4ed42aa. All three wall files can be appended independently. No further shelf translation.",
+  "source": "Morning overhang, outward native lens. Extra stereo comparisons use separate images. The independent afternoon test pair did not recover this patch, so no cross-recording validation is claimed.",
+  "placement": "Uses the existing morning pose fit in the joined lower network.",
+  "azimuthDegreesFromPositiveZTowardNegativeX": [
+    -143.22,
+    -126.61
+  ],
+  "azimuthCenterXZ": [
+    3.66358,
+    11.17482
+  ],
+  "gridStepM": 0.02737,
+  "checks": "Keep at least 40 connected faces, reverse disparity error below 0.76 px, median patch correlation over 0.77, strongest parallax above 7.5 degrees. Require nearby stereo samples within 0.15 m from at least two extra image pairings. Visible static rock reviewed in the contributing field of view and as rendered color. Adjacent cells only.",
+  "medianStereoPairs": 5.0,
+  "medianCorrelation": 0.9286,
+  "medianMaxParallaxDegrees": 9.87,
+  "disjointPairDifferenceMedianP90M": [
+    0.0276,
+    0.0634
+  ],
+  "extraPairNearestSampleMedianP90M": [
+    0.0154,
+    0.0346
+  ],
+  "extraPairNote": "Used for selection. Nearest available samples in pooled extra pairs. Different coverage, not a bound on accuracy.",
+  "priorSeparation": "Vertices over 0.12 m from earlier exchange triangles including corrected ledge and walls-v3, and over 0.15 m from underwater model vertices at 559295c94e26. Compare with later local additions before use.",
+  "fractionFacesSteeperThan45Deg": 0.87
+}
