@@ -4,12 +4,15 @@
   const vertex = `
     varying vec3 vPoint, vNormal, vColor;
     attribute vec4 pigment;
+    attribute float daylight;
+    varying float vDay;
     varying float strength;
     varying float equipment;
     void main(){
       vPoint = position;
       vNormal = normal;
       vColor = pigment.rgb;
+      vDay = daylight;
       strength = pigment.a;
       equipment = pigment.w < .1 ? 0. : (pigment.w < .4 ? -2. : (pigment.w < .75 ? -1. : 1.));
       if(pigment.w>=.75 && pigment.w<.95)
@@ -53,7 +56,58 @@
       return wash+.22*smoothstep(.86,.948,crumb)*smoothstep(.63,.82,chips);
     }
   `;
+  // One continuous light field for the recorded surface, the estimated
+  // outline and the short pieces between them. Interpolate light, never
+  // positions or hit tests. A shared 40 cm lattice avoids a new hard
+  // lighting boundary at every change of winding or triangle source.
+  function daylight(T,model,rock,shell) {
+    const nx=84, ny=76, nz=92, layer=nx*ny;
+    const light=new Float32Array(layer*nz), weight=new Float32Array(light.length);
+    function sample(p,k,sun) {
+      const x=(p[k]+3)*2.5,y=(p[k+1]+28.8)*2.5,z=(p[k+2]+18)*2.5;
+      if(x<0 || y<0 || z<0 || x>=nx-1 || y>=ny-1 || z>=nz-1)return .5;
+      const i=Math.floor(x), j=Math.floor(y), l=Math.floor(z);
+      const u=x-i, v=y-j, w=z-l;
+      const start=i+nx*j+layer*l;
+      let sum=0,total=0;
+      for(let corner=0;corner<8;corner++){
+        const a=corner&1, b=(corner>>1)&1, c=corner>>2;
+        const t=(a?u:1-u)*(b?v:1-v)*(c?w:1-w);
+        const index=start+a+nx*b+layer*c;
+        if(sun!==undefined){
+          light[index]+=t*sun;
+          weight[index]+=t;
+        }else if(weight[index]>.002) {
+          sum+=t*light[index]/weight[index];
+          total+=t;
+        }
+      }
+      return total ? sum/total : .5;
+    }
+    for(const g of [rock,shell]){
+      const p=g.attributes.position.array, n=g.attributes.normal.array;
+      for(let k=0;k<p.length;k+=3) {
+        if(g===rock && !model.observed(k/3))continue;
+        const dx=model.cx-p[k], dy=1.2-p[k+1], dz=model.cz-p[k+2];
+        const face=(dx*n[k]+dy*n[k+1]+dz*n[k+2])/Math.sqrt(dx*dx+dy*dy+dz*dz);
+        const side=g===shell ? -1 : Math.max(-1,Math.min(1,face*3.2));
+        const sun=.46+side*(.19*n[k]+.46*n[k+1]+.16*n[k+2]);
+        sample(p,k,Math.max(0,Math.min(1,sun)));
+      }
+    }
+    function illuminate(g){
+      const p=g.attributes.position.array;
+      const sun=new Uint8Array(p.length/3);
+      for(let i=0;i<sun.length;i++)sun[i]=Math.round(255*sample(p,3*i));
+      g.setAttribute('daylight',new T.BufferAttribute(sun,1,true));
+    }
+    illuminate(rock);
+    illuminate(shell);
+    return illuminate;
+  }
+
   const stone = `
+    varying float vDay;
     // Tie the color and diffuse light of adjacent fragments to the same
     // point in space, including the intermediate drafting surface.
     vec3 strataColor(vec3 base,vec3 faced,float surveyed) {
@@ -73,24 +127,32 @@
       float pits=1.-smoothstep(.0,.034+.25*fwidth(slate),dent);
       float detail=.11*(coarse-.5)+.115*(slate-.5)+.09*(grainLight-.5)+.052*(dust-.5)-.027*pits;
       float surface=1.-smoothstep(1.,23.,-pos.y);
-      float sun=clamp(.39+.44*dot(norm,normalize(vec3(.45,.92,.34)))+.17*norm.y,0.,1.);
-      float overhead=.5+.5*max(0.,norm.y);
+      // Soft light from the opening crosses the edges of the two
+      // meshes. Keep local relief on individual chips at low contrast.
+      float sun=mix(vDay,clamp(.47+.42*dot(norm,normalize(vec3(.45,.92,.34))),0.,1.),.13);
       float speck=grain(floor(f*126.))-.5;
-      vec3 warm=vec3(.528,.688,.586);
-      vec3 dark=vec3(.085,.224,.315);
-      vec3 chalk=mix(dark,warm,surface*.82+.2*overhead);
-      vec3 channel=mix(vec3(.63,.82,.95),vec3(.95,1.,.92),surface);
-      chalk+=channel*(detail+.035*speck);
+      vec3 warm=vec3(.466,.696,.602);
+      vec3 dark=vec3(.088,.24,.339);
+      vec3 chalk=mix(dark,warm,surface);
+      vec3 channel=mix(vec3(.56,.78,.93),vec3(.94,1.,.91),surface);
+      chalk+=channel*(1.15*detail+.046*speck);
       vec3 wash=clamp(base,vec3(.0),vec3(.78,.89,.88));
       float gray=dot(wash,vec3(.26,.58,.16));
-      float grayTarget=.34+.19*surface;
-      float value=clamp(gray-grayTarget,-.24,.25);
-      vec3 pigment=(wash-gray)*vec3(.14,.13,.15)+value*vec3(.385,.335,.36);
+      float value=clamp(gray-.34-.19*surface,-.23,.24);
+      vec3 pigment=(wash-gray)*vec3(.10,.083,.10)+value*vec3(.18,.16,.16);
       chalk+=pigment*surveyed;
-      float underside=1.-smoothstep(-.65,.06,norm.y);
-      vec3 tone=chalk*(.78+.215*sun+.07*max(0.,norm.y));
-      float wave=.5+.5*cos(2.6*pos.x+pos.z+2.*pos.y+sin(1.8*pos.z-.36*pos.y)+3.*coarse);
-      tone+=vec3(.065,.102,.077)*wave*wave*wave*surface*(sun+.25);
+      float underside=1.-smoothstep(.24,.58,sun);
+      vec3 tone=chalk*(.64+.52*sun);
+      // Refracted daylight on the shallows. Both the broad net and
+      // broken filaments stay fixed to the same metre grid through a cut.
+      vec2 pool=pos.xz+vec2(.26,.32)*pos.y;
+      pool+=vec2(.37*coarse+.08*slate,.38*mottled(pool*1.8)+.014*grainLight);
+      float a=sin(4.1*pool.x+1.84*cos(4.45*pool.y));
+      float b=sin(4.9*pool.y+1.28*sin(4.3*pool.x+.61*pool.y));
+      float filaments=pow(max(0.,1.-abs(a+b*.91)),7.);
+      float daylight=filaments*smoothstep(.3,.79,sun)*exp(.18*min(pos.y,0.));
+      tone+=vec3(.19,.252,.223)*daylight;
+      tone+=vec3(.041,.073,.064)*surface*sun*(.54+.36*a+.26*b);
       // Low ribs and sunlit chips across the limestone below the steps.
       vec3 bank=vec3(pos.x-3.,pos.y+4.,pos.z+.52);
       float nearStair=(1.-smoothstep(3.2,5.,abs(bank.x)))*(1.-smoothstep(3.,5.4,abs(bank.z)))*(1.-smoothstep(1.65,3.1,abs(bank.y)));
@@ -99,7 +161,7 @@
       float band=mottled(vec2(lip*2.,ridge*16.));
       float flecks=mottled(vec2(pos.z+pos.x*.71,pos.y+pos.x*.44)*57.);
       float seam=1.-smoothstep(.07,.42,abs(fract(3.2*ridge)-.43));
-      tone*=1.-.23*underside*nearStair;
+      tone*=1.-.16*underside*nearStair;
       tone+=nearStair*vec3(.94,.84,.58)*(.18*(band-.43)+.127*(flecks-.5)-.093*seam+.092*sun);
       vec2 marl=vec2(.83*pos.x+.64*pos.z,1.38*pos.y+.24*pos.x+.38*pos.z);
       float sediment=mottled(marl*vec2(4.45,7.57)+2.*vec2(slate,coarse));
@@ -118,12 +180,11 @@
       vec3 inside=normalize(vec3(center.x,0.,center.y)-vPoint);
       vec3 eye=normalize(cameraPosition-vPoint);
       // Looking up from inside can put the surface behind the eye.
-      bool inWater = cameraPosition.y<=0. && cameraPosition.y>=-23. &&
-        length(cameraPosition.xz-center)<=8.6;
+      bool inWater = cameraPosition.y<=0. && cameraPosition.y>=-28. &&
+        length(cameraPosition.xz-center)<=mix(10.,18.,smoothstep(2.,16.,-cameraPosition.y));
       if(!inWater && dot(inside,eye)<-.27) discard;
       vec3 n=normalize(vNormal+.00001*inside);
       vec3 color=strataColor(sqrt(vColor),n,.33+.62*strength);
-      color*=.92+.08*smoothstep(.41,.99,strength);
       if(vPoint.y< -22.) {
         vec3 frame=metalFrame();
         float nearView=1.-smoothstep(8.,17.,length(cameraPosition-vPoint));
@@ -131,7 +192,7 @@
         color=mix(color,shale(frame.xy+frame.z*vec2(.17,-.12)),.35*seam);
       }
       float line=smoothstep(.84,.965,cos(.48*(gl_FragCoord.x+gl_FragCoord.y)/pixelRatio));
-      color+=vec3(.064,.086,.074)*line*(1.-.5*immersive);
+      color+=vec3(.046,.064,.057)*line*(1.-.72*immersive);
       float h=abs(fract(-vPoint.y*.5+.5)-.5);
       float width=min(.05,max(.004,fwidth(vPoint.y)*.58));
       color+=contours*detailed*(1.-immersive)*vec3(.09,.18,.19)*(1.-smoothstep(0.,width,h));
@@ -279,7 +340,7 @@
         vec2 joint=p+vec2(.033*rough+.013*grit,.033*rough+.012*grit);
         float row=floor((joint.y+.016)/.269);
         joint.x+=.31*grain(vec2(row,.87));
-        vec2 cell=vec2(joint.x/(.39+.26*grain(vec2(row,1.38))),(joint.y+.016)/.269);
+        vec2 cell=vec2(joint.x/(.36+.27*grain(vec2(row,1.38))),(joint.y+.016)/.269);
         vec2 uv=fract(cell);
         float soft=max(.012,min(.20,fwidth(cell.x)+fwidth(cell.y)));
         vec2 distance=min(uv,1.-uv);
@@ -288,19 +349,25 @@
         float tone=grain(floor(cell));
         color=mix(vec3(.60,.56,.46),vec3(.82,.76,.65),tone);
         color+=vec3(.10,.076,.062)*rough+.076*grit+bevel;
-        color=mix(color,vec3(.38,.34,.29)+.05*grit,edge);
+        color=mix(color,vec3(.43,.395,.345)+.08*grit,edge);
         color*=.64+.36*smoothstep(.03,.53,vPoint.y);
+      }
+      // Smooth plinth at the water and a continuous limestone coping.
+      if(equipment>.5 && up<.5){
+        float edge=vPoint.y+.027*grit+.018*rough;
+        color=mix(vec3(.365,.363,.326)+.08*rough+.08*grit,color,smoothstep(.19,.208,edge));
+        color=mix(color,vec3(.73,.685,.596)+.095*grit,smoothstep(.76,.782,edge));
       }
       float sun=max(0.,dot(n,normalize(vec3(.22,.85,-.46))));
       color*=.73+.28*sun+.08*up;
       if(equipment>-.5 && equipment<.5 && vPoint.x<0.) color*=.87+.035*up;
-      color+=.048*rough+.042*grit+.077*speckle;
+      color+=.071*rough+.088*grit+.127*speckle;
       if(equipment<-.5){
         float edge=1.-abs(dot(n,normalize(cameraPosition-vPoint)));
         color=mix(vec3(.26,.33,.32),vec3(.82,.91,.88),.42*sun+.56*edge);
         color+=.19*pow(edge,4.)+.06*grit;
       }
-      color+=vec3(.068,.097,.087)*line;
+      color+=vec3(.068,.097,.087)*line*(1.-.89*immersive);
       gl_FragColor=vec4(expose(color),1.);
     }`;
   const landing = `
@@ -364,7 +431,7 @@
       float shelf=(1.-smoothstep(.60,2.1,length(vPoint-shelfCenter)));
       vec3 sand=mix(vec3(.19,.37,.38),vec3(.86,.89,.69),mottling);
       rock=mix(rock,sand*(.73+.43*light)+vec3(.04,.13,.13)*waterLight,.74*shelf);
-      rock=strataColor(wallColor(rock,1.,wallSide),n,.62);
+      rock=strataColor(wallColor(rock,1.,wallSide),n,.64);
       float ink=1.;
       if(vPoint.y< -22.) {
         vec3 frame=metalFrame();
@@ -376,7 +443,7 @@
           ink-=.28*local*nearView;
         }
       }
-      rock += ink*vec3(.064,.086,.074)*line*(1.-.5*immersive);
+      rock += ink*vec3(.046,.064,.057)*line*(1.-.72*immersive);
       float h=abs(fract(-vPoint.y*.5+.5)-.5);
       float width=min(.05,max(.004,fwidth(vPoint.y)*.58));
       rock += contours*detailed*(1.-immersive)*vec3(.09,.18,.19)*(1.-smoothstep(0.,width,h));
@@ -395,15 +462,20 @@
       if(drawn>.5) {
         color=drawGround(light);
         float nearRim=1.-smoothstep(14.,20.,length(vPoint.xz-center));
-        color += nearRim*.068*(ticks-.55);
+        color += nearRim*.068*(ticks-.55)*(1.-.93*immersive);
       }
       vec2 radial=vPoint.xz-center;
       float bearing=atan(radial.y,radial.x);
       float outcrop=smoothstep(.065,.135,bearing)*(1.-smoothstep(.50,.67,bearing));
       outcrop*=smoothstep(11.,11.55,length(radial))*(1.-smoothstep(14.6,16.6,length(radial)));
       outcrop*=1.-smoothstep(3.52,4.45,vPoint.y);
+      // Pale shelves, recessed bedding and a darker wet line continue
+      // around steep parts of the bank, including the west cutout.
+      float bluff=(1.-smoothstep(.53,.88,abs(n.y)))*
+        (1.-smoothstep(2.8,4.5,vPoint.y))*smoothstep(8.,10.6,length(radial));
+      outcrop=max(outcrop,bluff);
       if (outcrop>.0) {
-        color=mix(color,bankStone(n)+.075*(ticks-.55),outcrop);
+        color=mix(color,bankStone(n)+.075*(ticks-.55)*(1.-.93*immersive),outcrop);
       }
       gl_FragColor = vec4(expose(color),1.);
     }`;
@@ -449,7 +521,7 @@
 
   function build(T, model, data, scene, pixelRatio, display) {
     const {cx,cz} = model;
-    const cut = {value:1};
+    const cut = {value:1}, mirrorPass = {value:0};
     const lighting = display || {light:{value:0},haze:{value:0},contours:{value:1},immersive:{value:0},torch:{value:0}};
     const meadow = display && root.SpringAtlas && root.createSpringLandscape?.(T,model,scene,lighting);
     const withoutWall=[];
@@ -460,13 +532,13 @@
       const paint=wall?.shader || plain;
       const material=new T.ShaderMaterial({
         uniforms:{lineRock:{value:new T.Vector3(...model.slabPoint(data.positions))},
-          lidRock:{value:new T.Vector3(...model.fixture().top)},...wall?.uniforms,cut,drawn:{value:meadow?1:0},soil:{value:meadow?.paint || null},sunLevel:lighting.light,haze:lighting.haze,contours:lighting.contours,
+          lidRock:{value:new T.Vector3(...model.fixture().top)},...wall?.uniforms,cut,mirrorPass,drawn:{value:meadow?1:0},soil:{value:meadow?.paint || null},sunLevel:lighting.light,haze:lighting.haze,contours:lighting.contours,
           immersive:lighting.immersive,torch:lighting.torch,detailed:{value:display?1:0},
           pixelRatio:{value:pixelRatio},center:{value:new T.Vector2(cx,cz)},extent:{value:model.extent}},
         side:T.DoubleSide, transparent, depthWrite:!transparent,
         extensions:{derivatives:true}, vertexShader:vertex,
         fragmentShader:`
-          uniform float cut, pixelRatio, extent;
+          uniform float cut, pixelRatio, extent, mirrorPass;
           uniform vec2 center;
           uniform sampler2D soil;
           uniform float drawn, contours;
@@ -486,11 +558,17 @@
             float wash=mottled(vec2(p.x*2.,p.y*4.));
             float rough=mottled(p*vec2(6.,23.)+wash);
             float grit=grain(floor(p*76.));
-            vec3 tone=mix(vec3(.55,.34,.20),vec3(.91,.69,.45),.6*wash+.4*rough);
+            vec3 tone=mix(vec3(.51,.397,.293),vec3(.905,.774,.573),.54*wash+.46*rough);
             float light=max(0.,dot(n,normalize(vec3(-.38,.91,.13))));
-            float sun=smoothstep(.92,2.4,vPoint.y+.38*n.y+.1*wash);
-            float sky=.74+.18*sun+.3*light;
-            return tone*sky+.085*(grit-.48)+.08*(rough-.5);
+            float band=p.y+vPoint.x*.07+.18*mottled(p*.93)+.018*rough;
+            float gap=abs(fract(2.2*band)-.29);
+            float shadow=1.-smoothstep(.026,.17+fwidth(band),gap);
+            float brow=smoothstep(.25,1.6,vPoint.y+.46*n.y+.08*rough);
+            float wet=1.-smoothstep(.05,.57,vPoint.y+.29*wash-.14);
+            float grass=wet*smoothstep(.32,.54,.53*wash+.31*rough+.16*grit);
+            tone=mix(tone,vec3(.38,.426,.172),grass);
+            float sky=.64+.32*brow+.23*light-.24*shadow-.18*wet;
+            return tone*sky+.14*(grit-.48)+.113*(rough-.5);
           }
           vec3 drawGround(float lightAmount) {
             vec2 p=vPoint.xz;
@@ -512,7 +590,7 @@
             if (sunLevel > 2.5) color *= vec3(.21,.34,.53)*(.75+.37*slope);
             else if (sunLevel > 1.5) color *= vec3(1.29,.78,.6)*slope;
             else if (sunLevel > .5) color *= vec3(1.02,.94,1.)*slope;
-            if (vPoint.y < -.1 || cameraPosition.y < 0.) {
+            if (mirrorPass<.5 && (vPoint.y < -.1 || cameraPosition.y < 0.)) {
               vec3 deep = sunLevel > 2.5 ? vec3(.005,.04,.096) : vec3(.008,.25,.42);
               float fog = haze*min(length(eye),max(.1,-vPoint.y)*2.+5.);
               if (immersive > .5) fog = (.013+haze)*length(eye);
@@ -600,6 +678,10 @@
     sketch.name = 'Estimated outline';
     sketch.renderOrder = 1;
     scene.add(sketch);
+    // The two scratch arrays are useful only until the optional mesh
+    // has been shaded, or the request is abandoned.
+    let illuminate=daylight(T,model,geo,sketch.geometry);
+    section.finishLight=()=>{illuminate=null;};
     const outline = model.waterline.map(([x,z]) => new T.Vector2(x,z));
     const polygon = {
       positions:model.waterline.flatMap(([x,z]) => [x,0,z]),
@@ -644,6 +726,7 @@
       build(add,tube);
       const g=geometry({positions,indices});
       g.setAttribute('pigment',new T.Float32BufferAttribute(pigment,4));
+      g.setAttribute('daylight',new T.BufferAttribute(new Uint8Array(positions.length/3),1,true));
       const gear=new T.Mesh(g,shader(rock,false));
       gear.name=name;
       scene.add(gear);
@@ -747,9 +830,10 @@
       }
       marks.visible = active;
     }
-    // Only draw returns into uncovered pixels. The recorded rock, entry
-    // structures, grate and both lines win at any angle. Marking those
-    // opaque pixels also preserves the original pick and pin visibility.
+    // Mark the nearest visible solid. A pixel behind the shell may have
+    // been drawn by the opposite wall. Release only the pixels where the
+    // shell actually passed the facing, cut and depth tests. Keep the
+    // rock, deck and hardware that remain visible in the base view.
     const solids=[surface,deck,entry,scene.getObjectByName('Descent line'),
       scene.getObjectByName('Round fixture')];
     section.connect=mesh=>{
@@ -771,13 +855,19 @@
         tail.copy(n).lerp(d,.7).normalize().toArray(normals,3*far);
       }
       const g=geometry(mesh,normals);
+      if(!illuminate)illuminate=daylight(T,model,geo,sketch.geometry);
+      illuminate(g);
+      section.finishLight();
       g.setAttribute('pigment',new T.BufferAttribute(mesh.colors,4,true));
       const part=new T.Mesh(g,shader(joins,false));
       part.name='Estimated rock joins';
       part.visible=sketch.visible;
-      part.renderOrder=.6;
+      part.renderOrder=1.1;
       for (const obj of solids) Object.assign(obj.material,{
         stencilWrite:true,stencilRef:1,stencilZPass:T.ReplaceStencilOp
+      });
+      Object.assign(sketch.material,{
+        stencilWrite:true,stencilRef:0,stencilZPass:T.ReplaceStencilOp
       });
       Object.assign(part.material,{
         stencilWrite:true,stencilRef:0,stencilFunc:T.EqualStencilFunc,
@@ -792,10 +882,19 @@
       scene.remove(part);
       part.material.dispose();
       part.geometry.dispose();
+      sketch.material.stencilWrite=false;
       for(const obj of solids) obj.material.stencilWrite=false;
       section.joins=null;
     };
     section.withoutWall=()=>{for(const fallback of withoutWall.splice(0))fallback();};
+    section.furniture=meadow?.furniture;
+    section.addWater=()=>{
+      if(!display || !root.createSpringWater || section.water)return;
+      const bank=[deck,entry,fill,scene.getObjectByName('Descent line'),
+        scene.getObjectByName('Illustrated surroundings')];
+      section.water=root.createSpringWater(T,scene,pool,surface,bank,mirrorPass);
+    };
+    section.addWater();
     return section;
   }
   root.buildBasin = build;

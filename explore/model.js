@@ -3,7 +3,7 @@
   'use strict';
   const digest = '3b0ea9aa3b4a59b165db343690f7c40f4544a03eb2a85362bdebb6e647c0c118';
   // BH-024. The optional returns are paired with this guide and terrain.
-  const joins = {size:1460964,digest:'6490d88c27c74c3162f3c8bcc890f8d8157ed5253986ab2153ef93b0daea4c92'};
+  const joins = {size:1485204,digest:'6837c1f9a2ae32c8ce27bcd19a2913e4bf0596a2601dac74e30c5b5ca958e16e'};
   const size = 8439604, vertices = 238977, faces = 384562;
   const wallStart = 179761, reverseStart = 194097, wallEnd = 197451;
   const slabEnd = 200506, sweepEnd = 208914, morningEnd = 214225;
