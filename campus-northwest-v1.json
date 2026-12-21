@@ -1,0 +1,226 @@
+{
+  "packet": "campus-northwest-v1",
+  "classification": "Illustrated exterior in the historical site frame. Approximate visualization only. Exclude from measured layers, rulers, profile fits, planning and navigation.",
+  "file": "campus-northwest-v1.glb",
+  "bytes": 17536,
+  "sha256": "de82f2c42074c63a8399c4c93634c2ef22feb2788bb3c9d416a5dee9c510d850",
+  "parent": {
+    "exchange": "5c90acb3a63bc5f727b35543eced456f512d8e1d",
+    "plan": "0bc18f6818d5aab883b1ec623fb7b8c4c94ee274",
+    "feature": "4cc77dc9352aa8fda4af78d60dd88fbdf1f6ac3a",
+    "rawGlbSha256": "3b0ea9aa3b4a59b165db343690f7c40f4544a03eb2a85362bdebb6e647c0c118",
+    "displayMaskSha256": "c6fefdfa1f978f21fa8901be2eedb1a73252f8134b44ebc220140222e911e0d2",
+    "surroundSiteXYZFloat32Sha256": "57ff52f8641e133e03572635547c52aeca5c1104f01033436acbbc8b0e955e3a",
+    "planSha256": "7b12d0cb28023f64029148d779754db7ac6f4c7c0f80e8fd040fea16ca7fb7dd",
+    "treeExclusionsSha256": "93e4228404e80ee2549f8727203c3fa9c0e6728b3c124c9b0e3ba0dabb350e76",
+    "ground": "7c25540a55c1e59c7d03bae79fbfd40231838424",
+    "groundSha256": "b9e0fe7cb8fc5b8018caea09db39f2eab5cb7f94a9a713b143480179309cb840"
+  },
+  "contract": "One indexed GLB triangle primitive with uint32 indices, float32 positions and normalized RGBA8 colors. Face intervals and vertex intervals are zero-based and half-open. No images. No transforms in the asset.",
+  "coordinates": "Absolute site XYZ, nominal metres with Y up. Apply [Z,Y,-X] once for the viewer. No extra centering, shelf change or scale. See campus-plan-v1 for placement and compass vectors.",
+  "vertices": 412,
+  "triangles": 836,
+  "boundsXYZ": [
+    [21.410246,1.176098,7.298428],
+    [88.576141,5.208,23.741068]
+  ],
+  "rawAppendRanges": [],
+  "changedRawRanges": [],
+  "rockTextureChanges": [],
+  "color": "Synthetic linear preview only. Assign materials by triangle group. Keep position sharing across groups when computing continuity.",
+  "materialGroups": [
+    {
+      "name": "bathBlock",
+      "faces": [0,61],
+      "previewSrgb": [238,234,219]
+    },
+    {
+      "name": "bathCeiling",
+      "faces": [61,85],
+      "previewSrgb": [195,187,173]
+    },
+    {
+      "name": "bathInset",
+      "faces": [85,105],
+      "previewSrgb": [104,101,93]
+    },
+    {
+      "name": "bathLip",
+      "faces": [105,113],
+      "previewSrgb": [225,202,158]
+    },
+    {
+      "name": "bathPier",
+      "faces": [113,129],
+      "previewSrgb": [222,217,204]
+    },
+    {
+      "name": "bathPlinth",
+      "faces": [129,133],
+      "previewSrgb": [193,188,169]
+    },
+    {
+      "name": "bathRoof",
+      "faces": [133,135],
+      "previewSrgb": [232,226,209]
+    },
+    {
+      "name": "bathScreen",
+      "faces": [135,201],
+      "previewSrgb": [228,222,203]
+    },
+    {
+      "name": "bathVent",
+      "faces": [201,221],
+      "previewSrgb": [78,79,74]
+    },
+    {
+      "name": "bearing",
+      "faces": [221,334],
+      "previewSrgb": [130,123,114]
+    },
+    {
+      "name": "outBand",
+      "faces": [334,362],
+      "previewSrgb": [180,171,149]
+    },
+    {
+      "name": "outDoor",
+      "faces": [362,382],
+      "previewSrgb": [116,124,119]
+    },
+    {
+      "name": "outEave",
+      "faces": [382,640],
+      "previewSrgb": [215,210,193]
+    },
+    {
+      "name": "outFrame",
+      "faces": [640,684],
+      "previewSrgb": [226,221,205]
+    },
+    {
+      "name": "outPanel",
+      "faces": [684,772],
+      "previewSrgb": [199,194,172]
+    },
+    {
+      "name": "outRoof",
+      "faces": [772,836],
+      "previewSrgb": [211,211,200]
+    }
+  ],
+  "integrate": {
+    "replaceSurroundFaces": [],
+    "replaceOriginalBlockIds": [0],
+    "layer": "Illustrated dry campus with campus-ground-v1 only. Remove only these zero-based blocks of the original landscape.js blocks array, in the original order before filtering. Do not duplicate their painted shadows. Keep the observation view independent.",
+    "assignment": "Replace the old northwest placeholder only. The nearer flat-roofed building is the bathroom building. The farther west outbuilding is a separate form beyond the original blocks. Leave the other structures, rim and pool outline alone.",
+    "assemblies": [
+      {
+        "name": "northwestBathhouse",
+        "vertices": [0,161],
+        "baseY": 1.355,
+        "bodies": 1,
+        "bearingAreaM2": 50.35503,
+        "boundsXYZ": [
+          [21.41025,1.1761,10.75165],
+          [34.39493,4.01196,23.18838]
+        ],
+        "bearingYRange": [1.176098,1.355]
+      },
+      {
+        "name": "westOutbuilding",
+        "vertices": [161,412],
+        "baseY": 1.397,
+        "bodies": 1,
+        "bearingAreaM2": 115.51644,
+        "boundsXYZ": [
+          [70.54227,1.397,7.29843],
+          [88.57614,5.208,23.74107]
+        ]
+      }
+    ],
+    "finish": "Use face groups for material boundaries and hard normals on planar components. Bearing is the capped underside at the support elevation and may be culled in the illustration. No independent flat ground or interior added."
+  },
+  "evidence": {
+    "roofComparisons": {
+      "northwestBathhouse": [
+        {
+          "part": "flat roof",
+          "returnWindowY": [3.8,4.1],
+          "candidates": 161,
+          "covered": 161,
+          "absoluteM_P50_P90_P95_P100": [0.009,0.0218,0.0287,0.0722]
+        }
+      ],
+      "westOutbuilding": [
+        {
+          "part": "upper inset",
+          "returnWindowY": [4.53,5.21],
+          "candidates": 79,
+          "covered": 79,
+          "absoluteM_P50_P90_P95_P100": [0.0213,0.0512,0.0607,0.2625]
+        },
+        {
+          "part": "lower slope",
+          "returnWindowY": [4.38,4.98],
+          "candidates": 101,
+          "covered": 101,
+          "absoluteM_P50_P90_P95_P100": [0.0126,0.0401,0.0504,0.1435]
+        },
+        {
+          "part": "small west section",
+          "returnWindowY": [4.05,4.55],
+          "candidates": 15,
+          "covered": 15,
+          "absoluteM_P50_P90_P95_P100": [0.01,0.0269,0.0291,0.0291]
+        }
+      ]
+    },
+    "observed": "The flat roof, pale eave, higher center block with two small square details, two lower screen walls and a narrow air gap accord with existing views from the pool. The separate farther building has a pale broken roof with several shallow pitches. Positions and outlines follow the shared numerical plan.",
+    "estimated": "Wall depths, openings, returns, canopy detailing, parapets, precise colors and the far building facade are illustrated. The screen walls extend past the eaves to approximate the silhouette seen from the pool. Their bases follow the actual campus mesh with the main pad at Y 1.355. The use of the western outbuilding is unspecified. No interiors, labels or signage.",
+    "heightMethod": "Compared finished roof facets with selected 2016 above-ground returns in fixed elevation bands. The near roof uses its whole rectangle. The western building uses three interior plan windows, avoiding corner vegetation, projecting trim and overlapping slopes. These controls informed the fit and supply no independent accuracy bounds.",
+    "placementReview": "The low screens, taller center block and thin eaves were checked against three fixed views. The screen ends extend about 1.15 and 0.61 m beyond the short roof dimension, inside the reserved 2.1 m setback. The surrounding bank remains approximate. No changes to the landscape or old rim.",
+    "oldGround": "The earlier independent ground has seven triangles that would meet the walls. Draw these structures only with campus-ground-v1, never over the historical ground."
+  },
+  "checks": {
+    "closedVolumes": 2,
+    "triangles": 836,
+    "surfaceM2": 801.8741,
+    "minTriangleAreaM2": 5.816e-06,
+    "boundaryEdges": 0,
+    "inconsistentWinding": false,
+    "duplicateTriangles": 0,
+    "splitVertexFans": 0,
+    "nonAdjacentContactPairs": 0,
+    "nonHistoricalContactFaces": 0,
+    "historicalGroundFaces": [
+      [156055,156056],
+      [156447,156448],
+      [157369,157370],
+      [158716,158718],
+      [158764,158766]
+    ],
+    "support": [
+      {
+        "name": "northwestBathhouse",
+        "levelY": 1.355,
+        "samples": 505,
+        "maxErrorMm": 0.00072,
+        "substrates": [
+          "limestoneShoulder",
+          "plaza"
+        ]
+      },
+      {
+        "name": "westOutbuilding",
+        "levelY": 1.397,
+        "samples": 42,
+        "maxErrorMm": 0.0,
+        "substrates": [
+          "plaza"
+        ]
+      }
+    ]
+  }
+}
