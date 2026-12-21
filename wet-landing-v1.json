@@ -1,0 +1,123 @@
+{
+  "packet": "wet-landing-v1",
+  "classification": "Reversible illustration of the two stone levels under the positive-Z landing end. Use only with estimated fill. The depth profile between filmed traces is an estimate.",
+  "parent": {
+    "exchange": "c615e29290c8d6603159709dd7b2f03d97fda04c",
+    "feature": "b9fe23b8b176e50ca2c7c26abea664ed1d8730ef",
+    "rawGlbSha256": "3b0ea9aa3b4a59b165db343690f7c40f4544a03eb2a85362bdebb6e647c0c118",
+    "displayMaskSha256": "c6fefdfa1f978f21fa8901be2eedb1a73252f8134b44ebc220140222e911e0d2",
+    "referenceJoinsSha256": "6837c1f9a2ae32c8ce27bcd19a2913e4bf0596a2601dac74e30c5b5ca958e16e"
+  },
+  "file": "wet-landing-v1.bin",
+  "bytes": 39328,
+  "sha256": "72be42db9e9e9fcffac6170e04a8474362f929ad7cdb765033e9f142987831cd",
+  "format": "2458 little-endian float32 records, four floats each. Original X, Y, Z and replacement X in display metres. No header. No axis conversion. Sorted by original numeric X, then Y, then Z. Vertex intervals are zero-based and half-open.",
+  "coordinateSlot": 0,
+  "controlRanges": [
+    [232564,236555],
+    [236555,238094]
+  ],
+  "concern": "The end of the landing has short raked patches which appear separated from the bedding at grazing angles. Carry two irregular rock levels behind the existing traces. Keep the recess and the overhang. Preserve the entire concrete contact, the opposite wing and the V.",
+  "integrate": [
+    "Check the unmodified assets. After guide refinement and waterline splits, match the original triples by exact float32 bits. Require one match per record and no duplicates. Use a display copy only. Skip this whole packet on any mismatch.",
+    "Assign the fourth float as absolute X, unlike wet-crown-v1 which adjusts Z. Keep Y, Z and all indices. The two sets of keys are disjoint and can be used separately or in either order. Restore the original backing to switch off.",
+    "Recompute normals, bounds and guide lighting before lighting the joins. Use the existing shaded and hatched backing. Keep original return vertices and join data. Do not regenerate the joins from the adjusted display surface.",
+    "Do not edit measured arrays, fixture, concrete, waterline, the underlying guide, recording masks, texture, picks, ruler, profile or section inputs. Check the newer join digest independently and compare the original and adjusted views with the face-winding test."
+  ],
+  "digestNote": "Hash original or adjusted XYZ as little-endian float32 in record order. For the local oriented face hash, sort the original incident 36-byte XYZ triangle records as unsigned byte strings, concatenate and SHA-256. It is independent of face numbering.",
+  "oldXYZSha256": "ec6baa3a5b87de8415f3492051ba904de055629af7a3a82908ca7939c0769cf7",
+  "newXYZSha256": "65d9ee2e9708f8142c165dafe75c484b6381d87e3e2e9d47afbffd68d935275d",
+  "checks": {
+    "changedPositions": 2458,
+    "trianglesTouched": 5134,
+    "medianChangeMetres": 0.051038,
+    "maxChangeMetres": 0.280491,
+    "maxTiltDegrees": 35.83,
+    "sameSignedYZAreas": true,
+    "activeRawCrossings": 0,
+    "landingContacts": 0,
+    "nonadjacentBackingCrossings": 0,
+    "equipmentExclusionsPassed": true,
+    "addedFaces": 0,
+    "removedFaces": 0,
+    "localOrientedFacesSha256": "9863dc5305ff8c6c74347677ae9e737b6b6c449f1f4d86e25a03147f005019b7"
+  },
+  "inspect": {
+    "geometryViews": 32,
+    "originalRawPixels": 701116,
+    "hiddenUnderwaterObservations": 0,
+    "hiddenDeckPixels": 0,
+    "hiddenGlbHardware": 0,
+    "originalDryGroundPixelsNowBehindLip": 1,
+    "lostOpenSurfacePixels": 0,
+    "stepsOver20cm": [81297,78680],
+    "sevenApproaches": [10581,9710],
+    "nineCloseViews": [15672,14461],
+    "caveat": "Pixel-center depth probes with the Edition 16 geometry, Edition 18 face-facing test and original return stencil. Count horizontal and vertical neighbors that differ by more than 0.20 m where both hit solids in front of the water surface. These include real edges. Geometry only, no material, refraction, clipping, separate line drawing or new dry cover.",
+    "exampleViews": [
+      {
+        "eye": [4.5,-2.92,2.65],
+        "aim": [1.9,-3.12,3.45],
+        "width": 512,
+        "height": 316,
+        "vfov": 43.0
+      },
+      {
+        "eye": [5.2,-2.6,4.39],
+        "aim": [1.9,-3.22,2.72],
+        "width": 512,
+        "height": 316,
+        "vfov": 49.0
+      },
+      {
+        "eye": [3.18,-3.85,2.15],
+        "aim": [2.0,-3.08,3.56],
+        "width": 480,
+        "height": 307,
+        "vfov": 55.0
+      },
+      {
+        "eye": [3.66,-3.47,4.56],
+        "aim": [2.1,-3.22,2.46],
+        "width": 480,
+        "height": 307,
+        "vfov": 55.0
+      },
+      {
+        "eye": [5.9,-1.73,3.42],
+        "aim": [1.73,-3.29,3.11],
+        "width": 453,
+        "height": 378,
+        "vfov": 39.0
+      },
+      {
+        "eye": [6.16,-5.91,3.47],
+        "aim": [2.08,-3.39,3.18],
+        "width": 453,
+        "height": 378,
+        "vfov": 39.0
+      },
+      {
+        "eye": [3.61,-3.21,0.97],
+        "aim": [2.21,-3.04,3.68],
+        "width": 525,
+        "height": 301,
+        "vfov": 45.0
+      },
+      {
+        "eye": [4.7,-3.11,-0.69],
+        "aim": [1.85,-3.02,3.68],
+        "width": 542,
+        "height": 311,
+        "vfov": 35.0
+      },
+      {
+        "eye": [2.91,-3.18,3.2],
+        "aim": [2.14,-3.17,3.26],
+        "width": 304,
+        "height": 412,
+        "vfov": 60.0
+      }
+    ]
+  }
+}
