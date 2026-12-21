@@ -1,0 +1,71 @@
+{
+  "packet": "topside-crest-v1",
+  "classification": "Optional illustrated join between two previously screened dry pieces. No raw, fixture, wall, landing, access or wet edits.",
+  "parent": {
+    "exchange": "4bd63d4ae6031b26612f3d11ac005aa9b2edf4d3",
+    "feature": "4cc77dc9352aa8fda4af78d60dd88fbdf1f6ac3a",
+    "edition": "b9fe23b8b176e50ca2c7c26abea664ed1d8730ef",
+    "rawGlbSha256": "3b0ea9aa3b4a59b165db343690f7c40f4544a03eb2a85362bdebb6e647c0c118",
+    "displayMaskSha256": "c6fefdfa1f978f21fa8901be2eedb1a73252f8134b44ebc220140222e911e0d2"
+  },
+  "file": "topside-crest-v1.bin",
+  "bytes": 9324,
+  "sha256": "df11049f9f3966da348258a1ed1d8a7cce276bdbaa7b0c4924fb7e552f3a7cf7",
+  "format": "Raw little-endian float32, 777 consecutive XYZ triples in site coordinates. No header. Absolute positions. Half-open intervals with zero-based IDs. No change to index data or triangle count.",
+  "reason": "An artificial trough appeared where both banks approached a discarded placeholder slope. These positions carry the bluff, stone cap and rear walk over the former boundary. Height and bedding are estimates. Keep only in the illustrated view.",
+  "changes": [
+    {
+      "side": "east",
+      "packet": "topside-east-v1",
+      "glbSha256": "b15ea1cad7ad79a5b23efc6035723b1b2c98faf905c913462e164180e0b97371",
+      "firstTriple": 0,
+      "count": 371,
+      "packetVertexRuns": [
+        [112,126],
+        [7185,7542]
+      ],
+      "originalPositionSha256": "25ecd2457698798ef74ce7702f18f82afe14806786efea7e2dced050c5626e55",
+      "adjustedPositionSha256": "3d58b35198f9168892f9105ada59a7d93ba87d2df95ff3d86ddbbfbdbce03b94",
+      "displayPositionSha256": "b6817aba0cb69d5a8bf5493ba4eba2227c212ff70177c6a0159df742198fa115"
+    },
+    {
+      "side": "west",
+      "packet": "topside-west-v1",
+      "glbSha256": "a9dc769a8d576da10d7209d13c74f3dff62fdaf77f0d63435825b209a2913df1",
+      "firstTriple": 371,
+      "count": 406,
+      "packetVertexRuns": [
+        [78,92],
+        [106,498]
+      ],
+      "originalPositionSha256": "3efdb767e7198ca1644c9a2af63fc92383b38f986fbc50e857fb873cf9e55667",
+      "adjustedPositionSha256": "f44381667af6c13bc2a2248946685a04401df9e8f0b0304e0cbae4b8d0f917df",
+      "displayPositionSha256": "659bb51dc955fe8fe6e5e882263efd10feebca11ffcc474f546009f406fbe234"
+    }
+  ],
+  "apply": "First verify each unmodified transfer, vertex mapping and all original boundary pins. When both sides are active, use a copy of the positions. From firstTriple, assign one triple per packet vertex in packetVertexRuns order. Apply [Z,Y,-X] exactly once. Check displayPositionSha256 before material splits. Recompute normals and exposure. Skip both changes together to revert.",
+  "seam": {
+    "originalColumn": 48,
+    "originalVertices": [768,784],
+    "adjustedInteriorRows": [1,15],
+    "eastBoundary": "finish",
+    "westBoundary": "start",
+    "equalPairs": 16,
+    "waterAndOuter": "The first and last triples stay fixed. No adjustment to either waterline, outer ground or any recorded ledge vertex. The original two end columns elsewhere, 0 and 86, are untouched."
+  },
+  "appearance": "Bank faces near the vertical seam already use the slope-sensitive treatment in the cliff shader. Retain it. The existing exposed-ground suppression remains sufficient.",
+  "checks": {
+    "joinedPositions": 38884,
+    "joinedTriangles": 77281,
+    "waterEdges": 192,
+    "perimeterEdges": 331,
+    "internalOpenEdges": 0,
+    "disconnectedVertexFans": 0,
+    "nonAdjacentContactPairs": 0,
+    "newRawContactFaces": 0,
+    "maxDisplacementM": 1.370751,
+    "updatedTriples": 777,
+    "uniqueUpdatedPositions": 763,
+    "unchangedRawRanges": true
+  }
+}
