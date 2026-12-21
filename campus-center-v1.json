@@ -1,0 +1,322 @@
+{
+  "packet": "campus-center-v1",
+  "classification": "Illustrated exterior in the historical site frame. Approximate visualization only. Exclude from measured layers, rulers, profile fits, planning and navigation.",
+  "file": "campus-center-v1.glb",
+  "bytes": 157100,
+  "sha256": "7cdd83a2193d9a4f1ae811613dc072fb54a151f06388ef73a09f967ed6055789",
+  "parent": {
+    "exchange": "af26ece09898fe43af47fa04af2138c387241a25",
+    "plan": "0bc18f6818d5aab883b1ec623fb7b8c4c94ee274",
+    "feature": "4cc77dc9352aa8fda4af78d60dd88fbdf1f6ac3a",
+    "rawGlbSha256": "3b0ea9aa3b4a59b165db343690f7c40f4544a03eb2a85362bdebb6e647c0c118",
+    "displayMaskSha256": "c6fefdfa1f978f21fa8901be2eedb1a73252f8134b44ebc220140222e911e0d2",
+    "surroundSiteXYZFloat32Sha256": "57ff52f8641e133e03572635547c52aeca5c1104f01033436acbbc8b0e955e3a",
+    "planSha256": "7b12d0cb28023f64029148d779754db7ac6f4c7c0f80e8fd040fea16ca7fb7dd",
+    "treeExclusionsSha256": "93e4228404e80ee2549f8727203c3fa9c0e6728b3c124c9b0e3ba0dabb350e76",
+    "ground": "7c25540a55c1e59c7d03bae79fbfd40231838424",
+    "groundSha256": "b9e0fe7cb8fc5b8018caea09db39f2eab5cb7f94a9a713b143480179309cb840"
+  },
+  "contract": "One indexed GLB triangle primitive with uint32 indices, float32 positions and normalized RGBA8 colors. Face intervals and vertex intervals are zero-based and half-open. No images. No transforms in the asset.",
+  "coordinates": "Absolute site XYZ, nominal metres with Y up. Apply [Z,Y,-X] once for the viewer. No extra centering, shelf change or scale. See campus-plan-v1 for placement and compass vectors.",
+  "vertices": 3884,
+  "triangles": 7836,
+  "boundsXYZ": [
+    [12.713105,0.535,-63.017025],
+    [80.470764,9.464,-16.238346]
+  ],
+  "rawAppendRanges": [],
+  "changedRawRanges": [],
+  "rockTextureChanges": [],
+  "color": "Synthetic linear preview only. Assign materials by triangle group. Keep position sharing across groups when computing continuity.",
+  "materialGroups": [
+    {
+      "name": "bearing",
+      "faces": [0,92],
+      "previewSrgb": [130,123,114]
+    },
+    {
+      "name": "hallBase",
+      "faces": [92,106],
+      "previewSrgb": [149,192,204]
+    },
+    {
+      "name": "hallCanopy",
+      "faces": [106,258],
+      "previewSrgb": [88,155,167]
+    },
+    {
+      "name": "hallCladding",
+      "faces": [258,459],
+      "previewSrgb": [234,227,204]
+    },
+    {
+      "name": "hallCoping",
+      "faces": [459,613],
+      "previewSrgb": [241,236,218]
+    },
+    {
+      "name": "hallCurb",
+      "faces": [613,813],
+      "previewSrgb": [138,147,141]
+    },
+    {
+      "name": "hallDoor",
+      "faces": [813,957],
+      "previewSrgb": [78,105,108]
+    },
+    {
+      "name": "hallDoorTint",
+      "faces": [957,1097],
+      "previewSrgb": [65,93,102]
+    },
+    {
+      "name": "hallFascia",
+      "faces": [1097,1162],
+      "previewSrgb": [98,138,142]
+    },
+    {
+      "name": "hallGableRoof",
+      "faces": [1162,1459],
+      "previewSrgb": [83,154,169]
+    },
+    {
+      "name": "hallLightFrame",
+      "faces": [1459,2100],
+      "previewSrgb": [212,222,217]
+    },
+    {
+      "name": "hallLimestone",
+      "faces": [2100,2808],
+      "previewSrgb": [225,216,193]
+    },
+    {
+      "name": "hallLintel",
+      "faces": [2808,2864],
+      "previewSrgb": [200,204,192]
+    },
+    {
+      "name": "hallPane",
+      "faces": [2864,2892],
+      "previewSrgb": [58,83,90]
+    },
+    {
+      "name": "hallPaneUpper",
+      "faces": [2892,2920],
+      "previewSrgb": [72,100,105]
+    },
+    {
+      "name": "hallPanel",
+      "faces": [2920,3024],
+      "previewSrgb": [173,201,202]
+    },
+    {
+      "name": "hallParapet",
+      "faces": [3024,3520],
+      "previewSrgb": [242,236,218]
+    },
+    {
+      "name": "hallPier",
+      "faces": [3520,3632],
+      "previewSrgb": [211,210,194]
+    },
+    {
+      "name": "hallRake",
+      "faces": [3632,4008],
+      "previewSrgb": [122,159,161]
+    },
+    {
+      "name": "hallReveal",
+      "faces": [4008,4328],
+      "previewSrgb": [165,171,166]
+    },
+    {
+      "name": "hallRoof",
+      "faces": [4328,4732],
+      "previewSrgb": [78,146,161]
+    },
+    {
+      "name": "hallRoofSeam",
+      "faces": [4732,6344],
+      "previewSrgb": [105,164,174]
+    },
+    {
+      "name": "hallRound",
+      "faces": [6344,6584],
+      "previewSrgb": [189,184,170]
+    },
+    {
+      "name": "hallShadow",
+      "faces": [6584,6729],
+      "previewSrgb": [170,175,166]
+    },
+    {
+      "name": "hallSideFrame",
+      "faces": [6729,6789],
+      "previewSrgb": [201,197,177]
+    },
+    {
+      "name": "hallSill",
+      "faces": [6789,6857],
+      "previewSrgb": [233,231,210]
+    },
+    {
+      "name": "hallStructure",
+      "faces": [6857,7268],
+      "previewSrgb": [219,213,194]
+    },
+    {
+      "name": "hallStucco",
+      "faces": [7268,7350],
+      "previewSrgb": [236,228,207]
+    },
+    {
+      "name": "hallUnit",
+      "faces": [7350,7526],
+      "previewSrgb": [173,178,175]
+    },
+    {
+      "name": "hallUnitTop",
+      "faces": [7526,7724],
+      "previewSrgb": [200,207,201]
+    },
+    {
+      "name": "hallWingRoof",
+      "faces": [7724,7836],
+      "previewSrgb": [73,146,161]
+    }
+  ],
+  "integrate": {
+    "replaceSurroundFaces": [],
+    "replaceOriginalBlockIds": [2,3,4],
+    "layer": "Illustrated dry campus with campus-ground-v1 only. Remove only these zero-based blocks of the original landscape.js blocks array, in the original order before filtering. Do not duplicate their painted shadows. Keep the observation view independent.",
+    "assignment": "One continuous exterior across the three placeholder blocks. Keep the southwest building on the existing grade. Use hallPane and hallPaneUpper for dark glazing, hallLightFrame for pale mullions and hallBase for the blue band facing the pool. Keep these treatments separate from terrain. No added trees, transport, lights or panels across the circular opening.",
+    "assemblies": [
+      {
+        "name": "conventionCenter",
+        "vertices": [0,3884],
+        "baseY": 0.535,
+        "bodies": 1,
+        "bearingAreaM2": 1467.84995,
+        "boundsXYZ": [
+          [12.71311,0.535,-63.01702],
+          [80.47077,9.464,-16.23835]
+        ]
+      }
+    ],
+    "finish": "Use face groups for material boundaries and hard normals on planar components. Bearing is the capped underside at the support elevation and may be culled in the illustration. No independent flat ground or interior added."
+  },
+  "evidence": {
+    "observed": "The broad western hall, lower parking-side canopy, second angled gable, bright narrow divider, diagonal pool gable, low east strip and south wing follow the aerial and historical roof returns. The round aperture, pale facade and long dark glazing are visible in ground views. Small roof volumes and the western stepped end use clusters of higher returns.",
+    "estimated": "The walls are illustrated exteriors. Exact setbacks, glazing divisions, roof seams, support sizes, door positions and trim are estimated. The pitched canopy includes a small cross gable. The southern continuation of the high wall is weakly constrained. Anonymous roof boxes have no assigned function. No signage or interiors.",
+    "roofComparison": [
+      {
+        "part": "main north",
+        "returnWindowY": [6.32,9.7],
+        "candidates": 549,
+        "covered": 549,
+        "absoluteM_P50_P90_P95_P100": [0.0149,0.0384,0.058,0.161]
+      },
+      {
+        "part": "main south",
+        "returnWindowY": [6.32,9.7],
+        "candidates": 532,
+        "covered": 532,
+        "absoluteM_P50_P90_P95_P100": [0.0121,0.0334,0.0474,1.181]
+      },
+      {
+        "part": "parking canopy",
+        "returnWindowY": [3.9,5.6],
+        "candidates": 250,
+        "covered": 250,
+        "absoluteM_P50_P90_P95_P100": [0.0166,0.0474,0.0552,0.1153]
+      },
+      {
+        "part": "angled entrance",
+        "returnWindowY": [4.0,6.09],
+        "candidates": 46,
+        "covered": 46,
+        "absoluteM_P50_P90_P95_P100": [0.013,0.0293,0.0395,0.0509]
+      },
+      {
+        "part": "pool gable",
+        "returnWindowY": [4.5,7.06],
+        "candidates": 620,
+        "covered": 620,
+        "absoluteM_P50_P90_P95_P100": [0.0163,0.0364,0.0461,0.07]
+      },
+      {
+        "part": "south wing",
+        "returnWindowY": [4.5,8.35],
+        "candidates": 723,
+        "covered": 723,
+        "absoluteM_P50_P90_P95_P100": [0.0168,0.0393,0.0464,0.1663]
+      },
+      {
+        "part": "raised spine",
+        "returnWindowY": [8.0,8.8],
+        "candidates": 77,
+        "covered": 77,
+        "absoluteM_P50_P90_P95_P100": [0.023,0.0477,0.0643,0.1211]
+      },
+      {
+        "part": "cross walls",
+        "returnWindowY": [7.0,7.61],
+        "candidates": 67,
+        "covered": 67,
+        "absoluteM_P50_P90_P95_P100": [0.022,0.088,0.105,0.298]
+      },
+      {
+        "part": "west step",
+        "returnWindowY": [9.1,9.8],
+        "candidates": 12,
+        "covered": 12,
+        "absoluteM_P50_P90_P95_P100": [0.018,0.028,0.0415,0.058]
+      }
+    ],
+    "heightMethod": "Compared finished top facets against selected 2016 returns in plan windows with the indicated elevation bands. These controls informed the fit and give no independent site accuracy. The largest remaining difference is about 1.18 m at a small high element on the south pitch of the main hall, where nearby returns conflict. The silhouette of the high divider also sits slightly higher in the projections than in the views. The height fit is retained. Dimensions are in nominal model metres.",
+    "facade": {
+      "poolEaveCornersXYZ": [
+        [31.6328,5.3302,-16.2391],
+        [17.0771,5.3302,-27.995]
+      ],
+      "gablePeakXYZ": [24.3549,6.886,-22.117],
+      "glazingRows": 2,
+      "glazingColumns": 14,
+      "paleBlueBase": true,
+      "wallApertureCenterXYZ": [41.8406,7.545,-19.0691],
+      "wallApertureDiameterM": 0.972,
+      "checked": "Checked the pool profile in three fixed views without changing the camera fit. Confirmed that the opening passes through the tall wall and is surrounded by a solid rim."
+    },
+    "roofHeightsY": {
+      "westMain": 7.993,
+      "poolGable": 6.886,
+      "frontSpine": 8.604,
+      "westUpperStep": 9.452,
+      "crossWalls": 7.334
+    }
+  },
+  "checks": {
+    "closedVolumes": 1,
+    "triangles": 7836,
+    "surfaceM2": 5624.5435,
+    "minTriangleAreaM2": 1.15522e-05,
+    "boundaryEdges": 0,
+    "inconsistentWinding": false,
+    "duplicateTriangles": 0,
+    "splitVertexFans": 0,
+    "nonAdjacentContactPairs": 0,
+    "nonHistoricalContactFaces": 0,
+    "historicalGroundFaces": [],
+    "support": [
+      {
+        "name": "conventionCenter",
+        "levelY": 0.535,
+        "samples": 490,
+        "maxErrorMm": 0.0,
+        "substrates": [
+          "plaza"
+        ]
+      }
+    ]
+  }
+}
