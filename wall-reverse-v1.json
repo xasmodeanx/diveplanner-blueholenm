@@ -1,0 +1,123 @@
+{
+  "frame": "unified-v1",
+  "units": "Provisional site metres. Y up from approximate water, +Z into pool.",
+  "operation": "Append at identity once after wall-crosslight-v1. No shelf shift. Separate open patches without filler.",
+  "source": "Static rock seen through both native lenses during the afternoon pass. Additional morning and afternoon images used for consistency checks. Morning support is uneven.",
+  "scope": "Reverse side of the basin with layered rock through the upper and deeper water column. Screened for moving objects and excluded the overlap with the deposited terrain.",
+  "longitude": "atan2(Z - 11.174820766, X - 3.663582626) in degrees. The range crosses the seam. Includes gaps.",
+  "longitudeRanges": [
+    [
+      -179.9998,
+      -25.6017
+    ],
+    [
+      163.0134,
+      179.9939
+    ]
+  ],
+  "placement": "Same calibrated camera network and site similarity as wall-parallax-v1. Scale 1.03162916 applied once. The two nominal platform depths were not used as fixed controls.",
+  "sha256": "019f85c56791dc154cfe55dc79f531513d2812fb2cea83e786d017e573878d75",
+  "bytes": 116956,
+  "vertices": 3354,
+  "uniquePositions": 3350,
+  "triangles": 5195,
+  "edgeComponents": 33,
+  "surfaceArea": 25.94106,
+  "largestArea": 10.20176,
+  "bounds": [
+    [
+      -12.95513,
+      -21.89398,
+      -1.83367
+    ],
+    [
+      11.09529,
+      -3.30599,
+      15.64117
+    ]
+  ],
+  "maxEdgeM": 0.20285,
+  "minPriorVertexDistanceM": 1.1023,
+  "method": "Three disjoint afternoon sweeps with five groups each, varying time intervals, contrast bands and angular windows. Average the first two agreeing distance peaks, smooth within support and retain adjacent supported cells only. Check against the third sweep and a second projection on local tangent planes. Split vertex fans at point contacts.",
+  "checks": {
+    "afternoonCameras": [
+      155,
+      147,
+      74
+    ],
+    "sweepRangeLocal": [
+      5.75,
+      19.25
+    ],
+    "stepLocal": 0.1,
+    "angularStepDegrees": 0.396,
+    "interleaved": {
+      "minViews": 26,
+      "medianViews": 82.5,
+      "minPerLens": [
+        4,
+        10
+      ],
+      "supportDegreesMinMedian": [
+        27.25,
+        50.311
+      ]
+    },
+    "third": {
+      "minViews": 10,
+      "medianViews": 43.5,
+      "minPerLens": [
+        1,
+        3
+      ],
+      "supportDegreesMinMedian": [
+        19.91,
+        47.343
+      ]
+    },
+    "firstVsSecondRadialDifferenceM_MedianP90": [
+      0.069,
+      0.151
+    ],
+    "thirdVsSurfaceRadialDifferenceM_MedianP90": [
+      0.043,
+      0.118
+    ],
+    "medianPeakCorrelation": [
+      0.878,
+      0.806,
+      0.842
+    ],
+    "medianAlternativeAtLeastPointNineLocalUnitsAway": [
+      0.464,
+      0.369,
+      0.458
+    ],
+    "medianRotationOnly": [
+      0.005,
+      -0.004,
+      -0.01
+    ],
+    "tangentPatch": {
+      "pointsPerSide": 11,
+      "spacingM": 0.063,
+      "rangeM": [
+        -1.5,
+        1.5
+      ],
+      "planes": 37,
+      "afternoonGroups": 11,
+      "medianCoherenceAtSurface": 0.692,
+      "peakDistanceOffsetM_MedianP90": [
+        0.084,
+        0.18
+      ],
+      "maxOffsetM": 0.2396,
+      "morningViews": 386,
+      "uniquePositionsWithAdditionalCrossRecordingPeak": 568,
+      "limits": "Removed neighborhoods of strong incompatible morning peaks. Some remaining morning tests are inconclusive. The tangent test reuses the last two afternoon sweeps with new grouping and projection."
+    }
+  },
+  "colors": "Linear RGBA8. Opaque vertex color from medians over matching afternoon views of rock with a bounded local contrast adjustment.",
+  "limits": "Conditional repeatability after screening. Tests share local calibration, adjacent pixels and near-field camera controls. The global frame can differ by metres. No accuracy guarantee, survey, clearance or navigation use."
+}
