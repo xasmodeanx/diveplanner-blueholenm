@@ -67,10 +67,10 @@
     const narrow=matchMedia('(max-height:580px) and (orientation:landscape)').matches;
     above.setAttribute('aria-pressed',String(!cut && plan==='above'));
     const study=['wall','slab','lid'].includes(SpringPlaces.names[selected] || state.subject) && !cut;
-    get('gesture').textContent=!on(fill) ? 'Gaps show missing rock data' :
+    get('gesture').textContent=state.groundsKey ? 'Illustrated grounds' : !on(fill) ? 'Gaps show missing rock data' :
       study ? 'Stripes mark estimates' : 'Drag to rotate · Pinch to zoom';
     SpringPlaces.arrange(world,pins,state,{
-      enabled:on(labels),fill:on(fill),metric:units.textContent==='m',active:selected,
+      enabled:!state.groundsKey && on(labels),fill:on(fill),metric:units.textContent==='m',active:selected,
       top:(here.hidden?4:narrow?44:60)+(get('section-note').hidden?0:31),bottom:narrow?7:64,margin:narrow?112:6
     });
   }
@@ -120,7 +120,18 @@
     get('previous-stop').onclick=()=>visit((selected+pins.length-1)%pins.length);
     get('next-stop').onclick=()=>visit((selected+1)%pins.length);
     get('dismiss').onclick=()=>{clear();world.draw();world.canvas.focus({preventScroll:true});};
-    labels.onclick=()=>{labels.setAttribute('aria-pressed',String(!on(labels)));update(last);};
+    if(get('grounds-guide'))get('grounds-guide').onclick=()=>{
+      if(!world?.grounds)return;
+      clear();
+      opening=world.canvas;
+      note.close();
+      world.grounds();
+    };
+    labels.onclick=()=>{
+      labels.setAttribute('aria-pressed',String(!on(labels)));
+      if(world.groundsKey)world.draw();
+      else update(last);
+    };
     units.onclick=()=>{
       const metric=units.textContent==='ft';
       units.textContent=metric?'m':'ft';

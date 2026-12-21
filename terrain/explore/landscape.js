@@ -340,7 +340,7 @@ function createSpringLandscape(T,model,scene,lighting) {
   furniture.add(original);
   group.add(furniture);
   scatter=null;
-  let ridge;
+  let ridge,grove,collar;
   // On the brow, plant explicitly on a surface in the replacement
   // mesh. Omit anything that would land on a wall, stair or walkway.
   function plant(mesh){
@@ -413,7 +413,7 @@ function createSpringLandscape(T,model,scene,lighting) {
         indices.push(a,b,a+1,a+1,b,b+1);
       }
     }
-    const collar=new T.Mesh(geometry({positions,indices}),material);
+    collar=new T.Mesh(geometry({positions,indices}),material);
     collar.name='Surrounding relief';
     group.add(collar);
   }
@@ -421,5 +421,157 @@ function createSpringLandscape(T,model,scene,lighting) {
     group.visible=active;
     tint(paintMaterials);
   }
-  return {paint,extend,show,furniture,plant,showRim};
+  // The old trees and the new planting plan occupy different grades.
+  // Attach only after both the replacement bank and the grounds arrive.
+  // The recognizable tree line on the entry bank is separate from
+  // the open-country scatter. Bend the trunks over the grass and fork
+  // them at different heights. Root each on an actual ground triangle.
+  const entryRoots=[];
+  function entryTrees(rim){
+    const {attributes:{position:p,pigment:k},index}=rim.geometry;
+    const roots=[
+      [-2.66,-4.93,7.8,.17,-.20],[-1.88,-9.32,8.64,.12,.09],
+      [2.93,-14.87,6.72,.04,.24],[9.72,-15.78,8.15,.085,.28],
+      [-1.71,5.64,5.68,-.16,.25],[2.65,9.12,6.67,.18,-.12],
+      [8.42,11.5,4.94,.13,-.25],[-4.79,7.14,4.2,-.05,.16]
+    ];
+    const leaf=[0x53743e,0x55613d,0x687448,0x425e40,0x506d4c];
+    const down=new T.Vector3(0,-1,0),hit=new T.Vector3();
+    const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();
+    const cast=new T.Ray(new T.Vector3(),down);
+    const point=(v,i)=>v.fromBufferAttribute(p,index.getX(i));
+    function bed(x,z,accept){
+      cast.origin.set(x,9,z);
+      let y=-100,kind;
+      for(let i=0;i<index.count;i+=3){
+        point(a,i);
+        if(Math.abs(a.x-x)>6 || Math.abs(a.z-z)>6)continue;
+        if(!cast.intersectTriangle(a,point(b,i+1),point(c,i+2),false,hit) || hit.y<=y)continue;
+        y=hit.y;kind=k.array[index.getX(i)*4+3];
+      }
+      return y>.04 && accept.includes(kind)?new T.Vector3(x,y,z):null;
+    }
+    entryRoots.length=0;
+    for(const [x,z,h,lean,sway] of roots){
+      const origin=bed(x,z,[0,14,28]);
+      if(!origin)continue;
+      entryRoots.push([x,z]);
+      const bark=roll()<.5?0x63594a:0x544e42;
+      const base=origin.clone().addScaledVector(down,.32);
+      const hip=origin.clone().add(new T.Vector3(lean,.19,sway).multiplyScalar(h*.48));
+      const fork=origin.clone().add(new T.Vector3(lean,.49,sway).multiplyScalar(h*.71));
+      const trunk=(a,b,r,t,sides=7)=>{
+        const v=b.clone().sub(a);
+        beam(a.clone().addScaledVector(v,-.054),b.clone().addScaledVector(v,.047),h*r,h*t,bark,sides);
+      };
+      trunk(base,hip,.037,.026,10);
+      trunk(hip,fork,.027,.021,9);
+      for(let j=0;j<7;j++){
+        const a=2.38*j+roll()*.56;
+        const b=origin.clone().add(new T.Vector3(Math.cos(a)*.51,-.12,Math.sin(a)*.51));
+        trunk(origin.clone().lerp(hip,.46),b,.017,.005,5);
+      }
+      for(let j=0;j<6;j++){
+        const a=j*2.399+.57*roll(),r=h*(j===0?.051:.14+.128*roll());
+        const shoulder=fork.clone().add(new T.Vector3(Math.cos(a)*r*.68,h*(.104+roll()*.24),Math.sin(a)*r*.68));
+        const limb=shoulder.clone().add(new T.Vector3(Math.cos(a+.37)*r*.59,h*(.12+roll()*.15),Math.sin(a+.37)*r*.59));
+        trunk(fork,shoulder,.016,.009);
+        trunk(shoulder,limb,.010,.006);
+        for(let u=0;u<6;u++){
+          const az=u*2.4+j,r=h*(.041+roll()*.129);
+          const start=shoulder.clone().lerp(limb,.21+.79*roll());
+          const tip=start.clone().add(new T.Vector3(r*Math.cos(az),h*(.03+.17*roll()),r*Math.sin(az)));
+          trunk(start,tip,.005,.0017,5);
+          const tone=leaf[Math.floor(roll()*leaf.length)];
+          const s=(.049+roll()*.074)*h;
+          crown(tip,s,tone,.95);
+          const edge=tip.clone().add(new T.Vector3(.64*s*Math.cos(az),.43*s,.71*s*Math.sin(az)));
+          // A secondary twig connects the outer spray even in silhouette.
+          beam(tip,edge,.009,.004,bark,3);
+          crown(edge,.71*s,tone,1.17);
+        }
+      }
+    }
+    // Silver foliage beside the raised step, low scrub at the two
+    // returns. Keep the stair flight, masonry and east lip open.
+    const clumps=[
+      [7.38,6.67,.83],[8.17,6.83,1.55],[8.57,7.1,1.66],[9.12,6.83,1.12],
+      [9.51,6.75,.78],[10.23,6.75,.48],[11.26,7.27,.61],[12.01,7.14,.79],
+      [12.12,13.3,.76],[12.55,13.21,1.34],[11.31,12.7,.66],[13.3,14.5,.54],
+      [4.13,-14.96,.44],[5.42,-15.42,.61],[6.5,-15.91,.58],[6.81,-15.82,.37],
+      [8.71,-16.4,.7],[10.4,-16.54,.52],[12.26,-17.6,.66],[13.06,-17.51,.88]
+    ];
+    for(const [x,z,h] of clumps){
+      const root=bed(x,z,[0,1,14]);
+      if(!root)continue;
+      const leaf=roll()<.62?0x657847:0x748951;
+      for(let j=0;j<11;j++){
+        const ang=2.39*j,r=h*(.13+.18*roll());
+        const tip=root.clone();
+        tip.x+=r*Math.cos(ang);tip.z+=r*Math.sin(ang);tip.y+=h*(.23+.58*roll());
+        beam(root,tip,.017,.006,0x615342,3);
+        crown(tip,h*(.15+.17*roll()),leaf,1.18);
+      }
+    }
+    // Short bunchgrass grows only on the grass faces themselves.
+    // Scatter by horizontal area to avoid strips along the mesh edges.
+    const tuft=new T.Vector3(),left=new T.Vector3(),right=new T.Vector3(),tip=new T.Vector3();
+    for(let i=0;i<index.count;i+=3){
+      const kind=k.array[index.getX(i)*4+3];
+      if(kind!==14 && kind!==0 && kind!==1)continue;
+      point(a,i);point(b,i+1);point(c,i+2);
+      if(kind===1 && Math.min(a.z,b.z,c.z)<11.8)continue;
+      if(kind===0 && Math.min(a.y,b.y,c.y)<1.4)continue;
+      const area=.5*Math.abs((a.x-c.x)*(b.z-c.z)-(b.x-c.x)*(a.z-c.z));
+      const count=Math.floor(roll()+area*(kind===14?6.7:1.35));
+      for(let j=0;j<count;j++){
+        const u=Math.sqrt(roll()),v=u*roll();
+        tuft.copy(a).multiplyScalar(1-u).addScaledVector(b,u-v).addScaledVector(c,v);
+        if(tuft.y<.014)continue;
+        const green=tuft.y<.38 || (tuft.x>6 && tuft.z>5 && tuft.z<8);
+        const ink=green?[0x607d2e,0x81962f,0x556e32]:[0x928440,0x968d53,0x6a7533];
+        const h=(green?.075:.054)+roll()**2*(green?.205:.153);
+        for(let l=0;l<9;l++){
+          const angle=l*2.399+roll(),x=Math.cos(angle),z=Math.sin(angle);
+          const w=.065*h,r=h*(.22+.65*roll()),s=r*.31;
+          left.set(tuft.x+x*s-z*w,tuft.y-.022,tuft.z+z*s+x*w);
+          right.set(tuft.x+x*s+z*w,tuft.y-.022,tuft.z+z*s-x*w);
+          tip.set(tuft.x+x*r,tuft.y+h*(.33+.67*roll()),tuft.z+z*r);
+          put(left,right,tip,ink[l%3],.79+.52*roll());
+        }
+      }
+    }
+  }
+  function plantGrounds(trees,rim){
+    if(grove)return grove;
+    const start=seed;
+    seed=8935;
+    scatter=bundle();
+    try{
+      for(let i=0;i<trees.length;i+=5)
+        shrub(trees[i],trees[i+1],trees[i+2],trees[i+3],trees[i+4]===1);
+      entryTrees(rim);
+      grove=draw(scatter,'Trees on the grounds');
+      grove.visible=false;
+      furniture.add(grove);
+      return grove;
+    }finally{scatter=null;seed=start;}
+  }
+  function detailed(visible){
+    if(grove)grove.visible=visible;
+    original.visible=collar.visible=!visible;
+  }
+  function forgetGrounds(){
+    detailed(false);
+    if(!grove)return;
+    furniture.remove(grove);
+    for(const o of grove.children){
+      o.geometry.dispose();
+      o.material.dispose();
+      paintMaterials.splice(paintMaterials.indexOf(o.material),1);
+    }
+    grove=null;
+  }
+  return {paint,extend,show,furniture,plant,showRim,entryRoots,plantGrounds,detailed,forgetGrounds,
+    get brow(){return ridge;}};
 }

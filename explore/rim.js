@@ -80,11 +80,24 @@
       float grainy=mottled(p*17.+.37*broad)-.5;
       float hatch=smoothstep(.84,.965,cos(.48*(gl_FragCoord.x+gl_FragCoord.y)/pixelRatio));
       vec3 color;
+      #ifdef SPRING_GROUNDS
+      if(grounds>.5 && kind==1. && vPoint.z>11.8){
+        // The apron of the eastern slope meets the cliff return.
+        // This shallow ramp catches earth and grass above the plaza.
+        float rise=smoothstep(.39,.79,abs(n.y));
+        color=mix(bankStone(normalize(mix(n,soft,.59)),vDay),drawGround(sun),rise);
+      }else
+      #endif
       if(kind<.5){
         // The sloping apron continues onto nearly vertical slivers
         // at the two returns. Blend by slope and exposure there.
         float level=smoothstep(.57,.97,abs(n.y))*smoothstep(.15,.73,vPoint.y);
         float turf=level*smoothstep(.41,.77,vDay);
+        // Blend shallow shelves into the adjoining bank. A hard plane
+        // normal here used to leave one bleached triangle in the grass.
+      #ifdef SPRING_GROUNDS
+        if(grounds>.5)turf=max(turf,smoothstep(.33,.77,abs(soft.y))*smoothstep(.45,1.4,vPoint.y));
+      #endif
         color=mix(bankStone(normalize(mix(n,soft,.59)),vDay),drawGround(sun),turf);
       }else if(kind<6.5 || (kind==7. && vPoint.x>=center.x)){
         vec3 normal=normalize(mix(n,soft,.69));
@@ -123,7 +136,18 @@
           if(kind==28.){
             vec2 cell=fract((vPoint.xz+.003*grainy)*vec2(.57,.47));
             vec2 joint=min(cell,1.-cell);
-            color*=.86+.14*smoothstep(.001,.009,min(joint.x,joint.y));
+            float width=clamp(fwidth(cell.x)+fwidth(cell.y),.006,.064);
+            color*=.858+.142*smoothstep(.001,width,min(joint.x,joint.y));
+      #ifdef SPRING_GROUNDS
+            if(grounds>.5){
+              float direct=max(0.,dot(n,bankSun()));
+              color=plaza(direct);
+              float contact=texture2D(shadeMap,(vPoint.xz+vec2(165.,136.))/256.).a;
+              float bed=smoothstep(.21,.59,contact+.13*broad+.08*grainy);
+              color=mix(color,vec3(.39,.31,.19)+.126*broad+.212*grainy+.13*speck,bed);
+              color*=1.-.31*contact;
+            }
+      #endif
           }
         }else if(kind==16.)color*=.946;
         else if(kind==20. || kind==21.){
@@ -131,6 +155,12 @@
           color=mix(color,stoneWall(vDay,0.),kind==20.?1.:.24);
         }
       }
+      #ifdef SPRING_GROUNDS
+      if(grounds>.5 && (kind<1.5 || kind==14. || kind==28.)){
+        float seam=smoothstep(extent-1.4,extent-.035,length(vPoint.xz-center));
+        if(seam>0.)color=mix(color,apron(max(0.,dot(n,bankSun()))),seam);
+      }
+      #endif
       // A subdued screen-space hatch has no reflected counterpart.
       color+=.065*(hatch-.35)*(1.-.93*immersive)*(1.-mirrorPass);
       gl_FragColor=vec4(expose(color),1.);

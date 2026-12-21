@@ -159,7 +159,7 @@ function createSpringExperience(ui) {
     $('book').focus({preventScroll:true});
   }
   click('overview',overview);
-  click('north',()=>world?.above(true));
+  click('north',()=>world?.groundsKey?world.grounds():world?.above(true));
   click('closer',()=>world?.move(0,0,.8));
   click('farther',()=>world?.move(0,0,1.25));
   click('cut',()=>world?.section(!world.cut));
@@ -183,6 +183,20 @@ function createSpringExperience(ui) {
     top();
   }
   click('back',()=>{ const last=selected;back(); rows[last]?.focus(); });
+  if($('grounds-guide')){
+    guideEntry($('grounds-guide'),'Map','Explore the grounds','Street, shelters and cliff · Illustrated');
+    const openGrounds=()=>{
+      if(!world?.grounds)return;
+      cancelWaiting();
+      resetMeasure();
+      back();
+      drawer(false);
+      options(false);
+      world.grounds();
+      world.canvas.focus({preventScroll:true});
+    };
+    for(const id of ['grounds-guide','grounds-map'])if($(id))$(id).onclick=openGrounds;
+  }
   function chapter(index) {
     cancelWaiting();
     selected=index;
@@ -248,15 +262,16 @@ function createSpringExperience(ui) {
     pin.onclick=()=>chapter(i);
   });
   click('scout',()=>chapter(places.indexOf(red)));
-  function update({project,heading,width,height,cut,plan,focus,reserved,viewing}) {
+  function update({project,heading,width,height,cut,plan,focus,reserved,viewing,groundsKey}) {
     if (!world || !height || !width) return;
+    $('north').title=groundsKey?'Show grounds north up':'Show approximate north up';
     $('needle').style.transform='rotate('+(-heading)+'deg)';
     const label=plan==='side'?'Above':cut?'View section':'Side view';
     $('angle').textContent=label;
     $('angle').setAttribute('aria-label',label==='View section'?'View section from rim to floor':label);
     $('angle').dataset.side=plan==='side'?'1':'0';
     const full=$('fill').checked;
-    $('relief-key').textContent=full?'Stripes mark estimates':'Gaps show missing data';
+    $('relief-key').textContent=groundsKey?'Illustrated grounds':full?'Stripes mark estimates':'Gaps show missing data';
     // The chart and its spoken cue use the controller’s current subject.
     // The chapter stays open for reading when the camera recenters.
     const current=names.indexOf(viewing);
@@ -272,14 +287,14 @@ function createSpringExperience(ui) {
       }
     }
     SpringPlaces.arrange(world,pins,{width,height,project,cut,plan,reserved},{
-      enabled:$('labels').checked,fill:full,metric:CoveSettings.metric(),
+      enabled:!groundsKey && $('labels').checked,fill:full,metric:CoveSettings.metric(),
       top:lineView?35:$('scene-notes').offsetTop+$('scene-notes').offsetHeight+4,
       bottom:height<350?52:cut?148:115,active:current
     });
-    const caption=!full?'Gaps show missing data':cut?'Stripes mark estimates':'Stripes mark estimates · ≈'+(Math.round(heading)%360)+'°';
+    const caption=groundsKey?'Illustrated grounds · ≈'+(Math.round(heading)%360)+'°':!full?'Gaps show missing data':cut?'Stripes mark estimates':'Stripes mark estimates · ≈'+(Math.round(heading)%360)+'°';
     if (!$('stage').classList.contains('measuring')) $('gauge').textContent=caption;
     $('gauge').title='Visual use only. North and dimensions are approximate.';
-    const moving=cut||plan==='side'||plan==='manual'||plan==='landmark';
+    const moving=!groundsKey && (cut||plan==='side'||plan==='manual'||plan==='landmark');
     show('focus-tools',moving);
     const cursor=$('focus-point'),p=project(focus);
     cursor.hidden=!moving || !p.visible || ([grate,wall,slab,lid,descent].includes(places[current]) && $('labels').checked);

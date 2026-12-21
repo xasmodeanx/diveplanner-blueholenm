@@ -56,7 +56,8 @@
   `;
   const water=common+`
     uniform mat4 mirrorClip;
-    uniform sampler2D bank;
+    uniform sampler2D bank,shadeMap;
+    uniform float grounds;
     uniform vec2 center;
     uniform float cut, clock, mirrorWeight, haze, immersive, measure;
     varying vec3 point;
@@ -108,20 +109,32 @@
       uv+=vec2(.057*tilt.x,.158*ripple)*smoothstep(.0,.12,y);
       vec4 sampleBank=texture2D(bank,clamp(uv,.002,.998));
       vec3 reflected=mix(sky,sampleBank.rgb,mirrorWeight*sampleBank.a);
-      vec3 deep=mix(vec3(.002,.204,.627),vec3(.02,.38,.50),min(1.,haze*19.));
+      vec3 deep=mix(vec3(.003,.116,.524),vec3(.02,.38,.50),min(1.,haze*19.));
       deep=mix(deep,vec3(.009,.048,.13),night);
       vec3 body=deep*(1.+.65*ripple-.17*broad.y);
+      float cover=0.,shoal=0.;
+      if(grounds>.5 && night<.5){
+        vec2 bankUv=(point.xz+vec2(165.,136.)+.15*tilt)/256.;
+        vec3 cap=texture2D(shadeMap,bankUv).rgb*25.5-3.;
+        float height=sunLevel<.5?cap.r:(sunLevel<1.5?cap.g:cap.b);
+        cover=smoothstep(.04,.65,height);
+        shoal=smoothstep(5.5,10.9,length(point.xz-center)+.62*broad.y+.14*fine.y);
+        body=mix(body,vec3(.002,.647,.69)*(1.+.67*ripple-.28*broad.x),.98*shoal);
+        body=mix(body,vec3(.021,.128,.178)*(1.+.34*ripple),cover*.94);
+      }
       float glint=pow(clamp(dot(specular,sunward()),0.,1.),210.);
       float bright=smoothstep(.142,.32,ripple);
       float margin=smoothstep(.44,.96,y);
       float shimmer=bright*(.48-.32*margin)+glint;
-      float fresnel=.043+.957*pow(1.-face,3.36);
+      float fresnel=.044+.956*pow(1.-face,3.36);
+      fresnel+=.17*mirrorWeight*sampleBank.a*(1.-fresnel);
       vec3 color=mix(body,reflected*vec3(.755,.91,.99),fresnel);
-      color+=vec3(.42,.79,1.)*shimmer*(1.-.75*night);
+      color+=vec3(.42,.79,1.)*shimmer*(1.-.75*night)*(1.-.84*cover);
       // Across the pool we see the rocky bank. Looking straight down,
       // leave clear sight of the frames, the two divers and the floor.
       float across=1.-smoothstep(.09,.55,y);
       float alpha=.068+.061*(1.-y)+.64*across+.19*grazing+.31*shimmer;
+      alpha+=cover*.21+(.24*shoal+.089*grounds)*(1.-smoothstep(.46,.89,y));
       if(cut>.5)alpha*=.46;
       gl_FragColor=vec4(color,min(alpha,measure>.5?.08:.98));
     }
@@ -165,13 +178,13 @@
 
   function createSpringWater(T,scene,pool,rock,rim,mirrorPass,original) {
     const fallback=pool.material;
-    const {cut,center,immersive,sunLevel,haze}=fallback.uniforms;
+    const {cut,center,immersive,sunLevel,haze,shadeMap={value:null},grounds={value:0}}=fallback.uniforms;
     const noise=texture(T);
     const bank={value:null}, mirrorWeight={value:0}, mirrorClip={value:new T.Matrix4()};
     const shared={weather:{value:noise},sunLevel};
     const clock={value:0}, measure={value:0};
     const ripples=new T.ShaderMaterial({
-      uniforms:{...shared,bank,mirrorWeight,mirrorClip,cut,center,immersive,haze,clock,measure},
+      uniforms:{...shared,bank,shadeMap,grounds,mirrorWeight,mirrorClip,cut,center,immersive,haze,clock,measure},
       vertexShader:`varying vec3 point;
         void main(){point=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
       fragmentShader:water,side:T.DoubleSide,transparent:true,depthWrite:false,
@@ -191,9 +204,14 @@
           vec3 d=normalize(direction);
           if(d.y<-.36)discard;
           vec3 haze=firmament(d);
-          float rise=.022*texture2D(weather,vec2(1.47*d.x,d.z)).r-.027;
-          float plains=1.-smoothstep(rise-.014,rise+.008,d.y);
-          gl_FragColor=vec4(haze*mix(vec3(1.),vec3(.68,.71,.69),plains),1.);
+          vec2 land=d.xz;
+          float ridge=.007*sin(11.*land.x+4.*land.y)+.005*cos(32.*land.y-13.*land.x);
+          ridge+=.003*sin(41.*land.x+89.*land.y)+.009*texture2D(weather,.11*land).r;
+          float mesa=1.-smoothstep(ridge-.002,ridge+.003,d.y);
+          float plains=1.-smoothstep(-.024+.46*ridge,-.015+.46*ridge,d.y);
+          vec3 horizon=mix(haze,haze*vec3(.64,.63,.62),mesa);
+          horizon=mix(horizon,vec3(.616,.526,.386)*(.86+.18*texture2D(weather,.11*land).g),plains*(1.-step(2.5,sunLevel)));
+          gl_FragColor=vec4(horizon,1.);
         }`
     }));
     sky.frustumCulled=false;
@@ -294,7 +312,7 @@
       release();
       return true;
     }
-    return {reflect,recover,release,refreshBank:true};
+    return {reflect,recover,release,refreshBank:true,invalidate(){previous=null;}};
   }
   createSpringWater.refreshBank=true;
   root.createSpringWater=createSpringWater;
