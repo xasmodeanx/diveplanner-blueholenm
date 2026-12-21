@@ -15,6 +15,7 @@ FILES = COMMON + (
     "explore/atlas.js", "explore/controller.js", "explore/ground.js", "explore/landscape.js",
     "explore/places.js", "src/pixels.js", "explore/wall.js", "explore/wall.bin",
     "explore/joins.js", "explore/joins.bin", "explore/surface.js", "explore/rim.js", "explore/rim.bin",
+    "explore/grounds.js", "explore/grounds.bin", "explore/grounds.css",
     "explore/site.css", "explore/site.js", "explore/model.js", "explore/scene.js", "explore/blue-hole.glb",
 )
 PLANNER = COMMON + (
@@ -25,6 +26,7 @@ PLANNER = COMMON + (
     "explore/model.js", "explore/places.js", "explore/preferences.js", "explore/presenter.js",
     "explore/wall.js", "explore/wall.bin",
     "explore/joins.js", "explore/joins.bin", "explore/surface.js", "explore/rim.js", "explore/rim.bin",
+    "explore/grounds.js", "explore/grounds.bin", "explore/grounds.css",
     "explore/replay.js", "explore/ruler.js", "explore/scene.js",
     "explore/spring.css", "explore/spring.js", "explore/story.js", "explore/swim.js",
     "src/buddy.js", "src/budget.js", "src/calculators.js",
@@ -60,6 +62,11 @@ def check_assets(folder):
             f"size:{len(rim)},digest:'{rim_hash}'" not in reader or
             f"const base='{hashlib.sha256(geometry).hexdigest()}'" not in reader):
         raise ValueError("Incorrect cliff transfer")
+    grounds = (folder / "grounds.bin").read_bytes()
+    campus = (folder / "grounds.js").read_text(encoding="utf-8")
+    if (f"size:{len(grounds)},digest:'{hashlib.sha256(grounds).hexdigest()}'" not in campus or
+            f"const rim='{rim_hash}'" not in campus):
+        raise ValueError("Incorrect grounds transfer")
     colors = (folder / "wall.bin").read_bytes()
     digest = hashlib.sha256(geometry).hexdigest()
     joins = (folder / "joins.bin").read_bytes()

@@ -75,7 +75,9 @@ For local regression only, stage a second directory with `python3 tools/stage-ex
 
 ## Publication
 
-Verify all 95 files in the combined stage, including both `.nojekyll` markers, against the Pages tree. Compare all 93 non-marker files with staging and check the deployment revision. Use fresh profiles and separate captures. Run the real 30-second stall, constrained WebGL, script and color delays, damaged or oversized replies, redirects, download deadline and both recovery scripts only on loopback. Omit `WALL_CASES` and `RECOVERY_CASES` for a full replay. Manual phone and participant trials remain separate. Keep screenshots and personal data out of Git.
+Verify all 101 files in the combined stage, including both `.nojekyll` markers, against the Pages tree. Compare all 99 non-marker files with staging and check the deployment revision. Use fresh profiles and separate captures. Run the real 30-second stall, constrained WebGL, script and color delays, damaged or oversized replies, redirects, download deadline and both recovery scripts only on loopback. Omit `WALL_CASES` and `RECOVERY_CASES` for a full replay. Manual phone and participant trials remain separate. Keep screenshots and personal data out of Git.
+
+For BH-025 run `node tests/qa-browser/blue-hole/grounds.cjs "$url"` on the combined loopback root. Check both Spring guides, the north-up labels, every viewing station, a manual turn and resize, return to Pool and Cutaway, and a damaged transfer. Compare portrait with short landscape. Check both ends of the open pavilion, table feet, plaza joins, hillside, shade and reflection. On a phone also check whether loading the grounds interrupts an Adventure turn.
 
 ```sh
 set -eu

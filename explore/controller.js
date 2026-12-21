@@ -28,7 +28,7 @@ globalThis.SpringScene = (() => {
     // BH-008. File and web editions share the same checks. A missing
     // inline asset must never trigger a network request.
     if(globalThis.document?.documentElement?.dataset?.portable==='true') {
-      const id={'wall.bin':'wall-bytes','joins.bin':'join-bytes','rim.bin':'rim-bytes','blue-hole.glb':'basin-bytes'}[name];
+      const id={'wall.bin':'wall-bytes','joins.bin':'join-bytes','rim.bin':'rim-bytes','grounds.bin':'grounds-bytes','blue-hole.glb':'basin-bytes'}[name];
       if(!id)throw Error('Unknown local asset');
       const data=document.getElementById(id)?.textContent;
       if(data?.length!==4*Math.ceil(ref.size/3))throw Error('Invalid local asset');
@@ -174,6 +174,7 @@ globalThis.SpringScene = (() => {
     const listen = (el, type, fn, opts = {}) => el.addEventListener(type, fn, {...opts, signal:abort.signal});
     let stopped = false, cinema = false, measuring, resizeObserver, released = false;
     let cut = false, night = false, plan = 'above', pausedPose, subject;
+    let groundsKey, groundsGuide;
     let lastW = 0, lastH = 0, onSize;
     const north = SpringAtlas.north, pair = [];
     const renderer = new T.WebGLRenderer({canvas,antialias:true,alpha:true,stencil:true,powerPreference:'low-power'});
@@ -192,7 +193,7 @@ globalThis.SpringScene = (() => {
     const orbit = new T.OrbitControls(camera,surface);
     let tap;
     listen(surface,'touchstart',e=>{
-      const pin=e.target.closest('#pins button');
+      const pin=e.target.closest('#pins button, #grounds-labels button');
       const {clientX:x,clientY:y}=e.touches[0];
       tap=pin && e.touches.length===1 ? {pin,x,y} : null;
     });
@@ -264,7 +265,8 @@ globalThis.SpringScene = (() => {
     function constrain() {
       // Keep the orbit target on the site after touch, keyboard and trackpad pans.
       const target = orbit.target;
-      displacement.set(T.MathUtils.clamp(target.x,cx-20,cx+20),
+      if(groundsKey)groundsGuide.constrain(displacement);
+      else displacement.set(T.MathUtils.clamp(target.x,cx-20,cx+20),
         T.MathUtils.clamp(target.y,end[1],0),T.MathUtils.clamp(target.z,cz-17,cz+17)).sub(target);
       if (displacement.lengthSq()) {
         target.add(displacement);
@@ -330,6 +332,7 @@ globalThis.SpringScene = (() => {
     }
     function noRim(){
       stopRim();
+      noGrounds();
       clip.dropRim?.();
       blocker=null;
       if(rimStatus && !stopped)rimStatus.hidden=false;
@@ -356,6 +359,48 @@ globalThis.SpringScene = (() => {
         repaint();
       }catch{
         if(!stopped && !rimRequest.signal.aborted)noRim();
+      }
+    }
+    // BH-025. Fetch independently. A late bank or a held Adventure
+    // pose needs one repaint, never a scene or camera replacement.
+    const groundRequest=new AbortController(), groundStatus=get('grounds-status');
+    let groundTimer, pendingGrounds, startedGrounds=false;
+    if(groundStatus)groundStatus.hidden=true;
+    function stopGrounds(){
+      pendingGrounds=null;
+      clearTimeout(groundTimer);
+      groundRequest.abort();
+    }
+    function noGrounds(){
+      stopGrounds();
+      clip.dropGrounds?.();
+      groundsGuide?.release();
+      groundsGuide=null;
+      if(groundStatus && !stopped)groundStatus.hidden=false;
+    }
+    function attachGrounds(){
+      if(!pendingGrounds || stopped || !clip.rim || measuring?.active || swimming)return;
+      const {api,mesh}=pendingGrounds;
+      pendingGrounds=null;
+      try {
+        clip.installGrounds(api,mesh);
+        groundsGuide=api.guide(T,camera,orbit,north,get,preview,grounds);
+      }
+      catch {noGrounds();}
+    }
+    async function loadGrounds(){
+      const api=globalThis.SpringGrounds;
+      if(!api || !clip.installGrounds || startedGrounds || stopped || groundRequest.signal.aborted)return;
+      startedGrounds=true;
+      try{
+        const bytes=await asset('grounds.bin',api.ref,groundRequest.signal);
+        const mesh=await api.decode(bytes);
+        if(stopped || groundRequest.signal.aborted)return;
+        clearTimeout(groundTimer);
+        pendingGrounds={api,mesh};
+        repaint();
+      }catch{
+        if(!stopped && !groundRequest.signal.aborted)noGrounds();
       }
     }
     function installJoins(data) {
@@ -398,11 +443,20 @@ globalThis.SpringScene = (() => {
       const runnable=()=>!renderer.info.programs.some(p=>p.diagnostics?.runnable===false);
       // Picnic shades and trees cannot supply a ruler point.
       attachRim();
+      attachGrounds();
+      clip.measureGrounds?.(!!measuring?.active);
       if(clip.furniture)clip.furniture.visible=!measuring?.active;
       clip.water?.reflect(renderer,camera,hull.visible,measuring?.active,waterTime);
       renderer.render(scene,camera);
       if(stopped || lost())return false;
       if(runnable())return true;
+      if(clip.grounds && renderer.properties.get(clip.grounds.material).currentProgram?.diagnostics?.runnable===false){
+        noGrounds();
+        clip.water?.reflect(renderer,camera,hull.visible,measuring?.active,waterTime);
+        renderer.render(scene,camera);
+        if(stopped || lost())return false;
+        if(runnable())return true;
+      }
       if(clip.rim && renderer.properties.get(clip.rim.material).currentProgram?.diagnostics?.runnable===false){
         noRim();
         clip.water?.reflect(renderer,camera,hull.visible,measuring?.active,waterTime);
@@ -433,6 +487,7 @@ globalThis.SpringScene = (() => {
       }
       stopped=true;
       stopRim();
+      stopGrounds();
       stopJoins();
       clip.water?.release();
       sky.wall?.dispose();
@@ -441,6 +496,7 @@ globalThis.SpringScene = (() => {
     }
     function draw() {
       if (stopped || !lastW || !lastH || cinema) return;
+      if(groundsKey && !groundsGuide)return above(true);
       constrain();
       // Let the guest inspect the actual rock or rope without a character
       // between the camera and a close landmark. Keep normal layer choices.
@@ -452,7 +508,9 @@ globalThis.SpringScene = (() => {
       const wallView=viewing==='wall' && (cut || plan==='landmark');
       const lidView=viewing==='lid' && (cut || plan==='landmark');
       const lineView=viewing==='line' && (cut || plan==='landmark');
-      const description=grate ? 'Exterior grate seen from open water.' :
+      const description=groundsKey ? 'Illustrated grounds. '+(plan==='grounds'?groundsGuide.views[groundsKey][0]+'. ':'')+
+        'The street is south of the spring. The bathrooms are northwest and the Blue Hole Convention Center is southwest. Three picnic shades stand just north of the open pavilion.' :
+        grate ? 'Exterior grate seen from open water.' :
         slabView ? cut ? 'Cutaway hides the marked rock by the line.' : 'The slab and rubble beside the bend. The fastening is unknown.' :
         lidView ? cut ? 'Cutaway hides the round lid.' : 'A separate line and loop on a round lid. Their shapes and positions are estimates.' :
         lineView ? cut ? 'Cutaway hides the buoy and part of each bar.' : 'A single buoy with three suspended bars.' :
@@ -481,8 +539,11 @@ globalThis.SpringScene = (() => {
         (preview ? get('fill').getAttribute('aria-pressed')==='true' : get('diver-pair').checked) &&
         (!cut || sprite.position.x <= cx) && !measuring?.active;
       if(!render())return;
-      focus.value = 100*orbit.target.y/end[1];
-      const depth = Math.round(-orbit.target.y/(metric()?1:.3048));
+      if(groundsKey && !groundsGuide)return above(true);
+      groundsGuide?.arrange(groundsKey,plan==='grounds',lastW,lastH,project);
+      const depthY=groundsKey?0:orbit.target.y;
+      focus.value = 100*depthY/end[1];
+      const depth = Math.round(-depthY/(metric()?1:.3048));
       const unit = metric()?' m':' ft';
       get('level').textContent = (depth?'≈':'')+depth+unit;
       focus.setAttribute('aria-valuetext',depth ? 'About '+depth+unit+' below the waterline' : 'At the surface');
@@ -511,7 +572,7 @@ globalThis.SpringScene = (() => {
             reserved.push({x:Math.max(55,p.x)-56,y:p.y-10,w:56,h:20});
         }
       });
-      update({project,heading:heading(),width:lastW,height:lastH,cut,focus:orbit.target,plan,subject,reserved,viewing});
+      update({project,heading:heading(),width:lastW,height:lastH,cut,focus:orbit.target,plan,subject,reserved,viewing,groundsKey});
       measuring?.draw();
     }
     function resize() {
@@ -522,11 +583,17 @@ globalThis.SpringScene = (() => {
       lastW = w; lastH = h;
       camera.aspect = w/h;
       homeDistance = fit(32,34);
-      orbit.maxDistance = Math.max(120,2.4*homeDistance);
+      if(!groundsKey)orbit.maxDistance = Math.max(120,2.4*homeDistance);
       renderer.setSize(w,h,false);
       camera.updateProjectionMatrix();
       if (cinema) { onSize?.(w,h); return; }
       if (!old) return home();
+      if (groundsKey && plan==='grounds' && groundsGuide) return grounds(groundsKey);
+      if (groundsKey && groundsGuide) {
+        groundsGuide.align(groundsKey,w,h);
+        orbit.update();
+        return draw();
+      }
       if (plan === 'above') return above(false);
       if (plan === 'side') return side();
       // A quarter turn can put the surface buoy behind the selected-place bar.
@@ -559,7 +626,10 @@ globalThis.SpringScene = (() => {
       if (cinema) for(const sprite of pair) sprite.visible=false;
       get('cut').setAttribute('aria-pressed',String(cut));
       get('map').classList.toggle('cut',cut);
-      draw();
+      if(groundsKey && !cinema && (!fill || cut || measuring?.active)){
+        if(cut)side();
+        else above(true);
+      }else draw();
     }
     function section(active) {
       cancel();
@@ -567,8 +637,34 @@ globalThis.SpringScene = (() => {
       measuring?.clear();
       layers();
     }
+    // BH-025. A station is just a pose on the same camera. Reading
+    // a place, measuring or cutting the model restores the pool limits.
+    function grounds(key='site'){
+      if(!groundsGuide || !Object.hasOwn(groundsGuide.views,key) || cinema || stopped)return;
+      cancel();
+      measuring?.reset();
+      if(preview)get('fill').setAttribute('aria-pressed','true');
+      else get('fill').checked=true;
+      cut=false;
+      clip(false,true);
+      get('cut').setAttribute('aria-pressed','false');
+      map.classList.remove('cut');
+      groundsKey=key;
+      setPose(...groundsGuide.frame(key,lastW,lastH),'grounds');
+    }
+    function poolLens(){
+      camera.near=.045;camera.far=400;camera.fov=39;
+      camera.clearViewOffset();
+      camera.updateProjectionMatrix();
+      orbit.maxPolarAngle=Math.PI-.03;
+      orbit.maxDistance=Math.max(120,2.4*homeDistance);
+    }
     function setPose(target,offset,distance,mode) {
       cancel();
+      if(groundsKey && mode!=='grounds'){
+        groundsKey=null;
+        poolLens();
+      }
       plan = mode;
       if(mode!=='landmark') subject=null;
       orbit.target.copy(target);
@@ -691,6 +787,7 @@ globalThis.SpringScene = (() => {
     }
     function travel(fraction, animate) {
       cancel();
+      if(groundsKey)above(true);
       if(animate || !preview) subject=null;
       plan = 'manual';
       const start = orbit.target.clone();
@@ -770,6 +867,7 @@ globalThis.SpringScene = (() => {
       orbit.enabled = false;
       sky.immersive.value = 1;
       onSize = onResize;
+      if(groundsKey){camera.near=.045;camera.far=400;camera.clearViewOffset();}
       camera.fov = 72;
       canvas.setAttribute('aria-label',swimming ?
         'Blue Hole free swim. Hold W to swim. Use the arrow keys to steer. Release W to stop. Cave closed to entry.' :
@@ -811,6 +909,7 @@ globalThis.SpringScene = (() => {
       orbit.target.copy(pausedPose[2]);
       camera.fov = pausedPose[3];
       homeDistance = pausedPose[4];
+      if(groundsKey)camera.far=orbit.maxDistance+210;
       orbit.enabled = true;
       map.append(canvas);
       canvas.tabIndex = 0;
@@ -822,7 +921,11 @@ globalThis.SpringScene = (() => {
       stopped = released = true;
       if (joinStatus) joinStatus.hidden = true;
       if (rimStatus) rimStatus.hidden = true;
+      if (groundStatus) groundStatus.hidden = true;
+      groundsGuide?.release();
+      clip.dropGrounds?.();
       stopRim();
+      stopGrounds();
       stopJoins();
       abort.abort(); cancel();
       clip.water?.release();
@@ -851,6 +954,7 @@ globalThis.SpringScene = (() => {
       if (stopped) return;
       stopped = true;
       stopRim();
+      stopGrounds();
       stopJoins();
       clip.water?.release();
       sky.wall?.dispose();
@@ -858,6 +962,9 @@ globalThis.SpringScene = (() => {
     });
     orbit.addEventListener('start',()=>{cancel(); plan='manual';});
     orbit.addEventListener('change',draw);
+    const picker=get('grounds-view'),pool=get('grounds-pool');
+    if(picker)listen(picker,'change',()=>grounds(picker.value));
+    if(pool)listen(pool,'click',()=>{above(true);canvas.focus({preventScroll:true});});
     listen(focus,'input',()=>travel(+focus.value/100,false));
     listen(get('surface'),'click',()=>travel(0,true));
     listen(get('floor'),'click',()=>travel(1,true));
@@ -883,11 +990,16 @@ globalThis.SpringScene = (() => {
     rimTimer=setTimeout(noRim,25000);
     if(globalThis.SpringRim)loadRim();
     else listen(window,'spring-rim-ready',loadRim,{once:true});
+    if(clip.installGrounds){
+      groundTimer=setTimeout(noGrounds,34000);
+      if(globalThis.SpringGrounds)loadGrounds();
+      else listen(window,'spring-grounds-ready',loadGrounds,{once:true});
+    }else noGrounds();
     return {T,canvas,model,data,camera,orbit,rock,hull,ground,landing,east,line,fixture,pick,clip,project,heading,end,grateBehind,wallBehind,floorBehind,
       freshMeasure:()=>measuring?.fresh(), resetMeasure:()=>measuring?.reset(), attachRuler:r=>{measuring=r;},
       resize, draw, cancel, release, enter, firstPerson, exit,
-      home, above, side, center, section, layers, travel, move, lighting:v=>{night=v; layers();},
-      get joins(){return clip.joins;},
+      home, above, side, center, section, layers, travel, move, grounds, lighting:v=>{night=v; layers();},
+      get joins(){return clip.joins;}, get groundsKey(){return groundsKey;},
       get cut(){return cut;}, get night(){return night;},
       get cinema(){return cinema;}, get stopped(){return stopped;}};
   }

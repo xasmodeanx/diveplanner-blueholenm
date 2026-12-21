@@ -1,6 +1,6 @@
 # Blue Hole · Terrain evidence
 
-[Open Explore](https://xasmodeanx.github.io/diveplanner-blueholenm/terrain/?edition=18-map). The [complete site for review](https://xasmodeanx.github.io/diveplanner-blueholenm/?edition=18-plan) uses the same model. Turn off Cutaway to restore the other half of the site. The same rock stays in place. Earlier individual studies are retained as [local fixtures](../tests/qa-browser/blue-hole/QA_PLAN.md).
+[Open Explore](https://xasmodeanx.github.io/diveplanner-blueholenm/terrain/?edition=19-map). The [complete site for review](https://xasmodeanx.github.io/diveplanner-blueholenm/?edition=19-plan) uses the same model. Turn off Cutaway to restore the other half of the site. The same rock stays in place. Earlier individual studies are retained as [local fixtures](../tests/qa-browser/blue-hole/QA_PLAN.md).
 
 ## One model in metres
 
@@ -372,6 +372,14 @@ The [second review of the two strokes](https://github.com/xasmodeanx/diveplanner
 The [visibility check](../tests/blue-hole-fixture.test.cjs) preserves the original triangles in the source file. Exclude 84 faces in the fitted cylinder with a 7 cm allowance above the rim and 47 foreground triangles contradicted by repeated sightings of the lid, loop or background. Some obstructed the observed object by more than 0.39 m. These 131 faces covered about 0.57 m². Together with the shelf and ground screens this removes 822 faces and leaves 534 unused vertices. Exclude those vertices from fits as well.
 
 ### Above the water
+
+#### Grounds and buildings
+
+The [grounds builder](../tools/build-grounds.cjs) pins the screened site plan and exclusions from `0bc18f6`, land from `7c25540`, picnic structures from `5c90acb`, bathrooms and west outbuilding from `af26ece` and Convention Center from `4bd63d4` on `terrain-exchange`. Run `node tools/build-grounds.cjs INPUT_DIR NEW_FILE` with those campus descriptors and GLBs together. Compare the result to `explore/grounds.bin`. Each site position becomes display (Z, Y, −X) once. The [three shades](../tools/shades.cjs) are built in that final frame. The 891,402-byte drawing contains 36,342 vertices after material splits, 50,507 triangles and 342 planting positions. It meets all 192 outer bank edges exactly.
+
+The [ground layer](../explore/grounds.js) replaces the simple surroundings while visible. It combines the 199.2 by 163.6 m illustrated site, contact shadows and three light directions. It uses the same camera, reflection and north as the pool. No change to the source mesh, wall imagery, measured coverage or ruler. Cutaway, measurement or hiding estimates removes this layer. A failed transfer keeps the simpler drawing. The structures, road markings, planting, materials and shadows are estimates. No current access or position follows from them.
+
+#### The cliff and entry
 
 The [illustrated bluff](../explore/rim.js) continues across the western cutout, the recorded nose and the shoulders of the east wall. The yellow rail follows the rise. The short flight above the rock belongs to the upper wall. It is separate from the broad entry stair on the other side of the pool. Compare views across the water and up from the base of the projection. The recesses, exact beds, rail height, planting, joint spacing and upper stair count are artistic estimates. Do not infer a place to jump, swim or stand from them.
 

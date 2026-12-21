@@ -71,8 +71,10 @@ def build(folder):
     wall = b64(files.pop('explore/wall.bin'))
     joins = b64(files.pop('explore/joins.bin'))
     rim = b64(files.pop('explore/rim.bin'))
+    grounds = b64(files.pop('explore/grounds.bin'))
     local = ('<script id="basin-bytes" type="application/octet-stream">' + data + '</script>\n'
              + '<script id="join-bytes" type="application/octet-stream">' + joins + '</script>\n'
+             + '<script id="grounds-bytes" type="application/octet-stream">' + grounds + '</script>\n'
              + '<script id="rim-bytes" type="application/octet-stream">' + rim + '</script>\n'
              + '<script id="wall-bytes" type="application/octet-stream">' + wall + '</script>\n'
              + script('vendor/three.min.js') + '\n' + script('vendor/OrbitControls.js') + '\n')

@@ -420,6 +420,11 @@
       color+=vec3(.17,.17,.086)*smoothstep(.12,.148,fleck)*(1.-smoothstep(.158,.193,fleck))*max(0.,.25-3.8*(vPoint.y+2.3));
       float glint=.5+.5*sin(10.*vPoint.x+2.*vPoint.z+sin(8.*vPoint.z)+2.*p);
       color += vec3(.11,.19,.156)*pow(glint,5.)*mix(up,.38,strength);
+      float shallow=smoothstep(-2.93,-1.42,vPoint.y);
+      float foot=1.-smoothstep(-2.96,-2.21,vPoint.y+.106*grit-.093*stain);
+      vec3 limestone=vec3(.38,.56,.50)+.094*stain+.075*grit;
+      color=mix(color,limestone,foot*(1.-up)*.64);
+      color+=vec3(.066,.176,.12)*(1.-up)*shallow;
       color += vec3(.16,.128,.07)*(1.-smoothstep(.014,.064,edge))*up;
       color += vec3(.095,.115,.103)*line*(1.-.5*immersive);
       gl_FragColor=vec4(expose(color),1.);
@@ -552,13 +557,14 @@
     const lighting = display || {light:{value:0},haze:{value:0},contours:{value:1},immersive:{value:0},torch:{value:0}};
     const meadow = display && root.SpringAtlas && root.createSpringLandscape?.(T,model,scene,lighting);
     const withoutWall=[];
+    const grounds={value:0},shadeMap={value:null};
     function shader(body, transparent) {
       const colors=body===rock || body===guide;
       const wall=colors && lighting.wall;
       const plain=colors ? 'vec3 wallColor(vec3 c,float layer,vec3 face){return c;}' : '';
       const paint=wall?.shader || plain;
       const material=new T.ShaderMaterial({
-        uniforms:{rimLight:{value:0},lineRock:{value:new T.Vector3(...model.slabPoint(data.positions))},
+        uniforms:{grounds,shadeMap,rimLight:{value:0},lineRock:{value:new T.Vector3(...model.slabPoint(data.positions))},
           lidRock:{value:new T.Vector3(...model.fixture().top)},...wall?.uniforms,cut,mirrorPass,drawn:{value:meadow?1:0},soil:{value:meadow?.paint || null},sunLevel:lighting.light,haze:lighting.haze,contours:lighting.contours,
           immersive:lighting.immersive,torch:lighting.torch,detailed:{value:display?1:0},
           pixelRatio:{value:pixelRatio},center:{value:new T.Vector2(cx,cz)},extent:{value:model.extent}},
@@ -567,10 +573,19 @@
         fragmentShader:`
           uniform float cut, pixelRatio, extent, mirrorPass;
           uniform vec2 center;
-          uniform sampler2D soil;
+          #define SPRING_GROUNDS
+          uniform sampler2D soil,shadeMap;
+          uniform float grounds;
           uniform float drawn, contours, rimLight;
-          float grain(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
           varying vec3 vPoint, vNormal;
+          float grain(vec2 p){
+            if(grounds>.5 && (vPoint.y>-.053 || length(vPoint.xz-center)>extent)){
+              vec3 q=fract(p.xyx*vec3(.1031,.11369,.13787));
+              q+=dot(q,q.yzx+31.32);
+              return fract((q.x+q.y)*q.z);
+            }
+            return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));
+          }
           float mottled(vec2 p) {
             vec2 h=floor(p);
             vec2 a=fract(p);
@@ -632,6 +647,11 @@
             float h=abs(fract(vPoint.y+.5)-.5);
             float w=min(.084,max(.006,fwidth(vPoint.y)));
             vec3 base=texture2D(soil,uv).rgb;
+            if(grounds>.5){
+              float brush=mottled(.25*p+.147*mottled(1.5*p));
+              base=mix(vec3(.745,.626,.46),vec3(.466,.455,.279),smoothstep(.27,.73,brush));
+              base+=.074*(mottled(.61*p)-.5);
+            }
             base *= (.78+.29*lightAmount);
             // Fade grains smaller than a pixel at distant and grazing
             // angles. Keep the broad wash and the filtered atlas.
@@ -642,16 +662,69 @@
             return base * (1.-contours*.42*(1.-smoothstep(0.,w,h)));
           }
           uniform float sunLevel, haze, immersive, torch, detailed;
+          vec3 bankSun(){
+            return normalize(sunLevel < .5 ? vec3(.31,.87,.42) :
+              sunLevel < 1.5 ? vec3(-.77,.36,.38) : vec3(.67,.25,-.64));
+          }
+          // Plaza and rim share the same slab grid and exposed grit.
+          // Across the 192 common edges match the wedges carrying the
+          // approach to the small roofs. Feather the two grass shoulders.
+          vec3 plaza(float sun){
+            vec2 p=vPoint.xz;
+            vec2 cell=p*mat2(.98811789,-.15369789,.15369789,.98811789)/vec2(2.44,1.82);
+            float rough=mottled(13.*p)-.5;
+            vec2 gap=abs(fract(cell+.5+.0021*rough)-.5);
+            vec2 span=fwidth(cell);
+            float d=min(gap.x/max(.002,span.x),gap.y/max(.002,span.y));
+            float large=max(span.x,span.y);
+            float joint=(1.-smoothstep(.0,1.1,d))*(1.-smoothstep(.04,.28,large));
+            float bed=mottled(.71*p)-.5;
+            float grit=(grain(floor(p*106.))-.5)*(1.-smoothstep(.004,.017,large));
+            vec3 color=vec3(.825,.787,.718)+.038*(grain(floor(cell))-.5)+.073*bed;
+            return (color-.099*joint+.087*rough+.12*grit)*(.697+.341*sun);
+          }
+          vec3 apron(float sun){
+            vec2 p=vPoint.xz-center;
+            float edge=min(-p.x-.429*p.y,p.y-.02*p.x);
+            float concrete=smoothstep(-.35,.36,edge+.23*(mottled(4.*p)-.5));
+            return mix(drawGround(sun),plaza(sun),concrete);
+          }
+          vec3 bankLight(vec3 p,vec3 sun){
+            vec3 band=sunLevel<.5?vec3(1.,0.,0.):sunLevel<1.5?vec3(0.,1.,0.):vec3(0.,0.,1.);
+            vec2 base=(p.xz+vec2(165.,136.))/256.;
+            vec2 uv=base-p.y*sun.xz/(sun.y*256.);
+            vec3 n=normalize(cross(dFdx(p),dFdy(p)));
+            float lit=dot(n,sun);
+            float tilt=sun.y/max(.17,lit);
+            // Filter visibility rather than interpolating two unrelated
+            // heights. A quadratic tent keeps the penumbra continuous.
+            vec2 px=uv*1536.,mid=floor(px)+.5,f=px-mid;
+            float shadow=0.;
+            for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
+              vec2 offset=vec2(float(i),float(j)),d=abs(f-offset);
+              vec2 weight=mix(.75-d*d,.5*(1.5-d)*(1.5-d),step(vec2(.5),d));
+              vec3 tap=texture2D(shadeMap,(mid+offset)/1536.).rgb;
+              // Compare on the receiver plane, including vertical
+              // window bays. A level bias alone stripes sloping walls.
+              float fall=clamp(dot(offset-f,n.xz)*tilt/6.,-.8,.8);
+              float gap=dot(tap,band)*25.5-3.-p.y+fall;
+              shadow+=weight.x*weight.y*smoothstep(.114,.282,gap);
+            }
+            // The unlit side already receives only sky and reflected light.
+            shadow*=smoothstep(.04,.39,lit);
+            return 1.-vec3(.42,.374,.295)*shadow*(1.-step(2.5,sunLevel));
+          }
           vec3 expose(vec3 color) {
             if (detailed < .5) return color;
             vec3 eye = cameraPosition-vPoint;
-            vec3 lightDir = normalize(sunLevel < .5 ? vec3(.31,.87,.42) :
-              sunLevel < 1.5 ? vec3(-.77,.36,.38) : vec3(.67,.25,-.64));
+            vec3 lightDir=bankSun();
+            if(grounds>.5 && (vPoint.y>=0. || length(vPoint.xz-center)>extent))
+              color*=bankLight(vPoint,lightDir);
             float slope = .64+.44*abs(dot(normalize(vNormal),lightDir));
             if (sunLevel > 2.5) color *= vec3(.21,.34,.53)*(.75+.37*slope);
             else if (sunLevel > 1.5) color *= vec3(1.29,.78,.6)*slope;
             else if (sunLevel > .5) color *= vec3(1.02,.94,1.)*slope;
-            if (mirrorPass<.5 && (vPoint.y < -.1 || cameraPosition.y < 0.)) {
+            if (mirrorPass<.5 && (vPoint.y < -.1 || cameraPosition.y < 0.) && length(vPoint.xz-center)<extent) {
               vec3 deep = sunLevel > 2.5 ? vec3(.005,.04,.096) : vec3(.008,.25,.42);
               float fog = haze*min(length(eye),max(.1,-vPoint.y)*2.+5.);
               if (immersive > .5) fog = (.013+haze)*length(eye);
@@ -669,6 +742,10 @@
               vec3 trans=exp(-vec3(.123,.039,.015)*distanceWet*power);
               vec3 water=vec3(.004,.112,.473);
               color=mix(water,color,trans);
+              // The middle reads as open cobalt water over the distant
+              // floor. Retain contrast through a direct look down.
+              float reach=smoothstep(3.9,11.7,distanceWet);
+              color*=1.-vec3(.26,.38,.17)*reach*(1.-.38*smoothstep(.47,.86,normalize(eye).y));
               color.b+=.056*(1.-trans.r);
             }
             return color;
@@ -898,7 +975,7 @@
     marks.add(face,highlight,trace,key);
     scene.add(marks);
 
-    let lastCut,rimMask,bankFace,bankTrace;
+    let lastCut,rimMask,bankFace,bankTrace,bankDigest;
     function showRim(active) {
       if(!section.rim)return;
       section.rim.visible=active;
@@ -935,13 +1012,65 @@
       bankTrace.renderOrder=highlight.renderOrder;
       marks.add(bankFace,bankTrace);
       rimMask=mask;
+      bankDigest=api.ref.digest;
       section.rim=part;
       solids.add(part);
       if(section.joins)protect(part);
       scene.add(part);
       showRim(sketch.visible);
     };
+    // BH-025. The outer mesh, its shadow map and vegetation install as
+    // one optional object. Keep the historical fallback for older caches.
+    let measuringGrounds=false;
+    function showGrounds(){
+      if(!section.grounds)return;
+      const active=section.rim.visible && !cut.value && !measuringGrounds;
+      if(grounds.value!==+active)section.water?.invalidate?.();
+      grounds.value=+active;
+      section.grounds.visible=active;
+      meadow.detailed(active);
+    }
+    section.measureGrounds=active=>{
+      measuringGrounds=active;
+      showGrounds();
+    };
+    section.installGrounds=(api,mesh)=>{
+      if(!section.rim || bankDigest!==api.rim || section.grounds || !meadow?.plantGrounds)
+        throw Error('Missing matching bank');
+      const g=geometry(mesh);
+      g.setAttribute('pigment',new T.BufferAttribute(mesh.colors,4,true));
+      const part=new T.Mesh(g,shader(api.fragment,false));
+      part.material.uniforms.aggregate={value:api.aggregate(T)};
+      part.name='Illustrated grounds';
+      part.layers.enable(1);
+      part.visible=false;
+      section.grounds=part;
+      scene.add(part);
+      try{
+        const grove=meadow.plantGrounds(mesh.trees,section.rim);
+        shadeMap.value=api.shadeMap(T,part,section.rim,surface,grove,meadow.brow,mesh.trees,meadow.entryRoots);
+        showGrounds();
+      }catch(e){
+        section.dropGrounds();
+        throw e;
+      }
+    };
+    section.dropGrounds=()=>{
+      const part=section.grounds;
+      if(!part)return;
+      grounds.value=0;
+      shadeMap.value?.dispose();
+      shadeMap.value=null;
+      section.water?.invalidate?.();
+      meadow.forgetGrounds();
+      part.material.uniforms.aggregate.value.dispose();
+      scene.remove(part);
+      part.geometry.dispose();
+      part.material.dispose();
+      section.grounds=null;
+    };
     section.dropRim=()=>{
+      section.dropGrounds();
       const part=section.rim;
       if(!part)return;
       showRim(false);
@@ -950,7 +1079,7 @@
       solids.delete(part);
       for(const o of [bankFace,bankTrace,part])o.geometry.dispose();
       part.material.dispose();
-      section.rim=rimMask=bankFace=bankTrace=null;
+      section.rim=rimMask=bankFace=bankTrace=bankDigest=null;
     };
     function section(active,illustrate = true) {
       meadow?.show(!active && illustrate);
@@ -958,6 +1087,7 @@
       for (const part of [sketch,fill,face,trace,deck,entry]) part.visible = illustrate;
       showRim(illustrate);
       cut.value = active ? 1 : 0;
+      showGrounds();
       if (lastCut === active) return;
       lastCut = active;
       for (const line of [edge,ties,wires,bars]) {
