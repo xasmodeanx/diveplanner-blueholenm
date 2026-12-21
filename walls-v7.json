@@ -1,0 +1,114 @@
+{
+  "frame": "unified-v1",
+  "units": "Provisional metres. Site XYZ, Y up from estimated water, X along entrance, Z into pool.",
+  "operation": "Append once at identity to terrain through walls-v6 at 110eeab. No afternoon shelf translation. One isolated face of rock, no gap filling.",
+  "sha256": "d1f84faeaf347f3171c51fbafc648a0aca83177f880015c5ba89e504df52cdeb",
+  "bytes": 3772,
+  "vertices": 88,
+  "triangles": 112,
+  "edgeComponents": 1,
+  "bounds": [
+    [
+      -5.77661,
+      -4.66359,
+      4.24782
+    ],
+    [
+      -5.63962,
+      -4.43997,
+      4.42006
+    ]
+  ],
+  "surfaceArea": 0.021501,
+  "source": "June 27 2026 morning. Full elapsed seconds and native lens index per image. Vertex color screened on rock from first image.",
+  "fitPairs": [
+    [
+      [
+        1007.006,
+        0
+      ],
+      [
+        1015.014,
+        0
+      ]
+    ],
+    [
+      [
+        1009.008,
+        0
+      ],
+      [
+        1017.016,
+        1
+      ]
+    ]
+  ],
+  "checkPair": [
+    [
+      1011.01,
+      0
+    ],
+    [
+      1149.148,
+      0
+    ]
+  ],
+  "placement": "Morning entry in fixed basin frame at 2 m per basin unit. Mean vertex azimuth about 126 degrees from +Z toward -X about XZ [3.664,11.175].",
+  "method": "161 by 161 tangent grid. Step 0.018 m across and along search. 81 offsets over +/-0.72 m. Contrast-normalized green high-pass correlation in 13 by 13 cells. Fit two pairs, require both peaks within five samples of joint peak. Median and bilateral smoothing. Retain vertices supported by separate pair correlation above 0.775 and discrepancy below 0.066 m. Edge lengths below 0.05 m. Minimum 55 connected triangles.",
+  "searchOrigin": [
+    -5.7133,
+    -4.06718,
+    4.45068
+  ],
+  "searchVectorBeforeNormalization": [
+    0.73,
+    -0.23,
+    0.64
+  ],
+  "statistics": "Min, p10, median, p90, max for selected vertices. corr is fit peak, check is separate peak, delta is absolute difference from smoothed fit in metres along search, near is nearest underwater model vertex at 559295c94e26 excluding shore and equipment, sparse is nearest selected morning track in metres, angle is check parallax in degrees.",
+  "results": {
+    "corr": [
+      0.7986,
+      0.8074,
+      0.8402,
+      0.8969,
+      0.9092
+    ],
+    "check": [
+      0.7754,
+      0.7913,
+      0.8271,
+      0.8619,
+      0.8721
+    ],
+    "delta": [
+      0.0011,
+      0.007,
+      0.0282,
+      0.0483,
+      0.065
+    ],
+    "near": [
+      0.3017,
+      0.332,
+      0.397,
+      0.5039,
+      0.526
+    ],
+    "sparse": [
+      0.0468,
+      0.061,
+      0.0831,
+      0.1047,
+      0.1171
+    ],
+    "angle": [
+      32.7823,
+      32.916,
+      33.2855,
+      33.7069,
+      33.8421
+    ]
+  },
+  "limits": "Tiny isolated sample. Selection used the check pair. Views share camera pose solution and calibration. Local consistency does not bound global error, which can reach metres. Surface and absolute water height uncertain. Illustration only."
+}
