@@ -1,0 +1,124 @@
+{
+  "asset": "Cylindrical rock samples 2",
+  "frame": "unified-v1. Site metres before display rotation, Y up. Estimated water at zero. No additional transform.",
+  "width": 4096,
+  "height": 1400,
+  "originXZ": [
+    3.663582626,
+    11.174820766
+  ],
+  "uv": {
+    "u": "(atan2(Z-11.174820766,X-3.663582626)+pi)/(2*pi)",
+    "v": "-Y/28",
+    "origin": "Top left. Sample (column+0.5)/4096 and (row+0.5)/1400. Wrap horizontally, reject outside height. Positive X at centre."
+  },
+  "lookup": {
+    "color": "RGBA8 display sRGB with local contrast and common color adjustment. Straight alpha. Default to the existing model outside valid samples.",
+    "support": "RGBA8 linear bytes. Nearest sampling. Horizontal radius in metres = (256*R+G)/1000. B is a repeat agreement rank, not a probability. A must equal 255. Both PNGs contain zeros in invalid texels.",
+    "blend": "Use the correct surface class. Reject radii inconsistent with the fragment. Compare each neighbor before any filtering. Keep other depth layers separate. Disable mipmaps for support bytes.",
+    "quality": "B from 1 to 162 identifies reviewed multi-group projections. B from 163 to 255 adds checks against separate time groups, independent feature contrast, and angular spread. Low values should be blended lightly. The estimated layer always remains illustrative."
+  },
+  "support": {
+    "rock": "Nearest horizontal intersection with reconstructed submerged rock. The model contains 198334 vertices and 316836 triangles. Of these, 303057 triangles are underwater terrain. Remaining geometry also acts as an occluder. The first edition has one extra sample on a triangle edge that this edition removes.",
+    "estimate": "Reprojected onto the matching 36453 vertex, 72606 triangle illustrated envelope. Only where reconstructed rock and foreground geometry give no horizontal hit. Color on the envelope cannot establish a wall position. Restrict to this same envelope and radius.",
+    "evidence": "Registered native dual-lens views and local time groups, with nearer mesh intersections and major obstructions rejected. Median samples from consistent views of rock in two pass groups. Direct radiance and local normalized contrast were checked alongside shifted comparisons. Rock color on known faces also informed some lower ranked matches.",
+    "selection": "Screened for terrain only. Hardware, structures, foreground motion, strong glare, low-support regions and ambiguous neighborhoods were omitted. Holes have no fallback image.",
+    "limits": "Substantial gaps remain around the surface, in shadow, at occlusions and beyond the bottom. Shared calibration, moving illumination and local alignment uncertainty remain. Radius encodes a model intersection, not surveyed range or independent depth evidence."
+  },
+  "checks": "Numeric summary arrays give minimum, median, 90th percentile and maximum. Counts overlap. Both layers checked with double precision horizontal plane slices. Second returns include near-coincident layers. Radius rounding is independent of survey accuracy.",
+  "summary": {
+    "rock": {
+      "texels": 171689,
+      "stricterTexels": 13466,
+      "twoRecordingSelection": 19770,
+      "otherReturnsBehind": 68934,
+      "radiusM": [
+        4.1509,
+        16.3105,
+        18.5753,
+        20.8112
+      ],
+      "depthM": [
+        4.27,
+        15.69,
+        19.33,
+        22.59
+      ],
+      "qualityByte": [
+        86.0,
+        158.0,
+        158.0,
+        250.0
+      ],
+      "supportingGroups": [
+        4.0,
+        11.0,
+        15.0,
+        25.0
+      ],
+      "supportingViews": [
+        22.0,
+        86.0,
+        121.0,
+        203.0
+      ],
+      "patchCorrelation": [
+        0.0968,
+        0.5161,
+        0.75,
+        0.9274
+      ],
+      "maxRadiusRoundingM": 0.0005
+    },
+    "estimate": {
+      "texels": 45925,
+      "stricterTexels": 11192,
+      "twoRecordingSelection": 8121,
+      "otherReturnsBehind": 1,
+      "radiusM": [
+        5.8906,
+        14.9712,
+        17.7214,
+        19.3904
+      ],
+      "depthM": [
+        4.17,
+        15.33,
+        18.69,
+        21.35
+      ],
+      "qualityByte": [
+        131.0,
+        158.0,
+        218.0,
+        252.0
+      ],
+      "supportingGroups": [
+        4.0,
+        11.0,
+        15.0,
+        23.0
+      ],
+      "supportingViews": [
+        22.0,
+        85.0,
+        121.0,
+        184.0
+      ],
+      "patchCorrelation": [
+        0.5968,
+        0.6935,
+        0.8145,
+        0.9274
+      ],
+      "maxRadiusRoundingM": 0.0005
+    }
+  },
+  "sha256": {
+    "wrap-rock-color-v2.png": "a5806470ddf6ac58b8d0ac4478492f9f8c1aa10bdbc5e877396b4187e3be0c9f",
+    "wrap-rock-support-v2.png": "73e588c0f3167eb0df496bfc21168c80f31fdc17a3a53e951eb0c5e01efe44da",
+    "wrap-estimate-color-v2.png": "2f3335a88ed1abfe82ce89f097e741319b615dbf96d88c17078eb53eba285bb7",
+    "wrap-estimate-support-v2.png": "c5c4d7fe14b14c4afa42d8356e24d46e87887873d661df505a5090656a53896f"
+  },
+  "modelSHA256": "d90cd452c87cde06f18f87269b4ee3a4ba98d4384206aec359555d5ff4b4bf4f"
+}
