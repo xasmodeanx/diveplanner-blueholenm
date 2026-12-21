@@ -7,6 +7,9 @@ from pathlib import Path
 import struct
 
 # Exports in the provisional metric site frame. See docs/BLUE-HOLE-TERRAIN.md.
+PARALLAX = '7f1a46864e2d31e9945acecd13c2eb4d357d784b866d72017458a9159606eb22'
+CROSSLIGHT = 'd4cac1c9f129c6d77f39855de8e30b6bacacbac700987aadf69cbd8ad1c877cf'
+REVERSE = '019f85c56791dc154cfe55dc79f531513d2812fb2cea83e786d017e573878d75'
 SOURCES = (
     ('unified-v1', '9f83a81a1c858446afac65eec8403d097b432c8b51f42d32574ef8f412ab58f9', 100422, 162175),
     ('high-rock-v1', '675d94a5359a4d25a0d2979d046b10ec0d09ffad753e0701ff209764672644da', 4792, 7553),
@@ -25,6 +28,9 @@ SOURCES = (
     ('wall-entry-v1', 'a6064c281dd39e7ca974e0d6e7211534cd42d4936e6ab8b39a554f900dde7e65', 1005, 1357),
     ('wall-overhang-v1', '292af07e0743d6fcda7465726afb621b7523be2128cc4c14eff1cd2f8f6346ee', 905, 1298),
     ('wall-stratum-v1', '9e81e8b0b9e005a35d326b7c19acd65864ad34d2743f2c18975e67fde50a5c77', 54, 67),
+    ('wall-parallax-v1', PARALLAX, 12568, 22415),
+    ('wall-crosslight-v1', CROSSLIGHT, 1768, 2895),
+    ('wall-reverse-v1', REVERSE, 3354, 5195),
 )
 
 
@@ -40,7 +46,11 @@ def read_meshes(source, stamp, inventory):
     if (magic, version, length, tag) != (b'glTF', 2, len(raw), b'JSON'):
         raise ValueError('Wrong container')
     spec = json.loads(raw[20:20+size])
-    nodes = [{'name': name, 'mesh': i} for i, (name, _, _) in enumerate(inventory)]
+    # The screened far wall exports use an unnamed node and explicit GL
+    # buffer targets. Only these pinned exports have this exact layout.
+    targeted = stamp in (PARALLAX, CROSSLIGHT, REVERSE)
+    nodes = [{'mesh': 0}] if targeted else [
+        {'name': name, 'mesh': i} for i, (name, _, _) in enumerate(inventory)]
     if (spec['nodes'] != nodes or len(spec['meshes']) != len(nodes) or
             spec['scenes'] != [{'nodes': list(range(len(nodes)))}] or spec['scene'] != 0):
         raise ValueError('Unexpected mesh or transform')
@@ -63,7 +73,10 @@ def read_meshes(source, stamp, inventory):
                 (12 * count, 'VEC3', 5126, count),
                 (4 * count, 'VEC4', 5121, count)), k):
             accessor = spec['accessors'][i]
-            if (spec['bufferViews'][i] != {'buffer': 0, 'byteOffset': offset, 'byteLength': length} or
+            layout = {'buffer': 0, 'byteOffset': offset, 'byteLength': length}
+            if targeted:
+                layout['target'] = 34963 if i == k else 34962
+            if (spec['bufferViews'][i] != layout or
                     (accessor['bufferView'], accessor['componentType'], accessor['type'], accessor['count']) !=
                     (i, code, kind, n) or accessor.get('byteOffset', 0) or 'sparse' in accessor):
                 raise ValueError('Wrong attribute layout')

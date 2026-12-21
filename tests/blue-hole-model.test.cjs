@@ -24,20 +24,20 @@ test('BH-011 one scene, one mesh, one primitive, embedded numeric attributes onl
   assert.deepEqual(Object.keys(header).sort(),
     ['accessors','asset','bufferViews','buffers','materials','meshes','nodes','scene','scenes']);
   assert.equal(header.scene,0);
-  assert.equal(header.asset.extras.terrainVertices,179761);
-  assert.equal(header.asset.extras.terrainTriangles,284645);
+  assert.equal(header.asset.extras.terrainVertices,197451);
+  assert.equal(header.asset.extras.terrainTriangles,315150);
   assert.match(header.asset.extras.equipment,/Estimated/);
   assert.deepEqual(header.scenes,[{nodes:[0]}]);
   assert.deepEqual(header.nodes,[{mesh:0}]);
   assert.deepEqual(header.meshes,[{primitives:[{attributes:{POSITION:1,COLOR_0:2},indices:0,mode:4,material:0}]}]);
   assert.deepEqual(header.buffers,[{byteLength:raw.byteLength-start}]);
   assert.deepEqual(header.accessors.map(a=>[a.bufferView,a.componentType,a.type,a.count]),
-    [[0,5125,'SCALAR',858993],[1,5126,'VEC3',180644],[2,5121,'VEC4',180644]]);
+    [[0,5125,'SCALAR',950508],[1,5126,'VEC3',198334],[2,5121,'VEC4',198334]]);
   assert.equal(header.accessors[2].normalized,true);
-  assert.equal(colors.length,4*180644);
+  assert.equal(colors.length,4*198334);
   for(let i=3;i<colors.length;i+=4) assert.equal(colors[i],255);
   assert(indices instanceof Uint32Array);
-  assert.equal(new Set(indices).size,180644);
+  assert.equal(new Set(indices).size,198334);
   assert(positions.every(Number.isFinite));
   assert.equal(header.bufferViews[2].byteOffset + colors.length + start,raw.byteLength);
 });
@@ -63,9 +63,12 @@ test('BH-011 joined exports preserve registered source position, winding and rec
     [177797,1005,281923,1357,'f2eba7d9d2e45854403601da0ad0a19015d018faf4db8a6c1a695bd2dae5f28c'],
     [178802,905,283280,1298,'b113b4b351faf6b5c46259fe99f8fbc80ddafb3bc1f571d82a5ad524f31fc361'],
     [179707,54,284578,67,'af04488365445350f22731a7212c314dcf19cc491d3ca884aa102af4251c5e23'],
-    [180545,80,286181,120,'562195599b103d4a44b3d2780984c01efaf19d77592102b1b182ae761978d9ee'],
-    [180625,8,286301,12,'98d728717f3a2fad062c15ea67e2d10d0b4aa8898f77ee78e9db457a09180359'],
-    [180633,11,286313,18,'aa9b1587a4a314441d37370e93bfc7a7d7f56d4e14c0d8d818a0b492b80693a5']
+    [179761,12568,284645,22415,'9da2fd234cca21f2a814943040147ccf2844937fb676bcaa2f7a2888ba45f640'],
+    [192329,1768,307060,2895,'ce2e68bf0591d12cb4e0417d6ce6819e4ca943c93d527080113bfcaa7a9622b7'],
+    [194097,3354,309955,5195,'914d909b6e3dd0c9a1d12de1de52e316be3848f22d4f3b99d6c85ef54513f2a5'],
+    [198235,80,316686,120,'562195599b103d4a44b3d2780984c01efaf19d77592102b1b182ae761978d9ee'],
+    [198315,8,316806,12,'98d728717f3a2fad062c15ea67e2d10d0b4aa8898f77ee78e9db457a09180359'],
+    [198323,11,316818,18,'aa9b1587a4a314441d37370e93bfc7a7d7f56d4e14c0d8d818a0b492b80693a5']
   ]) {
     const local = indices.slice(3*f,3*(f+nf)).map(i => i-v);
     assert(local.every(i => i<n));
@@ -73,6 +76,44 @@ test('BH-011 joined exports preserve registered source position, winding and rec
       .update(colors.subarray(4*v,4*(v+n))).digest('hex');
     assert.equal(digest,sha);
   }
+});
+
+test('BH-018 the cut misses the marked wall and crosses the reverse side', async () => {
+  const {positions,indices}=await parsed;
+  const point=model.wallPoint(positions);
+  const start=model.wallStart, end=model.wallEnd;
+  assert.equal(end-start,17690);
+  assert.equal(model.reverseStart,194097);
+  assert.equal(start,179761);
+  assert.equal(end,197451);
+  let left=Infinity;
+  const coords=new Set();
+  for (let i=start;i<end;i++) {
+    if(i<model.reverseStart) left=Math.min(left,positions[3*i]-model.cx);
+    coords.add(positions.subarray(3*i,3*i+3).join(','));
+    assert(model.underwater(i));
+  }
+  assert(left>.204 && left<.205);
+  assert.equal(coords.size,17672); // split fans share positions at point contacts
+  const f=indices.subarray(298992*3,298993*3);
+  assert.deepEqual([...f],[186255,186329,186256]);
+  for (let i=0;i<3;i++) {
+    const expected=Array.from(f,j=>positions[3*j+i]).reduce((a,b)=>a+b,0)/3;
+    close(point[i],expected,1e-6);
+  }
+  const reverse={positions,indices:indices.subarray(309955*3,315150*3)};
+  assert.equal(model.section(reverse).length,77*6);
+  const edges=new Map();
+  for(let i=3*284645;i<3*315150;i+=3) {
+    for(let j=i;j<i+3;j++) {
+      const a=indices[j],b=indices[j===i+2 ? i : j+1];
+      assert(a>=start && a<end);
+      const id=Math.min(a,b)*end+Math.max(a,b);
+      edges.set(id,1+(edges.get(id)||0));
+    }
+  }
+  assert([...edges.values()].every(v=>v<=2));
+  assert([...edges.values()].some(v=>v===1));
 });
 
 test('BH-005 verify all eight constituent transforms against the independent review transfers', async () => {
@@ -113,8 +154,8 @@ test('BH-011 reject changed, truncated, padded and corrupt GLBs', async () => {
 test('BH-004 central cut stops at the measured edges and the display boundary', async () => {
   const data = await parsed;
   const segments = model.section(data,model.extent);
-  assert.equal(segments.length,1368*6);
-  assert.equal(model.section(data).length,1424*6);
+  assert.equal(segments.length,1445*6);
+  assert.equal(model.section(data).length,1501*6);
   for (let i=0;i<segments.length;i+=3) {
     assert.equal(segments[i],model.cx);
     assert(Math.abs(segments[i+2]-model.cz)<=model.extent+1e-6);
@@ -138,6 +179,29 @@ test('BH-011 displayed coordinates keep metre lengths on every axis and a visibl
   assert(x<model.cx && y< -25.87);
   const i=p.findIndex((value,i)=>i%3===0 && value===x && p[i+1]===y && p[i+2]===z);
   assert(i>=0 && model.underwater(i/3));
+});
+
+test('BH-004 the hatched section follows every refined edge on the cutting plane',async()=>{
+  const {positions}=await parsed;
+  const {ShapeUtils,Vector2}=require('../vendor/three.min.js');
+  const {positions:p,indices:f,profile}=model.guide(positions);
+  // Collect the actual edges on the two meridians, independent of the
+  // angular ordering. Missing a midpoint left a 20 cm step on the plate.
+  const points=new Map(), edges=new Set();
+  const key=(a,b)=>Math.min(a,b)+'/'+Math.max(a,b);
+  for(let k=0;k<f.length;k+=3) {
+    const crossing=f.slice(k,k+3).filter(i=>Math.abs(p[3*i]-model.cx)<1e-6);
+    for(const i of crossing) points.set([p[3*i+1],p[3*i+2]].join(','),i);
+    if(crossing.length===2) edges.add(key(...crossing));
+    assert(crossing.length<3);
+  }
+  const ids=profile.map(([,y,z])=>points.get([y,z].join(',')));
+  assert(points.size>73 && !ids.includes(undefined));
+  assert.equal(ids.length,points.size);
+  for(let i=1;i<ids.length;i++) assert(edges.delete(key(ids[i-1],ids[i])));
+  assert.equal(edges.size,0);
+  const {border}=model.surround(positions,profile);
+  assert.equal(ShapeUtils.triangulateShape(border.map(([,y,z])=>new Vector2(z,y)),[]).length,border.length-2);
 });
 
 test('BH-005 illustration is separate, starts at the opening and never edits the measured surface', async () => {
@@ -168,10 +232,10 @@ test('BH-005 illustration is separate, starts at the opening and never edits the
 // to make it visible in the section. The first frame crosses the cut without a cap.
 test('BH-009 two open training frames and their floats use nominal depths in fresh water and preserve the filmed sides of the cut', async () => {
   const {positions,indices,colors} = await parsed;
-  assert.equal(model.terrain,179761);
-  assert.equal(model.terrainFaces,284645);
-  assert(indices.subarray(0,284645*3).every(i=>i<179761));
-  assert(indices.subarray(284645*3).every(i=>i>=179761));
+  assert.equal(model.terrain,197451);
+  assert.equal(model.terrainFaces,315150);
+  assert(indices.subarray(0,315150*3).every(i=>i<197451));
+  assert(indices.subarray(315150*3).every(i=>i>=197451));
   const point = i=>Array.from(world.subarray(i*3,i*3+3));
   const average = (start,count) => {
     const xyz=[0,0,0];
@@ -184,7 +248,7 @@ test('BH-009 two open training frames and their floats use nominal depths in fre
   assert.equal(ties.length,48);
   const oriented=([x,y,z])=>[z,y,-x];
   for (const [number,x,y,z,degrees] of [[0,-1.19,-20*.3048,11.05,42],[1,5.68,-25*.3048,18.71,18]]) {
-    const start=179761+number*392;
+    const start=197451+number*392;
     const corners=Array.from({length:4},(_,i)=>average(start+12*i,12));
     close(dist([x,y,z], average(start,48)),0);
     const a=corners[1].map((v,i)=>v-corners[0][i]);
@@ -208,7 +272,7 @@ test('BH-009 two open training frames and their floats use nominal depths in fre
       if (c[2] <= model.cx) kept++;
     }
     assert.equal(kept,number ? 0 : 3);
-    const local=indices.subarray(3*(284645+768*number),3*(284645+768*(number+1)));
+    const local=indices.subarray(3*(315150+768*number),3*(315150+768*(number+1)));
     assert(local.every(i=>i>=start && i<start+392 && !model.underwater(i)));
     // The first 96 faces form only the rim, with no triangles across the middle.
     let crossings=0;
@@ -227,7 +291,7 @@ test('BH-009 two open training frames and their floats use nominal depths in fre
 test('BH-009 estimated training equipment never seeds rock, gold intersections or deepest focus', async () => {
   const site = await parsed;
   const positions = site.positions.slice();
-  for (let i=3*179761;i<positions.length;i+=3) {
+  for (let i=3*197451;i<positions.length;i+=3) {
     positions[i] = model.cx + (i%2 ? -1 : 1);
     positions[i+1] = -39;
     positions[i+2] = model.cz;
@@ -237,14 +301,22 @@ test('BH-009 estimated training equipment never seeds rock, gold intersections o
   assert.deepEqual(model.section({positions,indices:site.indices}),model.section(site));
 });
 
-test('BH-011 projecting lip keeps its edge, regional estimate closes back into unchanged deeper rows', async () => {
+test('BH-011 projecting lip keeps its edge, regional estimate rejoins the recomputed wall by row four', async () => {
   const {positions} = await parsed;
   const {positions:surface} = model.guide(positions);
-  const range = (column,row) => {
+  const range = (column,row,p=surface) => {
     const k = (row*96+column)*3;
-    return Math.hypot(surface[k]-model.cx, surface[k+2]-model.cz);
+    return Math.hypot(p[k]-model.cx, p[k+2]-model.cz);
   };
-  for (const [i,top,rock,deep] of [[7,11.41,14.83,14.59], [8,11.98,14.97,14.83]]) {
+  const before=positions.slice();
+  for(let i=model.wallStart;i<model.wallEnd;i++) before.set([model.cx,5,model.cz],3*i);
+  const old=model.guide(before).positions;
+  for(const [i,j,d] of [[7,4,14.59],[8,4,14.83],[5,1,13.22],[11,1,14.40]]) {
+    assert(Math.abs(range(i,j,old)-d)<.01);
+  }
+  // The lip survey still determines the two top rows. Row four and
+  // the adjacent columns now incorporate wall observations at depth.
+  for (const [i,top,rock,deep] of [[7,11.41,14.83,14.0554], [8,11.98,14.97,14.1565]]) {
     assert(Math.abs(range(i,0)-top)<.01);
     assert(Math.abs(range(i,1)-rock)<.01);
     assert(Math.abs(range(i,4)-deep)<.01);
@@ -253,8 +325,8 @@ test('BH-011 projecting lip keeps its edge, regional estimate closes back into u
       assert(surface[k+1] > surface[k+96*3+1]);
     }
   }
-  assert(Math.abs(range(5,1)-13.22)<.01);
-  assert(Math.abs(range(11,1)-14.40)<.01);
+  assert(Math.abs(range(5,1)-13.149)<.01);
+  assert(Math.abs(range(11,1)-14.181)<.01);
   close(model.cx,11.17482076592508);
   close(model.cz,-3.6635826265091853);
 });

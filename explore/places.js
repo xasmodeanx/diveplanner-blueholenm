@@ -1,4 +1,4 @@
-// BH-009, BH-012, BH-019–022. Common field guide and camera targets.
+// BH-009, BH-012, BH-018–022. Common field guide and camera targets.
 // Use the same measured points and the same drawing in either presentation.
 globalThis.SpringPlaces = (() => {
   'use strict';
@@ -16,9 +16,11 @@ globalThis.SpringPlaces = (() => {
     white:['White frame','Training platform · 25 ft / 7.6 m','Anchor','Wink',
       'This one hangs about 25 feet (7.6 m) down in fresh water. The cut hides it. We estimated the outline and lines from video.'],
     line:['Descent line','One red buoy · three bars','Anchor','Wink',
-      'One red buoy sits apart from the two squares. We saw three short bars in loops of rope below it. They can swing. We sketched the rope between sightings. The cut hides the buoy and top bar.'],
+      'The three short bars swung. We drew the line taut above the bend.'],
     shelf:['Rock shelf','Two dives, one ledge','Layers','Wink',
       'See the broken edges on the shelf? We found the same notch and splinter of rock on different passes. Those two marks helped us line up the shelf with the wall below.'],
+    wall:['Far wall','Rock layers across the spring','Layers','Bubbles',
+      'See the bands of rock across the water? While we swam along one wall, the camera could see this one behind us. We matched the layers from different places. The stripes fill gaps. Cutaway hides this whole face.'],
     floor:['The floor','Rock near the deepest point','ArrowDownToLine','Bubbles',
       'You’re looking at some of the deepest rock we could reconstruct. The grate is nearby. Choose Grate to see it. The cave is closed to entry.'],
     grate:['Grate','Cave closed to entry','TriangleAlert','Wink',
@@ -29,7 +31,8 @@ globalThis.SpringPlaces = (() => {
     const {model:m, data, end}=world;
     const [red,white]=SpringAtlas.centers();
     return {entry:m.landingFocus, ledge:m.vPoint(data.positions), east:m.eastFocus,
-      lip:[m.cx+10.5,.1,m.cz+5.3],red,white,line:m.descent().buoy,shelf:[7.6,-7.4,-7.7],floor:end,grate:m.gratePoint(data.positions)};
+      lip:[m.cx+10.5,.1,m.cz+5.3],red,white,line:m.descent().buoy,shelf:[7.6,-7.4,-7.7],
+      wall:m.wallPoint(data.positions),floor:end,grate:m.gratePoint(data.positions)};
   }
   function visit(world,key) {
     world.resetMeasure();
@@ -38,7 +41,7 @@ globalThis.SpringPlaces = (() => {
       world.side();
       world.travel(1,true);
     } else {
-      if (['lip','red','white','east','line'].includes(key)) world.section(false);
+      if (['lip','red','white','east','line','wall'].includes(key)) world.section(false);
       world.center(positions(world)[key],key);
     }
   }
@@ -52,13 +55,14 @@ globalThis.SpringPlaces = (() => {
     // cut face several different landmarks can be only a few pixels apart.
     // Let the labels sit outside the opening section. On wide screens
     // the free space is at the sides, on tall screens above and below.
+    const wall=!cut && names[active]==='wall';
     const close=plan==='landmark' && names[active]==='grate';
-    const buoy=plan==='landmark' && !cut && names[active]==='line';
+    const buoy=!cut && names[active]==='line';
     const section=cut && plan==='side' && active===-1;
     const overhead=!cut && plan==='above' && active===-1;
     const tall=height>width*.94;
     const sideX=tall?0:Math.max(0,(width-height*.92)/2-margin);
-    const order=['red','white','entry','east','ledge','lip','grate','shelf','floor','line'].map(key=>names.indexOf(key));
+    const order=['red','white','entry','east','ledge','lip','grate','shelf','wall','floor','line'].map(key=>names.indexOf(key));
     const intersects=(a,b)=>a.x<b.x+b.w+3 && a.x+a.w+3>b.x && a.y<b.y+b.h+4 && a.y+a.h+4>b.y;
     const free=a=>!occupied.some(b=>intersects(a,b));
     if(active>=0 && active<pins.length) order.unshift(...order.splice(order.indexOf(active),1));
@@ -78,13 +82,14 @@ globalThis.SpringPlaces = (() => {
       }
       if (pin.lastChild.textContent!==text) pin.lastChild.textContent=text;
       pin.hidden= !enabled || !p.visible || (buoy && key!=='line') || (close && key!=='grate') ||
+        (key==='wall' ? !wall || world.wallBehind?.() : wall) ||
         (key==='grate' && (overhead || (!section && world.grateBehind?.()))) || (cut && x>world.model.cx+.001) ||
         (!cut && key==='floor') || (!fill && ['entry','east','lip'].includes(key)) ||
         p.y<top+10 || p.y>height-bottom-8 || p.x<margin+6 || p.x>width-margin-6;
       if(pin.hidden) continue;
       const w=pin.offsetWidth,h=pin.offsetHeight;
       pin.classList.remove('leader');
-      if(section || overhead || close || buoy) {
+      if(section || overhead || close || buoy || wall) {
         const row=['east','entry','shelf'].indexOf(key);
         const low=['grate','red'].indexOf(key);
         if(section && row<0 && low<0) {pin.hidden=true;continue;}
@@ -108,10 +113,10 @@ globalThis.SpringPlaces = (() => {
           if(tall && key==='east') ty=height-bottom-h;
           if(tall && key==='ledge') ty=top+(usable-h)*.78;
         }
-        if(close || buoy) {
+        if(close || buoy || wall) {
           const right=width-margin-w;
           tx=Math.min(right,Math.max(margin,p.x+Math.min(100,width*.19)));
-          ty=Math.max(top,Math.min(height-bottom-h,p.y-h-(close?Math.min(128,height*.22):53)));
+          ty=Math.max(top,Math.min(height-bottom-h,p.y-h-(close||wall?Math.min(128,height*.22):53)));
           if (buoy || (!tall && height<365)) ty=Math.min(height-bottom-h,Math.max(top,p.y+13));
         }
         if (section && tall && low===0 && ty < p.y+11) {
@@ -129,7 +134,7 @@ globalThis.SpringPlaces = (() => {
         pin.style.left=tx+'px';pin.style.top=ty+'px';
         pin.style.setProperty('--sx',sx+'px');pin.style.setProperty('--sy',sy+'px');
         pin.style.setProperty('--px',(p.x-tx)+'px');pin.style.setProperty('--py',(p.y-ty)+'px');
-        pin.style.setProperty('--length',Math.hypot(dx,dy)+'px');
+        pin.style.setProperty('--length',Math.max(0,Math.hypot(dx,dy)-(key==='line'?8:0))+'px');
         pin.style.setProperty('--angle',Math.atan2(dy,dx)+'rad');
         occupied.push(box);
         continue;

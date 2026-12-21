@@ -1,9 +1,10 @@
 // BH-005, BH-011. One right-handed frame. All positions and controls use metres.
 (function (root) {
   'use strict';
-  const digest = 'a7d35bfda139b30da3f329aaab1aa376e714ed7e10b203600ce33dfde48db955';
-  const size = 6327500, vertices = 180644, faces = 286331;
-  const terrain = 179761, terrainFaces = 284645;
+  const digest = 'd90cd452c87cde06f18f87269b4ee3a4ba98d4384206aec359555d5ff4b4bf4f';
+  const size = 6976600, vertices = 198334, faces = 316836;
+  const wallStart = 179761, reverseStart = 194097, wallEnd = 197451;
+  const terrain = 197451, terrainFaces = 315150;
   const land = 97118, original = 100422;
   const underwater = i => i < 93665 || (i >= original && i < terrain);
   // A quarter turn about Y for the central cut. Preserve every length and handedness.
@@ -279,7 +280,8 @@
       if(!(ab||bc||ca)) {faces.push(a,b,c);return;}
       if (bc>ab && bc>=ca) [a,b,c]=[b,c,a];
       else if (ca>ab && ca>bc) [a,b,c]=[c,a,b];
-      const key=Math.min(a,b)*65536+Math.max(a,b);
+      // Two 26-bit indices leave room for additional local refinements.
+      const key=Math.min(a,b)*2**26+Math.max(a,b);
       let i=halves.get(key);
       if (i===undefined) {
         i=points.length/3;
@@ -458,6 +460,100 @@
     });
   }
 
+  // BH-018. A local median through these ledges left striped triangles
+  // in front of filmed stone. On the same rays used by guide(), move
+  // only the drawing behind the outermost nearby observations. Preserve
+  // the gaps, measured colors, central cut and shared triangle edges.
+  function backWall(positions,points,faces,first,end,sign) {
+    // Convert direction to an angular chart at the approximate wall radius.
+    // Turn the chart for the opposite side so neither area crosses its seam.
+    function project(x,y,z) {
+      x-=cx; y+=9; z-=cz;
+      const r=Math.hypot(x,y,z);
+      return [16*Math.atan2(sign*z,sign*x),16*Math.atan2(y,Math.hypot(x,z)),r,y-9];
+    }
+    const depths=new Map(), region=new Set(), step=.20;
+    const key=(i,j)=>512*i+j;
+    const square=(u,v)=>key(Math.floor(u),Math.floor(v));
+    for (let i=3*first;i<3*end;i+=3) {
+      if (positions[i+1]>=0) continue;
+      const [u,v,r]=project(positions[i],positions[i+1],positions[i+2]);
+      const cell=key(Math.round(u/step),Math.round(v/step));
+      depths.set(cell,Math.max(r,depths.get(cell)||0));
+      region.add(square(u,v));
+    }
+    if (!region.size) return;
+    // Only subdivide near recorded patches, leaving the open spaces
+    // between distant strips coarse. Store cell distance on the same grid.
+    const distance=new Map();
+    for(const id of region) {
+      for(let i=-6;i<=6;i++) for(let j=-6;j<=6;j++) {
+        const cell=id+key(i,j), d=Math.max(Math.abs(i),Math.abs(j));
+        if(d<(distance.get(cell)??7)) distance.set(cell,d);
+      }
+    }
+    const at=(i,j)=>distance.get(key(i,j))??7;
+    const near=(s,t)=>(distance.get(square(s,t))??7)<=2;
+    const chart=refine(points,faces,project,(_,a,b)=>{
+      // Longitude is undefined at a pole. Leave those edges to the
+      // local floor chart, where a metre still has a finite length.
+      if(Math.min(a[1],b[1])< -24) return 0;
+      // Preserve the open rim and the shared edges of the stair landing.
+      if (Math.min(a[3],b[3])> -1.6 || Math.abs(a[0]-b[0])>4) return 0;
+      // Increase the edge length gradually. A step at the edge of the
+      // patch can leave a long unsplit edge beside ever smaller triangles.
+      const u=(a[0]+b[0]-1)/2, v=(a[1]+b[1]-1)/2;
+      const i=Math.floor(u), j=Math.floor(v), s=u-i, t=v-j;
+      const d=(1-t)*((1-s)*at(i,j)+s*at(i+1,j))+t*((1-s)*at(i,j+1)+s*at(i+1,j+1));
+      return .36+.32*Math.max(0,d-1.8);
+    });
+    chart.forEach(([u,v,r],i)=>{
+      if (!near(u,v)) return;
+      let far=r;
+      for (let s=Math.ceil((u-1.6)/step);s<=(u+1.6)/step;s++) {
+        for (let t=Math.ceil((v-1.6)/step);t<=(v+1.6)/step;t++) {
+          const observed=depths.get(key(s,t));
+          if (!observed || observed+.085<=far) continue;
+          const d=Math.sqrt((u-s*step)**2+(v-t*step)**2);
+          // Covers a refined triangle and rounding to the nearest sample.
+          // Taper away from the patch. These are drawing clearances only.
+          far=Math.max(far,observed+.085-1.55*Math.max(0,d-.51));
+        }
+      }
+      if (far===r) return;
+      const j=3*i, scale=far/r;
+      points[j]=cx+(points[j]-cx)*scale;
+      points[j+1]=-9+(points[j+1]+9)*scale;
+      points[j+2]=cz+(points[j+2]-cz)*scale;
+    });
+  }
+
+  // BH-021. Leave the fitted bend in open water. Only the nearby
+  // hatched floor moves. This supplies neither a slab nor a fixing.
+  function backLine(points,faces) {
+    const {foot,tail}=descent();
+    const R=-foot[1]-9;
+    function project(x,y,z) {
+      const w=-y-9;
+      if(w<R-4) return [100,100,w];
+      return [cx-foot[0]+(x-cx)*R/w,cz-foot[2]+(z-cz)*R/w,w];
+    }
+    const controls=[foot,...tail.map(segment=>segment[1])].map(p=>project(...p));
+    const chart=refine(points,faces,project,(r,a,b)=>{
+      if(r>1.35**2 || Math.min(a[2],b[2])<R-3) return 0;
+      return r<.38**2 ? .04 : r<.72**2 ? .095 : .23;
+    });
+    chart.forEach(([u,v,w],i)=>{
+      if(w<R-3 || u*u+v*v>.72**2) return;
+      let depth=w;
+      for(const [x,z,d] of controls) depth=Math.max(depth,d+.07-1.65*Math.hypot(u-x,v-z));
+      const f=(depth-w)*fade((.72-Math.hypot(u,v))/.4)/w, k=3*i;
+      points[k]+=(points[k]-cx)*f;
+      points[k+1]+=(points[k+1]+9)*f;
+      points[k+2]+=(points[k+2]-cz)*f;
+    });
+  }
+
   // Construction lines for orientation only. Each column starts on the approximate
   // opening. Angular samples from inside the pool accommodate overhangs. Keep the
   // original surface buffer entirely separate from this smooth, hatched estimate.
@@ -479,13 +575,17 @@
       start.push(Math.hypot(radius,level));
       angles.push(Math.atan2(level, radius));
     }
-    for (let k = 0; k < 3 * vertices; k += 3) {
+    const wallSamples=new Uint16Array(bins.length);
+    for (let k = 0; k < 3 * terrain; k += 3) {
       if (!underwater(k / 3)) continue;
       const x = positions[k] - cx, y = positions[k + 1] + level, z = positions[k + 2] - cz;
       const i = Math.round(n * (Math.atan2(z,x) / tau + 1)) % n;
       const elevation = Math.atan2(y,Math.hypot(x,z));
       const j = Math.round(rows * (angles[i] - elevation) / (angles[i] + Math.PI / 2));
-      if (j > 0 && j <= rows) bins[j * n + i].push(Math.hypot(x,y,z));
+      if (j > 0 && j <= rows) {
+        bins[j * n + i].push(Math.hypot(x,y,z));
+        if(k>=3*wallStart) wallSamples[j*n+i]++;
+      }
     }
     function median(samples) {
       samples.sort((u,v) => u - v);
@@ -515,7 +615,7 @@
     }
     // Isolated rock tracks on the joined lower and entry networks.
     // Fit only unanchored cells of the drawing. Five other candidate
-    // directions already contain dense rock and the upper networks have
+    // directions already contained dense rock and the upper networks have
     // weaker registration. Never pull a foreground wall through an overhang.
     const sparse = [
       [-5.66,-4.55,4.23],
@@ -531,19 +631,28 @@
       const L=Math.hypot(z-cx,y+level,-x-cz);
       const a=angles[Math.round(col)%n];
       const row=rows*(a-Math.asin((y+level)/L))/(a+Math.PI/2);
+      // Withhold the pull if a new wall patch has dense support in
+      // this track’s footprint. Keep the recorded rock on both sides.
+      // That includes the isolated lip near the reverse wall.
+      const spread=[];
       // Preserve the measured bins. In an empty cell the pull toward
       // an isolated observation fades over roughly two grid intervals.
       for(let j=Math.ceil(row-2);j<=row+2;j++) {
         for(let i=Math.ceil(col-2);i<=col+2;i++) {
           const k=j*n+(i+n)%n;
-          if (j<=0 || j>=rows || anchor[k]) continue;
+          if (j<=0 || j>=rows) continue;
           const w=Math.max(0,1-((i-col)**2+(j-row)**2)/4)**2;
           if(!w) continue;
-          const t=targets.get(k)||{weight:0,total:0};
-          t.weight+=w;
-          t.total+=w*L;
-          targets.set(k,t);
+          spread.push([k,w]);
         }
+      }
+      if (spread.some(([k])=>wallSamples[k]>=4)) continue;
+      for (const [k,w] of spread) {
+        if (anchor[k]) continue;
+        const t=targets.get(k)||{weight:0,total:0};
+        t.weight+=w;
+        t.total+=w*L;
+        targets.set(k,t);
       }
     }
     for(const [k,t] of targets) {
@@ -560,7 +669,9 @@
           cz + r * Math.sin(tau * i / n));
         if (j===0 && i>=38 && i<=45) continue; // Replaced by the fitted stair recess.
         const next = (i + 1) % n + j * n;
-        if (j < rows) faces.push(k, next, k + n);
+        // The bottom ring converges at a single pole. Share its index so
+        // adjacent triangles also share each midpoint when we refine them.
+        if (j < rows) faces.push(k, next, j===rows-1 ? rows*n : k+n);
         if (j < rows - 1 && !(j===0 && i===37)) faces.push(k + n, next, next + n);
       }
     }
@@ -587,16 +698,19 @@
       }
     }
     const landing = entry(positions,points,faces,n);
+    backWall(positions,points,faces,wallStart,reverseStart,1);
+    backWall(positions,points,faces,reverseStart,wallEnd,-1);
     backShelf(positions,points,faces);
     backGrate(positions,points,faces);
-    // Columns along +/- Z follow the same plane as the real intersections.
-    function profile(i) {
-      return Array.from({length:rows + 1}, (_,j) => {
-        const k = (j * n + i) * 3;
-        return [cx,points[k + 1],points[k + 2]];
-      });
-    }
-    return {positions:points, indices:faces, landing, profile:profile(n/4).concat(profile(3*n/4).reverse().slice(1))};
+    backLine(points,faces);
+    // The two meridians on the cut now include the shared midpoints of
+    // refined edges. The section plate and its outline must follow them.
+    const used=new Set();
+    for(const i of faces) if(Math.abs(points[3*i]-cx)<1e-6) used.add(i);
+    const profile=Array.from(used,i=>[cx,points[3*i+1],points[3*i+2]]);
+    const angle=p=>Math.atan2(cz-p[2],-level-p[1]);
+    profile.sort((a,b)=>angle(a)-angle(b));
+    return {positions:points, indices:faces, landing, profile};
   }
 
   // A cropped illustration of surrounding land. Where the old survey has holes,
@@ -688,7 +802,16 @@
     return {rims,ties};
   }
 
-  // BH-022. Attach the marker to one exposed strip, slightly off its
+  // Center of one observed triangle on the largest continuous face.
+  // Use all three corners so a label cannot sit on a hole or a seam.
+  function wallPoint(p) {
+    const center=[0,0,0];
+    for(const i of [186255,186329,186256]) {
+      for(let k=0;k<3;k++) center[k]+=p[3*i+k]/3;
+    }
+    return center;
+  }
+  // BH-022. Tie the marker to one exposed strip, slightly off its
   // shared triangle diagonal so a pick cannot fall between the two faces.
   const grateStart=terrain+2*392;
   function gratePoint(p) {
@@ -725,21 +848,27 @@
     return Array.from(p.subarray(index,index+3));
   }
 
-  // BH-021. One buoy distinct from the platform floats. The three height
-  // snapshots use site XYZ. Positive yaw runs from site +X toward +Z.
+  // BH-021. The hanging assembly moved between passes. Connect the
+  // estimated endpoints in one taut pose. Preserve the three
+  // bar widths and orientations. Positive yaw runs from site +X toward +Z.
   function descent() {
     const buoy=[11.53,.08,-5.75];
-    const foot=[10.87,-22.22,-5.04];
+    const top=[buoy[0],0,buoy[2]];
+    const foot=[10.977,-22.040,-4.947];
+    function onLine(y) {
+      const t=y/foot[1];
+      return [top[0]+t*(foot[0]-top[0]),y,top[2]+t*(foot[2]-top[2])];
+    }
     const bars=[], cords=[];
-    let from=buoy;
-    for(const [x,y,z,length,deg,rise,drop] of [
-      [5.43,-5.24,12.01,.93,89,.78,.77],
-      [4.91,-11.01,10.60,.93,128,.77,.78],
-      [4.86,-17.04,10.81,.87,156,.70,.67]
+    let from=top;
+    for(const [y,length,deg,rise,drop] of [
+      [-5.24,.93,89,.78,.77],
+      [-11.01,.93,128,.77,.78],
+      [-17.04,.87,156,.70,.67]
     ]) {
       const angle=deg*Math.PI/180;
-      const center=[z,y,-x], above=[z,y+rise,-x], below=[z,y-drop,-x];
-      const at=t=>[z+t*Math.sin(angle),y,-x-t*Math.cos(angle)];
+      const center=onLine(y), above=onLine(y+rise), below=onLine(y-drop);
+      const at=t=>[center[0]+t*Math.sin(angle),y,center[2]-t*Math.cos(angle)];
       const half=length/2;
       const left=at(-half+.05), right=at(half-.05);
       bars.push({center,above,below,tips:[at(-half),at(half)]});
@@ -747,10 +876,21 @@
       from=below;
     }
     cords.push([from,foot]);
-    return {buoy,foot,bars,cords};
+    // Below the contact with the slab, follow the fitted short bend.
+    // Stop at the last visible point under the lip.
+    const handle=[10.867,-22.125,-4.886], end=[10.852,-22.273,-4.918];
+    const tail=[];
+    from=foot;
+    for(let j=1;j<=4;j++) {
+      const t=j/4, r=1-t;
+      const next=foot.map((x,i)=>r*r*x+2*r*t*handle[i]+t*t*end[i]);
+      tail.push([from,next]);
+      from=next;
+    }
+    return {buoy,top,foot,bars,cords,tail};
   }
 
-  const api = {gratePoint,grateStart,descent,eastEntry,eastFocus,entryEdge, landingFocus, vPoint, lowPoint, surround, extent, guide, decode, digest, size, vertices, faces, underwater, land, original, terrain, terrainFaces, equipment, rim, cx, cz, section};
+  const api = {wallPoint,wallStart,reverseStart,wallEnd,gratePoint,grateStart,descent,eastEntry,eastFocus,entryEdge, landingFocus, vPoint, lowPoint, surround, extent, guide, decode, digest, size, vertices, faces, underwater, land, original, terrain, terrainFaces, equipment, rim, cx, cz, section};
   if (typeof module !== 'undefined') module.exports = api;
   else root.BlueHole = api;
 })(globalThis);

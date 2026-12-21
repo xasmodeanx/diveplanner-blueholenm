@@ -252,12 +252,12 @@ test('BH-020 the estimated east bank follows the photographed arc to the stair r
 });
 
 test('BH-018 rock tracks constrain empty cells and preserve the marker sightlines', async () => {
-  const {positions}=await parsed;
+  const {positions,indices}=await parsed;
   const hull=mesh(model.guide(positions));
   const center=new Vector3(model.cx,-9,model.cz);
-  const offset=([x,y,z])=>{
+  const offset=([x,y,z],shell=hull)=>{
     const q=new Vector3(z,y,-x);
-    return look(center,q).intersectObject(hull)[0].distance-q.distanceTo(center);
+    return look(center,q).intersectObject(shell)[0].distance-q.distanceTo(center);
   };
   const rock=[
     [-5.66,-4.55,4.23],
@@ -267,7 +267,38 @@ test('BH-018 rock tracks constrain empty cells and preserve the marker sightline
     [11.27,-14.43,11.31],
     [11.49,-14.76,11.75]
   ];
-  assert(rock.map(offset).every(r=>Math.abs(r)<.31));
+  // Move just the new points above the center to replay the earlier
+  // sketch from unchanged terrain. It must still follow all six picks.
+  const before=positions.slice();
+  for(let i=model.wallStart;i<model.wallEnd;i++) before.set([model.cx,5,model.cz],3*i);
+  const previous=mesh(model.guide(before));
+  assert(rock.every(q=>Math.abs(offset(q,previous))<.31));
+  const farOnly=positions.slice();
+  for(let i=model.reverseStart;i<model.wallEnd;i++) farOnly.set([model.cx,5,model.cz],3*i);
+  const firstTwo=mesh(model.guide(farOnly));
+  assert(rock.slice(0,3).every(q=>Math.abs(offset(q,firstTwo))<.31));
+  const gaps=rock.map(q=>offset(q));
+  assert(gaps.slice(0,2).every(r=>Math.abs(r)<.31));
+  // An isolated bright spot under a lip and the reverse wall are distinct
+  // constraints. Keep the open gap between them. Replaying both estimates
+  // guards against treating the spot as an extra wall triangle.
+  const bright=[8.155,-11.674,6.600], q=v(positions,195446);
+  const reverse=mesh({positions,indices:indices.subarray(309955*3,315150*3)});
+  for(const [pick,miss] of [[rock[2],.2066],[bright,.921]]) {
+    const eye=look(center,vector([pick[2],pick[1],-pick[0]]));
+    assert.equal(eye.intersectObject(reverse).length,0);
+    assert(Math.abs(eye.ray.distanceToPoint(q)-miss)<.002);
+  }
+  assert(gaps[2]>2.4 && gaps[2]<2.7);
+  assert(offset(bright)>.30 && offset(bright)<.55);
+  // The three isolated estimates opposite the entry were once within
+  // 31 cm of the drawing. Across two dives the filmed rock beside these
+  // rays lies farther out. Keep the discrepancy, never pull it forward.
+  const near=v(positions,193237), target=new Vector3(12.03,-14.37,-12);
+  assert(Math.abs(look(center,target).ray.distanceToPoint(near)-.05775)<.0001);
+  assert(Math.abs(near.distanceTo(center)-target.distanceTo(center)-.881)<.005);
+  assert(gaps[3]>.88 && gaps[3]<1.15);
+  assert(gaps.slice(4).every(r=>r>1 && r<1.2));
   // Both directions have recorded rock nearby in the foreground.
   // The first ray passes between triangles, the second intersects rock.
   assert(offset([-3.13,-4.9,3.17])< -2);
@@ -290,7 +321,66 @@ test('BH-018 rock tracks constrain empty cells and preserve the marker sightline
     [-1.57,-13.23,25.12],
     [-1.61,-13.09,25.08]
   ];
-  assert(water.map(offset).every(r=>r>1.6));
+  // A bright marker supplies six empty sightlines, never a measured
+  // distance to the rock beyond it. Keep the previous check and verify
+  // both the rock and the new drawing at each of these rays.
+  const wall=mesh({positions,indices:indices.subarray(284645*3,315150*3)});
+  for(const q of water) {
+    assert(offset(q,previous)>1.6);
+    const [x,y,z]=q;
+    assert.equal(look(center,new Vector3(z,y,-x)).intersectObject(wall).length,0);
+    assert(offset(q)>1);
+  }
+});
+
+test('BH-018 every new wall vertex is in front of the estimated fill from the basin',async()=>{
+  const {positions}=await parsed;
+  const guide=model.guide(positions);
+  const eye=new Vector3(model.cx,-9,model.cz);
+  const covered=new Set();
+  const hit=new Vector3();
+  // Project onto all six cube faces. Bin rays to limit triangle tests.
+  // A true intersection determines the gap, independent of the angle
+  // chart and refinement used to draw the shell.
+  const points=Array.from({length:guide.positions.length/3},(_,i)=>v(guide.positions,i));
+  const res=40;
+  const bin=v=>Math.min(res-1,Math.max(0,Math.floor((v+1)*res/2)));
+  for (const [axis,u,w,sign] of [
+    ['x','z','y',1],['x','z','y',-1],['y','x','z',1],
+    ['y','x','z',-1],['z','x','y',-1],['z','x','y',1]
+  ]) {
+    const bins=Array.from({length:res*res},()=>[]);
+    function locate(p) {
+      const d=(p[axis]-eye[axis])*sign;
+      if(d<=0) return;
+      return [(p[u]-eye[u])/d,(p[w]-eye[w])/d];
+    }
+    for(let i=model.wallStart;i<model.wallEnd;i++) {
+      const p=v(positions,i), xy=locate(p);
+      if(!xy || Math.max(...xy.map(Math.abs))>1) continue;
+      const distance=p.distanceTo(eye);
+      const ray=new Ray(eye,p.sub(eye).normalize());
+      bins[bin(xy[0])*res+bin(xy[1])].push({i,ray,distance});
+    }
+    const chart=points.map(locate);
+    const f=guide.indices;
+    for(let k=0;k<f.length;k+=3) {
+      const a=f[k],b=f[k+1],c=f[k+2];
+      const A=chart[a],B=chart[b],C=chart[c];
+      if(!A || !B || !C) continue;
+      const x1=bin(Math.max(A[0],B[0],C[0])), y1=bin(Math.max(A[1],B[1],C[1]));
+      for(let x=bin(Math.min(A[0],B[0],C[0]));x<=x1;x++) {
+        for(let y=bin(Math.min(A[1],B[1],C[1]));y<=y1;y++) {
+          for(const {i,ray,distance} of bins[x*res+y]) {
+            if(!ray.intersectTriangle(points[a],points[b],points[c],false,hit)) continue;
+            assert(hit.distanceTo(eye)-distance>.08,'Fill covers rock at '+i);
+            covered.add(i);
+          }
+        }
+      }
+    }
+  }
+  assert.equal(covered.size,model.wallEnd-model.wallStart);
 });
 
 test('BH-019 and BH-020 orient cap, front, deck and two different ends into the light',async () => {
@@ -313,22 +403,34 @@ test('BH-019 and BH-020 orient cap, front, deck and two different ends into the 
   }
 });
 
-test('BH-021 independent buoy, triangular cords and three moving bars in one snapshot', async () => {
-  const {buoy,bars,cords,foot}=model.descent();
+test('BH-021 one buoy and three suspended bars on a single taut line', async () => {
+  const {buoy,top,bars,cords,foot,tail}=model.descent();
   const {positions}=await parsed;
   const {ties}=model.equipment(positions);
   for(let i=3;i<ties.length;i+=6) assert(vector(buoy).distanceTo(v(ties,i/3))>2);
   assert(buoy[0]>model.cx+.225 && buoy[1]>0 && foot[1]<-22);
   assert.equal(bars.length,3);
   assert.equal(cords.length,16);
-  let prev=buoy;
+  assert.deepEqual(top,[buoy[0],0,buoy[2]]);
+  let prev=top;
   for(const [i,bar] of bars.entries()) {
     const [p,q]=bar.tips.map(vector);
     const mid=vector(bar.center);
     assert.equal(mid.y,[-5.24,-11.01,-17.04][i]);
     assert(Math.abs(p.distanceTo(q)-[.93,.93,.87][i])<1e-5 && p.y===q.y);
     assert(p.clone().lerp(q,.5).distanceTo(mid)<1e-6);
-    assert([p,q].every(v=>i===0?v.x>model.cx:v.x<model.cx));
+    // The single, straight drawing still follows the observations
+    // at their three heights. Preserve the split cord attachments.
+    const chord=new T.Line3(vector(top),vector(foot));
+    for (const point of [bar.above,bar.center,bar.below]) {
+      const pos=vector(point);
+      const hit=chord.closestPointToPoint(pos,true,new Vector3());
+      assert(pos.distanceTo(hit)<1e-6,'A bar or junction kinks the line');
+    }
+    assert(p.x<model.cx && q.x>model.cx);
+    assert(Math.abs((model.cx-p.x)/(q.x-p.x)-[.259,.392,.705][i])<.012);
+    assert(Math.abs(vector(bar.above).y-mid.y-[.78,.77,.70][i])<1e-5);
+    assert(Math.abs(mid.y-vector(bar.below).y-[.77,.78,.67][i])<1e-5);
     const [to,a,b,c,d]=cords.slice(5*i,5*i+5);
     assert.deepEqual(to,[prev,bar.above]);
     assert.deepEqual([a[0],b[0],c[1],d[1]],[bar.above,bar.above,bar.below,bar.below]);
@@ -339,8 +441,28 @@ test('BH-021 independent buoy, triangular cords and three moving bars in one sna
     prev=bar.below;
   }
   assert.deepEqual(cords.at(-1),[prev,foot]);
-  assert(vector(foot).distanceTo(vector([10.983,-21.965,-5.009]))<.30);
-  assert(vector(foot).distanceTo(vector([10.759,-22.48,-5.078]))<.30);
+  // First and last separate fits of the line's contact with the slab.
+  for(const pick of [[10.94,-22.07,-4.97],[10.98,-21.99,-4.92]]) {
+    assert(vector(foot).distanceTo(vector(pick))<.065);
+  }
+  assert.equal(tail.length,4);
+  prev=foot;
+  for(const [start,end] of tail) {
+    assert.deepEqual(start,prev);
+    assert(end[1]<start[1] && vector(end).distanceTo(vector(start))<.09);
+    prev=end;
+  }
+  assert(vector(tail[1][1]).distanceTo(vector([10.891,-22.141,-4.909]))<.001);
+  assert.deepEqual(prev,[10.852,-22.273,-4.918]);
+  // The earlier estimate hid every point of the bend from both angles.
+  const hull=mesh(model.guide((await parsed).positions));
+  for(const eye of [vector([model.cx,-9,model.cz]),vector(top)]) {
+    for(const point of [foot,...tail.map(s=>s[1])]) {
+      const q=vector(point);
+      const extra=look(eye,q).intersectObject(hull)[0].distance-eye.distanceTo(q);
+      assert(extra>.01 && extra<.22,'clearance behind bend '+extra);
+    }
+  }
 });
 
 test('BH-021 the shipping renderer assembles and cuts the descent gear with the frames', async () => {
@@ -351,8 +473,27 @@ test('BH-021 the shipping renderer assembles and cuts the descent gear with the 
   const body=part('Descent line'), cut=part('Blue Hole').material.uniforms.cut;
   assert(body.geometry.attributes.position.array.every(Number.isFinite));
   assert.equal(body.material.uniforms.cut,cut);
+  const {bars,cords,tail}=model.descent();
+  for(const [key,points] of [['Descent bars',bars.flatMap(b=>b.tips)],['Descent cords',cords.concat(tail).flat()]]) {
+    const strokes=part(key).geometry.attributes.position;
+    assert.equal(strokes.count,points.length);
+    points.forEach((p,i)=>assert(new Vector3().fromBufferAttribute(strokes,i).distanceTo(vector(p))<2e-6));
+  }
+  // A ray through each retained and clipped portion hits the corresponding
+  // solid bar. Its clipping plane must match the line and outline strokes.
+  for(const bar of bars) {
+    const [p,q]=bar.tips.map(vector);
+    const fraction=(model.cx-p.x)/(q.x-p.x);
+    for(const t of [fraction/2,(1+fraction)/2]) {
+      const point=p.clone().lerp(q,t);
+      const ray=new T.Raycaster(point.clone().add(new Vector3(0,.08,0)),new Vector3(0,-1,0),0,.12);
+      const hits=ray.intersectObject(body,false);
+      assert(hits.length && hits.some(h=>Math.abs(h.point.y-point.y)<.023));
+      assert.equal(hits[0].point.x<=model.cx,t<fraction);
+    }
+  }
   assert.equal(part('Descent bars').geometry.attributes.position.count,6);
-  assert.equal(part('Descent cords').geometry.attributes.position.count,32);
+  assert.equal(part('Descent cords').geometry.attributes.position.count,40);
   for(const active of [true,false,true]) {
     change(active,true);
     assert.equal(cut.value,Number(active));
@@ -376,13 +517,16 @@ test('BH-010 a chosen place wins a collision, and a cut-away buoy no longer supp
   // independently of the guide order and any one phone layout.
   const state={width:390,height:680,plan:'landmark',cut:false,project:()=>({x:195,y:350,visible:true})};
   const draw=active=>arrange(world,pins,state,{enabled:true,fill:true,metric:true,top:32,bottom:50,active});
-  for(const key of ['entry','ledge','east','lip','red','white','line','shelf','grate']) {
+  for(const key of ['entry','ledge','east','lip','red','white','line','wall','shelf','grate']) {
     const i=names.indexOf(key);
     draw(i);
     assert(!pins[i].hidden,key);
     assert.equal(pins.filter(pin=>!pin.hidden).length,1);
   }
   state.cut=true;
+  draw(names.indexOf('wall'));
+  assert(pins[names.indexOf('wall')].hidden);
+  assert(pins.some(pin=>!pin.hidden));
   draw(names.indexOf('line'));
   assert(pins[names.indexOf('line')].hidden);
   assert(pins.some(pin=>!pin.hidden));
@@ -417,7 +561,7 @@ function checkSpans(positions) {
 
 test('BH-022 metal, cover and backing use the fitted exterior, distinct from rock and depth',async()=>{
   const data=await parsed, p=data.positions;
-  assert.equal(model.grateStart,180545);
+  assert.equal(model.grateStart,198235);
   checkSpans(p);
   const floor=vector(model.lowPoint(p)), mark=vector(model.gratePoint(p));
   assert(mark.distanceTo(display([-11.6623,-27.29406,3.56998]))<.00001);
@@ -435,7 +579,7 @@ test('BH-022 metal, cover and backing use the fitted exterior, distinct from roc
   for(const eye of [vector([4.04,-25.04,10.39]),vector([model.cx,-9,model.cz])]) {
     const hit=look(eye,mark).intersectObject(surface)[0];
     assert(hit.point.distanceTo(mark)<.0001);
-    assert(hit.faceIndex>=286181 && hit.faceIndex<286301);
+    assert(hit.faceIndex>=316686 && hit.faceIndex<316806);
   }
   const shifted=p.slice();
   for(let i=model.grateStart;i<model.vertices;i++) shifted[3*i]+=.257;

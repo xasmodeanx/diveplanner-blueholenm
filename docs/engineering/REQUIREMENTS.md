@@ -46,9 +46,11 @@ Standalone use starts with the site's files available. A remote data provider ca
 | Preview · 2026-12-20 | BH-010 | New phone review task | The owner requested an interactive Pages preview of reconstructed terrain. | [Preview scope](ROADMAP.md#decision-record) |
 | Unification · 2026-12-20 | BH-011 | New continuity obligation | The owner prioritized one persistent 1:1 model from bottom to top. Keep earlier studies for regression only. | [Decision record](ROADMAP.md#decision-record) |
 | Sister site · 2026-12-20 | BH-012–BH-018 | New cross-site and evidence obligations | Preserve the familiar journeys and expose gaps in a single model. | [Owner direction](ROADMAP.md#decision-record) |
+| Wall appearance · 2026-12-20 | BH-018 | Clarified evidence | An image can supply color without resolving distance. Preserve the distinction when applying it to a surface. | [Comparison of both passes](ROADMAP.md#decision-record) |
 | Entry landmarks · 2026-12-20 | BH-019, BH-020 | Owner identified two entries and a point of rock | Preserve relative height, position and purpose in the same scene. | [Owner observations](ROADMAP.md#decision-record) |
 | Training depths · 2026-12-20 | BH-009 | Nominal depths supplied | Use approximately 20 and 25 ft of fresh water. The depth evidence supplements the dated color and position checks. | [Frame controls](../BLUE-HOLE-TERRAIN.md#training-frames) |
 | Descent line · 2026-12-20 | BH-021 | Additional reference | A diver identified a separate line used on both passes. The footage shows three bars. | [Site observations](ROADMAP.md#decision-record) |
+| Descent line · 2026-12-20 | BH-021 | Clarified verification | The owner identified an artificial bend. Check a single coherent pose, preserving the underlying observations. | [Site observations](ROADMAP.md#decision-record) |
 | Grate · 2026-12-20 | BH-022 | Owner identified the grate as the deepest landmark | Model and mark the visible exterior. Preserve the separate closure and accuracy checks. | [Site observations](ROADMAP.md#decision-record) |
 
 ### Inherited obligations

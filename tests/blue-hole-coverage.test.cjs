@@ -35,7 +35,7 @@ test('BH-005 · no wall credit for flat sheets, equipment or land', () => {
 test('BH-018 · only newly filmed rock increases the corrected baseline', async () => {
   const bands = compare(await read());
   assert.deepEqual(bands.map(row => row.first), [789,5727,2371,8835,8881,22]);
-  assert.deepEqual(bands.map(row => row.added), [334,1149,742,214,95,47]);
+  assert.deepEqual(bands.map(row => row.added), [600,4209,4514,2115,252,47]);
   for (const {first,current,added,total} of bands) {
     assert.equal(first + added,current);
     assert(current > first && current < total);
@@ -51,8 +51,25 @@ test('BH-022 only the exterior rock adds samples in the new deep band', async ()
   assert.equal(tally(old,26,28),22);
   assert.equal(tally(apron,26,28),37);
   assert.equal(tally(now,26,28),69);
-  assert.equal(tally(now,0,26)-tally(old,0,26),108);
-  assert.deepEqual(now,trace(data,286331));
+  assert.equal(tally(trace(data,284645),0,26)-tally(old,0,26),108);
+  assert.deepEqual(now,trace(data,316836));
+});
+
+test('BH-018 far wall is new rock, with no double count of the earlier projection', async () => {
+  const data=await read(), prior=trace(data,284645), all=trace(data);
+  const part=(first,end)=>trace({...data,indices:data.indices.subarray(first*3,end*3)});
+  const wall=part(284645,307060), opposite=part(307060,309955), reverse=part(309955,315150);
+  const bounds=[0,5,10,15,20,26,28];
+  assert.deepEqual(bounds.slice(1).map((hi,i)=>tally(wall,bounds[i],hi)),[118,2483,3023,865,0,0]);
+  assert.deepEqual(bounds.slice(1).map((hi,i)=>tally(opposite,bounds[i],hi)),[0,0,377,425,0,0]);
+  assert.deepEqual(bounds.slice(1).map((hi,i)=>tally(reverse,bounds[i],hi)),[148,577,372,611,157,0]);
+  assert.equal(tally(prior,0,26),29137);
+  assert.equal(tally(all,0,26),38293);
+  for(let i=0;i<all.length;i++){
+    const count=prior[i]+wall[i]+opposite[i]+reverse[i];
+    assert(count<=1,'No shared sample directions at this resolution');
+    assert.equal(all[i],count);
+  }
 });
 
 test('BH-018 and BH-022 rubble narrows the gaps without joining or counting the metal', async()=>{

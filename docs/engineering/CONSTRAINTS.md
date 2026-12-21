@@ -36,9 +36,13 @@ Review each instant in all directions, including overhead, below and behind the 
 
 The reviewed stream packs six 1088 × 1088 faces into a 3264 × 2176 frame. Comparing image intensity along adjacent edges in two separate sets of nine samples recovered the same 12 edge pairings, including reversed edges. That supports the layout for inspection. It does not establish the angular projection within a face, compass north, scale or underwater optical accuracy. Retain the whole sphere when reviewing any apparent gap, occlusion or landmark count.
 
+Keep moving divers, bubbles, reflections, suspended equipment and travelling bands of light out of the fixed rock controls. Match wall texture to the visible face. Keep projected texture on estimated walls distinct and exclude it from geometry coverage. Compare an accumulated view with source images and check depth with separate camera positions. See [what the far wall supports](../BLUE-HOLE-TERRAIN.md#the-far-wall).
+
+Check the light direction against the location, capture clock, north alignment, obstructions and refraction before using a shadow. Separate the edge that casts it from the surface receiving it. Keep competing fits when a change of exposure, camera fit, water angle or occluding feature could also explain the image. The [light comparison](../BLUE-HOLE-TERRAIN.md#light-as-a-check) provides no surveyed depths.
+
 ### Camera position
 
-A moving camera can be above or below a separate depth sensor. The direction and separation vary, especially at reaching movements. A constant vertical correction would distort the geometry. Keep the depth comparison as a scale sensitivity test. Reserve independent, fixed features for absolute registration.
+A moving camera can be above or below a separate depth sensor. The direction and separation vary, especially at reaching movements. A constant vertical correction would distort the geometry. Use a moving reference on the diver when the pole and hands are visible. Estimate the grip angle relative to level in each usable frame. Treat a transfer between hands or a tucked pole separately. The depth sensor can move independently of the grip. Check the camera fit against stationary rock on the same intervals. Keep the depth comparison as a scale sensitivity test. Reserve independent, fixed features for absolute registration.
 
 ### Checking timing
 

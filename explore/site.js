@@ -3,11 +3,11 @@
   'use strict';
   const get = id => document.getElementById(id);
   const message = get('message');
-  if (!message || document.documentElement.dataset.edition !== '10-map') {
+  if (!message || document.documentElement.dataset.edition !== '11-map') {
     if (message) {
       message.hidden = false;
       message.querySelector('p').textContent = 'Explore was updated. Reload for the new model.';
-      message.querySelector('a').href = './?edition=10-map';
+      message.querySelector('a').href = './?edition=11-map';
     }
     return;
   }
@@ -67,7 +67,7 @@
     get('gesture').textContent=on(fill)?'Drag to rotate · Pinch to zoom':'Gaps show missing rock data';
     SpringPlaces.arrange(world,pins,state,{
       enabled:on(labels),fill:on(fill),metric:units.textContent==='m',active:selected,
-      top:(here.hidden?4:60)+(get('section-note').hidden?0:31),bottom:narrow?7:64,margin:narrow?112:6
+      top:(here.hidden?4:narrow?44:60)+(get('section-note').hidden?0:31),bottom:narrow?7:64,margin:narrow?112:6
     });
   }
   function clear() {
@@ -80,6 +80,7 @@
     selected=i;
     const key=SpringPlaces.names[i];
     const [name,detail,,speaker,copy]=SpringPlaces.spots[key];
+    here.dataset.place=key;
     if(note.open) {
       opening=world.canvas;
       note.close();
@@ -159,7 +160,8 @@
     } catch { return fail('Rotation controls couldn’t load. Reload to try again.'); }
     finally { clearTimeout(timer); }
     try {
-      world=await SpringScene.preview(get,update,()=>fail('3D graphics stopped. Reload to try again.'));
+      world=await SpringScene.preview(get,update,()=>fail('3D graphics stopped. Reload to try again.'),
+        ()=>SpringPlaces.names[selected]);
       show();
     } catch { fail('The model or 3D graphics couldn’t load. Reload to try again.'); }
   }

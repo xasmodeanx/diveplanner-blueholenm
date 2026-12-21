@@ -20,7 +20,7 @@ function observe() {
         const geometry = rock.geometry, position = geometry.getAttribute('position');
         const first = window.audit = {count:(window.audit?.count||0)+1,renders:0,stable:true};
         const tags = geometry.getAttribute('pigment');
-        first.equipment = [179760,179761,180544,180545,180609,180625,180633,180643].map(i=>tags.array[i*4+3]);
+        first.equipment = [197450,197451,198234,198235,198299,198315,198323,198333].map(i=>tags.array[i*4+3]);
         const T=args[0];
         const mark=new T.Vector3(...args[1].gratePoint(position.array));
         window.lowestRock=()=>{
@@ -48,8 +48,8 @@ function observe() {
           }
           return visible;
         };
-        window.visibleGrate=()=>{
-          const pin=document.querySelector('#pins [data-place=grate]');
+        const visibleMark=(key,mark)=>{
+          const pin=document.querySelector('#pins [data-place='+key+']');
           const rect=pin.getBoundingClientRect();
           const canvas=document.querySelector('canvas').getBoundingClientRect();
           const style=getComputedStyle(pin);
@@ -67,12 +67,29 @@ function observe() {
             blocked:firstFill && firstFill.distance<onRock.distance,
             point:onRock?.point.distanceTo(mark),front:eye.position.clone().sub(mark).dot(new T.Vector3(-.1888,.9746,.1204))};
         };
+        window.visibleGrate=()=>visibleMark('grate',mark);
+        const wallMark=new T.Vector3(...args[1].wallPoint(position.array));
+        window.visibleWall=()=>visibleMark('wall',wallMark);
         const rims = scene.getObjectByName('Training frame outlines');
         const ties = scene.getObjectByName('Estimated float connections');
         first.landmarks = [rims.geometry.index.count, ties.geometry.getAttribute('position').count];
         const art=['Entry platform','East entry','Estimated outline'].map(name=>scene.getObjectByName(name));
         const cable=scene.getObjectByName('Descent cords'),bars=scene.getObjectByName('Descent bars');
         first.descent=[cable.geometry.attributes.position.count,bars.geometry.attributes.position.count];
+        // A high, distant eye can see the red marker through the ground
+        // while the buoy and the line are actually behind the dry rim.
+        window.lineSight=()=>{
+          const canvas=document.querySelector('canvas'), rect=canvas.getBoundingClientRect();
+          const {buoy,bars,foot}=args[1].descent();
+          const low=new T.Vector3(...foot).lerp(new T.Vector3(...buoy),.1).toArray();
+          return [buoy,...bars.map(b=>b.center),low].map(point=>{
+            const mark=new T.Vector3(...point), p=mark.clone().project(eye);
+            const x=rect.x+rect.width*(1+p.x)/2, y=rect.y+rect.height*(1-p.y)/2;
+            const dir=mark.clone().sub(eye.position);
+            const laser=new T.Raycaster(eye.position,dir.clone().normalize(),0,dir.length()-.01);
+            return [document.elementFromPoint(x,y)===canvas,laser.intersectObject(rock,false).length===0];
+          });
+        };
         // Fence GPU work before taking exact round-trip screenshots. This
         // observer runs in the test page only, never in the published scene.
         let eye;
@@ -113,7 +130,9 @@ async function run() {
       '--disable-partial-raster','--disable-partial-swap']});
   try {
     const page = await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
-    page.setDefaultTimeout(80000);
+    // Software WebGL can slow under sustained load. Keep the product's
+    // startup and recovery limits independent of the test driver's wait.
+    page.setDefaultTimeout(210000);
     const errors=[], outside=[], requests=[];
     page.on('pageerror',e=>errors.push(e.message));
     page.on('console',m=>{ if (m.text().includes('Shader Error')) errors.push(m.text()); });
@@ -174,9 +193,9 @@ async function run() {
       await page.waitForFunction(()=>window.audit?.renders>0);
       assert.equal(await page.locator('select,#next').count(),0);
       assert.equal((await state()).count,1);
-      assert.deepEqual((await state()).geometry,[180644,858993]);
+      assert.deepEqual((await state()).geometry,[198334,950508]);
       assert.deepEqual((await state()).landmarks,[48,16]);
-      assert.deepEqual((await state()).descent,[32,6]);
+      assert.deepEqual((await state()).descent,[40,6]);
       assert.deepEqual((await state()).equipment,[0,255,255,233,241,219,199,199]);
       assert.match(await page.textContent('#limit'),/Approximate scale and depth/);
     }
@@ -223,6 +242,78 @@ async function run() {
       }
       assert(before.equals(after),'same section after toggle '+label);
     }
+    async function seeLine(width) {
+      const sight=await page.evaluate(()=>window.lineSight());
+      assert(sight.every(([inView,clear])=>inView && clear),'line at '+width+' '+JSON.stringify(sight));
+      const pin=page.locator('#pins [data-place=line]');
+      assert(await pin.isVisible(),'line pin at '+width);
+      const color=await pin.evaluate(p=>getComputedStyle(p,'::before').backgroundColor);
+      assert.equal(color,'rgba(0, 0, 0, 0)');
+      if([320,390,568,640].includes(width)) {
+        const blocked=await page.evaluate(()=>{
+          const controls=['up','down','in','out','guide','cut','previous-stop','next-stop','dismiss'];
+          return controls.filter(id=>{
+            const b=document.getElementById(id), r=b.getBoundingClientRect();
+            if(r.top<0 || r.bottom>innerHeight || r.left<0 || r.right>innerWidth) return true;
+            return [.15,.5,.85].some(u=>!b.contains(document.elementFromPoint(r.x+r.width*u,r.y+r.height*.5)));
+          });
+        });
+        assert.deepEqual(blocked,[]);
+        await page.tap('#detail summary');
+        const open=await page.evaluate(()=>window.lineSight());
+        assert(open.slice(0,4).every(([inView])=>inView),'field note covers a bar at '+width);
+        await shot('line-note-'+width);
+        await page.tap('#detail summary');
+      }
+    }
+    async function seeWall(width) {
+      await tap('guide');
+      await page.tap('#spots [data-place=wall]');
+      assert.equal(await page.textContent('#subject'),'Far wall');
+      assert.match(await page.textContent('#line'),/Cutaway hides this whole face/);
+      const pin=page.locator('#pins [data-place=wall]');
+      const shotOfWall=async()=>{
+        assert.equal((await state()).cut,0);
+        assert(await pin.isVisible(),'far wall pin at '+width);
+        const result=await page.evaluate(()=>window.visibleWall());
+        assert(result.error<2 && !result.blocked && result.hit===298992 && result.point<.001,JSON.stringify(result));
+      };
+      await shotOfWall();
+      await shot('wall-'+width);
+      const pose=(await state()).pose;
+      if(width===390) {
+        await page.tap('#detail summary'); await shot('wall-note'); await page.tap('#detail summary');
+        await tap('fill');
+        assert.deepEqual((await state()).pose,pose);
+        await shotOfWall();
+        await shot('wall-rock');
+        await tap('labels');
+        assert(await pin.isHidden()); await shot('wall-plain');
+        await tap('labels');
+        await tap('fill');
+      }
+      await tap('cut');
+      assert.equal((await state()).cut,1);
+      assert.deepEqual((await state()).pose,pose);
+      assert(await pin.isHidden());
+      assert(await page.isVisible('#section-note'));
+      assert.match(await page.textContent('#section-note'),/Turn off Cutaway to see the far wall/);
+      assert.match(await canvas.getAttribute('aria-label'),/Cutaway hides the far wall/);
+      if(width===390) await shot('wall-cut');
+      await tap('cut');
+      await shotOfWall();
+      if(width===390) {
+        await tap('in');
+        await tap('cut');
+        assert.match(await page.textContent('#section-note'),/see the far wall/);
+        assert.match(await canvas.getAttribute('aria-label'),/Cutaway hides the far wall/);
+        await tap('dismiss');
+        assert.match(await page.textContent('#section-note'),/Turn off Cutaway or Reset/);
+        await travel('surface','0');
+        assert.match(await page.textContent('#section-note'),/Cut crosses red frame/);
+      }
+      await tap('reset');
+    }
     async function seeGrate(width) {
       const pin=page.locator('#pins [data-place=grate]');
       async function verify() {
@@ -231,7 +322,7 @@ async function run() {
         assert.match(await pin.textContent(),/Grate · No entry/);
         const s=await page.evaluate(()=>window.visibleGrate());
         assert(s.error<.1 && s.front>0 && !s.blocked && s.point<.001 &&
-          s.hit>=286205 && s.hit<286217,JSON.stringify(s));
+          s.hit>=316710 && s.hit<316722,JSON.stringify(s));
       }
       const closure=async()=>{
         const visible=await page.locator('#limit').evaluate(p=>{
@@ -246,7 +337,7 @@ async function run() {
         assert(await pin.evaluate(b=>b.classList.contains('locator')));
         // The shelf obscures the precise hardware in the starting section.
         const front=await page.evaluate(()=>window.visibleGrate());
-        assert(front.point>8 && front.hit<284645,JSON.stringify(front));
+        assert(front.point>8 && front.hit<315150,JSON.stringify(front));
         await pin.tap(); await verify();
         assert(!await pin.evaluate(b=>b.classList.contains('locator')));
         await tap('reset');
@@ -333,7 +424,7 @@ async function run() {
     assert.equal(await page.textContent('#units'),'m');
     assert.match(await page.textContent('#pins [data-place=white]'),/7\.6 m/);
     await tap('guide'); await shot('places');
-    assert.equal(await page.locator('#spots button').count(),10);
+    assert.equal(await page.locator('#spots button').count(),11);
     await page.tap('#spots [data-place=entry]');
     assert.equal(await page.textContent('#subject'),'Stair landing');
     await shot('landing');
@@ -390,6 +481,8 @@ async function run() {
     await page.tap('#spots [data-place=line]');
     assert.equal(await page.textContent('#subject'),'Descent line');
     assert.match(await page.textContent('#line'),/three short bars/);
+    assert.match(await page.textContent('#line'),/line taut/);
+    await seeLine(390);
     await shot('descent');
     async function rotate(width,height) {
       await page.setViewportSize({width,height});
@@ -397,6 +490,10 @@ async function run() {
       await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>done())));
     }
     const focusLine=(await state()).pose;
+    await rotate(844,390);
+    await seeLine(844);
+    await rotate(568,320);
+    await seeLine(568);
     await rotate(844,390);
     await shot('descent-rotated');
     const top=await page.locator('#here summary').boundingBox();
@@ -406,7 +503,12 @@ async function run() {
     await tap('cut');
     assert.deepEqual((await state()).pose,focusLine);
     assert(await page.locator('#pins [data-place=line]').isHidden());
+    assert.match(await page.textContent('#section-note'),/whole line/);
+    assert.match(await canvas.getAttribute('aria-label'),/Cutaway hides the buoy/);
+    await shot('descent-cut');
     await tap('cut');
+    assert.deepEqual((await state()).pose,focusLine);
+    assert(await page.isHidden('#section-note'));
     await canvas.press('ArrowLeft');
     const beforePan=(await state()).pose[0];
     await canvas.press('Shift+ArrowDown');
@@ -417,9 +519,16 @@ async function run() {
     await rotate(390,844);
     assert((await state()).pose[0].every((v,i)=>Math.abs(v-panned[i])<1e-8));
     assert((await state()).pose[1].every((v,i)=>Math.abs(v-turned[i])<1e-8));
-    await tap('dismiss'); await tap('reset');
+    await tap('cut');
+    assert.match(await page.textContent('#section-note'),/whole line/);
+    assert.match(await canvas.getAttribute('aria-label'),/Cutaway hides the buoy/);
+    await tap('dismiss');
+    assert.doesNotMatch(await page.textContent('#section-note'),/whole line/);
+    await tap('reset');
     assert.deepEqual((await state()).pose,initial.pose);
     assert.deepEqual(models(),['blue-hole.glb']);
+    await seeWall(390);
+    assert.deepEqual((await state()).pose,initial.pose);
     await seeGrate(390);
     await shot('first-metric');
     const area=await sampleArea(), filled=await pixels(area);
@@ -522,6 +631,7 @@ async function run() {
       if(width===640) await page.keyboard.press('Escape'); else await tap('close');
       await page.waitForFunction(()=>document.activeElement?.id==='about');
       assert.deepEqual((await state()).pose,pose);
+      await seeWall(width);
       await seeGrate(width);
       if (width===320 || width===640) {
         await tap('above');
@@ -531,6 +641,7 @@ async function run() {
         await shot('map-'+width);
         await tap('guide');
         await page.tap('#spots [data-place=line]');
+        await seeLine(width);
         await shot('descent-'+width);
         const top=await page.locator('#here summary').boundingBox();
         assert((await state()).buoyY>top.y+top.height+3);
@@ -550,7 +661,7 @@ async function run() {
     assert.equal((await state()).count,1);
     assert.deepEqual(models(),['blue-hole.glb']);
     assert.deepEqual(errors,[]);
-    console.log('PASS marked grate, real projection and metal hit, one asset, camera, mesh, opposite-side cut, touch, focus, keyboard, interrupted travel, portrait, landscape, desktop');
+    console.log('PASS far wall, marked grate, real projection and rock and metal hits, one asset, camera, mesh, opposite-side cut, touch, focus, keyboard, interrupted travel, portrait, landscape, desktop');
 
     async function failed() {
       await page.waitForFunction(()=>document.querySelector('#message p').textContent.includes('eload'));

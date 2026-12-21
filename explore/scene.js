@@ -118,7 +118,13 @@
       }else{
         float shallow = clamp(1.+vPoint.y/30.,0.,1.);
         float rim = pow(1.-abs(dot(eye,n)),2.);
-        color *= (.37+.28*sky+.73*light) * vec3(1.43,1.16,1.04);
+        // Soft fill from the opening reveals the photographed layers on
+        // inward faces that look away from the main light. A display cue
+        // only. Keep direct-light glints off the shaded side.
+        vec3 opening=vec3(center.x,1.,center.y)-vPoint;
+        float fill=max(0.,dot(n,normalize(opening)));
+        float bounce=.68*fill*smoothstep(0.,5.,-vPoint.y);
+        color *= (.37+.28*sky+.73*max(light,bounce)) * vec3(1.43,1.16,1.04);
         float caustic = .5+.5*cos(3.*vPoint.x+2.*vPoint.y+vPoint.z+sin(5.*vPoint.z));
         color += light*vec3(.10,.17,.12)*pow(caustic,5.)*shallow;
         color += vec3(.02,.13,.16)*rim + vec3(.01,.045,.07);
@@ -425,7 +431,8 @@
     // Merge the small parts into one batch. Their positions are in site
     // display coordinates so the same plane clips every part of the drawing.
     const descent = model.descent();
-    const wires=lines(descent.cords.flat(2),0xfff1b5,.83,T.LineSegments);
+    const segments=descent.cords.concat(descent.tail);
+    const wires=lines(segments.flat(2),0xfff1b5,.83,T.LineSegments);
     wires.name='Descent cords';
     const bars=lines(descent.bars.flatMap(b=>b.tips.flat()),0xffde51,1,T.LineSegments);
     bars.name='Descent bars';
@@ -447,7 +454,7 @@
       }
       add(new T.SphereGeometry(.225,20,12).translate(...descent.buoy),[1,.09,.055]);
       for(const bar of descent.bars) tube(bar.tips,.0225,[1,.84,.23]);
-      for(const segment of descent.cords) tube(segment,.007,[.91,.86,.66]);
+      for(const segment of segments) tube(segment,.007,[.91,.86,.66]);
       const g=geometry({positions,indices});
       g.setAttribute('pigment',new T.Float32BufferAttribute(pigment,4));
       const gear=new T.Mesh(g,shader(rock,false));
