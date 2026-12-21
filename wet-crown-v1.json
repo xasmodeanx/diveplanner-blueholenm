@@ -1,0 +1,87 @@
+{
+  "packet": "wet-crown-v1",
+  "classification": "Optional illustrated rock behind the small upper crown only. The taper, strata and extent are artistic interpolation.",
+  "parent": {
+    "exchange": "1005aa304043aeaae9d033c03dc43a56a500cc89",
+    "feature": "b9fe23b8b176e50ca2c7c26abea664ed1d8730ef",
+    "rawGlbSha256": "3b0ea9aa3b4a59b165db343690f7c40f4544a03eb2a85362bdebb6e647c0c118",
+    "displayMaskSha256": "c6fefdfa1f978f21fa8901be2eedb1a73252f8134b44ebc220140222e911e0d2",
+    "referenceJoinsSha256": "6837c1f9a2ae32c8ce27bcd19a2913e4bf0596a2601dac74e30c5b5ca958e16e"
+  },
+  "file": "wet-crown-v1.bin",
+  "bytes": 7600,
+  "sha256": "cf4ecc1b31cfc6a75343dd63e5661e2fa21eeb224a5029195a4043f4c2a882cf",
+  "format": "475 little-endian float32 records, four floats each. Original X, Y, Z and replacement Z in display metres. No header. No axis conversion. Sorted by original numeric X, then Y, then Z. Vertex intervals are zero-based and half-open.",
+  "concern": "The side at the inspected pixel is a complete illustrated return from the recorded crown. It projects across the recessed wall for over a metre. Continue the backing toward the raked edge in a broader, irregular band and keep the measured point exposed.",
+  "integrate": [
+    "Decode and verify the original assets first. Use the wet guide positions only after all guide refinements, including the final waterline split. Copy the estimate for display. Never alter the GLB, original guide, return packet, landing, mask, wall texture, cut profile or measurement and picking inputs.",
+    "Match original display triples by exact Float32 bits after rounding once. Require one match per record, no duplicates. Verify the local triangle hash if compatible. Never use proximity or backing face IDs. If a key is missing or ambiguous leave the whole adjustment off.",
+    "Assign just the fourth float as absolute Z at each matching point. Preserve X, Y and all indices. Rebuild guide normals, bounds and lighting before drawing and before lighting the joins. Retain the same support and hatching shader. Keep all original return vertices and GLB roots. Do not regenerate joins from this display-only adjustment.",
+    "Use with estimates only. Turning this off restores the pre-adjustment backing. The four upper V views and the stair/waterline repair are outside this patch. Verify the new join digest independently if using a newer release."
+  ],
+  "digestNote": "Hash the old or adjusted list as packed XYZ float32 little-endian in record order. The optional oriented face hash sorts the original 36-byte triangle records by unsigned byte order before hashing. It describes only triangles incident on the matched sources and is independent of face numbering.",
+  "oldXYZSha256": "51179e905b2bbec3ec83cc7805a4d99355460c18947af5a979381e4189a4b272",
+  "newXYZSha256": "91d9682de2eafb5c3a37cba25aba8f647a4c63d9402c3c331d1e788ff2c7bdc9",
+  "checks": {
+    "changedPositions": 475,
+    "trianglesTouched": 1029,
+    "maxChangeMetres": 1.137555,
+    "minDoubledArea": 0.0186169,
+    "sameSignedXYAreas": true,
+    "activeRawCrossings": 0,
+    "landingCrossings": 0,
+    "nonadjacentBackingCrossings": 0,
+    "equipmentExclusionsPassed": true,
+    "addedFaces": 0,
+    "removedFaces": 0,
+    "localOrientedFacesSha256": "7f75b03af9fd371e6a56cb41fb5eb548123a95ded35a60e9fa9d46c33b11a8f7"
+  },
+  "inspect": {
+    "eye": [13.8,10.2,-4.45],
+    "aim": [20.0,2.0,-3.7],
+    "width": 820,
+    "height": 512,
+    "vfov": 64,
+    "pixel": [239,451],
+    "initialPair": [232219,232187],
+    "observedCrownIds": [232171,232337],
+    "maskTest": "Center of pixel, no antialiasing. In order, visible crown return pixels in full view, visible crown return pixels on row 451, original crown pixels in full view.",
+    "before": [544,30,73],
+    "after": [210,9,73],
+    "rockAndFrameTest": {
+      "viewCount": 17,
+      "rays": 305934,
+      "observedCrownLoss": 0,
+      "glbEquipmentLoss": 0,
+      "occludedFartherRock": 1909,
+      "minimumFartherRockSeparationMetres": 9.273
+    },
+    "caveat": "These are depth probes on the pinned Edition 16 wet layers. The shoulder changes the grazing silhouette and hides some farther wall from above. No water, refraction, lighting, clipping, separate equipment drawings, dry overlays or image comparisons in these counts."
+  },
+  "alternateViews": [
+    {
+      "eye": [15.3,-1.25,-6.32],
+      "aim": [18.1,-6.28,-10.05]
+    },
+    {
+      "eye": [14.4,-5.69,-9.26],
+      "aim": [18.2,-6.33,-10.4]
+    },
+    {
+      "eye": [20.57,-5.31,-8.93],
+      "aim": [17.75,-5.99,-10.18]
+    },
+    {
+      "eye": [18.1,-6.42,-6.67],
+      "aim": [18.1,-6.0,-10.3]
+    },
+    {
+      "eye": [18.4,-10.23,-8.77],
+      "aim": [18.15,-6.2,-10.2]
+    },
+    {
+      "eye": [17.62,-1.62,-8.1],
+      "aim": [18.12,-6.3,-10.22]
+    }
+  ]
+}
