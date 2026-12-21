@@ -1,4 +1,4 @@
-"""Preserve each surveyed or filmed surface and add the two estimated training frames."""
+"""Keep registered terrain, training equipment and the closed grate in one metric mesh."""
 import argparse
 import hashlib
 import json
@@ -20,11 +20,19 @@ SOURCES = (
     ('returns-v1', '9e850f619ce8aa6922ae9788a51fcbc91cf1f9b4021264d62a7e3bfd9fb6bff2', 3723, 5837),
     ('walls-v6', 'd7516affb4b3dcfc2440ad69d0501a7130eefb6d7c56fefd49828f8df62f3fb9', 11078, 18325),
     ('walls-v7', 'd1f84faeaf347f3171c51fbafc648a0aca83177f880015c5ba89e504df52cdeb', 88, 112),
+    ('grate-apron-v1', 'b67ca8b9e9ebf77b8e1bc1807ac3f8a5c8cff3c8b1b49f511984c32f5963ec57', 422, 472),
+    ('floor-rubble-v1', '545ab1c3243c6feb0134b101e901492b51c4d060f1de3c421da2fe9b41490398', 10798, 16062),
+    ('wall-entry-v1', 'a6064c281dd39e7ca974e0d6e7211534cd42d4936e6ab8b39a554f900dde7e65', 1005, 1357),
+    ('wall-overhang-v1', '292af07e0743d6fcda7465726afb621b7523be2128cc4c14eff1cd2f8f6346ee', 905, 1298),
+    ('wall-stratum-v1', '9e81e8b0b9e005a35d326b7c19acd65864ad34d2743f2c18975e67fde50a5c77', 54, 67),
 )
 
 
-def chunks(source, stamp, count, faces):
-    """Read one exact, inspected GLB 2.0 revision with three contiguous attributes."""
+GRATE = 'ec0dc4173acaea07229a5c53609297941c3051f7dd43ab51e306a7b933109fd5'
+
+
+def read_meshes(source, stamp, inventory):
+    """Validate a pinned export and return its untransformed triangle, XYZ and RGBA bytes."""
     raw = source.read_bytes()
     if hashlib.sha256(raw).hexdigest() != stamp:
         raise ValueError('Wrong source revision')
@@ -32,29 +40,49 @@ def chunks(source, stamp, count, faces):
     if (magic, version, length, tag) != (b'glTF', 2, len(raw), b'JSON'):
         raise ValueError('Wrong container')
     spec = json.loads(raw[20:20+size])
-    if (spec['nodes'] != [{'name': 'geometry_0', 'mesh': 0}] or
-            len(spec['meshes']) != 1 or len(spec['meshes'][0]['primitives']) != 1 or
-            spec['meshes'][0]['primitives'][0] != {
-                'attributes': {'POSITION': 1, 'COLOR_0': 2}, 'indices': 0, 'mode': 4, 'material': 0}):
+    nodes = [{'name': name, 'mesh': i} for i, (name, _, _) in enumerate(inventory)]
+    if (spec['nodes'] != nodes or len(spec['meshes']) != len(nodes) or
+            spec['scenes'] != [{'nodes': list(range(len(nodes)))}] or spec['scene'] != 0):
         raise ValueError('Unexpected mesh or transform')
     binary = raw[size+28:]
     if struct.unpack_from('<I4s', raw, 20+size) != (len(binary), b'BIN\0'):
         raise ValueError('Wrong binary chunk')
-    lengths = [12 * faces, 12 * count, 4 * count]
-    if len(binary) != sum(lengths) or spec['buffers'] != [{'byteLength': len(binary)}]:
+    if (spec['buffers'] != [{'byteLength': len(binary)}] or
+            len(spec['bufferViews']) != 3 * len(nodes) or len(spec['accessors']) != 3 * len(nodes)):
+        raise ValueError('Wrong buffer inventory')
+    meshes, offset = [], 0
+    for j, (_, count, faces) in enumerate(inventory):
+        k = 3 * j
+        if spec['meshes'][j]['primitives'] != [{
+                'attributes': {'POSITION': k+1, 'COLOR_0': k+2},
+                'indices': k, 'mode': 4, 'material': 0}]:
+            raise ValueError('Unexpected primitive')
+        out = []
+        for i, (length, kind, code, n) in enumerate((
+                (12 * faces, 'SCALAR', 5125, 3 * faces),
+                (12 * count, 'VEC3', 5126, count),
+                (4 * count, 'VEC4', 5121, count)), k):
+            accessor = spec['accessors'][i]
+            if (spec['bufferViews'][i] != {'buffer': 0, 'byteOffset': offset, 'byteLength': length} or
+                    (accessor['bufferView'], accessor['componentType'], accessor['type'], accessor['count']) !=
+                    (i, code, kind, n) or accessor.get('byteOffset', 0) or 'sparse' in accessor):
+                raise ValueError('Wrong attribute layout')
+            out.append(binary[offset:offset+length])
+            offset += length
+        idx, xyz, colors = out
+        if (set(i for i, in struct.iter_unpack('<I', idx)) != set(range(count)) or
+                not all(-40 < v < 40 for v, in struct.iter_unpack('<f', xyz)) or
+                colors[3::4] != b'\xff' * count):
+            raise ValueError('Missing vertices, invalid positions or non-opaque color')
+        meshes.append(out)
+    if offset != len(binary):
         raise ValueError('Wrong length')
-    out, offset = [], 0
-    for i, length in enumerate(lengths):
-        if spec['bufferViews'][i] != {'buffer': 0, 'byteOffset': offset, 'byteLength': length}:
-            raise ValueError('Wrong attribute layout')
-        out.append(binary[offset:offset+length])
-        offset += length
-    idx, xyz, colors = out
-    if (set(i for i, in struct.iter_unpack('<I', idx)) != set(range(count)) or
-            not all(-40 < v < 40 for v, in struct.iter_unpack('<f', xyz)) or
-            colors[3::4] != b'\xff' * count):
-        raise ValueError('Missing vertices, invalid positions or non-opaque color')
-    return out
+    return meshes
+
+
+def chunks(source, stamp, count, faces):
+    """Each terrain export has one mesh and no transform."""
+    return read_meshes(source, stamp, [('geometry_0', count, faces)])[0]
 
 
 # BH-009. Dated estimates, kept out of the rock interpolation and section marks.
@@ -128,6 +156,7 @@ def combine(folder):
     # BH-005 · Tie the two afternoon shelf exports to the lower reconstruction.
     # Two shared rock breaks support one translation. No change to size or yaw.
     def parts():
+        apron = None
         for name, stamp, count, nf in SOURCES:
             path = folder / (name + '.glb')
             if name == 'returns-v1':
@@ -136,8 +165,23 @@ def combine(folder):
             if name in ('ledge-v1', 'walls-v3'):
                 xyz = b''.join(struct.pack('<fff', x - 1.90, y - .40, z + 1.65)
                                for x, y, z in struct.iter_unpack('<fff', xyz))
+            if name == 'grate-apron-v1':
+                apron = [idx, xyz, colors]
             yield idx, xyz, colors
         yield training_frames()
+        # BH-022. The last part of the hardware export repeats the apron
+        # patch for registration. Verify it but never duplicate it as equipment.
+        bars, backing, cover, duplicate = read_meshes(folder / 'grate-v1.glb', GRATE, [
+            ('Observed grate spans with estimated section', 80, 120),
+            ('Illustrative opaque closure', 8, 12),
+            ('Estimated slab silhouette', 11, 18),
+            ('Observed surrounding rock', 422, 472),
+        ])
+        if duplicate != apron:
+            raise ValueError('Mismatched rock at the closed grate')
+        yield bars
+        yield backing
+        yield cover
 
     for idx, xyz, colors in parts():
         for i, in struct.iter_unpack('<I', idx):
@@ -160,7 +204,8 @@ def combine(folder):
     info = {'units': 'metres', 'use': 'Provisional visual reconstruction. Unsuitable for diving decisions.',
             'terrainVertices': sum(count for _, _, count, _ in SOURCES),
             'terrainTriangles': sum(nf for _, _, _, nf in SOURCES),
-            'equipment': 'Estimated frames and floats. Nominal 20 ft and 25 ft of fresh water.'}
+            'equipment': 'Estimated frames and floats. Nominal 20 ft and 25 ft of fresh water.',
+            'boundary': 'Cave closed to entry. Exterior grate with illustrative backing and estimated cover.'}
     spec = {'asset': {'version': '2.0', 'extras': info}, 'scene': 0, 'scenes': [{'nodes': [0]}],
             'nodes': [{'mesh': 0}], 'meshes': [{'primitives': [part]}], 'materials': [material],
             'accessors': attrs, 'buffers': [{'byteLength': len(buf)}], 'bufferViews': views}

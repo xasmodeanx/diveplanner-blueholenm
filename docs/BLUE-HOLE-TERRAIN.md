@@ -1,10 +1,10 @@
 # Blue Hole · Terrain evidence
 
-[Open Explore](https://xasmodeanx.github.io/diveplanner-blueholenm/?edition=9-map). Turn off Cutaway to restore the other half of the site. The same rock stays in place. Earlier individual studies are retained as [local fixtures](../tests/qa-browser/blue-hole/QA_PLAN.md).
+[Open Explore](https://xasmodeanx.github.io/diveplanner-blueholenm/?edition=10-map). Turn off Cutaway to restore the other half of the site. The same rock stays in place. Earlier individual studies are retained as [local fixtures](../tests/qa-browser/blue-hole/QA_PLAN.md).
 
 ## One model in metres
 
-The [model](../explore/blue-hole.glb) contains one glTF primitive with **167,361 vertices and 266,925 triangles**. One unit represents one metre horizontally and vertically. Distinct patches retain their original edges, gaps, overhangs, colors and relative sizes within each reconstruction. Source coordinates are physically scaled estimates. Position can be wrong by several metres. No current survey establishes 1:1 accuracy, a maximum dive depth or safe navigation.
+The [model](../explore/blue-hole.glb) contains one glTF primitive with **180,644 vertices and 286,331 triangles**. One unit represents one metre horizontally and vertically. Distinct patches retain their original edges, gaps, overhangs, colors and relative sizes within each reconstruction. Source coordinates are physically scaled estimates. Position can be wrong by several metres. No current survey establishes 1:1 accuracy, a maximum dive depth or safe navigation.
 
 | Input in published order | Vertices | Triangles | Basis |
 | --- | ---: | ---: | --- |
@@ -23,7 +23,13 @@ The [model](../explore/blue-hole.glb) contains one glTF primitive with **167,361
 | [returns-v1](#second-pass-through-both-recordings) | 3,723 | 5,837 | Afternoon descent, deep rock and return to the shelf |
 | [walls-v6](https://github.com/xasmodeanx/diveplanner-blueholenm/blob/110eeabc642130165a62b405a096c823ae82cf8b/walls-v6.json) | 11,078 | 18,325 | Separate morning rock below the entry and a deeper afternoon face |
 | [walls-v7](https://github.com/xasmodeanx/diveplanner-blueholenm/blob/11fbc9165642602889590463d6efaa322fcbfa21/walls-v7.json) | 88 | 112 | Morning patch below the east bank from both lenses |
+| [Rock beside the grate](#closed-grate) | 422 | 472 | One lens, verified in multiple views |
+| [Floor rubble](https://github.com/xasmodeanx/diveplanner-blueholenm/blob/92818fc909ba38928f8caa927ffe459cfc59c9ee/floor-rubble-v1.json) | 10,798 | 16,062 | 33 groups, 1.852 m² at provisional scale |
+| [Entry wall](https://github.com/xasmodeanx/diveplanner-blueholenm/blob/92818fc909ba38928f8caa927ffe459cfc59c9ee/wall-entry-v1.json) | 1,005 | 1,357 | 7 groups, 0.619 m² at provisional scale |
+| [Middle overhang](https://github.com/xasmodeanx/diveplanner-blueholenm/blob/92818fc909ba38928f8caa927ffe459cfc59c9ee/wall-overhang-v1.json) | 905 | 1,298 | 3 groups, 0.640 m² at provisional scale |
+| [Lower stratum](https://github.com/xasmodeanx/diveplanner-blueholenm/blob/92818fc909ba38928f8caa927ffe459cfc59c9ee/wall-stratum-v1.json) | 54 | 67 | 1 group, 0.090 m² at provisional scale |
 | [Estimated training frames and floats](#training-frames) | 784 | 1,536 | Two square outlines, eight floats, recorded order and reported depths |
+| [Visible grate and illustrative closure](#closed-grate) | 99 | 150 | Fitted strips, opaque backing and overlapping piece |
 
 The [initial combined export](https://github.com/xasmodeanx/diveplanner-blueholenm/blob/43617fa748c07060474ed2541366318ec574844b/unified-v1.json) includes the first four rows. The next three arrive in that same metric frame. Add 100,422, 105,214 and 124,081 respectively to their triangle indices. Use 32-bit indices. The three added rock patches contain no unused vertices. The longest edge in each is under 0.238 m, 0.135 m and 0.135 m respectively. Their minimum group sizes are 40 faces. Those checks describe the exported topology.
 
@@ -36,7 +42,7 @@ The GLB is right-handed. X goes across the entry opening toward the right corner
 - **Floor and adjoining walls.** Scale BHFLOOR by 2.0, yaw −150° around positive Y, then add (2.2, −22.4, 14.4) m. The joint fit uses camera motion, approximate depth-profile alignment and two possible hanging square correspondences. The two plan residuals of about 0.65 and 0.70 m are fitting residuals. A heading from the pair alone is near −157°. Inertial estimates disagree by tens of degrees. The height comparisons disagree. Treat the translation as provisional. Independent control is needed to validate north.
 - **Shallow ledge.** The 118-view reconstruction estimates 0.372 m per local unit from acceleration, with gravity and gyro orientation. Its translation depends on a square assumed 2.1 m across and a pressure comparison with uncertain camera height. The first translation lacked a direct rock tie. The [second pass](#second-pass-through-both-recordings) adds two shared rock landmarks. Separately triangulating 354 tracks repeated across two passes gave about 0.035 m median and 0.119 m 90th percentile separation with shared poses. This checks local repeatability only.
 
-Four full-sphere playback samples during ascent show two bright quadrilaterals. An independent horizontal-plane fit using the cube faces gives about 5.0–5.1 side lengths of horizontal separation. The native lens estimates also put the separation near five lengths. Varying crop padding and assumed level changes the fitted depth difference, especially across seams. Neither equal sides nor exact dimensions are confirmed. An attempted submerged stair tie disagrees with the provisional fit by several metres. That early comparison alone did not support adding platforms. The additional checks below support two approximate outlines. Additional apparent matches around the missing mid-wall were mainly moving divers, suspended lines and signage. Retain gaps wherever these observations provide no rock detail. The 2024 [grate installer](https://vikingdives.com/the-great-grate-installation-project/) described an entrance around 87 ft. The lowest reconstructed rock is near Y = −26.47 m. These figures are broadly consistent. This does not identify that point as the grate. No cave interior is modeled.
+Four full-sphere playback samples during ascent show two bright quadrilaterals. An independent horizontal-plane fit using the cube faces gives about 5.0–5.1 side lengths of horizontal separation. The native lens estimates also put the separation near five lengths. Varying crop padding and assumed level changes the fitted depth difference, especially across seams. Neither equal sides nor exact dimensions are confirmed. An attempted submerged stair tie disagrees with the provisional fit by several metres. That early comparison alone did not support adding platforms. The additional checks below support two approximate outlines. Additional apparent matches around the missing mid-wall were mainly moving divers, suspended lines and signage. Retain gaps wherever these observations provide no rock detail. The 2024 [grate installer](https://vikingdives.com/the-great-grate-installation-project/) described an entrance around 87 ft. The lowest rock in Edition 9 was near Y = −26.47 m. That agreement alone could not identify the entrance. [Edition 10](#closed-grate) uses the visible metalwork.
 
 ### Second pass through both recordings
 
@@ -58,20 +64,47 @@ Four local depth sweeps used 7 × 7 image neighborhoods. Require agreement in th
 
 **Edition 9.** A sixth native lens export adds 32 separate groups of triangles. The local patch searches used 2 cm sampling and 101 offsets across a 2 m interval. Check two groups of six frames and a separate image pair. Require more than 7° of parallax in the check pair and green-channel correlation above 0.775. Keep connected groups of at least 55 triangles. The [fit record](https://github.com/xasmodeanx/diveplanner-blueholenm/blob/110eeabc642130165a62b405a096c823ae82cf8b/walls-v6.json) gives source windows, screening and disagreement. The morning additions span estimated depths of 4.84–7.64 m and sum to 0.96 m² of triangles. The afternoon additions span 17.69–20.63 m and sum to 3.10 m². These areas describe patches in the fit. Overlap and perspective affect how much of the wall they describe. The 28,890 directions in Edition 8 gain 138 in that pass. One additional direction comes from a much smaller native lens patch in the same frame. It spans only about 0.022 m² at roughly 4.44–4.66 m depth. Fit two pairs using both lenses. A separate pair helped select the surface. The median difference along the search direction is 0.028 m. Treat this as internal consistency.
 
+**Edition 10.** Four new pieces use stereo matches between different positions of the camera. The floor rubble comes from the recording that also supplied the grate. The other recording contributes rock below the entry at 6.71–8.19 m, a section of overhang at 10.49–12.15 m and a small layer at 14.67–15.02 m. The first wall patch uses both lenses. The latter two rely on the outer lens. The other dive could not independently confirm those two patches.
+
+For each point require support from at least three image pairs, including two pairs with no shared images. Check the match in reverse and compare local image patches. Triangulate adjacent cells only. Median differences between disjoint pairs are 0.016 m on the rubble and 0.030, 0.028 and 0.040 m on the three wall patches in the order above. The smallest patch has the weakest agreement, with a 90th percentile difference of 0.091 m. Extra wall samples helped select the data. The cameras share a calibration. These are fit checks.
+
+On the same angular grid the three wall additions account for 38, 59 and 11 new directions respectively. The new rubble adds 32 deep samples. The rock immediately beside the grate adds another 15. None come from the metal or its backing.
+
 **Which directions gained rock?** Run `node tools/wall-coverage.cjs`. Sample horizontal rays every 0.5° at 0.10 m height intervals, starting half a step in from each boundary, from the vertical centerline at the plan center. Count a ray once wherever it meets any filmed underwater triangle. This includes sloping floor, misses many horizontal ledges and cannot distinguish multiple rocks along the same ray. A ray may hit rock hidden in a particular view. It excludes historical land, training gear, explanatory fill and the fitted steps. Edition 7 as originally published gave 25,946 hits. The alignment alone moves some rays into and others out of the rock. The comparison below holds the corrected shelf placement fixed. Repeating a surface adds nothing. A change in coverage measures additional directions supported by the recordings. It cannot tell us the fraction of physical wall area mapped or the accuracy of the fit.
 
 | Depth band in m | Rays | Earlier rock after alignment | With new rock | Newly supported |
 | --- | ---: | ---: | ---: | ---: |
 | 0–5 | 36,000 | 789 | 1,123 | 334 |
-| 5–10 | 36,000 | 5,727 | 6,838 | 1,111 |
-| 10–15 | 36,000 | 2,371 | 3,043 | 672 |
+| 5–10 | 36,000 | 5,727 | 6,876 | 1,149 |
+| 10–15 | 36,000 | 2,371 | 3,113 | 742 |
 | 15–20 | 36,000 | 8,835 | 9,049 | 214 |
 | 20–26 | 43,200 | 8,881 | 8,976 | 95 |
-| Total | 187,200 | 26,603 | 29,029 | 2,426 |
+| Original 0–26 m | 187,200 | 26,603 | 29,137 | 2,534 |
+| 26–28 | 14,400 | 22 | 69 | 47 |
+| Total | 201,600 | 26,625 | 29,206 | 2,581 |
+
+The extra band keeps the original comparison reproducible. The 29,029 hits from Edition 9 remain in the 0–26 m series. The 22 earlier deep hits now have a separate band.
 
 Turn **Estimated fill** off to see the gaps. Both recordings still leave a substantial portion of the opposite wall and much of the waterline unresolved. Sparse evidence cannot distinguish a hole in the data from an opening in the rock. No interpolated point is used for dive planning.
 
 **Additional references.** A separately supplied 2025 photograph supports the east slab’s projection. The rescue exercise helps identify the V. The second estimate of the deeper training frame’s horizontal location from those clips conflicts with the primary recording and was excluded. Public footage identified with [2025](https://www.youtube.com/watch?v=jiogkxUmyV8&t=68s) and [June 2026](https://www.youtube.com/watch?v=EB6SeCJHkEs&t=237s) offers context for ledges and a fixed marker. Its date labels and viewpoints provide no independent position control. No public video, stills, personal log or playback service is part of the site.
+
+### Closed grate
+
+The grate marks the deepest part of the spring described by the diver. The cave is closed to entry. **Spring guide → Grate** looks at the metal from open water. The dashed locator in the opening cut can cross nearer rock. Tap **Show grate** to move the same camera into a position where the solid marker points to a visible strip. **Floor** follows the camera down to nearby rock. Both are in the original basin, on the retained side of the cut. No interior, dive route or clearance is represented.
+
+**What is supported?** Both recordings and both lenses were screened. The outward lens of one recording supported this fit. The 79 registered views share 14 camera centers with the earlier floor reconstruction. The root mean square difference at those centers was 0.0184 m. This is an internal alignment check. The [historic installation account](https://vikingdives.com/the-great-grate-installation-project/) provides context. It does not locate the current metalwork.
+
+- **Metal.** In four approach views, 32 line observations support four roughly parallel runs with a pitch near 0.257 m, tilted about 13° from horizontal. Ten visible segments include a short L and two ties. A gap between segments can be an obstruction or a shadow. Leave unobserved ends unresolved. Apparent widths range from 0.040 to 0.055 m with about 0.015 m uncertainty. The 0.035 m thickness is an illustration.
+- **Checks from other angles.** Compare projections at a lens width of 1,000 pixels. For 24 line observations from three return images withheld from fitting, the nearest-line error had a median of 3.55 pixels and a 90th percentile of 6.20. Parallel strips can hide a shift along their length. An additional 18 junctions across five return views gave a median of 4.31 pixels and a worst difference of 11.57. Shifting the model one pitch in either direction across the bars raised the median to 39.4–40.0 pixels. Shifting along the bars gave 37.4–44.0 pixels. All use the same pose and lens calibration. No independent scale or absolute depth follows from these checks.
+- **Rock.** The [apron observations](https://github.com/xasmodeanx/diveplanner-blueholenm/blob/ede79a776a1604e32f23f4fcb795806befdd3eda/grate-apron-v1.json) cover 16 separate groups and about 0.64 m² of triangles. Each track has at least six observations and over 10° of parallax. Each face needs three common views and edges shorter than 0.145 m. The smallest distance from these vertices to a fitted strip centerline is 0.089 m. The nearest vertex on the Edition 9 floor was 1.61 m away from this group. These distances cannot establish physical contact. Keep all breaks.
+- **Drawing.** A raised piece overlaps the visible strips. Its silhouette, far corner and material are uncertain. Six comparisons at the tip gave a median difference of 7.32 pixels. An opaque striped backing closes the illustration even with **Estimated fill** off. Its perimeter carries a drawing of broken rock. The mottled green and light blue metal and dark ties take their colors from the recording. Keep these drawings out of rock measurements.
+
+**How much of the gap is visible?** The [rubble](https://github.com/xasmodeanx/diveplanner-blueholenm/blob/92818fc909ba38928f8caa927ffe459cfc59c9ee/floor-rubble-v1.json) between the prior floor and the rock beside the grate contributes 33 groups of triangles covering about 1.85 m² at model scale. The largest gap in the closest chain of groups is 0.118 m. To reproduce it, run `node tools/floor-gaps.cjs`. Group rubble faces by shared edges. Treat the older floor as one endpoint and the earlier apron as the other. Use the closest pair of vertices between each pair of groups. Add those distances in ascending order until the endpoints connect. This measures sampling gaps inside a single fit. No edge is drawn between groups. A 12 cm gap in the chain says nothing about survey accuracy, the width of a passage or coverage elsewhere on the floor.
+
+**One coordinate system.** Append the rock once at its supplied position. The [hardware export](https://github.com/xasmodeanx/diveplanner-blueholenm/blob/a67bb131223e3b9f0c578ae4353427951abb50d2/grate-v1.glb) includes an identical fourth mesh. Check its arrays and omit the duplicate. The first 166,577 terrain vertices retain their Edition 9 positions. The first 179,761 vertices and 284,645 faces in this build are terrain. Next come the earlier training frames and floats, followed by the strips, backing and raised piece. Display coordinates use (Z, Y, −X). The marker interpolates the top of a strip in the same mesh as the floor.
+
+The fitted metal at the marker lies about 27.3 m below the provisional waterline. The deepest observed rock in this model is near Y = −27.25 m. The slider ends on a representative sample near Y = −26.89 m. Its readout is the focus of the view. These numbers cannot establish the depth of a dive. The lined surface near the grate uses the exterior rock and 130 sparse control points. It is a conservative envelope in a plane perpendicular to the line from the center of the basin to the grate. Reject a whole group of controls only when even its furthest point at the nearest possible distance cannot change the result. The checked positions and triangles match an exhaustive point search. Sample 11 points along each visible segment to check that the illustration stays behind the metal as seen from the exterior. Neither the control points nor this drawing add triangles to the rock coverage.
 
 ### Entry landmarks
 
@@ -148,6 +181,12 @@ for part in unified-v1 high-rock-v1 ledge-v1 patches-v1 walls-v1 walls-v2 walls-
 do
   git show "11fbc9165642602889590463d6efaa322fcbfa21:$part.glb" > "$out/$part.glb"
 done
+git show ede79a776a1604e32f23f4fcb795806befdd3eda:grate-apron-v1.glb > "$out/grate-apron-v1.glb"
+git show a67bb131223e3b9f0c578ae4353427951abb50d2:grate-v1.glb > "$out/grate-v1.glb"
+for part in floor-rubble-v1 wall-entry-v1 wall-overhang-v1 wall-stratum-v1
+do
+  git show "92818fc909ba38928f8caa927ffe459cfc59c9ee:$part.glb" > "$out/$part.glb"
+done
 python3 tools/build-model.py "$out" "$out/blue-hole.glb"
 cmp "$out/blue-hole.glb" explore/blue-hole.glb
 git show 2b7d60c4f1378e6da6703a34c68be33d551a1a72:upper-wall-v1.zlib.b64 > "$out/upper"
@@ -156,7 +195,7 @@ cmp "$out/upper-wall.json" explore/upper-wall.json
 node --test tests/blue-hole*.test.cjs
 ```
 
-Expected output is 5,882,004 bytes, SHA-256 `ee94d579a044b4918b83148f1b27af73798825ff74a1d7ae114f2918cb883e54`. Verify the static package with the [browser replay](../tests/qa-browser/blue-hole/QA_PLAN.md). Keep the pinned exports on the exchange branch.
+Expected output is 6,327,500 bytes, SHA-256 `a7d35bfda139b30da3f329aaab1aa376e714ed7e10b203600ce33dfde48db955`. Verify the static package with the [browser replay](../tests/qa-browser/blue-hole/QA_PLAN.md). Keep the pinned exports on the exchange branch.
 
 ## Historical local studies
 

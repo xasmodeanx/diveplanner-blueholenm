@@ -41,6 +41,6 @@ Start with the [shared model](../BLUE-HOLE-TERRAIN.md#one-model-in-metres) and [
 
 | Open item | Impact | Next check |
 | --- | --- | --- |
-| Shape, geology and platform references | Historic scale cannot establish current placement. | [Check dates and independent evidence](CONSTRAINTS.md#what-remains-to-establish). |
+| Shape, geology, exterior grate and platform references | Historic scale cannot establish current placement. | [Check dates and independent evidence](CONSTRAINTS.md#what-remains-to-establish). |
 | Clear-water experience and standalone operation | A convincing image can still fail the visitor. | [Review open findings](VERIFICATION.md#findings-and-gaps) before design. |
 | Planner workflows | Current Pro and invitation behavior assumes Pueblo. | [Follow the discovery plan](ROADMAP.md#open-work). |

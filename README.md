@@ -1,12 +1,14 @@
 # Blue Hole · Santa Rosa, New Mexico
 
-[**Explore Blue Hole in 3D**](https://xasmodeanx.github.io/diveplanner-blueholenm/?edition=9-map) · [Local preview and checks](tests/qa-browser/blue-hole/QA_PLAN.md)
+[**Explore Blue Hole in 3D**](https://xasmodeanx.github.io/diveplanner-blueholenm/?edition=10-map) · [Local preview and checks](tests/qa-browser/blue-hole/QA_PLAN.md)
 
-One 3D model takes you from the surface to the deepest reconstructed rock. Drag to turn, use two fingers to pan or pinch, and move the focus between **Surface** and **Floor**. Toggle **Cutaway** to see the other half of the site without moving the camera. The two squares beneath the red and white floats show estimated training platforms. The cut hides the deeper one. **Reset** returns to the starting section.
+One 3D model takes you from the surface to the rock near the bottom. Drag to turn, use two fingers to pan or pinch, and move the focus between **Surface** and **Floor**. Toggle **Cutaway** to see the other half of the site without moving the camera. The two squares beneath the red and white floats show estimated training platforms. The cut hides the deeper one. **Reset** returns to the starting section.
+
+Tap **Show grate** on the opening section to see the bars from the open water side. A dashed line locates them even when rock gets in the way. The solid dot in the closer view is on the metal. The depth slider shows the camera’s focus. **The cave is closed to entry.**
 
 Choose **Above** for both frames. Their nominal depths in fresh water are 20 ft under the red floats and 25 ft under the white floats. **Spring guide** takes you from the waist-deep landing to the V and the dry east entry through the stone wall. Tap a place name to read a note from Bubbles or Wink. The **ft** button switches to metres.
 
-The [shared model](docs/BLUE-HOLE-TERRAIN.md#one-model-in-metres) combines two dives from June 2026 with historical ground elevations. One unit represents one metre in all directions. Use **Estimated fill** to hide the stripes and find the remaining gaps. The [second pass through both recordings](docs/BLUE-HOLE-TERRAIN.md#second-pass-through-both-recordings) added rock mostly between 5 and 15 m below the estimated waterline. The rock and equipment may be several metres out of place. Use the model for visual exploration only.
+The [shared model](docs/BLUE-HOLE-TERRAIN.md#one-model-in-metres) combines two dives from June 2026 with historical ground elevations. One unit represents one metre in all directions. Turn off **Estimated fill** to find the remaining gaps. The [grate](docs/BLUE-HOLE-TERRAIN.md#closed-grate) retains its illustrated backing. The [second pass through both recordings](docs/BLUE-HOLE-TERRAIN.md#second-pass-through-both-recordings) added rock below the entry, around the overhang and on the floor. The rock and equipment may be several metres out of place. Use the model for visual exploration only.
 
 Start with the [engineering guide](docs/engineering/index.md), [first visit](docs/engineering/CONOPS.md#scenarios) and [open evidence questions](docs/engineering/VERIFICATION.md#findings-and-gaps). The full Blue Hole planner remains in development.
 

@@ -2,10 +2,10 @@
 // BH-005, BH-011. Count sampled directions supported by actual underwater triangles.
 // Depth and angle bins are equally weighted. This is NOT physical surface area.
 const model = require('../explore/model.js');
-const cols = 720, rows = 260, stepsPerMetre = 10;
+const cols = 720, rows = 280, stepsPerMetre = 10;
 // Original triangles are sampled in their corrected placement in both masks.
 const originalFaces = 210590; // Edition 7, before the second pass over both recordings.
-const bands = [0,5,10,15,20,26];
+const bands = [0,5,10,15,20,26,28];
 
 // Intersect a horizontal slice with each triangle. For each resulting segment,
 // mark every ray in its shorter subtended arc, wrapping at +X. Half-open bins

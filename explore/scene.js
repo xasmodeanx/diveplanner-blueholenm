@@ -1,4 +1,4 @@
-// BH-004, BH-011. The cut hides part of the existing scene without moving the camera.
+// BH-004, BH-011, BH-022. The cut hides part of the existing scene without moving the camera.
 (function (root) {
   'use strict';
   const vertex = `
@@ -10,9 +10,48 @@
       vNormal = normal;
       vColor = pigment.rgb;
       equipment = pigment.w < .1 ? 0. : (pigment.w < .4 ? -2. : (pigment.w < .75 ? -1. : 1.));
+      if(pigment.w>=.75 && pigment.w<.95)
+        equipment = pigment.w>.88 ? (pigment.w>.935 ? 2.3 : 2.) : (pigment.w>.82 ? 3. : 4.);
       gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);
     }`;
-  const rock = `
+  // BH-022. One texture space for the bent strips, the raised piece and
+  // the lined floor around them. No image, displacement or collision data.
+  const patina = `
+    vec3 metalFrame() {
+      vec3 d=vPoint-vec3(3.45914,-27.37828,12.17081);
+      return vec3(dot(d,vec3(.169,.15277,-.97370)),dot(d,vec3(-.96737,-.16349,-.19355)),
+        dot(d,vec3(-.18880,.97461,.12040)));
+    }
+    vec2 chip(vec2 p) {
+      vec3 h=fract(p.xyx*vec3(.1031,.11369,.13787));
+      h+=dot(h,h.yzx+19.19);
+      return fract((h.xx+h.yz)*h.zy);
+    }
+    // Angular patches of ink across the estimated surface. The irregular
+    // boundary is illustrative, never an inferred edge of the opening.
+    vec3 shale(vec2 p) {
+      vec2 q=p*vec2(3.8,5.7);
+      q.x+=q.y*.31;
+      vec2 cell=floor(q), f=q-cell;
+      float d=4., other=4., shade=.5;
+      for(int row=-1;row<=1;row++) for(int col=-1;col<=1;col++) {
+        vec2 k=vec2(float(row),float(col));
+        vec2 h=chip(cell+k);
+        vec2 r=k+.08+.84*h-f;
+        float dist=dot(r,r);
+        if(dist<d) { other=d; d=dist; shade=h.x; }
+        else other=min(other,dist);
+      }
+      float join=smoothstep(.006,.13,other-d);
+      float chips=.59*mottled(p*14.)+.41*mottled(p*52.);
+      float crumb=grain(floor(p*143.));
+      vec3 wash=mix(vec3(.024,.105,.127),vec3(.123,.408,.51),.68*shade+.32*chips);
+      wash*=.56+.44*join;
+      wash+=vec3(.105,.145,.095)*(chips-.5)+.054*(crumb-.5);
+      return wash+.22*smoothstep(.86,.948,crumb)*smoothstep(.63,.82,chips);
+    }
+  `;
+  const rock = patina + `
     varying vec3 vColor;
     varying float equipment;
     void main(){
@@ -24,7 +63,39 @@
       float light = max(0.,dot(n,normalize(vec3(.32,.84,.43))));
       float sky = clamp(.5+.5*n.y,.0,1.);
       vec3 color = sqrt(vColor);
-      if(equipment > .5){
+      if(equipment > 1.5) {
+        // Exterior grate. The dark illustration is opaque in every layer
+        // combination. A fine hatch identifies the estimated overlap.
+        vec3 flatNormal=normalize(cross(dFdx(vPoint),dFdy(vPoint)));
+        float sun=abs(dot(flatNormal,normalize(vec3(.32,.84,.43))));
+        vec3 frame=metalFrame();
+        vec2 uv=frame.xy;
+        float stain=mottled(uv*vec2(11.,43.));
+        float crust=mottled(uv*51.);
+        float grit=grain(floor(uv*185.))-.5;
+        float stripe=smoothstep(.76,.97,cos(.57*(gl_FragCoord.x+gl_FragCoord.y)/pixelRatio));
+        if(equipment<2.5){
+          float pale=smoothstep(.24,.68,.58*stain+.24*crust+.18*mottled(uv*4.));
+          vec3 green=mix(vec3(.092,.29,.21),vec3(.18,.48,.385),crust);
+          vec3 ice=mix(vec3(.24,.65,.72),vec3(.69,.93,.99),stain);
+          color=mix(green,ice,pale);
+          if(equipment>2.2) color=mix(vec3(.08,.15,.12),green,.58*stain+.24*crust);
+          color=(color+.096*grit)*(.36+.8*sun);
+        }else if(equipment<3.5) {
+          // Opaque in all layer combinations, even with Estimated fill off.
+          float edge=max(abs(uv.x)*1.02,abs(uv.y+.015)*1.53);
+          float ring=smoothstep(.46,.99,edge+.24*(mottled(uv*5.)-.5));
+          vec3 recess=vec3(.041,.062,.074)+vec3(.05,.052,.025)*(crust-.5)+.021*grit;
+          color=mix(recess,shale(uv),ring);
+          color+=mix(vec3(.029,.051,.041),vec3(.08,.102,.085),ring)*stripe;
+        }else{
+          vec2 p=uv+vec2(-.07,.17)*frame.z;
+          float broken=mottled(floor(p*24.)*.76);
+          color=mix(vec3(.053,.162,.129),vec3(.285,.451,.255),.5*stain+.5*broken);
+          color*=.61+.57*sun;
+          color+=.19*(crust-.5)+.12*grit+.065*stripe;
+        }
+      }else if(equipment > .5){
         // The estimated frames and floats are scale cues. Keep them out of the land contours.
         float edge = smoothstep(.04,.45,abs(dot(eye,n)));
         vec3 body = vColor * (.93+.31*light);
@@ -114,7 +185,7 @@
       color += vec3(.11,.13,.12)*line*(1.-.65*immersive);
       gl_FragColor=vec4(expose(color),1.);
     }`;
-  const guide = `
+  const guide = patina + `
     uniform vec3 shelfCenter;
     void main(){
       clipSite();
@@ -140,7 +211,18 @@
       float shelf=(1.-smoothstep(.60,2.1,length(vPoint-shelfCenter)));
       vec3 sand=mix(vec3(.19,.37,.38),vec3(.86,.89,.69),mottling);
       rock=mix(rock,sand*(.73+.43*light)+vec3(.04,.13,.13)*waterLight,.74*shelf);
-      rock += vec3(.115,.14,.115)*line*(1.-.5*immersive);
+      float ink=1.;
+      if(vPoint.y< -22.) {
+        vec3 frame=metalFrame();
+        float local=1.-smoothstep(1.1,3.4,length(frame));
+        if(local>.001) {
+          float nearView=1.-smoothstep(8.,17.,length(cameraPosition-vPoint));
+          vec3 strata=shale(frame.xy+frame.z*vec2(.17,-.12));
+          rock=mix(rock,strata,local*nearView);
+          ink-=.28*local*nearView;
+        }
+      }
+      rock += ink*vec3(.115,.14,.115)*line*(1.-.5*immersive);
       float h=abs(fract(-vPoint.y*.5+.5)-.5);
       float width=min(.05,max(.004,fwidth(vPoint.y)*.58));
       rock += contours*detailed*(1.-immersive)*vec3(.09,.18,.19)*(1.-smoothstep(0.,width,h));
@@ -276,6 +358,10 @@
     for (let i=0; i<model.terrain; i++) pigment[i*4+3] = 0;
     for(let i=model.land-22;i<model.land;i++) pigment[i*4+3]=64; // last 22 fitted stair vertices
     if (meadow) for(let i=model.land;i<model.original;i++) pigment[i*4+3]=128;
+    // The two earlier sets of floats stay untouched. Never feed the
+    // 80 strip, 8 backing or 11 cover vertices into the terrain.
+    for(let i=0;i<99;i++)
+      pigment[(model.grateStart+i)*4+3] = i<64 ? 233 : i<80 ? 241 : i<88 ? 219 : 199;
     geo.setAttribute('pigment',new T.BufferAttribute(pigment,4,true));
     const surface = new T.Mesh(geo,shader(rock,false));
     surface.material.polygonOffset = true;

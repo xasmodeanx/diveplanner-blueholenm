@@ -57,20 +57,62 @@ globalThis.SpringScene = (() => {
   // BH-014. The estimates can cover real terrain but cannot be measured.
   // On the striped wall, match the fragment shader's interpolated normal
   // and its change from the see-through near side to the opaque far side.
+  function opaqueWall(T,wall,point,corners,direction) {
+    const {position,normal}=wall.geometry.attributes;
+    const v=i=>new T.Vector3().fromBufferAttribute(position,i);
+    const weights=T.Triangle.getBarycoord(point,...corners.map(v),new T.Vector3()).toArray();
+    const n=new T.Vector3();
+    corners.forEach((i,j)=>n.addScaledVector(new T.Vector3().fromBufferAttribute(normal,i),weights[j]));
+    return n.normalize().dot(direction)>=.02;
+  }
   function visibleHit(T, ray, objects, limit, wall) {
     for (const hit of ray.intersectObjects(objects,false)) {
       if(hit.point.x>limit) continue;
       if(hit.object===wall) {
-        const {position,normal}=wall.geometry.attributes;
-        const corners=[hit.face.a,hit.face.b,hit.face.c];
-        const v=i=>new T.Vector3().fromBufferAttribute(position,i);
-        const weights=T.Triangle.getBarycoord(hit.point,...corners.map(v),new T.Vector3()).toArray();
-        const n=new T.Vector3();
-        corners.forEach((i,j)=>n.addScaledVector(new T.Vector3().fromBufferAttribute(normal,i),weights[j]));
-        if(n.normalize().dot(ray.ray.direction)<.02) continue;
+        const {a,b,c}=hit.face;
+        if(!opaqueWall(T,wall,hit.point,[a,b,c],ray.ray.direction)) continue;
       }
       return hit;
     }
+  }
+
+  // BH-022. In the section a dashed leader locates the grate even when a
+  // nearer ledge covers it. Elsewhere a solid dot must actually touch the
+  // visible strip. Skip whole blocks of nearby faces before testing a ray.
+  // Both buffers already use the scene's world coordinates.
+  function obscured(T,rock,hull,marker) {
+    const a=new T.Vector3(), b=new T.Vector3(), c=new T.Vector3(), hit=new T.Vector3();
+    const ray=new T.Ray(), direction=new T.Vector3();
+    let groups;
+    function blocks(obj) {
+      const {attributes,index}=obj.geometry, pos=attributes.position;
+      const result=[];
+      for(let i=0;i<index.count;i+=3*64) {
+        const end=Math.min(index.count,i+3*64), box=new T.Box3();
+        for(let j=i;j<end;j++) box.expandByPoint(a.fromBufferAttribute(pos,index.array[j]));
+        result.push({box,start:i,end});
+      }
+      return {obj,pos,ids:index.array,blocks:result};
+    }
+    return (eye,limit)=>{
+      if(!groups) groups=[blocks(rock),blocks(hull)];
+      const stop=marker.distanceTo(eye)-.001;
+      ray.set(eye,direction.subVectors(marker,eye).normalize());
+      for(const group of groups) {
+        const {obj,pos,ids}=group;
+        if(!obj.visible) continue;
+        for(const block of group.blocks) {
+          if(block.box.min.x>limit || !ray.intersectsBox(block.box)) continue;
+          for(let i=block.start;i<block.end;i+=3) {
+            const ia=ids[i], ib=ids[i+1], ic=ids[i+2];
+            a.fromBufferAttribute(pos,ia); b.fromBufferAttribute(pos,ib); c.fromBufferAttribute(pos,ic);
+            if(!ray.intersectTriangle(a,b,c,false,hit) || hit.x>limit || hit.distanceTo(eye)>=stop) continue;
+            if(obj!==hull || opaqueWall(T,hull,hit,[ia,ib,ic],direction)) return true;
+          }
+        }
+      }
+      return false;
+    };
   }
 
   function mount(T, model, data, get, update, failed, preview=false) {
@@ -80,12 +122,9 @@ globalThis.SpringScene = (() => {
     const canvas = document.createElement('canvas');
     canvas.tabIndex = 0;
     canvas.setAttribute('role','img');
-    canvas.setAttribute('aria-label','Blue Hole in 3D. Drag or use arrows to turn. Shift and arrows pan. Plus and minus zoom. Home resets. Model dimensions are approximate.');
-    if (preview) {
-      canvas.setAttribute('aria-label','Blue Hole in 3D. Cutaway hides the deeper of two estimated training platforms. Arrows rotate, Shift and arrows pan, plus and minus zoom. Home resets.');
-      canvas.setAttribute('aria-describedby','key limit');
-    }
+    if(preview) canvas.setAttribute('aria-describedby','key limit');
     const cutNote=get('section-note');
+    const trainingNote=cutNote.textContent;
     const map = get('map'), focus = get('focus'), rail = get('rail');
     const abort = new AbortController();
     const listen = (el, type, fn, opts = {}) => el.addEventListener(type, fn, {...opts, signal:abort.signal});
@@ -150,6 +189,12 @@ globalThis.SpringScene = (() => {
     const ground = scene.getObjectByName('Lined ground estimate');
     const {cx,cz} = model;
     const end = model.lowPoint(data.positions);
+    const marker = new T.Vector3(...model.gratePoint(data.positions));
+    const exterior = new T.Vector3(-.1888,.9746,.1204);
+    // A guide label indicates the visible face, never the rear of the barrier.
+    const blocked=obscured(T,rock,hull,marker);
+    const grateBehind=()=>camera.position.clone().sub(marker).dot(exterior)<.02 ||
+      blocked(camera.position,cut ? cx+.0001 : Infinity);
     let homeDistance, frame = 0;
     const cancel = () => { cancelAnimationFrame(frame); frame = 0; };
     const displacement = new T.Vector3();
@@ -166,7 +211,9 @@ globalThis.SpringScene = (() => {
 
     const metric = () => preview ? get('units').textContent==='m' : CoveSettings.metric();
     function dimensions() {
-      const w = canvas.clientWidth, h = canvas.clientHeight;
+      // CSS can leave a fraction of a pixel after a phone turns. Keep
+      // labels and picking in that coordinate space through projection.
+      const {width:w,height:h}=canvas.getBoundingClientRect();
       return { w, h };
     }
     function project(point) {
@@ -185,7 +232,17 @@ globalThis.SpringScene = (() => {
       constrain();
       // Let the guest inspect the actual rock or rope without a character
       // between the camera and a close landmark. Keep normal layer choices.
-      const close=plan==='landmark' && (subject==='ledge' || subject==='line');
+      const grate=plan==='landmark' && subject==='grate';
+      const description=grate ? 'Exterior grate seen from open water.' :
+        cut ? 'Cutaway hides the deeper of two estimated training platforms.' : 'Full basin.';
+      const imageLabel='Blue Hole in 3D. '+description+' Cave closed to entry. Model dimensions are approximate. Drag or use arrows to turn. Shift and arrows pan. Plus and minus zoom. Home resets.';
+      if(canvas.getAttribute('aria-label')!==imageLabel) canvas.setAttribute('aria-label',imageLabel);
+      const sectionText=grate ? 'View from open water' : trainingNote;
+      if(cutNote.textContent!==sectionText) cutNote.textContent=sectionText;
+      cutNote.hidden=!(grate || cut);
+      const descriptionIds=(preview?'key limit':'gauge')+(cutNote.hidden?'':' section-note');
+      if(canvas.getAttribute('aria-describedby')!==descriptionIds) canvas.setAttribute('aria-describedby',descriptionIds);
+      const close=plan==='landmark' && ['ledge','line','grate'].includes(subject);
       for (const sprite of pair) sprite.visible = !close &&
         (preview ? get('fill').getAttribute('aria-pressed')==='true' : get('diver-pair').checked) &&
         (!cut || sprite.position.x <= cx) && !measuring?.active;
@@ -210,16 +267,22 @@ globalThis.SpringScene = (() => {
       }
       const distance = camera.position.distanceTo(orbit.target);
       rail.hidden = !cut || camera.position.x-cx < distance*.44 || Math.abs(camera.position.y-orbit.target.y) > distance*.88;
+      const reserved=[];
+      const reading=preview && !get('here').hidden;
       let top = -Infinity;
       Array.from(rail.children).forEach((span,i) => {
         const d = (metric()?10:30)*i;
         const p = project(new T.Vector3(cx,-d*(metric()?1:.3048),cz+16.7));
-        span.hidden = !p.visible || p.y < (preview?10:58) || p.y > lastH-(preview?10:85) || p.y-top<29;
+        span.hidden = !p.visible || p.y < (reading?94:preview?10:58) || p.y > lastH-(preview?10:85) || p.y-top<29;
         span.textContent = (d?'≈':'')+d+unit;
         span.style.transform = 'translate(calc('+Math.max(55,p.x)+'px - 100%),calc('+p.y+'px - 50%))';
-        if (!span.hidden) top = p.y;
+        if (!span.hidden) {
+          top=p.y;
+          if(!rail.hidden && plan==='manual')
+            reserved.push({x:Math.max(55,p.x)-56,y:p.y-10,w:56,h:20});
+        }
       });
-      update({project,heading:heading(),width:lastW,height:lastH,cut,focus:orbit.target,plan});
+      update({project,heading:heading(),width:lastW,height:lastH,cut,focus:orbit.target,plan,reserved});
       measuring?.draw();
     }
     function resize() {
@@ -240,6 +303,7 @@ globalThis.SpringScene = (() => {
       // A quarter turn can put the surface buoy behind the selected-place bar.
       // Reframe a preset only while the visitor has left its pose untouched.
       if (plan === 'landmark' && subject === 'line') return center(model.descent().buoy,subject);
+      if (plan === 'landmark' && subject === 'grate') return center(marker.toArray(),subject);
       camera.position.sub(orbit.target).multiplyScalar(homeDistance/old).add(orbit.target);
       orbit.update();
       draw();
@@ -260,8 +324,6 @@ globalThis.SpringScene = (() => {
       if (cinema) for(const sprite of pair) sprite.visible=false;
       get('cut').setAttribute('aria-pressed',String(cut));
       get('map').classList.toggle('cut',cut);
-      cutNote.hidden=!cut;
-      canvas.setAttribute('aria-describedby', (preview?'key limit':'gauge')+(cut?' section-note':''));
       draw();
     }
     function section(active) {
@@ -305,6 +367,13 @@ globalThis.SpringScene = (() => {
         // Keep the true pin above water and the depth slider on its surface datum.
         v.y=0;
         return setPose(v,new T.Vector3(-.49,.36,-1),fit(5.85,5.9),'landmark');
+      }
+      if (view==='grate') {
+        // BH-022. The target frames the whole exterior from above it.
+        // Keep both the slider and the marker tied to their own data.
+        const focus=new T.Vector3(3.48,end[1]+.02,11.74);
+        const short=lastH<365;
+        return setPose(focus,new T.Vector3(.258,.656,-.709),fit(2.33,short?3.54:3.04),'landmark');
       }
       if (view==='line') {
         const focus=new T.Vector3(...model.descent().bars[1].center);
@@ -452,6 +521,7 @@ globalThis.SpringScene = (() => {
       if (released) return;
       stopped = released = true;
       abort.abort(); cancel();
+      cutNote.textContent=trainingNote;
       cutNote.hidden=true;
       resizeObserver?.disconnect();
       orbit.dispose();
@@ -489,7 +559,7 @@ globalThis.SpringScene = (() => {
     resizeObserver.observe(canvas);
     if (!preview) resize();
     crew();
-    return {T,canvas,model,data,camera,orbit,rock,hull,ground,pick,clip,project,heading,end,
+    return {T,canvas,model,data,camera,orbit,rock,hull,ground,pick,clip,project,heading,end,grateBehind,
       freshMeasure:()=>measuring?.fresh(), resetMeasure:()=>measuring?.reset(), attachRuler:r=>{measuring=r;},
       resize, draw, cancel, release, enter, firstPerson, exit,
       home, above, side, center, section, layers, travel, move, lighting:v=>{night=v; layers();},
@@ -502,5 +572,5 @@ globalThis.SpringScene = (() => {
     const data=await load(BlueHole);
     return mount(THREE,BlueHole,data,get,update,failed,true);
   }
-  return {open,preview,visibleHit};
+  return {open,preview,visibleHit,obscured};
 })();

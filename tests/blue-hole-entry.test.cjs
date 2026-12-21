@@ -369,14 +369,14 @@ test('BH-010 a chosen place wins a collision, and a cut-away buoy no longer supp
   const ctx={SpringAtlas:{centers:()=>[[4,-6,4],[12,-7,3]]}};
   runInNewContext(readFileSync(join(__dirname,'../explore/places.js'),'utf8'),ctx);
   const {names,arrange}=ctx.SpringPlaces;
-  const pins=names.map(()=>({offsetWidth:88,offsetHeight:32,
+  const pins=names.map(()=>({offsetWidth:88,offsetHeight:32,setAttribute(){},
     classList:{remove(){},add(){},toggle(){}},lastChild:{textContent:''},style:{setProperty(){}}}));
   const world={T,model,data:await parsed,end:[2,-26,-2]};
   // Project every label onto one point. This tests actual priority,
   // independently of the guide order and any one phone layout.
   const state={width:390,height:680,plan:'landmark',cut:false,project:()=>({x:195,y:350,visible:true})};
   const draw=active=>arrange(world,pins,state,{enabled:true,fill:true,metric:true,top:32,bottom:50,active});
-  for(const key of ['entry','ledge','east','lip','red','white','line','shelf']) {
+  for(const key of ['entry','ledge','east','lip','red','white','line','shelf','grate']) {
     const i=names.indexOf(key);
     draw(i);
     assert(!pins[i].hidden,key);
@@ -386,4 +386,72 @@ test('BH-010 a chosen place wins a collision, and a cut-away buoy no longer supp
   draw(names.indexOf('line'));
   assert(pins[names.indexOf('line')].hidden);
   assert(pins.some(pin=>!pin.hidden));
+});
+
+// BH-022 matches the photographed (open-water) face of each span. Retain
+// hidden intervals, not a rectangular grid extrapolated through the cover.
+const spans=[
+  [[-13.095,-27.469,3.579],[-11.355,-27.196,3.881],.055],
+  [[-12.985,-27.502,3.340],[-12.585,-27.439,3.410],.055],
+  [[-11.950,-27.339,3.520],[-11.265,-27.232,3.639],.055],
+  [[-11.881,-27.378,3.275],[-11.486,-27.316,3.343],.055],
+  [[-12.196,-27.428,3.220],[-12.036,-27.403,3.248],.055],
+  [[-12.166,-27.473,2.968],[-11.606,-27.385,3.065],.040],
+  [[-12.055,-27.251,4.040],[-12.000,-27.297,3.769],.050],
+  [[-12.055,-27.251,4.040],[-11.870,-27.222,4.072],.050],
+  [[-11.955,-27.340,3.519],[-11.906,-27.382,3.270],.045],
+  [[-12.735,-27.413,3.641],[-12.690,-27.451,3.415],.055]
+];
+const display=([x,y,z])=>new Vector3(z,y,-x);
+function checkSpans(positions) {
+  for(const [i,[a,b,width]] of spans.entries()) {
+    const k=model.grateStart+i*8;
+    for(const j of [0,4]) {
+      const x=v(positions,k+j+1), y=v(positions,k+j+3);
+      assert(Math.abs(x.distanceTo(y)-width)<.00001,'width');
+      assert(Math.abs(x.distanceTo(v(positions,k+j))-.035)<.00001,'illustrated thickness');
+      assert(x.lerp(y,.5).distanceTo(display(j?b:a))<.00001,'endpoint');
+    }
+  }
+}
+
+test('BH-022 metal, cover and backing use the fitted exterior, distinct from rock and depth',async()=>{
+  const data=await parsed, p=data.positions;
+  assert.equal(model.grateStart,180545);
+  checkSpans(p);
+  const floor=vector(model.lowPoint(p)), mark=vector(model.gratePoint(p));
+  assert(mark.distanceTo(display([-11.6623,-27.29406,3.56998]))<.00001);
+  assert(floor.distanceTo(display([-10.28617,-26.89393,3.694]))<.0001);
+  assert(mark.y<floor.y && floor.y< -26.89);
+  assert.equal(Math.round(-mark.y/.3048),90);
+  assert.equal(Math.round(-floor.y/.3048),88);
+  for(let i=model.grateStart;i<model.vertices;i++) {
+    const x=v(p,i);
+    assert(!model.underwater(i));
+    assert(x.x < model.cx-6 && x.y< -23-.32);
+    assert(Math.hypot(x.x-model.cx,x.z-model.cz)>8.6+.32);
+  }
+  const surface=mesh(data);
+  for(const eye of [vector([4.04,-25.04,10.39]),vector([model.cx,-9,model.cz])]) {
+    const hit=look(eye,mark).intersectObject(surface)[0];
+    assert(hit.point.distanceTo(mark)<.0001);
+    assert(hit.faceIndex>=286181 && hit.faceIndex<286301);
+  }
+  const shifted=p.slice();
+  for(let i=model.grateStart;i<model.vertices;i++) shifted[3*i]+=.257;
+  assert.throws(()=>checkSpans(shifted),/endpoint/);
+  assert.equal(model.gratePoint(shifted)[1],mark.y);
+  assert.deepEqual(model.lowPoint(shifted),floor.toArray());
+});
+
+test('BH-022 hatched floor stays behind the visible spans and adjacent filmed rock',async()=>{
+  const {positions:p}=await parsed, g=model.guide(p);
+  const hull=mesh(g), eye=vector([4.04,-25.04,10.39]);
+  const front=q=>look(eye,q).intersectObject(hull)[0]?.distance-q.distanceTo(eye);
+  for(const [a,b] of spans) for(let i=0;i<=10;i++) {
+    const gap=front(display(a).lerp(display(b),i/10));
+    assert(gap>.005 && gap<.4,'strip clearance '+gap);
+  }
+  for(let i=166577;i<166999;i+=7)
+    assert(front(v(p,i))>.001,'rock '+i);
 });

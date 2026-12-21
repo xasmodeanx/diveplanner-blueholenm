@@ -34,10 +34,34 @@ test('BH-005 · no wall credit for flat sheets, equipment or land', () => {
 
 test('BH-018 · only newly filmed rock increases the corrected baseline', async () => {
   const bands = compare(await read());
-  assert.deepEqual(bands.map(row => row.first), [789,5727,2371,8835,8881]);
-  assert.deepEqual(bands.map(row => row.added), [334,1111,672,214,95]);
+  assert.deepEqual(bands.map(row => row.first), [789,5727,2371,8835,8881,22]);
+  assert.deepEqual(bands.map(row => row.added), [334,1149,742,214,95,47]);
   for (const {first,current,added,total} of bands) {
     assert.equal(first + added,current);
     assert(current > first && current < total);
   }
+});
+
+test('BH-022 only the exterior rock adds samples in the new deep band', async () => {
+  const data=await read();
+  const old=trace(data,265389), apron=trace(data,265861), rubble=trace(data,281923), now=trace(data);
+  assert.deepEqual(apron.subarray(0,260*cols),old.subarray(0,260*cols));
+  assert.deepEqual(rubble.subarray(0,260*cols),old.subarray(0,260*cols));
+  assert.deepEqual(rubble.subarray(260*cols),now.subarray(260*cols));
+  assert.equal(tally(old,26,28),22);
+  assert.equal(tally(apron,26,28),37);
+  assert.equal(tally(now,26,28),69);
+  assert.equal(tally(now,0,26)-tally(old,0,26),108);
+  assert.deepEqual(now,trace(data,286331));
+});
+
+test('BH-018 and BH-022 rubble narrows the gaps without joining or counting the metal', async()=>{
+  const {gap}=require('../tools/floor-gaps.cjs');
+  const data=await read(), result=gap(data);
+  assert.equal(result.groups,33);
+  assert(result.metres>.1179 && result.metres<.1181);
+  assert.equal(gap(data,.117).metres,null);
+  const positions=data.positions.slice();
+  for(let i=166999;i<177797;i++) positions[3*i]+=4;
+  assert.equal(gap({...data,positions}).metres,null);
 });

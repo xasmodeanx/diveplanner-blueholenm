@@ -1,4 +1,4 @@
-// BH-004, BH-009, BH-010, BH-011, BH-018, BH-019, BH-020, BH-021 · Run against the staged Pages subpath or its public URL.
+// BH-004, BH-009, BH-010, BH-011, BH-018, BH-019, BH-020, BH-021, BH-022 · Run against the staged Pages subpath or its public URL.
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -20,7 +20,53 @@ function observe() {
         const geometry = rock.geometry, position = geometry.getAttribute('position');
         const first = window.audit = {count:(window.audit?.count||0)+1,renders:0,stable:true};
         const tags = geometry.getAttribute('pigment');
-        first.equipment = [tags.getW(166576),tags.getW(166577),tags.getW(167360)];
+        first.equipment = [179760,179761,180544,180545,180609,180625,180633,180643].map(i=>tags.array[i*4+3]);
+        const T=args[0];
+        const mark=new T.Vector3(...args[1].gratePoint(position.array));
+        window.lowestRock=()=>{
+          const index=geometry.index.array;
+          let low=0;
+          for (let i=1;i<args[1].terrain;i++) {
+            if(args[1].underwater(i) && position.getY(i)<position.getY(low)) low=i;
+          }
+          const ray=new T.Raycaster();
+          let visible=0;
+          const v=i=>new T.Vector3().fromBufferAttribute(position,i);
+          for(let i=0;i<args[1].terrainFaces;i++) {
+            const a=index[3*i],b=index[3*i+1],c=index[3*i+2];
+            if(low!==a && low!==b && low!==c) continue;
+            // Aim at the face center to avoid ambiguous hits on a shared vertex.
+            const target=v(a).add(v(b)).add(v(c)).multiplyScalar(1/3);
+            const ndc=target.clone().project(eye);
+            if(Math.max(Math.abs(ndc.x),Math.abs(ndc.y),Math.abs(ndc.z))>1) continue;
+            ray.set(eye.position,target.clone().sub(eye.position).normalize());
+            const hit=ray.intersectObject(rock,false).find(h=>!rock.material.uniforms.cut.value || h.point.x<=args[1].cx);
+            if(hit?.faceIndex!==i || hit.point.distanceTo(target)>.001) continue;
+            const rect=document.querySelector('canvas').getBoundingClientRect();
+            const dom=document.elementFromPoint(rect.x+(ndc.x+1)*rect.width/2,rect.y+(1-ndc.y)*rect.height/2);
+            if(dom?.tagName==='CANVAS') visible++;
+          }
+          return visible;
+        };
+        window.visibleGrate=()=>{
+          const pin=document.querySelector('#pins [data-place=grate]');
+          const rect=pin.getBoundingClientRect();
+          const canvas=document.querySelector('canvas').getBoundingClientRect();
+          const style=getComputedStyle(pin);
+          const x=rect.x+parseFloat(style.getPropertyValue('--px'));
+          const y=rect.y+parseFloat(style.getPropertyValue('--py'));
+          const p=mark.clone().project(eye);
+          const dx=x-(canvas.x+canvas.width*(1+p.x)/2);
+          const dy=y-(canvas.y+canvas.height*(1-p.y)/2);
+          const laser=new T.Raycaster(eye.position,mark.clone().sub(eye.position).normalize());
+          const retained=h=>!rock.material.uniforms.cut.value || h.point.x<=args[1].cx+.0001;
+          const onRock=laser.intersectObject(rock,false).find(retained);
+          const drawn=scene.getObjectByName('Estimated outline');
+          const firstFill=drawn.visible && laser.intersectObject(drawn,false).find(retained);
+          return {error:Math.hypot(dx,dy),hit:onRock?.faceIndex,
+            blocked:firstFill && firstFill.distance<onRock.distance,
+            point:onRock?.point.distanceTo(mark),front:eye.position.clone().sub(mark).dot(new T.Vector3(-.1888,.9746,.1204))};
+        };
         const rims = scene.getObjectByName('Training frame outlines');
         const ties = scene.getObjectByName('Estimated float connections');
         first.landmarks = [rims.geometry.index.count, ties.geometry.getAttribute('position').count];
@@ -62,10 +108,12 @@ function observe() {
 
 async function run() {
   const browser = await chromium.launch({executablePath:process.env.CHROME_PATH,
-    args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+    args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage',
+      // Keep CSS gradient dithering stable across button repaints and full-frame captures.
+      '--disable-partial-raster','--disable-partial-swap']});
   try {
     const page = await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
-    page.setDefaultTimeout(40000);
+    page.setDefaultTimeout(80000);
     const errors=[], outside=[], requests=[];
     page.on('pageerror',e=>errors.push(e.message));
     page.on('console',m=>{ if (m.text().includes('Shader Error')) errors.push(m.text()); });
@@ -126,43 +174,142 @@ async function run() {
       await page.waitForFunction(()=>window.audit?.renders>0);
       assert.equal(await page.locator('select,#next').count(),0);
       assert.equal((await state()).count,1);
-      assert.deepEqual((await state()).geometry,[167361,800775]);
+      assert.deepEqual((await state()).geometry,[180644,858993]);
       assert.deepEqual((await state()).landmarks,[48,16]);
       assert.deepEqual((await state()).descent,[32,6]);
-      assert((await state()).equipment.every((value,i)=>i===0 ? value===0 : value>0));
+      assert.deepEqual((await state()).equipment,[0,255,255,233,241,219,199,199]);
       assert.match(await page.textContent('#limit'),/Approximate scale and depth/);
+    }
+    async function pixels(clip) {
+      // Wait for the WebGL layer and the overlaid labels to paint together.
+      await page.evaluate(async()=>{
+        await document.fonts.ready;
+        window.finishForCapture();
+        await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done())));
+      });
+      // A compositor tile can still be repainted after finish(). Require a
+      // settled image in *each* state, without consulting any other state.
+      // The final comparison below remains byte for byte.
+      let last=await page.screenshot({clip});
+      for(let i=0;i<4;i++) {
+        await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>done())));
+        const current=await page.screenshot({clip});
+        if(current.equals(last)) return current;
+        last=current;
+      }
+      assert.fail('The rendered viewport did not settle in five samples');
     }
     async function roundtrip(label) {
       // A pressed button shrinks slightly. Compare the same region for every tap.
       const clip=await sampleArea();
-      async function pixels() {
-        // Wait for the WebGL layer and the overlaid labels to paint together.
-        await page.evaluate(async()=>{
-          await document.fonts.ready;
-          window.finishForCapture();
-          await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done())));
-        });
-        return page.screenshot({clip});
-      }
-      const before=await pixels(), pose=(await state()).pose;
+      const before=await pixels(clip), pose=(await state()).pose;
       await tap('cut');
       assert.equal((await state()).cut,0);
-      assert.match(await canvas.getAttribute('aria-label'),/Cutaway hides the deeper of two estimated training platforms/);
+      assert.match(await canvas.getAttribute('aria-label'),/Full basin/);
       assert.equal(await page.getAttribute('#cut','aria-pressed'),'false');
       assert.deepEqual((await state()).pose,pose);
-      const intact=await pixels();
+      const intact=await pixels(clip);
       assert(!intact.equals(before),'cut must change pixels '+label);
       if (label==='opening') await shot('intact');
       await tap('cut');
       assert.equal((await state()).cut,1);
       assert.equal(await page.getAttribute('#cut','aria-pressed'),'true');
       assert.deepEqual((await state()).pose,pose);
-      const after=await pixels();
+      assert.match(await canvas.getAttribute('aria-label'),/Cutaway hides the deeper of two estimated training platforms/);
+      const after=await pixels(clip);
       if(captures && !before.equals(after)) {
-        for(const [suffix,image] of Object.entries({before,intact,after,later:await pixels()}))
+        for(const [suffix,image] of Object.entries({before,intact,after,later:await pixels(clip)}))
           fs.writeFileSync(path.join(captures,label.replaceAll(' ','_')+'-'+suffix+'.png'),image);
       }
       assert(before.equals(after),'same section after toggle '+label);
+    }
+    async function seeGrate(width) {
+      const pin=page.locator('#pins [data-place=grate]');
+      async function verify() {
+        assert(await pin.isVisible(),'grate label at '+width);
+        assert.match(await canvas.getAttribute('aria-label'),/Exterior grate seen from open water/);
+        assert.match(await pin.textContent(),/Grate · No entry/);
+        const s=await page.evaluate(()=>window.visibleGrate());
+        assert(s.error<.1 && s.front>0 && !s.blocked && s.point<.001 &&
+          s.hit>=286205 && s.hit<286217,JSON.stringify(s));
+      }
+      const closure=async()=>{
+        const visible=await page.locator('#limit').evaluate(p=>{
+          const rect=p.getBoundingClientRect();
+          return rect.top>=0 && rect.bottom<=innerHeight+1 && p.innerText.includes('Cave closed to entry');
+        });
+        assert(visible,'closure at '+width);
+        assert.match(await canvas.getAttribute('aria-label'),/Cave closed to entry/);
+      };
+      if(width===390) {
+        assert.equal(await pin.textContent(),'Show grate');
+        assert(await pin.evaluate(b=>b.classList.contains('locator')));
+        // The shelf obscures the precise hardware in the starting section.
+        const front=await page.evaluate(()=>window.visibleGrate());
+        assert(front.point>8 && front.hit<284645,JSON.stringify(front));
+        await pin.tap(); await verify();
+        assert(!await pin.evaluate(b=>b.classList.contains('locator')));
+        await tap('reset');
+      }
+      await tap('guide');
+      await page.tap('#spots [data-place=grate]');
+      assert.equal(await page.textContent('#subject'),'About the grate');
+      assert.match(await page.textContent('#line'),/deepest point.*approximate.*closed to entry/);
+      await shot('grate-'+width);
+      await verify(); await closure();
+      const pose=(await state()).pose;
+      if (width===390) {
+        await page.tap('#detail summary'); await shot('grate-note');
+        await page.tap('#detail summary');
+        await rotate(844,390); await verify(); await closure();
+        await rotate(390,844); await verify();
+        assert.deepEqual((await state()).pose,pose);
+        await tap('units'); await verify();
+        await tap('units'); await verify();
+      }
+      await tap('cut'); await verify();
+      assert.deepEqual((await state()).pose,pose);
+      await tap('fill');
+      assert.deepEqual((await state()).illustrated,[false,false,false]);
+      await verify();
+      await tap('labels'); assert(await pin.isHidden());
+      await closure();
+      assert(await page.isVisible('#section-note'));
+      assert.match(await page.textContent('#section-note'),/View from open water/);
+      await shot('grate-evidence-'+width);
+      if(width===390) {
+        assert(await page.evaluate(()=>window.lowestRock()>0),'unobstructed rock at the lowest vertex');
+        await page.evaluate(()=>{document.body.style.filter='grayscale(1)';});
+        await shot('grate-gray'); await closure();
+        await page.evaluate(()=>{document.body.style.filter='';});
+      }
+      await tap('labels'); await verify();
+      await tap('fill'); await tap('cut');
+      assert.deepEqual((await state()).pose,pose);
+      await verify();
+      if(width===390) {
+        for(let i=0;i<10;i++) await canvas.press('ArrowRight');
+        const behind=await page.evaluate(()=>window.visibleGrate());
+        assert(behind.front>0 && behind.point>.05,JSON.stringify(behind));
+        assert(await pin.isHidden(),'never mark the covering face');
+        await tap('previous-stop'); await tap('next-stop'); await verify();
+        for(let i=0;i<7;i++) await canvas.press('ArrowDown');
+        assert(await pin.isHidden(),'never pin the underside');
+        await closure();
+        await tap('previous-stop');
+        assert.equal(await page.textContent('#subject'),'The floor');
+        await page.waitForFunction(()=>document.getElementById('focus').value==='100');
+        await page.waitForTimeout(100);
+        await shot('guide-floor');
+        assert(await page.evaluate(()=>{
+          const text=[...document.querySelectorAll('#rail span:not([hidden])')].map(e=>e.getBoundingClientRect());
+          const labels=[...document.querySelectorAll('#pins button:not([hidden]),#section-note')].map(e=>e.getBoundingClientRect());
+          return !text.some(a=>labels.some(b=>a.left<b.right && a.right>b.left && a.top<b.bottom && a.bottom>b.top));
+        }), 'floor labels clear the depth scale');
+        await tap('next-stop');
+        await verify();
+      }
+      await tap('reset');
     }
     await open();
     assert.deepEqual(models(),['blue-hole.glb']);
@@ -186,7 +333,7 @@ async function run() {
     assert.equal(await page.textContent('#units'),'m');
     assert.match(await page.textContent('#pins [data-place=white]'),/7\.6 m/);
     await tap('guide'); await shot('places');
-    assert.equal(await page.locator('#spots button').count(),9);
+    assert.equal(await page.locator('#spots button').count(),10);
     await page.tap('#spots [data-place=entry]');
     assert.equal(await page.textContent('#subject'),'Stair landing');
     await shot('landing');
@@ -217,6 +364,28 @@ async function run() {
     await tap('cut');
     for(let i=0;i<3;i++) await canvas.press('ArrowDown');
     await shot('below-east');
+    const extraStops=[
+      ['lip','The overhang','about three metres'],
+      ['red','Red frame','20 feet'],
+      ['white','White frame','25 feet'],
+      ['shelf','Rock shelf','same notch']
+    ];
+    const views=new Set();
+    for(const [id,title,phrase] of extraStops) {
+      const before=(await state()).renders;
+      await tap('guide');
+      await page.tap('#spots [data-place='+id+']');
+      await page.waitForFunction(n=>window.audit.renders>n,before);
+      assert(await page.isVisible('#subject'));
+      assert.equal(await page.textContent('#subject'),title);
+      await page.tap('#detail summary');
+      assert(await page.isVisible('#line'));
+      assert((await page.textContent('#line')).includes(phrase));
+      await page.tap('#detail summary');
+      await shot('place-'+id);
+      views.add(JSON.stringify((await state()).pose));
+    }
+    assert.equal(views.size,extraStops.length);
     await tap('guide');
     await page.tap('#spots [data-place=line]');
     assert.equal(await page.textContent('#subject'),'Descent line');
@@ -251,22 +420,23 @@ async function run() {
     await tap('dismiss'); await tap('reset');
     assert.deepEqual((await state()).pose,initial.pose);
     assert.deepEqual(models(),['blue-hole.glb']);
+    await seeGrate(390);
     await shot('first-metric');
-    const area=await sampleArea(), filled=await page.screenshot({clip:area});
+    const area=await sampleArea(), filled=await pixels(area);
     await tap('fill');
     assert.equal(await page.getAttribute('#fill','aria-pressed'),'false');
     assert.deepEqual((await state()).pose,initial.pose);
-    assert(!filled.equals(await page.screenshot({clip:area})));
+    assert(!filled.equals(await pixels(area)));
     assert.match(await page.textContent('#gesture'),/missing rock data/);
     await shot('evidence');
     await roundtrip('evidence');
     await tap('fill');
     assert.equal(await page.getAttribute('#fill','aria-pressed'),'true');
-    assert(filled.equals(await page.screenshot({clip:area})));
+    assert(filled.equals(await pixels(area)));
     assert.deepEqual(models(),['blue-hole.glb']);
     assert.equal(await page.locator('#rail span:visible').count(),3);
     await roundtrip('opening');
-    assert.match(await page.textContent('#section-note'),/Training platforms.*Red cut, white hidden/);
+    assert.match(await page.textContent('#section-note'),/Cut crosses red frame.*White frame hidden/);
     assert(await page.isVisible('#section-note'));
     const cdp=await page.context().newCDPSession(page);
     const box=await canvas.boundingBox();
@@ -297,8 +467,8 @@ async function run() {
     await travel('floor','100');
     assert.deepEqual((await state()).pose[1].map(v=>v.toFixed(6)),initial.pose[1].map(v=>v.toFixed(6)));
     await tap('in'); await tap('in');
-    assert.equal(await page.textContent('#level'),' · ≈26 m');
-    assert.equal(await page.getAttribute('#focus','aria-valuetext'),'Near the lowest captured rock, about 26 metres below the surface');
+    assert.equal(await page.textContent('#level'),' · ≈27 m');
+    assert.equal(await page.getAttribute('#focus','aria-valuetext'),'Near the lowest captured rock, about 27 metres below the surface');
     await shot('floor');
     await canvas.press('Shift+ArrowRight');
     await roundtrip('floor after pan');
@@ -312,7 +482,7 @@ async function run() {
     }
     await tap('floor'); await tap('reset');
     await page.waitForTimeout(660);
-    assert.equal(await page.inputValue('#focus'),'38');
+    assert.equal(await page.inputValue('#focus'),'37');
     await travel('surface','0');
     assert.equal(await page.textContent('#level'),' · 0 m');
     await tap('cut');
@@ -352,6 +522,7 @@ async function run() {
       if(width===640) await page.keyboard.press('Escape'); else await tap('close');
       await page.waitForFunction(()=>document.activeElement?.id==='about');
       assert.deepEqual((await state()).pose,pose);
+      await seeGrate(width);
       if (width===320 || width===640) {
         await tap('above');
         for(const place of ['red','white','entry','east']) {
@@ -379,7 +550,7 @@ async function run() {
     assert.equal((await state()).count,1);
     assert.deepEqual(models(),['blue-hole.glb']);
     assert.deepEqual(errors,[]);
-    console.log('PASS one asset, camera, mesh, opposite-side cut, touch, focus, keyboard, interrupted travel, portrait, landscape, desktop');
+    console.log('PASS marked grate, real projection and metal hit, one asset, camera, mesh, opposite-side cut, touch, focus, keyboard, interrupted travel, portrait, landscape, desktop');
 
     async function failed() {
       await page.waitForFunction(()=>document.querySelector('#message p').textContent.includes('eload'));
@@ -389,6 +560,27 @@ async function run() {
       assert(await page.isHidden('.tools'));
     }
     await page.setViewportSize({width:390,height:844});
+    async function loseInDialog(id) {
+      const before=models().length;
+      await tap(id);
+      await page.waitForFunction(()=>document.getElementById('about-box').open);
+      await canvas.evaluate(el=>el.dispatchEvent(new Event('webglcontextlost')));
+      if(id==='about') {
+        assert(await page.isVisible('#inside'));
+        await tap('close');
+      }
+      await failed();
+      assert(!await page.isVisible('#about-box'),'guide must release focus after losing 3D');
+      await page.waitForFunction(()=>document.activeElement===document.querySelector('#message a'));
+      await page.keyboard.press('Enter');
+      await canvas.waitFor();
+      await page.waitForFunction(()=>window.audit?.renders>0);
+      assert.equal((await state()).count,1);
+      assert.equal(models().length,before+1);
+      assert(await page.isEnabled('#guide'));
+    }
+    await loseInDialog('guide');
+    await loseInDialog('about');
     await canvas.evaluate(el=>el.dispatchEvent(new Event('webglcontextlost')));
     await failed();
     await shot('lost');

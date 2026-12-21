@@ -30,6 +30,7 @@
 | BH-019 | A visitor shall be able to trace the stairs to the shallow concrete landing along the wall and distinguish the lower V of natural rock out in front. | Locate the surface used for gearing up and checks, then find the point seen in the rescue exercise. | The last step alone misses the standing area and a second flat feature can be mistaken for it. |
 | BH-020 | A visitor shall be able to locate the separate above-water concrete diver entry in the east wall in the intact model and the section. | Recognize the projecting slab and its relation to the water, stair landing and bank. | The east entry serves a different purpose. A drawing cannot establish present access. |
 | BH-021 | A visitor shall be able to distinguish the single red buoy and its suspended bars from both training platforms. | Locate the buoy and three bars in one view and explain why part of the line disappears in the section. | Separate landmarks help the visitor relate the two dive recordings without confusing movable gear with rock. |
+| BH-022 | A visitor shall be able to locate the modeled exterior grate at the deep end of the basin. | Find the metal barrier on the rock in the same model as the entries and training platforms. | A general view of the floor cannot identify this specific landmark. |
 
 ### Reading the register
 
@@ -48,6 +49,7 @@ Standalone use starts with the site's files available. A remote data provider ca
 | Entry landmarks · 2026-12-20 | BH-019, BH-020 | Owner identified two entries and a point of rock | Preserve relative height, position and purpose in the same scene. | [Owner observations](ROADMAP.md#decision-record) |
 | Training depths · 2026-12-20 | BH-009 | Nominal depths supplied | Use approximately 20 and 25 ft of fresh water. The depth evidence supplements the dated color and position checks. | [Frame controls](../BLUE-HOLE-TERRAIN.md#training-frames) |
 | Descent line · 2026-12-20 | BH-021 | Additional reference | A diver identified a separate line used on both passes. The footage shows three bars. | [Site observations](ROADMAP.md#decision-record) |
+| Grate · 2026-12-20 | BH-022 | Owner identified the grate as the deepest landmark | Model and mark the visible exterior. Preserve the separate closure and accuracy checks. | [Site observations](ROADMAP.md#decision-record) |
 
 ### Inherited obligations
 
