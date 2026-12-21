@@ -1,0 +1,195 @@
+{
+  "packet": "topside-west-v1",
+  "classification": "Illustrated dry surface. Separate from measured terrain. Approximate site model for visualization only.",
+  "file": "topside-west-v1.glb",
+  "bytes": 364020,
+  "sha256": "a9dc769a8d576da10d7209d13c74f3dff62fdaf77f0d63435825b209a2913df1",
+  "parent": {
+    "exchange": "5af12524d9c252457a1f130e162e9a4b482f8da2",
+    "controls": "5af12524d9c252457a1f130e162e9a4b482f8da2",
+    "feature": "4cc77dc9352aa8fda4af78d60dd88fbdf1f6ac3a",
+    "rawGlbSha256": "3b0ea9aa3b4a59b165db343690f7c40f4544a03eb2a85362bdebb6e647c0c118",
+    "displayMaskSha256": "c6fefdfa1f978f21fa8901be2eedb1a73252f8134b44ebc220140222e911e0d2",
+    "surroundSiteXYZFloat32Sha256": "57ff52f8641e133e03572635547c52aeca5c1104f01033436acbbc8b0e955e3a"
+  },
+  "coordinates": "Site XYZ, nominal metres. Y up. Estimated water at zero. Convert once to viewer [Z,Y,-X]. No shelf, translation or scale adjustment.",
+  "contract": "One indexed triangle primitive. Index buffer uint32, positions float32, colors normalized RGBA8. All ranges are zero-based half-open intervals except where endpoints are explicitly inclusive. No raw append or raw edits.",
+  "vertices": 9103,
+  "triangles": 18122,
+  "boundsXYZ": [
+    [2.388222,0.0,12.824574],
+    [22.963125,4.276202,30.67277]
+  ],
+  "rawAppendRanges": [],
+  "changedRawRanges": [],
+  "rockTextureChanges": [],
+  "color": "Synthetic linear preview colors only. The material groups are authoritative. Grade by face group for the surrounding art. Do not include in the measured or photo layer.",
+  "materialGroups": [
+    {
+      "name": "lowerRock",
+      "faces": [0,993],
+      "previewSrgb": [155,133,103]
+    },
+    {
+      "name": "mainRock",
+      "faces": [993,2921],
+      "previewSrgb": [192,168,133]
+    },
+    {
+      "name": "recess",
+      "faces": [2921,3393],
+      "previewSrgb": [117,98,80]
+    },
+    {
+      "name": "ledge",
+      "faces": [3393,4807],
+      "previewSrgb": [207,186,152]
+    },
+    {
+      "name": "rubble",
+      "faces": [4807,5817],
+      "previewSrgb": [177,156,124]
+    },
+    {
+      "name": "joint",
+      "faces": [5817,7917],
+      "previewSrgb": [144,131,110]
+    },
+    {
+      "name": "masonry",
+      "faces": [7917,10017],
+      "previewSrgb": [174,156,129]
+    },
+    {
+      "name": "coping",
+      "faces": [10017,11943],
+      "previewSrgb": [201,186,159]
+    },
+    {
+      "name": "walk",
+      "faces": [11943,12543],
+      "previewSrgb": [184,172,149]
+    },
+    {
+      "name": "bank",
+      "faces": [12543,16974],
+      "previewSrgb": [157,145,111]
+    },
+    {
+      "name": "bedParting",
+      "faces": [16974,17142],
+      "previewSrgb": [149,125,103]
+    },
+    {
+      "name": "railYellow",
+      "faces": [17142,18122],
+      "previewSrgb": [232,183,55]
+    }
+  ],
+  "integrate": {
+    "layer": "Illustrated surround only. Substitute the listed original surround triangle intervals, never the raw site GLB. Leave the same wet footprint and edge. Remove all packet parts together to revert.",
+    "base": "explore/model.js surround() at the feature pin. 192 columns, 16 vertices per column, 30 triangles per column. IDs below refer to that base before any substitutions.",
+    "boundary": "Waterline row and column pairs include both boundary endpoints. Local boundary arrays are in increasing column order along water and edge. Start and finish follow the 16 old rows from water to edge.",
+    "seams": [
+      {
+        "waterlineRows": [15,24],
+        "baseColumns": [48,86],
+        "replaceSurroundFaces": [1440,2580],
+        "packetBoundary": {
+          "water": [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],
+          "edge": [39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77],
+          "start": [0,78,79,80,81,82,83,84,85,86,87,88,89,90,91,39],
+          "finish": [38,92,93,94,95,96,97,98,99,100,101,102,103,104,105,77]
+        }
+      }
+    ],
+    "winding": "Top normals point up and the near face points into the pool. The old surround has opposite winding. Use two-sided rendering or reverse the old triangles before welding.",
+    "historicalGround": "If historical triangles are drawn over the illustration, suppress intersecting ground only for this display. Retain the original historical view and vertex IDs. Where the purpose is the illustration alone, draw the new surface without the competing historical ground.",
+    "groundContactCount": 115,
+    "rawGroundContactFaces": [
+      [155929,155930],
+      [155968,155969],
+      [156049,156051],
+      [156082,156083],
+      [156131,156132],
+      [156137,156140],
+      [156398,156399],
+      [156441,156443],
+      [156625,156627],
+      [157234,157236],
+      [157354,157360],
+      [157430,157431],
+      [157432,157434],
+      [157446,157447],
+      [157459,157461],
+      [157513,157517],
+      [157518,157519],
+      [157639,157641],
+      [158500,158507],
+      [158577,158580],
+      [158681,158688],
+      [158694,158696],
+      [158697,158698],
+      [158775,158777],
+      [158885,158887],
+      [159864,159865],
+      [159866,159871],
+      [159881,159884],
+      [159952,159953],
+      [159971,159973],
+      [160235,160240],
+      [160921,160923],
+      [160928,160929],
+      [160933,160934],
+      [160950,160954],
+      [160959,160960],
+      [160963,160966],
+      [161056,161062],
+      [161587,161590],
+      [161591,161597],
+      [161610,161612],
+      [162112,162113],
+      [162114,162118],
+      [162119,162122],
+      [162124,162126]
+    ],
+    "otherRawContacts": []
+  },
+  "checks": {
+    "areaM2": 297.1745,
+    "minTriangleAreaM2": 1.25676e-05,
+    "boundaryEdges": 106,
+    "inconsistentWinding": false,
+    "duplicateTriangles": 0,
+    "nonAdjacentContactPairs": 0,
+    "nonHistoricalContactFaces": 0,
+    "matching": "Float32 seam vertices equal to the reference JavaScript. Welded to the remainder, the outline has the original two rims and no interior open edge.",
+    "tests": "Reopened GLB. Tested triangle interiors using separating axes, excluding adjacent pairs with a common vertex. Reported historical contacts use raw E15 triangle IDs after the base display exclusions."
+  },
+  "evidence": {
+    "coverage": "West rock cut and layered bluff behind the white floats. Sloping retaining wall, walkway and returned yellow handrail. The narrow dark recesses end in closed rock.",
+    "observed": "Two dry camera solutions and additional dry side views show a rising rail, a cut at the water, a projecting block and several beds. Water contact, side cuts and rear ground are the existing model boundary.",
+    "estimated": "Interior relief, pocket depths, course details, wall back, walk width and tube sizes are artistic estimates. No hidden route or measured clearance. Independent of the raw jump ledge. Use as a complete patch.",
+    "rail": {
+      "endControlsXYZ": [
+        [15.115,2.312,20.35],
+        [11.284,3.947,25.462]
+      ],
+      "tubeDiameter": 0.047,
+      "postDiameter": 0.035,
+      "footCount": 7,
+      "attachment": "All seven post bases share edges with holes in the wall cap. Five intermediate posts share junctions with the sloping rail.",
+      "fit": "Three low and four high sightings. Low-end position shifts by about a metre with oblique views from the other pass. Prioritize slope and placement over exact coordinates.",
+      "check": {
+        "views": 10,
+        "strongPeaks": 8,
+        "closeAndStrong": 8,
+        "tolerancePx": 3,
+        "contrastThreshold": 18
+      },
+      "peakOffsetAtStrongMaxPx": 1,
+      "method": "Ten extra views within the end-pick recording. Compare the median bright stroke across 101 rail samples to two neighboring profiles on the existing 1600 pixel chart. These check projection, not absolute registration."
+    },
+    "handling": "Use material groups for stone, recess, coping and rail. The walkway behind the coping is part of this patch. No separate yellow rail is needed. Materials, water, sky, barriers and dressing stay with the renderer."
+  }
+}
