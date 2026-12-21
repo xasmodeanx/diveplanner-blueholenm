@@ -1,0 +1,41 @@
+{
+  "frame": "unified-v1",
+  "units": "Provisional metres, X along the entrance, Y up from estimated water, Z into basin. Same scale as fixed basin at 2 m per unit.",
+  "sha256": "545ab1c3243c6feb0134b101e901492b51c4d060f1de3c421da2fe9b41490398",
+  "bytes": 366560,
+  "vertices": 10798,
+  "triangles": 16062,
+  "surfaceArea": 1.852201,
+  "bounds": [
+    [
+      -11.1297,
+      -27.1939,
+      2.952
+    ],
+    [
+      -8.4212,
+      -25.9865,
+      5.654
+    ]
+  ],
+  "edgeComponents": 33,
+  "maxEdgeM": 0.04796,
+  "method": "Calibrated stereo in angular epipolar coordinates. Locally normalized green channel. Semi-global matching with reverse disparity and patch correlation tests. Accept grid cells with at least three agreeing stereo pairs including two with no shared frames. Compare the best correlated pair to the median of agreeing pairs with disjoint frames. Smooth only supported cells. Adjacent triangles only. Median rock colors with underwater color correction.",
+  "limits": "Within-fit checks share calibration and camera poses. Distances are in the estimated model frame. Global placement can err by metres. No inferred links or extrapolation. Illustration only.",
+  "operation": "Append once at identity after a67bb13. Keep the prior apron exactly once. No shelf adjustment.",
+  "source": "Afternoon exterior rubble between stored floor and grate apron. Native outward lens. Manual rock screening, no hardware, cave or backing.",
+  "placement": "Aligned through 14 shared floor camera centres with 0.0184 m RMS. The nearest old floor to apron vertex distance was 1.614 m.",
+  "checks": "Grid 0.014 m. Median six stereo pairs per selected vertex. Reverse disparity error under 0.76 px. Per-vertex median patch correlation above 0.77. Strongest parallax above 7 degrees. Within 0.46 m of screened sparse rock. At least 45 triangles per group.",
+  "medianCorrelation": 0.9286,
+  "medianMaxParallaxDeg": 15.77,
+  "disjointPairDifferenceMedianP90M": [
+    0.0157,
+    0.0341
+  ],
+  "extraCheck": "Of 10798 vertices, 7673 are within 0.045 m of stereo samples from eight additional pairs on different frames, concentrated near the apron. This nearest-sample comparison includes different visibility and is not an absolute accuracy bound.",
+  "minVertexToPriorTrianglesM": 0.039,
+  "nearestVertexToOldFloorM": 0.0541,
+  "nearestVertexToApronM": 0.0391,
+  "minimaxGapM": 0.118,
+  "gapDefinition": "Use each of the 33 edge-connected groups as one node and old floor and prior apron as the two endpoints. Edge weight is closest vertex distance. The smallest possible largest gap on a chain is reported. Patches remain disconnected."
+}
