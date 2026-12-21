@@ -1,6 +1,6 @@
 # Blue Hole · Terrain evidence
 
-[Open Explore](https://xasmodeanx.github.io/diveplanner-blueholenm/terrain/?edition=16-map). The [complete site for review](https://xasmodeanx.github.io/diveplanner-blueholenm/?edition=16-plan) uses the same model. Turn off Cutaway to restore the other half of the site. The same rock stays in place. Earlier individual studies are retained as [local fixtures](../tests/qa-browser/blue-hole/QA_PLAN.md).
+[Open Explore](https://xasmodeanx.github.io/diveplanner-blueholenm/terrain/?edition=17-map). The [complete site for review](https://xasmodeanx.github.io/diveplanner-blueholenm/?edition=17-plan) uses the same model. Turn off Cutaway to restore the other half of the site. The same rock stays in place. Earlier individual studies are retained as [local fixtures](../tests/qa-browser/blue-hole/QA_PLAN.md).
 
 ## One model in metres
 
@@ -368,6 +368,16 @@ The [second review of the two strokes](https://github.com/xasmodeanx/diveplanner
 
 The [visibility check](../tests/blue-hole-fixture.test.cjs) preserves the original triangles in the source file. Exclude 84 faces in the fitted cylinder with a 7 cm allowance above the rim and 47 foreground triangles contradicted by repeated sightings of the lid, loop or background. Some obstructed the observed object by more than 0.39 m. These 131 faces covered about 0.57 m². Together with the shelf and ground screens this removes 822 faces and leaves 534 unused vertices. Exclude those vertices from fits as well.
 
+### Above the water
+
+The [illustrated bluff](../explore/rim.js) continues across the western cutout, the recorded nose and the shoulders of the east wall. The yellow rail follows the rise. The short flight above the rock belongs to the upper wall. It is separate from the broad entry stair on the other side of the pool. Compare views across the water and up from the base of the projection. The recesses, exact beds, rail height, planting, joint spacing and upper stair count are artistic estimates. Do not infer a place to jump, swim or stand from them.
+
+The [builder](../tools/build-rim.cjs) rotates both transfers into display metres once. It keeps the GLB faces [152614, 155909) and all 624 shared boundary positions. Together the new 36,421 triangles and those 3,295 recorded triangles replace the first 2,580 faces of the schematic surround. The remaining 3,180 faces continue to the original ring. In the [edge check](../tests/blue-hole-rim.test.cjs), welding exact positions across material breaks gives 21,628 points and 42,896 triangles. All 631 boundary edges of the recorded nose meet the surrounding illustration. There are 192 open waterline edges and 192 open outer edges. This tests internal continuity of the dry ring. It cannot verify placement against the current site.
+
+Two sets of historical ground contacts overlap. The east has 74 and the west 115, with two in common. Dropping only those 187 still left the old hillside above the path, for example face 159916. In the illustrated intact view the display index suppresses the competing historical ground across the sector, 860 triangles in all. This count includes those contacts. It is separate from the earlier 822 exclusions. One historical face crosses the section plane. The section, hidden estimates and unavailable transfer all restore the prior index, light samples and surround. These are display changes only. The same dry faces enter the reflection. The unmodified source remains available for the next view.
+
+The [skylight calculation](../tools/rim-light.cjs) samples 80 directions over the dry rock on a 1,280-square depth grid with 55 mm of shading tolerance. This produces one byte of light per display vertex and per original ledge vertex. The brow and the underside of a shelf can be the same material with different exposure. A grain field crosses the shared edge. Leaf sprays, the water reflection and all lighting are local illustration. They contribute no depth or texture evidence.
+
 ### Section and drawing conventions
 
 The [plan trace](../explore/model.js) approximates the surface opening from 2016 returns, [USDA NAIP aerial context](https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip) from 2022-06-04 (tile `m_3410403_se_13_060_20220604_20221012`, [federal imagery service](https://imagery.geoplatform.gov/iipp/rest/services/NAIP/NAIP_plus/ImageServer), item 376519) and 2026 entry controls. The trace stores grid offsets from (529840, 3866490) and a fitted recess in site coordinates. No aerial photograph is distributed. The older outline predates a reported 2024 wall change. The area centroid is approximately (X 3.664, Z 11.175) m. Keep that reference centroid fixed to compare sections and directional coverage. The refined bank in the illustrated outline changes the plan centroid to approximately (3.613, 11.171) m. The section is within 5 mm of that second center along Z. Neither centroid establishes a surveyed center.
@@ -456,6 +466,24 @@ node --test tests/blue-hole-joins.test.cjs
 ```
 
 Expect 1,485,204 bytes with SHA-256 `6837c1f9a2ae32c8ce27bcd19a2913e4bf0596a2601dac74e30c5b5ca958e16e`. Check the triangle masks, retained contacts, clearance from equipment and the two ends of each return before updating the pins.
+
+### Rebuild the illustrated cliffs
+
+Use Node.js 24 and an up-to-date local copy of the `terrain-exchange` Git history. Both transfers are numeric. No album or recording is needed. In a POSIX shell, start from the project root.
+
+```sh
+set -eu
+out=$(mktemp -d)
+for file in topside-east-v1.glb topside-east-v1.json topside-west-v1.glb topside-west-v1.json
+do
+    git show "622d5415b2f0f267e7cc4e2c25d0b4a36ab2a833:$file" > "$out/$file"
+done
+node tools/build-rim.cjs "$out" "$out/rim.bin"
+cmp "$out/rim.bin" explore/rim.bin
+node --test tests/blue-hole-rim.test.cjs
+```
+
+The compiler verifies both descriptors and transfer digests before reading geometry. Expect 628,773 bytes with SHA-256 `36269e7d7b5f1b1abba87c04da712a1489f369f6c7e8149b2248cdcae0cc00c4`. The file contains a header, historical face IDs, positions, RGB and class bytes, triangle indices and light samples. Staging also checks the model and overlay together. Run [cliffs.cjs](../tests/qa-browser/blue-hole/cliffs.cjs) against the combined local stage for arrival order, recovery and reflection.
 
 ## Historical local studies
 

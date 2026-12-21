@@ -70,8 +70,10 @@ def build(folder):
     data = b64(files.pop('explore/blue-hole.glb'))
     wall = b64(files.pop('explore/wall.bin'))
     joins = b64(files.pop('explore/joins.bin'))
+    rim = b64(files.pop('explore/rim.bin'))
     local = ('<script id="basin-bytes" type="application/octet-stream">' + data + '</script>\n'
              + '<script id="join-bytes" type="application/octet-stream">' + joins + '</script>\n'
+             + '<script id="rim-bytes" type="application/octet-stream">' + rim + '</script>\n'
              + '<script id="wall-bytes" type="application/octet-stream">' + wall + '</script>\n'
              + script('vendor/three.min.js') + '\n' + script('vendor/OrbitControls.js') + '\n')
     first = page.index('<script src=')

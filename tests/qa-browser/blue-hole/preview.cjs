@@ -549,7 +549,17 @@ async function run() {
     await roundtrip('evidence');
     await tap('fill');
     assert.equal(await page.getAttribute('#fill','aria-pressed'),'true');
-    assert(filled.equals(await pixels(area)));
+    // BH-025. A derivative inside a nonuniform branch made a single
+    // channel change intermittently at the edge of the dry slope.
+    for(let repeat=0;repeat<3;repeat++){
+      if(repeat){await tap('fill');await tap('fill');}
+      const result=await pixels(area);
+      if(captures && !filled.equals(result)){
+        fs.writeFileSync(path.join(captures,'ground-before.png'),filled);
+        fs.writeFileSync(path.join(captures,'ground-after.png'),result);
+      }
+      assert(filled.equals(result),'same filled section after toggle '+repeat);
+    }
     assert.deepEqual(models(),['blue-hole.glb']);
     assert.equal(await page.locator('#rail span:visible').count(),3);
     await roundtrip('opening');

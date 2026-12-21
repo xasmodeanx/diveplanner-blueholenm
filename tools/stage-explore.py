@@ -14,7 +14,7 @@ COMMON = (
 FILES = COMMON + (
     "explore/atlas.js", "explore/controller.js", "explore/ground.js", "explore/landscape.js",
     "explore/places.js", "src/pixels.js", "explore/wall.js", "explore/wall.bin",
-    "explore/joins.js", "explore/joins.bin", "explore/surface.js",
+    "explore/joins.js", "explore/joins.bin", "explore/surface.js", "explore/rim.js", "explore/rim.bin",
     "explore/site.css", "explore/site.js", "explore/model.js", "explore/scene.js", "explore/blue-hole.glb",
 )
 PLANNER = COMMON + (
@@ -24,7 +24,7 @@ PLANNER = COMMON + (
     "explore/ground.js", "explore/landscape.js",
     "explore/model.js", "explore/places.js", "explore/preferences.js", "explore/presenter.js",
     "explore/wall.js", "explore/wall.bin",
-    "explore/joins.js", "explore/joins.bin", "explore/surface.js",
+    "explore/joins.js", "explore/joins.bin", "explore/surface.js", "explore/rim.js", "explore/rim.bin",
     "explore/replay.js", "explore/ruler.js", "explore/scene.js",
     "explore/spring.css", "explore/spring.js", "explore/story.js", "explore/swim.js",
     "src/buddy.js", "src/budget.js", "src/calculators.js",
@@ -51,7 +51,15 @@ def check_assets(folder):
     folder = folder / "explore"
     model = (folder / "model.js").read_text(encoding="utf-8")
     wall = (folder / "wall.js").read_text(encoding="utf-8")
+    reader = (folder / "rim.js").read_text(encoding="utf-8")
+    rim = (folder / "rim.bin").read_bytes()
     geometry = (folder / "blue-hole.glb").read_bytes()
+    rim_hash = hashlib.sha256(rim).hexdigest()
+    overlay = hashlib.sha256(model.encode("utf-8") + rim).hexdigest()
+    if (overlay != "82b7d35a2bdaa7cdf1cd149c37b346e1ed025f5c69c4d99b484166936fb963c3" or
+            f"size:{len(rim)},digest:'{rim_hash}'" not in reader or
+            f"const base='{hashlib.sha256(geometry).hexdigest()}'" not in reader):
+        raise ValueError("Incorrect cliff transfer")
     colors = (folder / "wall.bin").read_bytes()
     digest = hashlib.sha256(geometry).hexdigest()
     joins = (folder / "joins.bin").read_bytes()

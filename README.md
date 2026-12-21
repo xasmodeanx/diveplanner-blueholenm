@@ -1,8 +1,8 @@
 # Blue Hole · Santa Rosa, New Mexico
 
-[**Try Adventure, Explore and Plan**](https://xasmodeanx.github.io/diveplanner-blueholenm/?edition=16-plan) · [3D model only](https://xasmodeanx.github.io/diveplanner-blueholenm/terrain/?edition=16-map) · [Local review](docs/BLUE-HOLE.md#local-review)
+[**Try Adventure, Explore and Plan**](https://xasmodeanx.github.io/diveplanner-blueholenm/?edition=17-plan) · [3D model only](https://xasmodeanx.github.io/diveplanner-blueholenm/terrain/?edition=17-map) · [Local review](docs/BLUE-HOLE.md#local-review)
 
-Start with Bubbles on a clear day. Follow the red and white floats, meet Wink and look down. In **Explore**, open the **Spring guide** and choose **Stair landing**. There is room to stand on both sides of the bottom step. Turn to **The V** and follow the concrete face down to the ledges. The diver’s 12 ft reference is near the upper ledge. The pin is on the lower tip.
+Start with Bubbles on a clear day. Look across to the yellow rail and the ledges reflected in the water. Follow the red and white floats, meet Wink and look down. In **Explore**, open the **Spring guide** and choose **Stair landing**. There is room to stand on both sides of the bottom step. Turn to **The V** and follow the concrete face down to the ledges. The diver’s 12 ft reference is near the upper ledge. The pin is on the lower tip.
 
 Choose **Plan** to read the example or enable Pro Mode to try a practice outing. Use fictional data for review. See [guide and guest](docs/BLUE-HOLE.md#guide-and-guest) before sharing. This preview needs local and field review.
 
