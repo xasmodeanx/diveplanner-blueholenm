@@ -1,0 +1,56 @@
+{
+  "packet": "wet-v-visibility-v1",
+  "classification": "Local optional visibility rule for the illustrated underwater view. No new triangles, depth samples or observations.",
+  "parent": {
+    "exchange": "bb23a3f55643dc2182dd12c7bc1c52d4d2ea742b",
+    "feature": "b9fe23b8b176e50ca2c7c26abea664ed1d8730ef",
+    "joinsSha256": "6837c1f9a2ae32c8ce27bcd19a2913e4bf0596a2601dac74e30c5b5ca958e16e",
+    "rawGlbSha256": "3b0ea9aa3b4a59b165db343690f7c40f4544a03eb2a85362bdebb6e647c0c118",
+    "displayMaskSha256": "c6fefdfa1f978f21fa8901be2eedb1a73252f8134b44ebc220140222e911e0d2",
+    "convention": "Use display XYZ metres, Y up and water level zero. Camera coordinates are synthetic. All IDs are original GLB IDs. Test the outward-oriented guide from its inner side with a positive face normal dot ray. Also discard where dot(point.xz minus center,eye.xz) is positive and dot(normalized smooth normal,eye) exceeds -0.02. Here eye points to the camera."
+  },
+  "testFile": "wet-v-probes-v1.json",
+  "testBytes": 19211,
+  "testSha256": "dca235997de6c41c312d69224c15457da0a86dc084db439f1a11a0f7c6cb8762",
+  "recommendation": "Keep all six partial fans in this region partial. The missing sides span different bearing surfaces, and every full fan would hit other geometry. Let an existing foreground return occlude substantially farther rock only in a small region around the V. Retain the normal stencil everywhere else.",
+  "scope": "Enable only with illustrated returns, intact view, mirror pass off and an interior underwater eye. Keep the normal in-water test. Use the original behavior for cut, mirror, above water, missing stencil, missing asset, unsupported depth or a disabled option. Do not write to raw geometry, joins, lighting, measurement inputs, picking, camera targets, masks or replay.",
+  "bounds": {
+    "displayXBelow": 7.15,
+    "displayYBetween": [-8,-2.125],
+    "displayZBetween": [-5.75,5.65],
+    "strict": true,
+    "applyTo": "Both the visible raw rock fragment and the candidate return fragment. Test fragments at the boundary even if filtering whole faces first."
+  },
+  "protectedGLBIds": [120921,115822,120862,120845,105532,105534,120853,120854,105477,105463,105265,105275,236249,236252,97116,97117],
+  "minReturnRangeM": 0.65,
+  "minSeparationM": 0.15,
+  "eligibility": [
+    "Forbid changes to solids other than visible GLB triangles with three model.observed vertices. Exclude every triangle incident to a protected ID. Keep all hardware, line drawings, grate, deck, land, steps, landing and dry cover protected.",
+    "Let D be the unit ray from the eye toward the fragment. Use g = smoothstep(1.55,2.05,-cameraY) times smoothstep(-0.50,-0.27,D.y). Skip g at or below 0.0001. These gates avoid a shallow look-down pop. Keep every current cut and facing test.",
+    "Among eligible existing returns beyond 0.65 m in the box, compare nearest return range r with visible rock range s on this same ray. Enable the nearest one only if (s-r)*g exceeds 0.15 m. Render at actual r. Preserve the original surface when the test fails."
+  ],
+  "implementation": [
+    "One possible WebGL path uses stencil values 0 through 3. Keep the existing 0 and 1 pass, including the shell and normal returns. Run the extra opaque passes before water and overlays. Use the same transforms and discard conditions.",
+    "At stencil 1 only, mark 2 at depth EQUAL for the eligible observed subset. Match the existing polygon offset and the material depth path exactly. Increment only on a depth pass. Disable color and depth writes.",
+    "At 2 only, increment to 3 for an eligible return that passes a strict LESS test at range r + 0.15/g. Project the point at this increased range on the same ray for the depth comparison only. A constant offset in window depth is incorrect. Keep depth and color writes disabled.",
+    "At 3 only, draw the identical eligible return set at real depth with its usual normal, pigment, lighting, hatch and depth test. This makes the nearest qualifying surface win even on a multilayer ray. Do not clear to 0, which would allow an unrelated return to slip through. Reset the stencil per frame and release the auxiliary passes on disconnect.",
+    "An equivalent comparison against a separately sampled depth and eligibility buffer works too. Avoid sampling a depth attachment being written. Test ordinary and low-resolution views, cost, restoration on failure and independent on/off."
+  ],
+  "evidence": {
+    "probeCount": 36,
+    "controlRaysRetained": 996,
+    "referenceJumps": [10604,7635],
+    "comparisonJumps": [46530,38191],
+    "totalJumps": [135340,117501],
+    "components": [1248,888],
+    "rawHitsOccluded": 106121,
+    "rawHitsBefore": 1185701,
+    "additionalViews": 40,
+    "additionalViewJumps": [93915,77927],
+    "motionFrames": 102,
+    "stepsOnReprojection": [134318,112170],
+    "farFanRejects": [35,9,50,0],
+    "limitations": "A visible illustrated foreground can cover deeper observations in the filled view. Two of 36 stills increased in jump count, side on by 1 and across by 56. Four of 40 additional bearings increased. All six motion tracks were unchanged or better in the aggregate reprojection test. Counts include legitimate occlusion boundaries. These tests omit separate hardware drawings, lighting, antialiasing, water effects and app performance. They do not establish watertightness."
+  },
+  "nextCheck": "Repeat on the current join packet and the two independent shoulder adjustments. Keep the near-bank fold test and use original vertex IDs when checking masks. Confirm all six pairs still have mask 7. If any changes, inspect that cross-section again. Test from below and from the opposite direction before widening any region."
+}

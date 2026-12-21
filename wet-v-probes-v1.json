@@ -1,0 +1,569 @@
+{
+  "packet": "wet-v-probes-v1",
+  "classification": "Synthetic geometry probes. No recordings. Pair with wet-v-visibility-v1.",
+  "parent": {
+    "feature": "b9fe23b8b176e50ca2c7c26abea664ed1d8730ef",
+    "joinsSha256": "6837c1f9a2ae32c8ce27bcd19a2913e4bf0596a2601dac74e30c5b5ca958e16e",
+    "rawGlbSha256": "3b0ea9aa3b4a59b165db343690f7c40f4544a03eb2a85362bdebb6e647c0c118",
+    "displayMaskSha256": "c6fefdfa1f978f21fa8901be2eedb1a73252f8134b44ebc220140222e911e0d2",
+    "convention": "Use display XYZ metres, Y up and water level zero. Camera coordinates are synthetic. All IDs are original GLB IDs. Test the outward-oriented guide from its inner side with a positive face normal dot ray. Also discard where dot(point.xz minus center,eye.xz) is positive and dot(normalized smooth normal,eye) exceeds -0.02. Here eye points to the camera."
+  },
+  "baseline": "Use the pinned Edition 16 wet arrays with the specified later face rule. No new crown, landing or updated surface-closure geometry in these counts. Repeat with production assets before adopting the display change.",
+  "counts": [
+    "visible geometry rays",
+    "GLB hits before",
+    "GLB hits occluded by nearer return",
+    "neighbor jumps over 0.20 m before",
+    "neighbor jumps over 0.20 m after",
+    "components before",
+    "components after",
+    "jumps over 0.50 m before",
+    "jumps over 0.50 m after"
+  ],
+  "method": "Pixel centers with Y up unless viewing vertically. Perspective vertical fields in degrees. Clip at 0.012 and 72 m of range. Nearest active GLB and deck are two-sided, guide uses the facing test and the original return passes only in front of visible guide or open background. Ignore rays to the water surface. Count four-neighbor links once and label groups of at least three pixels connected at range changes below 0.20 m. True edges also count. Small changes near the threshold are expected between renderers.",
+  "geometry": {
+    "openWaterEyeCount": 185,
+    "area": "Boundary midpoints with X below 6.3, absolute Z below 5 and Y above -7. Exclude unobserved vertices. Combine observed faces and Edition 16 short bridges before detecting open edges.",
+    "method": "At open boundaries, sample each edge at 12, 50 and 88 percent. Move 2 mm perpendicular to its projection in either direction, comparing the near side to the expected edge range within 13 mm. Count distant sides over 6 cm behind. The unrestricted nearest column tests a geometric lower bound only. For each omitted triangle test 55 interior barycentric points per eye and require 2 cm of clear space. Count a farther raw surface separately. No new source observations.",
+    "unpaired": {
+      "edgeCount": 276,
+      "seen": 52,
+      "over6cm": 11,
+      "over6cmWithUnrestrictedNearestReturn": 0
+    },
+    "fixedEndpoint": {
+      "edgeCount": 126,
+      "seen": 123,
+      "over6cm": 48,
+      "over6cmWithUnrestrictedNearestReturn": 9
+    },
+    "partial": {
+      "edgeCount": 6,
+      "seen": 6,
+      "over6cm": 6,
+      "over6cmWithUnrestrictedNearestReturn": 3
+    },
+    "contactOrder": [
+      "active raw triangles",
+      "guide triangles",
+      "other return faces without a common index",
+      "landing triangles"
+    ],
+    "edgeTests": [
+      {
+        "glb": [115338,115359],
+        "mask": 7,
+        "midpoint": [2.97823,-4.10416,0.42487],
+        "spanM": 0.42278,
+        "contactCounts": [0,2,2,0],
+        "openCandidateSamples": 301,
+        "rawBehindSamples": 46,
+        "viewsWithOpenSample": 15
+      },
+      {
+        "glb": [119436,118689],
+        "mask": 7,
+        "midpoint": [3.06364,-4.10582,-0.119],
+        "spanM": 0.4368,
+        "contactCounts": [0,2,1,0],
+        "openCandidateSamples": 285,
+        "rawBehindSamples": 22,
+        "viewsWithOpenSample": 15
+      },
+      {
+        "glb": [118710,119436],
+        "mask": 7,
+        "midpoint": [3.08119,-4.10886,-0.15911],
+        "spanM": 0.45527,
+        "contactCounts": [4,2,6,0],
+        "openCandidateSamples": 199,
+        "rawBehindSamples": 121,
+        "viewsWithOpenSample": 12
+      },
+      {
+        "glb": [119417,119389],
+        "mask": 7,
+        "midpoint": [3.09039,-4.10139,-0.04309],
+        "spanM": 0.46598,
+        "contactCounts": [3,1,11,0],
+        "openCandidateSamples": 30,
+        "rawBehindSamples": 610,
+        "viewsWithOpenSample": 2
+      },
+      {
+        "glb": [120185,120181],
+        "mask": 7,
+        "midpoint": [3.22632,-4.21895,-0.39863],
+        "spanM": 0.43219,
+        "contactCounts": [12,1,22,0],
+        "openCandidateSamples": 20,
+        "rawBehindSamples": 940,
+        "viewsWithOpenSample": 4
+      },
+      {
+        "glb": [120413,120394],
+        "mask": 7,
+        "midpoint": [3.36273,-4.3347,-0.1872],
+        "spanM": 0.47366,
+        "contactCounts": [16,1,8,0],
+        "openCandidateSamples": 76,
+        "rawBehindSamples": 2577,
+        "viewsWithOpenSample": 15
+      }
+    ],
+    "totalContacts": [35,9,50,0],
+    "disposition": "Keep all six partial. The two far points turn to different levels of the shoulder. Adding the omitted fan faces intersects other rock or return surfaces in every case. Do not widen the 0.42 m guard. Keep all equipment exclusions, the two levels of the V and both landing wings."
+  },
+  "still": {
+    "reference": {
+      "total": [979071,215718,23255,10604,7635,74,32,4282,3220],
+      "tests": [
+        {
+          "label": "over",
+          "eye": [8.5,-0.12,-3.7],
+          "aim": [3.0,-3.9,-2.0],
+          "size": [390,742],
+          "verticalFovDegrees": 39.0,
+          "counts": [289380,69864,0,986,986,3,3,198,198]
+        },
+        {
+          "label": "cross",
+          "eye": [6.2,-3.9,1.4],
+          "aim": [4.0,-4.0,-2.7],
+          "size": [390,742],
+          "verticalFovDegrees": 39.0,
+          "counts": [276070,81023,16709,4995,3104,43,11,1678,1072]
+        },
+        {
+          "label": "under",
+          "eye": [8.0,-6.6,-3.3],
+          "aim": [2.9,-3.7,-1.9],
+          "size": [390,742],
+          "verticalFovDegrees": 39.0,
+          "counts": [210457,55783,5065,2585,1982,22,14,1433,1170]
+        },
+        {
+          "label": "lip",
+          "eye": [7.0,-6.0,2.9],
+          "aim": [2.5,-3.0,2.9],
+          "size": [390,742],
+          "verticalFovDegrees": 39.0,
+          "counts": [203164,9048,1481,2038,1563,6,4,973,780]
+        }
+      ]
+    },
+    "other": {
+      "total": [1822055,437484,25342,62526,56639,755,612,29551,26617],
+      "tests": [
+        {
+          "label": "wingNE",
+          "eye": [4.7,-2.1,-0.26],
+          "aim": [1.32,-1.9,3.76],
+          "size": [550,360],
+          "verticalFovDegrees": 57.0,
+          "counts": [162131,9135,7,884,884,1,1,400,400]
+        },
+        {
+          "label": "wingSW",
+          "eye": [4.6,-1.43,0.12],
+          "aim": [1.16,-1.93,-3.86],
+          "size": [550,360],
+          "verticalFovDegrees": 57.0,
+          "counts": [153052,10016,0,1763,1763,3,3,538,538]
+        },
+        {
+          "label": "nose",
+          "eye": [7.9,-4.3,-6.2],
+          "aim": [3.51,-4.09,-2.31],
+          "size": [550,360],
+          "verticalFovDegrees": 57.0,
+          "counts": [172060,47051,3816,6217,5919,51,36,2379,2280]
+        },
+        {
+          "label": "shelf",
+          "eye": [6.6,-3.22,-0.91],
+          "aim": [4.3,-4.27,-2.31],
+          "size": [550,360],
+          "verticalFovDegrees": 57.0,
+          "counts": [198000,69808,1497,3002,2943,13,13,880,882]
+        },
+        {
+          "label": "west",
+          "eye": [3.22,-5.17,2.36],
+          "aim": [3.98,-4.04,-2.79],
+          "size": [550,360],
+          "verticalFovDegrees": 57.0,
+          "counts": [146003,19420,8309,7513,4666,123,55,3758,2141]
+        },
+        {
+          "label": "upside",
+          "eye": [5.27,-8.32,-2.9],
+          "aim": [4.03,-4.66,-1.3],
+          "size": [550,360],
+          "verticalFovDegrees": 57.0,
+          "counts": [133668,18142,10008,3472,1068,54,7,1648,547]
+        },
+        {
+          "label": "downside",
+          "eye": [3.61,-1.26,-2.67],
+          "aim": [4.6,-4.86,-2.34],
+          "size": [550,360],
+          "verticalFovDegrees": 57.0,
+          "counts": [198000,82788,0,14520,14520,207,207,6398,6398]
+        },
+        {
+          "label": "left",
+          "eye": [5.61,-5.23,6.2],
+          "aim": [1.75,-3.29,1.53],
+          "size": [550,360],
+          "verticalFovDegrees": 57.0,
+          "counts": [145869,16395,0,7180,7180,74,74,3101,3101]
+        },
+        {
+          "label": "right",
+          "eye": [7.08,-5.81,-8.63],
+          "aim": [1.4,-3.08,-2.24],
+          "size": [550,360],
+          "verticalFovDegrees": 57.0,
+          "counts": [168142,114079,1705,9428,9149,149,136,7419,7300]
+        },
+        {
+          "label": "plan",
+          "eye": [5.5,-0.45,1.92],
+          "aim": [2.6,-3.45,-2.23],
+          "size": [550,360],
+          "verticalFovDegrees": 57.0,
+          "counts": [198000,35494,0,7179,7179,79,79,2987,2987]
+        },
+        {
+          "label": "tread",
+          "eye": [6.0,-0.82,-1.4],
+          "aim": [1.18,-1.5,0.26],
+          "size": [550,360],
+          "verticalFovDegrees": 57.0,
+          "counts": [147130,15156,0,1368,1368,1,1,43,43]
+        }
+      ]
+    },
+    "validation": {
+      "total": [2361604,447890,54041,46530,38191,347,183,18188,16009],
+      "tests": [
+        {
+          "label": "hold0",
+          "eye": [7.62,-4.35,-0.12],
+          "aim": [3.42,-4.035,-2.62],
+          "size": [412,710],
+          "verticalFovDegrees": 46.0,
+          "counts": [282389,68064,10915,4017,2813,27,7,1671,1252]
+        },
+        {
+          "label": "hold1",
+          "eye": [6.42,-5.8,-5.07],
+          "aim": [3.37,-3.74,-1.68],
+          "size": [412,710],
+          "verticalFovDegrees": 46.0,
+          "counts": [192934,72467,8997,4323,3639,28,10,2398,2114]
+        },
+        {
+          "label": "hold2",
+          "eye": [4.9,-6.25,0.82],
+          "aim": [3.81,-4.36,-2.91],
+          "size": [412,710],
+          "verticalFovDegrees": 42.0,
+          "counts": [212685,17755,3028,1348,499,2,1,2,0]
+        },
+        {
+          "label": "hold3",
+          "eye": [5.16,-1.57,-3.31],
+          "aim": [2.43,-3.36,-1.22],
+          "size": [412,710],
+          "verticalFovDegrees": 40.0,
+          "counts": [292520,20136,0,835,835,1,1,110,110]
+        },
+        {
+          "label": "hold4",
+          "eye": [8.42,-4.69,4.39],
+          "aim": [2.36,-3.55,1.77],
+          "size": [582,384],
+          "verticalFovDegrees": 52.0,
+          "counts": [185011,17892,2706,4127,3406,30,10,1334,1070]
+        },
+        {
+          "label": "hold5",
+          "eye": [10.2,-4.26,-7.34],
+          "aim": [3.31,-3.92,-3.18],
+          "size": [582,384],
+          "verticalFovDegrees": 52.0,
+          "counts": [185268,59361,4379,7689,7450,54,31,2707,2729]
+        },
+        {
+          "label": "hold6",
+          "eye": [6.96,-6.54,1.29],
+          "aim": [4.56,-4.99,-2.71],
+          "size": [582,384],
+          "verticalFovDegrees": 51.0,
+          "counts": [165781,41979,4903,8325,7203,96,80,4022,3874]
+        },
+        {
+          "label": "hold7",
+          "eye": [6.89,-5.85,-3.68],
+          "aim": [5.1,-5.05,-2.41],
+          "size": [582,384],
+          "verticalFovDegrees": 58.0,
+          "counts": [177532,65236,8244,5942,4561,55,20,2825,2341]
+        },
+        {
+          "label": "hold8",
+          "eye": [8.6,-2.91,4.38],
+          "aim": [1.98,-2.71,3.62],
+          "size": [550,335],
+          "verticalFovDegrees": 45.0,
+          "counts": [165634,8370,676,1697,1562,8,4,544,547]
+        },
+        {
+          "label": "hold9",
+          "eye": [7.63,-2.42,-5.21],
+          "aim": [1.84,-2.74,-3.29],
+          "size": [550,335],
+          "verticalFovDegrees": 47.0,
+          "counts": [166015,23899,1692,2865,2686,14,6,888,857]
+        },
+        {
+          "label": "hold10",
+          "eye": [5.69,-5.34,0.08],
+          "aim": [2.42,-3.69,-0.77],
+          "size": [550,335],
+          "verticalFovDegrees": 49.0,
+          "counts": [151585,41992,8488,4534,2717,31,12,1680,1108]
+        },
+        {
+          "label": "hold11",
+          "eye": [5.05,-2.45,2.36],
+          "aim": [2.46,-3.21,3.19],
+          "size": [550,335],
+          "verticalFovDegrees": 45.0,
+          "counts": [184250,10739,13,828,820,1,1,7,7]
+        }
+      ]
+    },
+    "landing": {
+      "total": [1363738,84609,3483,15680,15036,72,61,4238,3985],
+      "tests": [
+        {
+          "label": "toe-in",
+          "eye": [4.5,-2.92,2.65],
+          "aim": [1.9,-3.12,3.45],
+          "size": [512,316],
+          "verticalFovDegrees": 43.0,
+          "counts": [161792,9409,57,989,975,1,1,32,32]
+        },
+        {
+          "label": "toe-out",
+          "eye": [5.2,-2.6,4.39],
+          "aim": [1.9,-3.22,2.72],
+          "size": [512,316],
+          "verticalFovDegrees": 49.0,
+          "counts": [161792,8021,492,1791,1774,4,3,592,593]
+        },
+        {
+          "label": "toe-edge",
+          "eye": [3.18,-3.85,2.15],
+          "aim": [2.0,-3.08,3.56],
+          "size": [480,307],
+          "verticalFovDegrees": 55.0,
+          "counts": [140852,11668,1736,1558,1264,4,2,587,551]
+        },
+        {
+          "label": "toe-cross",
+          "eye": [3.66,-3.47,4.56],
+          "aim": [2.1,-3.22,2.46],
+          "size": [480,307],
+          "verticalFovDegrees": 55.0,
+          "counts": [126084,11765,0,5380,5380,48,48,1910,1910]
+        },
+        {
+          "label": "platform",
+          "eye": [5.9,-1.73,3.42],
+          "aim": [1.73,-3.29,3.11],
+          "size": [453,378],
+          "verticalFovDegrees": 39.0,
+          "counts": [171234,9655,0,783,783,1,1,0,0]
+        },
+        {
+          "label": "beneath",
+          "eye": [6.16,-5.91,3.47],
+          "aim": [2.08,-3.39,3.18],
+          "size": [453,378],
+          "verticalFovDegrees": 39.0,
+          "counts": [150149,4373,572,1853,1477,10,2,656,438]
+        },
+        {
+          "label": "side on",
+          "eye": [3.61,-3.21,0.97],
+          "aim": [2.21,-3.04,3.68],
+          "size": [525,301],
+          "verticalFovDegrees": 45.0,
+          "counts": [158025,6275,13,808,809,1,1,213,213]
+        },
+        {
+          "label": "across",
+          "eye": [4.7,-3.11,-0.69],
+          "aim": [1.85,-3.02,3.68],
+          "size": [542,311],
+          "verticalFovDegrees": 35.0,
+          "counts": [168562,8949,613,1273,1329,1,1,185,185]
+        },
+        {
+          "label": "lip close",
+          "eye": [2.91,-3.18,3.2],
+          "aim": [2.14,-3.17,3.26],
+          "size": [304,412],
+          "verticalFovDegrees": 60.0,
+          "counts": [125248,14494,0,1245,1245,2,2,63,63]
+        }
+      ]
+    }
+  },
+  "totals": [6526468,1185701,106121,135340,117501,1248,888,56259,49831],
+  "extra": {
+    "views": 40,
+    "eyeMethod": "For targets in order, use indices i from 0 and angles a at twelve 30 degree steps from zero. Offset each eye from its target by [2.68+2.22*cos(a),1.96*sin(a+.18+1.07*i),2.87*sin(a+.19)] in radians. Keep only straight approaches from the center at Y=-9 with more than .39 m continuing to the next hit. Image 301 by 479 at 44 degrees vertical.",
+    "targets": [
+      [5.17,-5.08,-2.4],
+      [4.12,-4.84,-2.32],
+      [2.87,-3.98,-0.52],
+      [2.24,-3.13,3.29]
+    ],
+    "totals": [5340950,1325766,127766,93915,77927,631,326,35213,29717],
+    "regressions": {
+      "c0.4": [2445,2708],
+      "c2.0": [1550,1610],
+      "c2.9": [4102,4136],
+      "c3.11": [999,1000]
+    },
+    "retained": [
+      "c0.0",
+      "c0.1",
+      "c0.2",
+      "c0.3",
+      "c0.4",
+      "c0.5",
+      "c0.6",
+      "c0.7",
+      "c0.8",
+      "c0.9",
+      "c0.10",
+      "c0.11",
+      "c1.0",
+      "c1.1",
+      "c1.2",
+      "c1.3",
+      "c1.4",
+      "c1.5",
+      "c1.9",
+      "c1.10",
+      "c1.11",
+      "c2.0",
+      "c2.1",
+      "c2.2",
+      "c2.3",
+      "c2.4",
+      "c2.8",
+      "c2.9",
+      "c2.10",
+      "c2.11",
+      "c3.0",
+      "c3.1",
+      "c3.2",
+      "c3.5",
+      "c3.6",
+      "c3.7",
+      "c3.8",
+      "c3.9",
+      "c3.10",
+      "c3.11"
+    ]
+  },
+  "motionMethod": "Use 17 equally spaced inclusive steps interpolating eye and aim on each path. Render 312 by 376 at 48 degrees vertical. Project each hit into the next view and compare to the range at the containing pixel when valid. Count absolute errors over 0.20 m and separately points farther in the next view. These include real disocclusions. Values are [original, proposed].",
+  "motion": {
+    "around": {
+      "eye0": [6.05,-4.02,1.8],
+      "eye1": [6.81,-4.24,-0.32],
+      "target0": [4.0,-4.2,-2.66],
+      "target1": [3.94,-4.31,-2.29],
+      "views": 17,
+      "depthSteps": [62074,49750],
+      "reprojectedPairs": [1683357,1683247],
+      "reprojectedSteps": [14292,10329],
+      "fartherOnNext": [6693,3564],
+      "minCameraMarginM": 7.104
+    },
+    "across": {
+      "eye0": [7.71,-5.44,-5.16],
+      "eye1": [6.18,-5.88,-3.25],
+      "target0": [3.67,-4.3,-2.06],
+      "target1": [4.42,-4.83,-2.18],
+      "views": 17,
+      "depthSteps": [72066,54524],
+      "reprojectedPairs": [1456661,1455805],
+      "reprojectedSteps": [49583,43842],
+      "fartherOnNext": [12321,7118],
+      "minCameraMarginM": 4.221
+    },
+    "below": {
+      "eye0": [7.4,-7.36,-0.9],
+      "eye1": [6.68,-6.25,-3.64],
+      "target0": [3.95,-4.16,-1.8],
+      "target1": [3.55,-4.0,-1.7],
+      "views": 17,
+      "depthSteps": [39672,27325],
+      "reprojectedPairs": [1068419,1068561],
+      "reprojectedSteps": [38374,34294],
+      "fartherOnNext": [8620,4888],
+      "minCameraMarginM": 2.082
+    },
+    "wing": {
+      "eye0": [6.25,-5.5,3.74],
+      "eye1": [5.68,-4.03,1.61],
+      "target0": [2.26,-3.12,3.06],
+      "target1": [2.12,-3.15,3.3],
+      "views": 17,
+      "depthSteps": [18671,16451],
+      "reprojectedPairs": [1560122,1560125],
+      "reprojectedSteps": [5140,4033],
+      "fartherOnNext": [2321,1491],
+      "minCameraMarginM": 3.155
+    },
+    "shoulder": {
+      "eye0": [6.9,-0.85,-3.83],
+      "eye1": [6.18,-2.54,-3.17],
+      "target0": [3.26,-4.04,-2.5],
+      "target1": [3.55,-4.13,-2.62],
+      "views": 17,
+      "depthSteps": [18942,18942],
+      "reprojectedPairs": [1792839,1792839],
+      "reprojectedSteps": [3807,3807],
+      "fartherOnNext": [1663,1663],
+      "minCameraMarginM": 62.795
+    },
+    "reverse": {
+      "eye0": [5.62,-5.9,2.14],
+      "eye1": [5.91,-3.79,1.39],
+      "target0": [4.11,-4.68,-2.67],
+      "target1": [4.26,-4.64,-2.67],
+      "views": 17,
+      "depthSteps": [91239,79649],
+      "reprojectedPairs": [1546183,1546061],
+      "reprojectedSteps": [23122,15865],
+      "fartherOnNext": [11320,7706],
+      "minCameraMarginM": 3.624
+    }
+  },
+  "controls": {
+    "ids": [120921,115822,120862,120845,105532,105534,120853,120854,105477,105463,105265,105275,236249,236252,97116,97117],
+    "protectedVisibleFaces": 38,
+    "directRawRays": 996,
+    "protected": 996,
+    "test": "From every still and motion eye aim a separate ray at each original vertex even if outside the field of view. Require raw range within 5 mm and no closer guide or deck by more than 5 mm. Skip missed boundaries."
+  }
+}
