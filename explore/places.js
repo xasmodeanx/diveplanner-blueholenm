@@ -17,6 +17,8 @@ globalThis.SpringPlaces = (() => {
       'This one hangs about 25 feet (7.6 m) down in fresh water. The cut hides it. We estimated the outline and lines from video.'],
     line:['Descent line','One red buoy · three bars','Anchor','Wink',
       'The three short bars swung. We drew the line taut above the bend.'],
+    slab:['Rock by the line','Beside the lower bend','Layers','Bubbles',
+      'See the bend? We couldn’t see how the rope was fastened.'],
     shelf:['Rock shelf','Two dives, one ledge','Layers','Wink',
       'See the broken edges on the shelf? We found the same notch and splinter of rock on different passes. Those two marks helped us line up the shelf with the wall below.'],
     wall:['Far wall','Rock layers across the spring','Layers','Bubbles',
@@ -31,7 +33,7 @@ globalThis.SpringPlaces = (() => {
     const {model:m, data, end}=world;
     const [red,white]=SpringAtlas.centers();
     return {entry:m.landingFocus, ledge:m.vPoint(data.positions), east:m.eastFocus,
-      lip:[m.cx+10.5,.1,m.cz+5.3],red,white,line:m.descent().buoy,shelf:[7.6,-7.4,-7.7],
+      lip:[m.cx+10.5,.1,m.cz+5.3],red,white,line:m.descent().buoy,slab:m.slabPoint(data.positions),shelf:[7.6,-7.4,-7.7],
       wall:m.wallPoint(data.positions),floor:end,grate:m.gratePoint(data.positions)};
   }
   function visit(world,key) {
@@ -41,7 +43,7 @@ globalThis.SpringPlaces = (() => {
       world.side();
       world.travel(1,true);
     } else {
-      if (['lip','red','white','east','line','wall'].includes(key)) world.section(false);
+      if (['lip','red','white','east','line','slab','wall'].includes(key)) world.section(false);
       world.center(positions(world)[key],key);
     }
   }
@@ -55,14 +57,15 @@ globalThis.SpringPlaces = (() => {
     // cut face several different landmarks can be only a few pixels apart.
     // Let the labels sit outside the opening section. On wide screens
     // the free space is at the sides, on tall screens above and below.
-    const wall=!cut && names[active]==='wall';
+    const face=names[active];
+    const wall=!cut && (face==='wall'||face==='slab');
     const close=plan==='landmark' && names[active]==='grate';
     const buoy=!cut && names[active]==='line';
     const section=cut && plan==='side' && active===-1;
     const overhead=!cut && plan==='above' && active===-1;
     const tall=height>width*.94;
     const sideX=tall?0:Math.max(0,(width-height*.92)/2-margin);
-    const order=['red','white','entry','east','ledge','lip','grate','shelf','wall','floor','line'].map(key=>names.indexOf(key));
+    const order=['red','white','entry','east','ledge','lip','grate','shelf','wall','floor','line','slab'].map(key=>names.indexOf(key));
     const intersects=(a,b)=>a.x<b.x+b.w+3 && a.x+a.w+3>b.x && a.y<b.y+b.h+4 && a.y+a.h+4>b.y;
     const free=a=>!occupied.some(b=>intersects(a,b));
     if(active>=0 && active<pins.length) order.unshift(...order.splice(order.indexOf(active),1));
@@ -82,7 +85,7 @@ globalThis.SpringPlaces = (() => {
       }
       if (pin.lastChild.textContent!==text) pin.lastChild.textContent=text;
       pin.hidden= !enabled || !p.visible || (buoy && key!=='line') || (close && key!=='grate') ||
-        (key==='wall' ? !wall || world.wallBehind?.() : wall) ||
+        (key==='wall'||key==='slab' ? !wall || key!==face || world.wallBehind?.(key) : wall) ||
         (key==='grate' && (overhead || (!section && world.grateBehind?.()))) || (cut && x>world.model.cx+.001) ||
         (!cut && key==='floor') || (!fill && ['entry','east','lip'].includes(key)) ||
         p.y<top+10 || p.y>height-bottom-8 || p.x<margin+6 || p.x>width-margin-6;

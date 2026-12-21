@@ -1,10 +1,10 @@
 // BH-005, BH-011. One right-handed frame. All positions and controls use metres.
 (function (root) {
   'use strict';
-  const digest = 'd90cd452c87cde06f18f87269b4ee3a4ba98d4384206aec359555d5ff4b4bf4f';
-  const size = 6976600, vertices = 198334, faces = 316836;
+  const digest = '2f7cf6b265722a6eebdeb948dd3ab95e01dfaecdd0e22aff328f5f4c60f27c49';
+  const size = 7077500, vertices = 201389, faces = 321171;
   const wallStart = 179761, reverseStart = 194097, wallEnd = 197451;
-  const terrain = 197451, terrainFaces = 315150;
+  const terrain = 200506, terrainFaces = 319485;
   const land = 97118, original = 100422;
   const underwater = i => i < 93665 || (i >= original && i < terrain);
   // A quarter turn about Y for the central cut. Preserve every length and handedness.
@@ -342,7 +342,7 @@
   // contributes over ten thousand points near this one patch. A group
   // cannot push the wall farther than its deepest point at the shortest
   // possible planar distance. Keep the exact points for every fit.
-  function depthBounds(controls) {
+  function depthBounds(controls,margin=.135,slope=1.46) {
     const groups=new Map();
     for(const p of controls) {
       const [s,t,r]=p;
@@ -359,10 +359,10 @@
       for(const b of tiles) {
         const dx=Math.max(0,b.left-u,u-b.right), dy=Math.max(0,b.top-v,v-b.bottom);
         const nearest=dx*dx+dy*dy;
-        if(nearest>9 || b.far+.135-1.46*Math.sqrt(nearest)<=depth) continue;
+        if(nearest>9 || b.far+margin-slope*Math.sqrt(nearest)<=depth) continue;
         for(const p of b.points) {
           const d2=(p[0]-u)**2+(p[1]-v)**2;
-          if(d2<=9) depth=Math.max(depth,p[2]+.135-1.46*Math.sqrt(d2));
+          if(d2<=9) depth=Math.max(depth,p[2]+margin-slope*Math.sqrt(d2));
         }
       }
       return depth;
@@ -528,9 +528,9 @@
     });
   }
 
-  // BH-021. Leave the fitted bend in open water. Only the nearby
-  // hatched floor moves. This supplies neither a slab nor a fixing.
-  function backLine(points,faces) {
+  // BH-021. Fit the drawing behind the separate slab and rubble patches.
+  // Keep the line clear of the drawing without joining it to measured rock.
+  function backLine(positions,points,faces) {
     const {foot,tail}=descent();
     const R=-foot[1]-9;
     function project(x,y,z) {
@@ -539,15 +539,23 @@
       return [cx-foot[0]+(x-cx)*R/w,cz-foot[2]+(z-cz)*R/w,w];
     }
     const controls=[foot,...tail.map(segment=>segment[1])].map(p=>project(...p));
+    const rock=[];
+    for(let i=3*wallEnd;i<3*terrain;i+=3)
+      rock.push(project(positions[i],positions[i+1],positions[i+2]));
+    const slab=depthBounds(rock,.106,2.5);
     const chart=refine(points,faces,project,(r,a,b)=>{
-      if(r>1.35**2 || Math.min(a[2],b[2])<R-3) return 0;
-      return r<.38**2 ? .04 : r<.72**2 ? .095 : .23;
+      if(r>3**2 || Math.min(a[2],b[2])<R-3) return 0;
+      const dx=Math.abs(a[0]+b[0])*.5, dz=Math.abs(a[1]+b[1])*.5;
+      return r<.38**2 ? .038 : .080+.44*Math.max(0,dx-1.08,dz-1.39);
     });
     chart.forEach(([u,v,w],i)=>{
-      if(w<R-3 || u*u+v*v>.72**2) return;
+      if(w<R-3 || u*u+v*v>3**2) return;
+      const distance=Math.hypot(u,v);
       let depth=w;
       for(const [x,z,d] of controls) depth=Math.max(depth,d+.07-1.65*Math.hypot(u-x,v-z));
-      const f=(depth-w)*fade((.72-Math.hypot(u,v))/.4)/w, k=3*i;
+      depth=w+(depth-w)*fade((.72-distance)/.4);
+      const target=slab(u,v,depth);
+      const f=(target-w)*fade((3-distance)/.9)/w, k=3*i;
       points[k]+=(points[k]-cx)*f;
       points[k+1]+=(points[k+1]+9)*f;
       points[k+2]+=(points[k+2]-cz)*f;
@@ -576,7 +584,9 @@
       angles.push(Math.atan2(level, radius));
     }
     const wallSamples=new Uint16Array(bins.length);
-    for (let k = 0; k < 3 * terrain; k += 3) {
+    // Keep the new slab out of the global median at the lower pole.
+    // Its stepped profile is local to the line.
+    for (let k = 0; k < 3 * wallEnd; k += 3) {
       if (!underwater(k / 3)) continue;
       const x = positions[k] - cx, y = positions[k + 1] + level, z = positions[k + 2] - cz;
       const i = Math.round(n * (Math.atan2(z,x) / tau + 1)) % n;
@@ -702,7 +712,7 @@
     backWall(positions,points,faces,reverseStart,wallEnd,-1);
     backShelf(positions,points,faces);
     backGrate(positions,points,faces);
-    backLine(points,faces);
+    backLine(positions,points,faces);
     // The two meridians on the cut now include the shared midpoints of
     // refined edges. The section plate and its outline must follow them.
     const used=new Set();
@@ -802,15 +812,17 @@
     return {rims,ties};
   }
 
-  // Center of one observed triangle on the largest continuous face.
-  // Use all three corners so a label cannot sit on a hole or a seam.
-  function wallPoint(p) {
+  // Use all three corners of an observed triangle so a label cannot
+  // sit on a hole or a seam. The slab marker is away from the rope.
+  function middle(p,triangle) {
     const center=[0,0,0];
-    for(const i of [186255,186329,186256]) {
+    for(const i of triangle) {
       for(let k=0;k<3;k++) center[k]+=p[3*i+k]/3;
     }
     return center;
   }
+  const wallPoint=p=>middle(p,[186255,186329,186256]);
+  const slabPoint=p=>middle(p,[198256,198257,198244]);
   // BH-022. Tie the marker to one exposed strip, slightly off its
   // shared triangle diagonal so a pick cannot fall between the two faces.
   const grateStart=terrain+2*392;
@@ -890,7 +902,7 @@
     return {buoy,top,foot,bars,cords,tail};
   }
 
-  const api = {wallPoint,wallStart,reverseStart,wallEnd,gratePoint,grateStart,descent,eastEntry,eastFocus,entryEdge, landingFocus, vPoint, lowPoint, surround, extent, guide, decode, digest, size, vertices, faces, underwater, land, original, terrain, terrainFaces, equipment, rim, cx, cz, section};
+  const api = {slabPoint,wallPoint,wallStart,reverseStart,wallEnd,gratePoint,grateStart,descent,eastEntry,eastFocus,entryEdge, landingFocus, vPoint, lowPoint, surround, extent, guide, decode, digest, size, vertices, faces, underwater, land, original, terrain, terrainFaces, equipment, rim, cx, cz, section};
   if (typeof module !== 'undefined') module.exports = api;
   else root.BlueHole = api;
 })(globalThis);
