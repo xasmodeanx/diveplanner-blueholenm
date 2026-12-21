@@ -35,7 +35,7 @@ test('BH-005 · no wall credit for flat sheets, equipment or land', () => {
 test('BH-018 · only newly filmed rock increases the corrected baseline', async () => {
   const bands = compare(await read());
   assert.deepEqual(bands.map(row => row.first), [789,5727,2371,8835,8881]);
-  assert.deepEqual(bands.map(row => row.added), [330,1030,672,162,93]);
+  assert.deepEqual(bands.map(row => row.added), [334,1111,672,214,95]);
   for (const {first,current,added,total} of bands) {
     assert.equal(first + added,current);
     assert(current > first && current < total);

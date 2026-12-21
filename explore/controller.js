@@ -1,0 +1,506 @@
+// BH-010–014, BH-018. The map, the section and both first-person experiences
+// use one load, one renderer and one camera. Changing the parent canvas leaves
+// the underlying position and index arrays intact.
+globalThis.SpringScene = (() => {
+  'use strict';
+  let modelPromise,attempt=0;
+  async function load(model) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 30000);
+    try {
+      const response = await fetch('./explore/blue-hole.glb?revision=' + model.digest.slice(0,12),
+        {signal:controller.signal, mode:'same-origin',redirect:'error'});
+      if (!response.ok) throw Error('Model unavailable');
+      const reader = response.body.getReader();
+      const bytes = new Uint8Array(model.size);
+      let used = 0;
+      for (;;) {
+        const {value,done} = await reader.read();
+        if (done) break;
+        if (used + value.length > bytes.length) {
+          controller.abort();
+          throw Error('Extra model data');
+        }
+        bytes.set(value,used);
+        used += value.length;
+      }
+      if (used !== bytes.length) throw Error('Truncated model');
+      return await model.decode(bytes.buffer);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+
+  async function open(get, update, failed) {
+    const model = globalThis.BlueHole;
+    if (!model || !globalThis.buildBasin) throw Error('Model reader unavailable');
+    let timer;
+    try {
+      // The module map remembers a failed import, including a failed fetch.
+      // Give a user-requested retry a fresh local URL.
+      const key=attempt ? '?retry=' + attempt : '';
+      attempt++;
+      const libs = async () => {
+        if (!globalThis.THREE) await import('../vendor/three.min.js'+key);
+        if (!globalThis.THREE?.OrbitControls) await import('../vendor/OrbitControls.js'+key);
+      };
+      if (!modelPromise) modelPromise = load(model).catch(err => { modelPromise = null; throw err; });
+      const [data] = await Promise.race([Promise.all([modelPromise,libs()]),
+        new Promise((_,reject)=>{timer = setTimeout(()=>reject(Error('Startup timed out')),32000);})]);
+      return mount(globalThis.THREE, model, data, get, update, failed);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  // BH-014. The estimates can cover real terrain but cannot be measured.
+  // On the striped wall, match the fragment shader's interpolated normal
+  // and its change from the see-through near side to the opaque far side.
+  function visibleHit(T, ray, objects, limit, wall) {
+    for (const hit of ray.intersectObjects(objects,false)) {
+      if(hit.point.x>limit) continue;
+      if(hit.object===wall) {
+        const {position,normal}=wall.geometry.attributes;
+        const corners=[hit.face.a,hit.face.b,hit.face.c];
+        const v=i=>new T.Vector3().fromBufferAttribute(position,i);
+        const weights=T.Triangle.getBarycoord(hit.point,...corners.map(v),new T.Vector3()).toArray();
+        const n=new T.Vector3();
+        corners.forEach((i,j)=>n.addScaledVector(new T.Vector3().fromBufferAttribute(normal,i),weights[j]));
+        if(n.normalize().dot(ray.ray.direction)<.02) continue;
+      }
+      return hit;
+    }
+  }
+
+  function mount(T, model, data, get, update, failed, preview=false) {
+    // Never draw the paths and buildings on invented level ground.
+    if(!globalThis.SpringGround || !globalThis.createSpringLandscape)
+      throw Error('Surrounding land unavailable');
+    const canvas = document.createElement('canvas');
+    canvas.tabIndex = 0;
+    canvas.setAttribute('role','img');
+    canvas.setAttribute('aria-label','Blue Hole in 3D. Drag or use arrows to turn. Shift and arrows pan. Plus and minus zoom. Home resets. Model dimensions are approximate.');
+    if (preview) {
+      canvas.setAttribute('aria-label','Blue Hole in 3D. Cutaway hides the deeper of two estimated training platforms. Arrows rotate, Shift and arrows pan, plus and minus zoom. Home resets.');
+      canvas.setAttribute('aria-describedby','key limit');
+    }
+    const cutNote=get('section-note');
+    const map = get('map'), focus = get('focus'), rail = get('rail');
+    const abort = new AbortController();
+    const listen = (el, type, fn, opts = {}) => el.addEventListener(type, fn, {...opts, signal:abort.signal});
+    let stopped = false, cinema = false, measuring, resizeObserver, released = false;
+    let cut = false, night = false, plan = 'above', pausedPose, subject;
+    let lastW = 0, lastH = 0, onSize;
+    const north = SpringAtlas.north, pair = [];
+    const renderer = new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'low-power'});
+    const ratio = Math.min(2, devicePixelRatio || 1);
+    renderer.setPixelRatio(ratio);
+    renderer.localClippingEnabled = true;
+    if (!renderer.capabilities.isWebGL2 &&
+        (!renderer.extensions.get('OES_element_index_uint') || !renderer.extensions.get('OES_standard_derivatives')))
+      throw Error('Missing mesh or shader capability');
+    const scene = new T.Scene();
+    const camera = new T.PerspectiveCamera(39,1,.045,400);
+    const surface=get('orbit');
+    // Starting a rotation or pinch on a label works just like clear water.
+    // OrbitControls cancels the native touch click. Restore only a single
+    // stationary tap on that same label, leaving native keyboard clicks alone.
+    const orbit = new T.OrbitControls(camera,surface);
+    let tap;
+    listen(surface,'touchstart',e=>{
+      const pin=e.target.closest('#pins button');
+      const {clientX:x,clientY:y}=e.touches[0];
+      tap=pin && e.touches.length===1 ? {pin,x,y} : null;
+    });
+    listen(surface,'touchmove',e=>{
+      if(tap && (e.touches.length!==1 ||
+        Math.hypot(e.touches[0].clientX-tap.x,e.touches[0].clientY-tap.y)>8)) tap=null;
+    });
+    listen(surface,'touchcancel',()=>{tap=null;});
+    listen(surface,'touchend',e=>{
+      const selected=tap;
+      tap=null;
+      if(!selected || !orbit.enabled || e.touches.length) return;
+      const {clientX:x,clientY:y}=e.changedTouches[0];
+      if(!selected.pin.hidden && Math.hypot(x-selected.x,y-selected.y)<=8 &&
+          selected.pin.contains(document.elementFromPoint(x,y))) selected.pin.click();
+    });
+    let mouse;
+    listen(surface,'pointerdown',e=>{
+      mouse=e.pointerType==='mouse' ? [e.clientX,e.clientY] : null;
+    });
+    listen(surface,'click',e=>{
+      if(e.detail && mouse && Math.hypot(e.clientX-mouse[0],e.clientY-mouse[1])>8)
+        e.stopPropagation();
+      mouse=null;
+    },{capture:true});
+    orbit.minDistance = 1.2;
+    orbit.maxPolarAngle = Math.PI - .03;
+    orbit.minPolarAngle = .005;
+    orbit.rotateSpeed = .68;
+
+    const sky = {light:{value:0}, haze:{value:0}, contours:{value:1}, immersive:{value:0}, torch:{value:0}};
+    const clip = window.buildBasin(T,model,data,scene,ratio,sky);
+    const rock = scene.getObjectByName('Blue Hole');
+    const landing = scene.getObjectByName('Entry platform');
+    const east = scene.getObjectByName('East entry');
+    const line = scene.getObjectByName('Descent line');
+    const hull = scene.getObjectByName('Estimated outline');
+    const ground = scene.getObjectByName('Lined ground estimate');
+    const {cx,cz} = model;
+    const end = model.lowPoint(data.positions);
+    let homeDistance, frame = 0;
+    const cancel = () => { cancelAnimationFrame(frame); frame = 0; };
+    const displacement = new T.Vector3();
+    function constrain() {
+      // Keep the orbit target on the site after touch, keyboard and trackpad pans.
+      const target = orbit.target;
+      displacement.set(T.MathUtils.clamp(target.x,cx-20,cx+20),
+        T.MathUtils.clamp(target.y,end[1],0),T.MathUtils.clamp(target.z,cz-17,cz+17)).sub(target);
+      if (displacement.lengthSq()) {
+        target.add(displacement);
+        camera.position.add(displacement);
+      }
+    }
+
+    const metric = () => preview ? get('units').textContent==='m' : CoveSettings.metric();
+    function dimensions() {
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      return { w, h };
+    }
+    function project(point) {
+      const p = point.clone().project(camera);
+      return { x:(1+p.x)*lastW*.5, y:(1-p.y)*lastH*.5,
+        visible:p.z>-1 && p.z<1 && Math.abs(p.x)<1 && Math.abs(p.y)<1 };
+    }
+    function heading() {
+      const forward = camera.getWorldDirection(new T.Vector3());
+      const angle = Math.atan2(-forward.x*north[1]+forward.z*north[0],
+                               forward.x*north[0]+forward.z*north[1]);
+      return (360 + angle*180/Math.PI) % 360;
+    }
+    function draw() {
+      if (stopped || !lastW || !lastH || cinema) return;
+      constrain();
+      // Let the guest inspect the actual rock or rope without a character
+      // between the camera and a close landmark. Keep normal layer choices.
+      const close=plan==='landmark' && (subject==='ledge' || subject==='line');
+      for (const sprite of pair) sprite.visible = !close &&
+        (preview ? get('fill').getAttribute('aria-pressed')==='true' : get('diver-pair').checked) &&
+        (!cut || sprite.position.x <= cx) && !measuring?.active;
+      renderer.render(scene,camera);
+      if (renderer.info.programs.some(p => p.diagnostics?.runnable === false)) {
+        stopped = true;
+        failed('Unable to draw the full model.');
+        return;
+      }
+      focus.value = 100*orbit.target.y/end[1];
+      const depth = Math.round(-orbit.target.y/(metric()?1:.3048));
+      const unit = metric()?' m':' ft';
+      get('level').textContent = (depth?'≈':'')+depth+unit;
+      focus.setAttribute('aria-valuetext',depth ? 'About '+depth+unit+' below the waterline' : 'At the surface');
+      if (preview) {
+        const pct=+focus.value;
+        const lengthUnit=metric()?(depth===1?' metre':' metres'):(depth===1?' foot':' feet');
+        const level=depth?'about '+depth+lengthUnit+' below the surface':'near the surface';
+        get('level').textContent=depth?' · ≈'+depth+unit:' · 0'+unit;
+        focus.setAttribute('aria-valuetext',pct===0?'Near the surface':pct===100?
+          'Near the lowest captured rock, '+level:pct+'% down, '+level);
+      }
+      const distance = camera.position.distanceTo(orbit.target);
+      rail.hidden = !cut || camera.position.x-cx < distance*.44 || Math.abs(camera.position.y-orbit.target.y) > distance*.88;
+      let top = -Infinity;
+      Array.from(rail.children).forEach((span,i) => {
+        const d = (metric()?10:30)*i;
+        const p = project(new T.Vector3(cx,-d*(metric()?1:.3048),cz+16.7));
+        span.hidden = !p.visible || p.y < (preview?10:58) || p.y > lastH-(preview?10:85) || p.y-top<29;
+        span.textContent = (d?'≈':'')+d+unit;
+        span.style.transform = 'translate(calc('+Math.max(55,p.x)+'px - 100%),calc('+p.y+'px - 50%))';
+        if (!span.hidden) top = p.y;
+      });
+      update({project,heading:heading(),width:lastW,height:lastH,cut,focus:orbit.target,plan});
+      measuring?.draw();
+    }
+    function resize() {
+      if (stopped) return;
+      const {w,h} = dimensions();
+      if (!w || !h) return;
+      const old = homeDistance;
+      lastW = w; lastH = h;
+      camera.aspect = w/h;
+      homeDistance = fit(32,34);
+      orbit.maxDistance = Math.max(120,2.4*homeDistance);
+      renderer.setSize(w,h,false);
+      camera.updateProjectionMatrix();
+      if (cinema) { onSize?.(w,h); return; }
+      if (!old) return home();
+      if (plan === 'above') return above(false);
+      if (plan === 'side') return side();
+      // A quarter turn can put the surface buoy behind the selected-place bar.
+      // Reframe a preset only while the visitor has left its pose untouched.
+      if (plan === 'landmark' && subject === 'line') return center(model.descent().buoy,subject);
+      camera.position.sub(orbit.target).multiplyScalar(homeDistance/old).add(orbit.target);
+      orbit.update();
+      draw();
+    }
+    function fit(width,height) {
+      return Math.max(width/camera.aspect,height)/(2*Math.tan(39*Math.PI/360));
+    }
+    function layers() {
+      const fill = cinema || (preview ? get('fill').getAttribute('aria-pressed')==='true' : get('fill').checked);
+
+      sky.contours.value = !cinema && (preview || get('depth-lines').checked) ? 1 : 0;
+      if (!cinema) {
+        sky.light.value = night ? 3 : preview ? 0 : get('sun').selectedIndex;
+        sky.haze.value = !preview && get('water').selectedIndex ? .047 : 0;
+        sky.torch.value = 0;
+      }
+      clip(cinema ? false : cut,fill);
+      if (cinema) for(const sprite of pair) sprite.visible=false;
+      get('cut').setAttribute('aria-pressed',String(cut));
+      get('map').classList.toggle('cut',cut);
+      cutNote.hidden=!cut;
+      canvas.setAttribute('aria-describedby', (preview?'key limit':'gauge')+(cut?' section-note':''));
+      draw();
+    }
+    function section(active) {
+      cancel();
+      cut = active;
+      measuring?.clear();
+      layers();
+    }
+    function setPose(target,offset,distance,mode) {
+      cancel();
+      plan = mode;
+      orbit.target.copy(target);
+      camera.position.copy(offset).setLength(distance).add(orbit.target);
+      orbit.update();
+      draw();
+    }
+    function above(align = false) {
+      const angle = Math.atan2(north[1],north[0]) - (align ? 0 : .31);
+      setPose(new T.Vector3(cx,-.85,cz),new T.Vector3(-Math.cos(angle)*.31,1,-Math.sin(angle)*.31),
+        fit(29.6,preview && lastH<355 && lastW<500?53:38.5),align ? 'north' : 'above');
+    }
+    function side() {
+      if (preview) return setPose(new T.Vector3(cx,-10,cz),new T.Vector3(1,.55,.14),fit(45.5,45),'side');
+      setPose(new T.Vector3(cx,-11.6,cz),new T.Vector3(1,.39,.10),fit(44,45),'side');
+    }
+    function home() {
+      if (preview) {
+        get('fill').setAttribute('aria-pressed','true');
+        section(true);
+        return side();
+      }
+      section(false);
+      above();
+    }
+    function center(point, view) {
+      cancel();
+      plan = 'landmark';
+      subject=view;
+      const v = new T.Vector3(...point);
+      if (view==='east') {
+        // Keep the true pin above water and the depth slider on its surface datum.
+        v.y=0;
+        return setPose(v,new T.Vector3(-.49,.36,-1),fit(5.85,5.9),'landmark');
+      }
+      if (view==='line') {
+        const focus=new T.Vector3(...model.descent().bars[1].center);
+        // On a short phone the selected-place bar covers the top 48 px.
+        const wide = lastH < 355 && lastW > lastH;
+        if(wide) focus.y+=1.8;
+        return setPose(focus,new T.Vector3(.766,-.20,-.643),fit(12,wide?43:34),'landmark');
+      }
+      if (view==='entry') return setPose(v,new T.Vector3(1,1.08,-.27),fit(7.95,7.6),'landmark');
+      if (view==='ledge') return setPose(v,new T.Vector3(1,.61,-.43),fit(6.7,6.7),'landmark');
+      const distance = Math.max(14,fit(13,15));
+      const offset = cut ? new T.Vector3(1,.38,.08) : new T.Vector3(-.32,1,.24);
+      if (v.y < -11 && !cut) offset.set(0,1,-.16);
+      setPose(v,offset,distance,'landmark');
+    }
+    function move(turn,tilt=0,scale=1) {
+      cancel();
+      plan = 'manual';
+      const pose = new T.Spherical().setFromVector3(camera.position.clone().sub(orbit.target));
+      pose.theta += turn;
+      pose.phi = T.MathUtils.clamp(pose.phi + tilt,orbit.minPolarAngle,orbit.maxPolarAngle);
+      pose.radius *= scale;
+      camera.position.setFromSpherical(pose).add(orbit.target);
+      orbit.update();
+    }
+    function pointAt(fraction) {
+      const depth = -end[1] * fraction;
+      const f = T.MathUtils.smoothstep(depth,10,-end[1]);
+      return new T.Vector3(cx+(end[0]-cx)*f,-depth,cz+(end[2]-cz)*f);
+    }
+    function travel(fraction, animate) {
+      cancel();
+      plan = 'manual';
+      const start = orbit.target.clone();
+      const from = start.y / end[1];
+      const offset = start.sub(pointAt(from));
+      const to = t => {
+        const target = pointAt(from+(fraction-from)*t);
+        // Slider scrubs preserve a manual horizontal pan. The named endpoints recenter.
+        target.addScaledVector(offset,animate ? 1-t : 1);
+        camera.position.sub(orbit.target).add(target);
+        orbit.target.copy(target);
+        orbit.update();
+      };
+      if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return to(1);
+      const startTime = performance.now();
+      function glide(now) {
+        if (stopped) return;
+        const t = T.MathUtils.smoothstep(now-startTime,0,550);
+        to(t);
+        frame = t < 1 ? requestAnimationFrame(glide) : 0;
+      }
+      frame = requestAnimationFrame(glide);
+    }
+    function pan(x,y) {
+      cancel();
+      plan = 'manual';
+      const delta = new T.Vector3(x,y,0).applyQuaternion(camera.quaternion);
+      delta.multiplyScalar(camera.position.distanceTo(orbit.target)*.065);
+      camera.position.add(delta);
+      orbit.target.add(delta);
+      orbit.update();
+    }
+
+    const actions = {
+      ArrowLeft:() => move(-.26),ArrowRight:() => move(.26),
+      ArrowUp:() => move(0,-.22),ArrowDown:() => move(0,.22),
+      '+':() => move(0,0,.78),'-':() => move(0,0,1/.78),Home:home
+    };
+    canvas.onkeydown = e => {
+      if (cinema || measuring?.key(e)) return;
+      if (!Object.hasOwn(actions,e.key) || e.altKey || e.ctrlKey || e.metaKey) return;
+      e.preventDefault();
+      if (e.shiftKey && e.key.startsWith('Arrow'))
+        pan(...({ArrowUp:[0,1],ArrowDown:[0,-1],ArrowRight:[1,0],ArrowLeft:[-1,0]})[e.key]);
+      else actions[e.key]();
+    };
+
+    // Illustrative buddies share the scale and are excluded from ray picking.
+    function crew() {
+      if (!globalThis.CoveCels?.ready || pair.length || stopped) return;
+      for (const [i,x,y,z] of [[0,cx-1.8,-3.7,cz-.6],[1,cx-.1,-4.8,cz+1]]) {
+        const art=document.createElement('canvas');
+        art.width=144; art.height=180;
+        const ctx=art.getContext('2d');
+        ctx.imageSmoothingEnabled=false;
+        CoveCels.frame(ctx,CoveCels.swim(i===1,0),72,0,172);
+        const tex = new T.CanvasTexture(art);
+        tex.magFilter=T.NearestFilter;
+        const diver = new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
+        diver.name = i ? 'Wink' : 'Bubbles';
+        diver.scale.set(1.42,1.79,1);
+        diver.position.set(x,y,z);
+        diver.renderOrder=4;
+        scene.add(diver);
+        pair.push(diver);
+      }
+      layers();
+    }
+    function enter(onResize) {
+      if (cinema) return;
+      cancel();
+      measuring?.reset();
+      pausedPose = [camera.position.clone(),camera.quaternion.clone(),orbit.target.clone(),camera.fov,homeDistance];
+      cinema = true;
+      orbit.enabled = false;
+      sky.immersive.value = 1;
+      onSize = onResize;
+      camera.fov = 72;
+      get('vista').append(canvas);
+      canvas.tabIndex = -1;
+      layers();
+      resize();
+    }
+    function firstPerson(eye,aim,{haze=0,torch=false,fov=72,offset=0}={}) {
+      if (!cinema || stopped) return;
+      camera.position.copy(eye);
+      camera.lookAt(aim);
+      camera.fov = fov;
+      camera.setViewOffset(lastW,lastH,0,offset,lastW,lastH);
+      camera.updateProjectionMatrix();
+      sky.light.value = night ? 3 : get('sun').selectedIndex;
+      sky.haze.value = haze;
+      sky.torch.value = torch ? 1 : 0;
+      renderer.render(scene,camera);
+    }
+    function exit() {
+      if (!cinema) return;
+      cinema = false;
+      onSize = null;
+      sky.immersive.value = 0;
+      camera.clearViewOffset();
+      camera.position.copy(pausedPose[0]);
+      camera.quaternion.copy(pausedPose[1]);
+      orbit.target.copy(pausedPose[2]);
+      camera.fov = pausedPose[3];
+      homeDistance = pausedPose[4];
+      orbit.enabled = true;
+      map.append(canvas);
+      canvas.tabIndex = 0;
+      resize();
+      layers();
+    }
+    function release() {
+      if (released) return;
+      stopped = released = true;
+      abort.abort(); cancel();
+      cutNote.hidden=true;
+      resizeObserver?.disconnect();
+      orbit.dispose();
+      scene.traverse(o => {
+        o.geometry?.dispose();
+        o.material?.map?.dispose();
+        o.material?.uniforms?.soil?.value?.dispose();
+        o.material?.dispose();
+      });
+      renderer.dispose();
+      canvas.remove();
+    }
+    function pick(x,y) {
+      const ray = new T.Raycaster();
+      ray.setFromCamera(new T.Vector2(2*x/lastW-1, 1-2*y/lastH),camera);
+      const targets = [rock,landing,east,line,hull,ground].filter(o=>o.visible);
+      return visibleHit(T,ray,targets,cut ? cx+.0001 : Infinity,hull);
+    }
+    listen(canvas,'webglcontextlost',e => {
+      e.preventDefault();
+      if (stopped) return;
+      stopped = true;
+      failed('3D graphics stopped.');
+    });
+    orbit.addEventListener('start',()=>{cancel(); plan='manual';});
+    orbit.addEventListener('change',draw);
+    listen(focus,'input',()=>travel(+focus.value/100,false));
+    listen(get('surface'),'click',()=>travel(0,true));
+    listen(get('floor'),'click',()=>travel(1,true));
+    listen(get('diver-cels'),'load',crew,{once:true});
+    canvas.style.touchAction='none';
+    map.replaceChildren(canvas);
+    SpringAtlas.bind(data);
+    resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(canvas);
+    if (!preview) resize();
+    crew();
+    return {T,canvas,model,data,camera,orbit,rock,hull,ground,pick,clip,project,heading,end,
+      freshMeasure:()=>measuring?.fresh(), resetMeasure:()=>measuring?.reset(), attachRuler:r=>{measuring=r;},
+      resize, draw, cancel, release, enter, firstPerson, exit,
+      home, above, side, center, section, layers, travel, move, lighting:v=>{night=v; layers();},
+      get cut(){return cut;}, get night(){return night;},
+      get cinema(){return cinema;}, get stopped(){return stopped;}};
+  }
+  // The terrain preview intentionally waits for its rotation controls
+  // before starting the one model request. Recovery reloads that page.
+  async function preview(get,update,failed) {
+    const data=await load(BlueHole);
+    return mount(THREE,BlueHole,data,get,update,failed,true);
+  }
+  return {open,preview,visibleHit};
+})();

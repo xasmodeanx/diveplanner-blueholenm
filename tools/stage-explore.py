@@ -11,6 +11,8 @@ COMMON = (
     "vendor/three.min.js", "vendor/OrbitControls.js", "vendor/three-LICENSE.txt",
 )
 FILES = COMMON + (
+    "explore/atlas.js", "explore/controller.js", "explore/ground.js", "explore/landscape.js",
+    "explore/places.js", "src/pixels.js",
     "explore/site.css", "explore/site.js", "explore/model.js", "explore/scene.js", "explore/blue-hole.glb",
 )
 STUDIES = COMMON + (

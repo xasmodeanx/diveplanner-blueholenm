@@ -18,6 +18,8 @@ SOURCES = (
     ('walls-v4', 'cb909a5686e51ddc6230c0159c5753d2c83ef867028d9b3b42023bda9a0ce143', 10825, 15961),
     ('walls-v5', 'ee5729f175000bffa9da857ccca227112d1ff8c69d2c9ea8a862085565c815fc', 2565, 3607),
     ('returns-v1', '9e850f619ce8aa6922ae9788a51fcbc91cf1f9b4021264d62a7e3bfd9fb6bff2', 3723, 5837),
+    ('walls-v6', 'd7516affb4b3dcfc2440ad69d0501a7130eefb6d7c56fefd49828f8df62f3fb9', 11078, 18325),
+    ('walls-v7', 'd1f84faeaf347f3171c51fbafc648a0aca83177f880015c5ba89e504df52cdeb', 88, 112),
 )
 
 
@@ -57,9 +59,12 @@ def chunks(source, stamp, count, faces):
 
 # BH-009. Dated estimates, kept out of the rock interpolation and section marks.
 # X,Y,Z at the center, angle of one side from +Z toward +X, RGB of the float group.
+# Two nominal freshwater depths since 2025. Use the frame centerline as
+# the drawing reference. The tube profile is illustrative.
+FOOT = 0.3048
 FRAMES = (
-    (-1.19, -6.4, 11.05, 42, (250, 47, 39)),
-    (5.68, -8.3, 18.71, 18, (251, 250, 236)),
+    (-1.19, -20 * FOOT, 11.05, 42, (250, 47, 39)),
+    (5.68, -25 * FOOT, 18.71, 18, (251, 250, 236)),
 )
 
 
@@ -155,7 +160,7 @@ def combine(folder):
     info = {'units': 'metres', 'use': 'Provisional visual reconstruction. Unsuitable for diving decisions.',
             'terrainVertices': sum(count for _, _, count, _ in SOURCES),
             'terrainTriangles': sum(nf for _, _, _, nf in SOURCES),
-            'equipment': 'Estimated June 2026 training frames and floats. Positions and sizes may vary.'}
+            'equipment': 'Estimated frames and floats. Nominal 20 ft and 25 ft of fresh water.'}
     spec = {'asset': {'version': '2.0', 'extras': info}, 'scene': 0, 'scenes': [{'nodes': [0]}],
             'nodes': [{'mesh': 0}], 'meshes': [{'primitives': [part]}], 'materials': [material],
             'accessors': attrs, 'buffers': [{'byteLength': len(buf)}], 'bufferViews': views}

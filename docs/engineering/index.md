@@ -13,12 +13,13 @@
 | Compare the visitor and guide workflows with Juniper | Guest or guide | [S6–S8](CONOPS.md#scenarios) and [BH-012–BH-017](VERIFICATION.md#verification-cases) |
 | Experience clear water from the surface | Guest with Bubbles and Wink | [S1 · First look](CONOPS.md#scenarios) |
 | Relate the central cutaway to the intact site | Explorer | [S2 · Basin shape](CONOPS.md#scenarios) |
+| Locate the two entries, the V and the training frames | Local diver | [S5 · Spring guide](CONOPS.md#scenarios) and [site landmarks](../BLUE-HOLE-TERRAIN.md#entry-landmarks) |
 | Question a dimension or geological detail | Local diver or reviewer | [S3 · Evidence](CONOPS.md#scenarios) |
 | Check independence from outside services | Visitor or maintainer | [S4 · Standalone use](CONOPS.md#scenarios) |
 
 ### Which site am I reading about?
 
-Start with the [shared model](../BLUE-HOLE-TERRAIN.md#one-model-in-metres) and [BH-011](REQUIREMENTS.md#requirements). The opening, ground, [training frames](../BLUE-HOLE-TERRAIN.md#training-frames) and underwater rock share one estimated placement. The cutaway keeps the same camera and geometry. Check [source accuracy](VERIFICATION.md#assurance-by-obligation) separately. Earlier studies serve as local comparisons. These nine pages describe the intended Blue Hole experience. The [archived engineering guide](../juniper-4a/index.md) preserves the Juniper documents from revision `3615369` with their original status labels. The root planner, visitor manuals and original tests still refer to that baseline. [Explore](../../explore.html) has its own [staging inventory](../../tools/stage-explore.py). Use its [checks](../juniper-4a/VERIFICATION.md) for Juniper. No Pueblo operating assumptions, destinations or release approvals transfer to Blue Hole.
+Start with the [shared model](../BLUE-HOLE-TERRAIN.md#one-model-in-metres) and [BH-011](REQUIREMENTS.md#requirements). The opening, ground, [entry landmarks](../BLUE-HOLE-TERRAIN.md#entry-landmarks), [training frames](../BLUE-HOLE-TERRAIN.md#training-frames) and underwater rock share one estimated placement. The cutaway keeps the same camera and geometry. Check [source accuracy](VERIFICATION.md#assurance-by-obligation) separately. Earlier studies serve as local comparisons. These nine pages describe the intended Blue Hole experience. The [archived engineering guide](../juniper-4a/index.md) preserves the Juniper documents from revision `3615369` with their original status labels. The root planner, visitor manuals and original tests still refer to that baseline. [Explore](../../explore.html) has its own [staging inventory](../../tools/stage-explore.py). Use its [checks](../juniper-4a/VERIFICATION.md) for Juniper. No Pueblo operating assumptions, destinations or release approvals transfer to Blue Hole.
 
 ## Commands
 

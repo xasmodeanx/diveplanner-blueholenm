@@ -9,7 +9,7 @@
       vPoint = position;
       vNormal = normal;
       vColor = pigment.rgb;
-      equipment = pigment.w;
+      equipment = pigment.w < .1 ? 0. : (pigment.w < .4 ? -2. : (pigment.w < .75 ? -1. : 1.));
       gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);
     }`;
   const rock = `
@@ -29,13 +29,21 @@
         float edge = smoothstep(.04,.45,abs(dot(eye,n)));
         vec3 body = vColor * (.93+.31*light);
         color = mix(vec3(.025,.16,.21),body,edge);
+      }else if(equipment < -1.5){
+        // Fitted concrete treads and risers have sharp corners.
+        float up=abs(n.y);
+        color=mix(vec3(.24,.42,.43),vec3(.74,.78,.68),up);
+        color*=.96+.10*grain(floor(vPoint.xz*64.));
+        float glint=.5+.5*sin(11.*vPoint.x+2.*vPoint.z+sin(8.*vPoint.z));
+        color+=vec3(.12,.19,.15)*pow(glint,4.)*up;
+        color*=.85+.15*smoothstep(-1.18,-.18,vPoint.y);
       }else if(vPoint.y > -.065){
         // Dated land relief and rim observations. Contours follow real triangles.
         color *= vec3(1.27,1.13,.96) * (.49 + .24*sky + .47*light);
         color += .09*(grain(vPoint.xz*40.)-.5);
         float contour = abs(fract(vPoint.y+.5)-.5);
         float width = max(.006,fwidth(vPoint.y));
-        color *= 1.-.34*(1.-smoothstep(.0,width,contour));
+        color *= 1.-contours*.34*(1.-smoothstep(.0,width,contour));
       }else{
         float shallow = clamp(1.+vPoint.y/30.,0.,1.);
         float rim = pow(1.-abs(dot(eye,n)),2.);
@@ -45,9 +53,69 @@
         color += vec3(.02,.13,.16)*rim + vec3(.01,.045,.07);
         color = mix(color, vec3(.005,.18,.29),.21*(1.-shallow));
       }
-      gl_FragColor = vec4(color,1.);
+      if (detailed>.5 && vPoint.y>=-.065 && equipment<.5) {
+        if(drawn>.5) {
+          // Preserve the rim and steps. Continue the pen-and-ink ground over
+          // the dated lidar beyond them. Encoded separately from equipment.
+          color = mix(color,drawGround(light),step(.5,-equipment));
+          if (equipment>-.5) color *= vec3(1.24,1.04,.87);
+        }
+      }
+      gl_FragColor = vec4(expose(color),1.);
+    }`;
+  // BH-019, BH-020. Keep both estimates hatched. Warm irregular masonry
+  // above the water, pale concrete and reflected light below.
+  const east = `
+    varying float equipment;
+    void main() {
+      clipSite();
+      vec3 n=normalize(vNormal);
+      float line=smoothstep(.75,.96,cos(.57*(gl_FragCoord.x+gl_FragCoord.y)/pixelRatio));
+      float up=step(.5,n.y);
+      vec2 p=abs(n.y)>.65?vPoint.xz:vec2(abs(n.z)>abs(n.x)?vPoint.x:vPoint.z,vPoint.y);
+      float rough=mottled(9.*p)-.5;
+      float grit=mottled(p*30.)-.5;
+      float speckle=grain(floor(p*85.))-.5;
+      vec3 color=mix(vec3(.61,.64,.63),vec3(.87,.87,.80),up);
+      if(equipment>.5) {
+        vec2 joint=p+vec2(.033*rough+.013*grit,.033*rough+.012*grit);
+        float row=floor((joint.y+.016)/.269);
+        joint.x+=.31*grain(vec2(row,.87));
+        vec2 cell=vec2(joint.x/(.39+.26*grain(vec2(row,1.38))),(joint.y+.016)/.269);
+        vec2 uv=fract(cell);
+        float soft=max(.012,min(.20,fwidth(cell.x)+fwidth(cell.y)));
+        vec2 distance=min(uv,1.-uv);
+        float edge=1.-smoothstep(.016,.058+soft,min(1.5*distance.x,distance.y)-.028*abs(uv.x-uv.y));
+        float bevel=.13*(1.-smoothstep(.027,.096+soft,1.-uv.y));
+        float tone=grain(floor(cell));
+        color=mix(vec3(.60,.56,.46),vec3(.82,.76,.65),tone);
+        color+=vec3(.10,.076,.062)*rough+.076*grit+bevel;
+        color=mix(color,vec3(.38,.34,.29)+.05*grit,edge);
+        color*=.64+.36*smoothstep(.03,.53,vPoint.y);
+      }
+      float sun=max(0.,dot(n,normalize(vec3(.22,.85,-.46))));
+      color*=.73+.28*sun+.08*up;
+      color+=.048*rough+.042*grit+.077*speckle;
+      color+=vec3(.068,.097,.087)*line;
+      gl_FragColor=vec4(expose(color),1.);
+    }`;
+  const landing = `
+    uniform vec2 front;
+    void main() {
+      clipSite();
+      vec3 n=normalize(vNormal);
+      float line=smoothstep(.75,.96,cos(.57*(gl_FragCoord.x+gl_FragCoord.y)/pixelRatio));
+      float edge = abs(vPoint.x-front.x-front.y*vPoint.z);
+      vec3 color=mix(vec3(.28,.44,.42),vec3(.74,.77,.63),abs(n.y));
+      color *= .87+.13*mottled(vPoint.xz*8.)+.10*grain(floor(54.*vPoint.xz));
+      float glint=.5+.5*sin(11.*vPoint.x+2.*vPoint.z+sin(8.*vPoint.z));
+      color += vec3(.13,.22,.19)*pow(glint,5.)*abs(n.y);
+      color += vec3(.18,.17,.09)*(1.-smoothstep(.015,.064,edge))*abs(n.y);
+      color += vec3(.11,.13,.12)*line*(1.-.65*immersive);
+      gl_FragColor=vec4(expose(color),1.);
     }`;
   const guide = `
+    uniform vec3 shelfCenter;
     void main(){
       clipSite();
       vec3 n = normalize(vNormal);
@@ -56,18 +124,27 @@
       float shine = 1.-abs(dot(n,ray));
       float line = smoothstep(.75,.96,cos(.57*(gl_FragCoord.x+gl_FragCoord.y)/pixelRatio));
       float t = max(0.,1.+vPoint.y/26.);
-      float rayLight = .5+.5*sin(2.2*vPoint.z+.15*vPoint.y+.5*cos(vPoint.x*2.5));
-      // Light the interpolated shape without implying additional observations.
-      float fall = max(0.,dot(n,normalize(vec3(.4,.86,-.34))));
-      float fill = .5 + .5*dot(n,normalize(vec3(.11,.22,.95)));
-      vec3 color = mix(vec3(.015,.19,.32),vec3(.025,.72,.80),t);
-      color *= .70+.36*fall+.24*fill;
-      color += vec3(.03,.12,.14)*(rayLight*t + shine*.64);
-      color += vec3(.075,.105,.10)*line;
-      float shaft = .5 + .5*cos(vPoint.z*1.65 + .32*vPoint.y + .12*vPoint.x);
-      color += vec3(.2,.21,.13)*pow(shaft,6.)*t*t;
-      float alpha = (.73+.045*line+.09*shine)*(.07+.93*behind);
-      gl_FragColor = vec4(color,alpha);
+      // Hatching identifies all interpolated rock in either presentation.
+      // The neutral backing separates gaps in a rock face from open water.
+      vec2 pos=vec2(vPoint.z+.43*vPoint.x, vPoint.y*1.3-.16*vPoint.x);
+      float mottling=.5*mottled(pos*.85)+.32*mottled(pos*3.4)+.18*mottled(pos*15.);
+      float light=max(0.,dot(-n,normalize(vec3(.3,.86,.42))));
+      float shade=.56+.32*light+.14*max(0.,-n.y);
+      float waterLight=.5+.5*cos(3.*vPoint.x+2.*vPoint.y+vPoint.z+sin(5.*vPoint.z));
+      vec3 rock=mix(vec3(.075,.31,.41),vec3(.65,.80,.71),t*t);
+      rock *= shade*(.68+.57*mottling);
+      rock += vec3(.06,.13,.14)*shine + vec3(.03,.09,.07)*waterLight*t;
+      rock += vec3(.21,.28,.18)*pow(waterLight,5.)*t*light;
+      // The upper shelf is pale stone when seen from above. The stripe
+      // remains visible throughout the fitted connection to the wall.
+      float shelf=(1.-smoothstep(.60,2.1,length(vPoint-shelfCenter)));
+      vec3 sand=mix(vec3(.19,.37,.38),vec3(.86,.89,.69),mottling);
+      rock=mix(rock,sand*(.73+.43*light)+vec3(.04,.13,.13)*waterLight,.74*shelf);
+      rock += vec3(.115,.14,.115)*line*(1.-.5*immersive);
+      float h=abs(fract(-vPoint.y*.5+.5)-.5);
+      float width=min(.05,max(.004,fwidth(vPoint.y)*.58));
+      rock += contours*detailed*(1.-immersive)*vec3(.09,.18,.19)*(1.-smoothstep(0.,width,h));
+      gl_FragColor = vec4(expose(rock),mix(.046,.95,behind));
     }`;
   // Diagram textures. Hatching changes with the projected face rather than
   // depicting a geological layer or a photographic rock surface.
@@ -78,7 +155,13 @@
       float light = abs(dot(n,normalize(vec3(.32,.84,.43))));
       float ticks = smoothstep(.73,.96,cos(.72*(gl_FragCoord.x+gl_FragCoord.y)/pixelRatio));
       vec3 color = mix(vec3(.48,.35,.21),vec3(.84,.70,.46),light);
-      gl_FragColor = vec4(color*(.84+.18*ticks)+.07*(grain(vPoint.xz*40.)-.5),1.);
+      color = color*(.84+.18*ticks)+.07*(grain(vPoint.xz*40.)-.5);
+      if(drawn>.5) {
+        color=drawGround(light);
+        float nearRim=1.-smoothstep(14.,20.,length(vPoint.xz-center));
+        color += nearRim*.068*(ticks-.55);
+      }
+      gl_FragColor = vec4(expose(color),1.);
     }`;
   const plate = `
     void main(){
@@ -88,6 +171,15 @@
       float fleck = grain(floor(30.*p))-.5;
       vec3 color = mix(vec3(.66,.44,.29),vec3(.23,.15,.137),down);
       color += (.075*fleck+.061*hatch);
+      if(detailed > .5) {
+        // An engraved cut face. Flowing ink and pencil strokes, not strata.
+        vec2 uv=vec2(p.x,p.y*1.75);
+        float d = .57*mottled(uv*.82)+.30*mottled(uv*2.7)+.13*mottled(uv*10.);
+        vec3 ink = mix(vec3(.84,.57,.35),vec3(.42,.225,.178),down);
+        ink = mix(ink,vec3(.075,.156,.194),pow(down,2.)*.77);
+        color = ink*(.81+.38*d)+.065*fleck+.045*hatch;
+        color *= .76+.24*smoothstep(-28.,-24.,p.y);
+      }
       float shade = smoothstep(0.,4.,extent-abs(p.x-center.y));
       color *= .82+.18*shade;
       gl_FragColor = vec4(color,1.);
@@ -100,22 +192,72 @@
       float crest = smoothstep(1.61,2.,ripple);
       float side = 1.-abs(normalize(cameraPosition-vPoint).y);
       vec3 color = mix(vec3(.07,.85,.86),vec3(.88,1.,.95),crest);
-      gl_FragColor = vec4(color,.13+.22*side+.20*crest);
+      float alpha = .13+.22*side+.20*crest;
+      if(detailed>.5) {
+        color = mix(vec3(.17,.87,.94),vec3(.92,1.,.96),crest);
+        if(cameraPosition.y<0.) {
+          color = mix(vec3(.32,.78,.95),vec3(.97,1.,.93),.45+.54*sin(p.y*3.4+sin(p.x*5.)));
+          alpha = mix(.35,.62,immersive)+.22*crest;
+        } else alpha = .075+.26*side+.31*crest;
+      }
+      gl_FragColor = vec4(expose(color),alpha);
     }`;
 
-  function build(T, model, data, scene, pixelRatio) {
+  function build(T, model, data, scene, pixelRatio, display) {
     const {cx,cz} = model;
     const cut = {value:1};
+    const lighting = display || {light:{value:0},haze:{value:0},contours:{value:1},immersive:{value:0},torch:{value:0}};
+    const meadow = display && root.SpringAtlas && root.createSpringLandscape?.(T,model,scene,lighting);
     function shader(body, transparent) {
       return new T.ShaderMaterial({
-        uniforms:{cut, pixelRatio:{value:pixelRatio},center:{value:new T.Vector2(cx,cz)},extent:{value:model.extent}},
+        uniforms:{cut,drawn:{value:meadow?1:0},soil:{value:meadow?.paint || null},sunLevel:lighting.light,haze:lighting.haze,contours:lighting.contours,
+          immersive:lighting.immersive,torch:lighting.torch,detailed:{value:display?1:0},
+          pixelRatio:{value:pixelRatio},center:{value:new T.Vector2(cx,cz)},extent:{value:model.extent}},
         side:T.DoubleSide, transparent, depthWrite:!transparent,
         extensions:{derivatives:true}, vertexShader:vertex,
         fragmentShader:`
           uniform float cut, pixelRatio, extent;
           uniform vec2 center;
+          uniform sampler2D soil;
+          uniform float drawn, contours;
           float grain(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
           varying vec3 vPoint, vNormal;
+          float mottled(vec2 p) {
+            vec2 h=floor(p);
+            vec2 a=fract(p);
+            a=a*a*(3.-2.*a);
+            return mix(mix(grain(h),grain(h+vec2(1.,0.)),a.x),mix(grain(h+vec2(0.,1.)),grain(h+1.),a.x),a.y);
+          }
+          vec3 drawGround(float lightAmount) {
+            vec2 p=vPoint.xz;
+            vec2 uv=(p-center)/164.+.5;
+            float h=abs(fract(vPoint.y+.5)-.5);
+            float w=min(.084,max(.006,fwidth(vPoint.y)));
+            vec3 base=texture2D(soil,uv).rgb;
+            base *= (.78+.29*lightAmount);
+            base += .10*(mottled(p)-.5)+.11*(mottled(p*3.8)-.5)+.08*(mottled(p*17.)-.5)+.085*(grain(floor(p*30.))-.5);
+            return base * (1.-contours*.42*(1.-smoothstep(0.,w,h)));
+          }
+          uniform float sunLevel, haze, immersive, torch, detailed;
+          vec3 expose(vec3 color) {
+            if (detailed < .5) return color;
+            vec3 eye = cameraPosition-vPoint;
+            vec3 lightDir = normalize(sunLevel < .5 ? vec3(.31,.87,.42) :
+              sunLevel < 1.5 ? vec3(-.77,.36,.38) : vec3(.67,.25,-.64));
+            float slope = .64+.44*abs(dot(normalize(vNormal),lightDir));
+            if (sunLevel > 2.5) color *= vec3(.21,.34,.53)*(.75+.37*slope);
+            else if (sunLevel > 1.5) color *= vec3(1.29,.78,.6)*slope;
+            else if (sunLevel > .5) color *= vec3(1.02,.94,1.)*slope;
+            if (vPoint.y < -.1 || cameraPosition.y < 0.) {
+              vec3 deep = sunLevel > 2.5 ? vec3(.005,.04,.096) : vec3(.008,.25,.42);
+              float fog = haze*min(length(eye),max(.1,-vPoint.y)*2.+5.);
+              if (immersive > .5) fog = (.013+haze)*length(eye);
+              float beam = dot(normalize(eye),vec3(viewMatrix[0][2], viewMatrix[1][2],viewMatrix[2][2]));
+              color += torch*vec3(1.,.94,.76)*smoothstep(.88,.995,beam)*(.13+.76/(1.+.07*dot(eye,eye)));
+              color = mix(color,deep,1.-exp(-fog));
+            }
+            return color;
+          }
           void clipSite(){if((vPoint.x-center.x)*cut > .0001) discard;}
         ` + body
       });
@@ -132,6 +274,8 @@
     // A display-only fourth channel marks equipment without modifying the source colors.
     const pigment = data.colors.slice();
     for (let i=0; i<model.terrain; i++) pigment[i*4+3] = 0;
+    for(let i=model.land-22;i<model.land;i++) pigment[i*4+3]=64; // last 22 fitted stair vertices
+    if (meadow) for(let i=model.land;i<model.original;i++) pigment[i*4+3]=128;
     geo.setAttribute('pigment',new T.BufferAttribute(pigment,4,true));
     const surface = new T.Mesh(geo,shader(rock,false));
     surface.material.polygonOffset = true;
@@ -148,10 +292,21 @@
       return obj;
     }
     const guideData = model.guide(data.positions);
+    const deck = new T.Mesh(geometry(guideData.landing),shader(landing,false));
+    deck.material.uniforms.front={value:new T.Vector2(...model.entryEdge)};
+    deck.name = 'Entry platform';
+    scene.add(deck);
+    const block=model.eastEntry();
+    const entryGeo=geometry(block);
+    entryGeo.setAttribute('pigment',new T.Float32BufferAttribute(block.stone.flatMap(s=>[0,0,0,s]),4));
+    const entry=new T.Mesh(entryGeo,shader(east,false));
+    entry.name='East entry';
+    scene.add(entry);
     const land = model.surround(data.positions,guideData.profile);
     const fill = new T.Mesh(geometry(land),shader(landGuide,false));
     fill.name = 'Lined ground estimate';
     scene.add(fill);
+    meadow?.extend(land.edge,geometry,fill.material);
     const face = new T.Mesh(geometry({
       positions:land.border.flat(),
       indices:T.ShapeUtils.triangulateShape(land.border.map(([,y,z]) => new T.Vector2(z,y)),[]).flat()
@@ -160,6 +315,7 @@
     face.renderOrder = -5;
     face.material.depthWrite = false;
     const sketch = new T.Mesh(geometry(guideData),shader(guide,true));
+    sketch.material.uniforms.shelfCenter={value:new T.Vector3(...model.vPoint(data.positions))};
     sketch.name = 'Estimated outline';
     sketch.renderOrder = 1;
     scene.add(sketch);
@@ -178,7 +334,42 @@
     const hardware = model.equipment(data.positions);
     const ties = lines(hardware.ties,0xd4fffb,.6,T.LineSegments);
     ties.name = 'Estimated float connections';
-    function outlineFrames(points) {
+    // The single descent buoy, three suspended bars and their triangular
+    // bridles are estimated equipment, separate from the two square frames.
+    // Merge the small parts into one batch. Their positions are in site
+    // display coordinates so the same plane clips every part of the drawing.
+    const descent = model.descent();
+    const wires=lines(descent.cords.flat(2),0xfff1b5,.83,T.LineSegments);
+    wires.name='Descent cords';
+    const bars=lines(descent.bars.flatMap(b=>b.tips.flat()),0xffde51,1,T.LineSegments);
+    bars.name='Descent bars';
+    function lineHardware() {
+      const positions=[], indices=[], pigment=[];
+      function add(part,rgb) {
+        const first=positions.length/3, p=part.attributes.position;
+        positions.push(...p.array);
+        for(const i of part.index.array) indices.push(first+i);
+        for(let i=0;i<p.count;i++) pigment.push(...rgb,1);
+        part.dispose();
+      }
+      function tube([a,b],r,color) {
+        const p=new T.Vector3(...a), q=new T.Vector3(...b);
+        const midpoint=p.clone().lerp(q,.5);
+        const part=new T.CylinderGeometry(r,r,p.distanceTo(q),10);
+        const rot=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),q.sub(p).normalize());
+        add(part.applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(rot)).translate(...midpoint.toArray()),color);
+      }
+      add(new T.SphereGeometry(.225,20,12).translate(...descent.buoy),[1,.09,.055]);
+      for(const bar of descent.bars) tube(bar.tips,.0225,[1,.84,.23]);
+      for(const segment of descent.cords) tube(segment,.007,[.91,.86,.66]);
+      const g=geometry({positions,indices});
+      g.setAttribute('pigment',new T.Float32BufferAttribute(pigment,4));
+      const gear=new T.Mesh(g,shader(rock,false));
+      gear.name='Descent line';
+      scene.add(gear);
+    }
+    lineHardware();
+    function outlineFrames(points,rod=false) {
       const p=[], tangent=[], side=[], faces=[];
       for(let i=0;i<points.length;i+=6) {
         const a=points.slice(i,i+3), b=points.slice(i+3,i+6);
@@ -195,7 +386,7 @@
       g.setIndex(faces);
       const viewport=new T.Vector2();
       const material=new T.ShaderMaterial({
-        side:T.DoubleSide, transparent:true, depthWrite:false, uniforms:{cut,plane:{value:cx},viewport:{value:viewport}},
+        side:T.DoubleSide, transparent:true, depthWrite:false, uniforms:{cut,plane:{value:cx},viewport:{value:viewport},bar:{value:rod?1:0}},
         vertexShader:`
           attribute vec3 direction;
           attribute float offset;
@@ -212,22 +403,24 @@
             coordinate=position.x;
           }`,
         fragmentShader:`
-          uniform float plane,cut;
+          uniform float plane,cut,bar;
           varying float across,coordinate;
           void main(){
             if((coordinate-plane)*cut>.0001) discard;
             float w=abs(across);
-            vec3 ink=mix(vec3(.92,1.,.99),vec3(.015,.17,.23),smoothstep(.32,.59,w));
+            vec3 paint=mix(vec3(.92,1.,.99),vec3(1.,.85,.20),bar);
+            vec3 ink=mix(paint,vec3(.015,.17,.23),smoothstep(.32,.59,w));
             gl_FragColor=vec4(ink,1.-smoothstep(.63,1.,w));
           }`
       });
       const obj=new T.Mesh(g,material);
-      obj.name='Training frame outlines';
+      obj.name=rod?'Bar outlines':'Training frame outlines';
       obj.renderOrder=4;
       obj.onBeforeRender=renderer=>viewport.set(renderer.domElement.clientWidth,renderer.domElement.clientHeight);
       scene.add(obj);
     }
     outlineFrames(hardware.rims);
+    outlineFrames(descent.bars.flatMap(b=>b.tips.flat()),true);
     const plane = new T.Plane(new T.Vector3(-1,0,0),cx);
     const marks = new T.Group();
     const highlight = lines(model.section(data,model.extent),0xffc763,1,T.LineSegments,{depthTest:true});
@@ -241,10 +434,14 @@
     marks.add(face,highlight,trace,key);
     scene.add(marks);
 
+    let lastCut;
     return function section(active,illustrate = true) {
-      for (const part of [sketch,fill,face,trace]) part.visible = illustrate;
+      meadow?.show(!active && illustrate);
+      for (const part of [sketch,fill,face,trace,deck,entry]) part.visible = illustrate;
       cut.value = active ? 1 : 0;
-      for (const line of [edge,ties]) {
+      if (lastCut === active) return;
+      lastCut = active;
+      for (const line of [edge,ties,wires,bars]) {
         line.material.clippingPlanes = active ? [plane] : [];
         line.material.needsUpdate = true;
       }
