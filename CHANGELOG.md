@@ -6,6 +6,8 @@ Try [Adventure, Explore and Plan](blue-hole.html) in a separate [phone review](d
 
 The [stairs](docs/BLUE-HOLE-TERRAIN.md#the-landing-and-the-v) have a wider flight, rail and a landing extending in both directions. A concrete face meets shelves of natural rock above and below the reported 12 ft reference. A side view shows the opposite rim projecting over the water. New patches of rock, a revised alignment of the V, the round lid, a short loop and illustrated connections between rock edges appear in both pages. Hide **Estimated fill** to compare the recorded coverage. The scale and the depth of individual features remain approximate.
 
+The full review now opens at the [Blue Hole Pages root](https://xasmodeanx.github.io/diveplanner-blueholenm/). The [focused map](https://xasmodeanx.github.io/diveplanner-blueholenm/terrain/) stays available separately. In Measure the map describes the cursor and keeps the cave closure in its accessible name. The canvas name also keeps the warning in Adventure and free swim. In free swim it includes keyboard controls.
+
 ## Edition 14 · 21 December 2026
 
 The [3D model](explore.html) includes 41 more patches of wall and bed. Turn off Cutaway and rotate to see the wall on either side of the section. Look down by the line for the new rubble. The stripes follow the revised drawing. Hide Estimated fill to check the gaps. See [how we compared the two passes](docs/BLUE-HOLE-TERRAIN.md#comparing-opposite-passes).

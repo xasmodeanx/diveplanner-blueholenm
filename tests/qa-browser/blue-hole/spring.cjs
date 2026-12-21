@@ -388,7 +388,10 @@ async function exerciseMap(p) {
   await closure();
   assert(!await marker.isVisible());
   await click(p,'measure');
-  assert.match(await p.locator('#map canvas').getAttribute('aria-label'),/move the cursor/);
+  const instructions=await p.locator('#map canvas').getAttribute('aria-label');
+  assert.match(instructions,/move the cursor/);
+  assert.doesNotMatch(instructions,/arrows to turn/);
+  assert.match(instructions,/Cave closed to entry/);
   assert.equal(await attr(p,'gauge','aria-live'),'polite');
   await grab(p,width+'-tape');
   assert(await visible(p,'gauge'));
@@ -401,11 +404,14 @@ async function exerciseMap(p) {
 
 async function cinema(p,{complete=true}={}) {
   const width=p.viewportSize().width;
-  const inCinema=async()=>{
+  const inCinema=async(swimming=false)=>{
     await see(p,'cinema');
     const scene=p.locator('#vista canvas');
-    assert.match(await scene.getAttribute('aria-label'),await visible(p,'swim-nav')?/Hold W to swim/:/adventure/);
+    assert.equal(await visible(p,'exit-swim'),swimming);
+    assert.match(await scene.getAttribute('aria-label'),swimming?/Hold W to swim/:/adventure/);
     assert.equal(await scene.getAttribute('aria-describedby'),'cave-note');
+    assert.match(await scene.getAttribute('aria-label'),/Cave closed to entry/);
+    assert.doesNotMatch(await scene.getAttribute('aria-label'),/arrows to turn/);
     await inBounds(p,'#cave-note',['#audio-toggle','#instruments','#deck','#exit-swim','#pocket']);
     assert.match(await read(p,'cave-note'),/Cave closed to entry/);
     assert(await p.evaluate(()=>document.querySelector('#vista canvas')===window.startedMap));
@@ -437,14 +443,14 @@ async function cinema(p,{complete=true}={}) {
   if(!complete)await click(p,'exit-beat');
   assert(!await visible(p,'cinema'));
   await click(p,'dive');
-  await inCinema();
+  await inCinema(true);
   await see(p,'view-depth');
   await p.waitForFunction(()=>document.querySelector('#view-depth').textContent.length>1);
   await grab(p,width+'-swim');
   const depth0=await read(p,'view-depth');
   await swimMenu(p);
   await p.waitForFunction(v=>document.querySelector('#view-depth').textContent!==v,depth0);
-  await inCinema();
+  await inCinema(true);
   await grab(p,width+'-swim-next');
   await click(p,'exit-swim');
   assert(!await visible(p,'cinema'));
@@ -1172,8 +1178,12 @@ async function fieldMeasure(){
       await click(p,'book');
       if(await visible(p,'back'))await click(p,'back');
       await p.locator('#stops button').filter({hasText:name}).first().click();
-      if(name==='The V') await p.keyboard.press('Escape');
-      else await click(p,'reveal-layer');
+      if(name==='The V') {
+        await p.keyboard.press('Escape');
+        const tip=p.locator('#pins [data-place=ledge]');
+        await tip.waitFor({state:'visible'});
+        assert.equal((await tip.innerText()).trim(),'V tip');
+      } else await click(p,'reveal-layer');
       await click(p,'measure');
       await see(p,'gauge');
     };
