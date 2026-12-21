@@ -25,6 +25,9 @@ test('BH-023 · a good center alone cannot rule out a second sheet or corner', (
   const corner=[edge(.45,.45),edge(.58,.46),edge(.50,.61)];
   assert.equal(hit(corner),undefined);
   assert(clips(corner,r,0,0));
+  const far=corner.map(([z,x,y])=>[z*1.9,x*1.9,y]);
+  assert(!clips(far,r,0,0));
+  assert(clips(far),'even a distant corner across this wedge blocks illustrated detail');
   assert(!clips(corner.map(([z,x,y])=>[z,x*2,y]),r,0,0));
   assert.equal(hit(corner.map(()=>corner[0])),undefined);
 });
@@ -43,7 +46,7 @@ test('BH-023 · the lighting filter respects disconnected, folded and point cont
 });
 
 function singleMember(data) {
-  const maxOutputLength=4*1024*944+5600;
+  const maxOutputLength=4*1024*920+4*516*276;
   assert.equal(data.toString('hex',0,10),'1f8b0800000000000203','fixed header without metadata');
   const deflate=inflateRawSync(data.subarray(10),{info:true,maxOutputLength});
   assert.equal(deflate.engine.bytesWritten+18,data.length,'one stream and one trailer');
@@ -57,10 +60,83 @@ test('BH-023 · wall package has one plain member without a second payload', () 
   changed[3]=8;
   assert.throws(()=>singleMember(changed),/metadata/);
 });
+function checkAtlas(plane) {
+  assert.equal(plane.length,516*276*4);
+  const fallback=Buffer.alloc(5600), counts=[[0,0],[0,0]];
+  for(let y=0;y<276;y++) {
+    const row=plane.subarray(y*2064,(y+1)*2064);
+    if(y>=116 && y<144)row.copy(fallback,(y-116)*200,162*4,212*4);
+    for(let x=0;x<258;x++) {
+      const a=x*4,b=a+258*4;
+      const bed=y>=115&&y<275&&x>=1&&x<=160;
+      const wall=y<112;
+      const old=y>=116&&y<144&&x>=162&&x<212;
+      if(bed||wall) {
+        const alpha=row[a+3];
+        assert.equal(row[b+3],alpha);
+        if(alpha&&(bed||x>0&&x<257))counts[+bed][+(alpha===255)]++;
+        for(const offset of [a,b])assert(Math.max(row[offset],row[offset+1],row[offset+2])<=alpha);
+      }else{
+        if(!old)assert.equal(row.readUInt32LE(a),0,'unoccupied color');
+        assert.equal(row.readUInt32LE(b),0,'unoccupied contrast');
+      }
+    }
+    if(y<112)for(const i of [0,1032]){
+      assert.equal(row.readUInt32LE(i),row.readUInt32LE(i+256*4));
+      assert.equal(row.readUInt32LE(i+257*4),row.readUInt32LE(i+4));
+    }
+  }
+  assert.deepEqual(counts,[[9117,17238],[6243,8472]]);
+  // Independent expected value from the three source grids, before
+  // quantization and the last bilinear lookup at the line foot.
+  const point=[10.977,-4.947];
+  const u=(16-point[1])/40,v=(point[0]+8)/40;
+  const x=.5+160*u,y=114.5+160*v;
+  const rgb=[0,0,0,0];
+  for(const i of [84,85])for(const j of [190,191])for(let k=0;k<4;k++)
+    rgb[k]+=plane[4*(516*j+i)+k]*(1-Math.abs(i-x))*(1-Math.abs(j-y));
+  [61,87,87,255].forEach((n,k)=>assert(Math.abs(n-rgb[k])<=2));
+  assert.equal(hash(fallback),'5bcc06a16911644ecf49cd844cb9cdbfb6dd57bd9b0afc27226756f522c4486c');
+  return fallback;
+}
+test('BH-023 · missing contrast falls back independently and disagreement lowers support',()=>{
+  const {fieldFor,atlas}=require('../tools/wall-tones.cjs');
+  function patch(map,level,source,r,g,b,w,a=4,c=5,d=6) {
+    const [nx,ny]=(map?[10,10]:[16,7]).map(t=>t<<level);
+    const nodes=[];
+    for(let i=nx-4;i<nx+4;i++)for(let j=ny-4;j<ny+4;j++)nodes.push([i,j,r,g,b,w,a,c,d,14,8,5]);
+    return {map,level,source,nodes};
+  }
+  const base=patch(1,0,0,20,56,72,195,3,7,3);
+  const middle=patch(1,1,1,48,60,78,200,5,6,8);
+  const fine=patch(1,2,0,50,72,76,218,8,9,0);
+  const sample=fieldFor(1,[base,middle,fine]);
+  assert.deepEqual([...sample(.5,.5)].map(Math.round),[50,72,76,1,8,9,8]);
+  assert(sample(.92,.5).every(n=>n===0),'absent swatches');
+  const a=patch(0,2,0,146,206,234,177), b=patch(0,2,1,50,56,78,220);
+  const strong=fieldFor(0,[a])(.5,.5),weak=fieldFor(0,[a,b])(.5,.5);
+  assert.equal(strong[3],1);
+  assert(weak[3]>0&&weak[3]<.06,'two conflicting recordings');
+  const node=[0,6,32,104,112,242,0,9,7,12,2,3];
+  const field=map=>fieldFor(map,[{map,level:0,source:1,nodes:[node]}]);
+  const cyc=field(0);
+  assert(cyc(0,6.5/14)[3]>0);
+  assert.deepEqual(cyc(0,6.5/14),cyc(1,6.5/14));
+  assert(field(1)(1,6.5/20).every(n=>n===0),'bed has no seam');
+  for(const [i,v] of [[0,32],[1,14],[2,-1],[3,256],[5,0],[8,8.1],[9,9]]) {
+    const bad=node.slice();bad[i]=v;
+    assert.throws(()=>fieldFor(0,[{...a,level:0,nodes:[bad]}]));
+  }
+  assert.throws(()=>fieldFor(0,[{...a,nodes:[node,node]}]));
+  assert.throws(()=>fieldFor(0,[a,a]));
+  assert.throws(()=>atlas([{...b,map:2}],Buffer.alloc(5600)));
+  assert.throws(()=>atlas([],Buffer.alloc(5599)));
+});
+
 function unpack() {
   const detail=singleMember(bytes);
-  assert.equal(hash(detail),'dd627efeb8d86cca51e18f0ae95094f39cf39ce8b4402ccf981284020eb59579');
-  const raw=detail.subarray(0,3866624),wash=detail.subarray(3866624);
+  assert.equal(hash(detail),'94092f81c2fb2ce4395ce6fc40e4ce948d31f011ec39471afcd4e4819245a51b');
+  const raw=detail.subarray(0,3768320),wash=checkAtlas(detail.subarray(3768320));
   assert.equal(wash.length,5600);
   let count=0;
   for(let y=0;y<28;y++){
@@ -74,8 +150,8 @@ function unpack() {
     }
   }
   assert.equal(count,387);
-  assert.equal(raw.length,3866624);
-  assert.equal(hash(raw),'dbd9d1e2a7ee1183c5c5b1fd3d9af70127087de5f8eea27a023db22bf17f17db');
+  assert.equal(raw.length,3768320);
+  assert.equal(hash(raw),'88d4bd4c2d968043032b9053d6979317c04c1317a9f2f692217a2eb45c55347e');
   const layers=[];
   let tile=0;
   for(let k=0;k<2;k++) {
@@ -84,7 +160,7 @@ function unpack() {
       const offset=4*(y/8*512+x/8)+2*k;
       const column=raw[offset]-1,row=raw[offset+1]-1;
       if(column<0){assert.equal(row,-1);continue;}
-      assert(column<64 && row>=0 && row<107);
+      assert(column<64 && row>=0 && row<104);
       assert.equal(64*row+column,tile++);
       let uses=0;
       for(let j=0;j<8;j++){
@@ -100,7 +176,7 @@ function unpack() {
     }
     layers.push(result);
   }
-  assert.equal(tile,6836);
+  assert.equal(tile,6622);
   assert(raw.equals(pack(layers).raw),'no stray bytes in the lookup table or unused tiles');
   return layers;
 }
@@ -126,6 +202,7 @@ test('BH-018, BH-023 · all retained wall samples still resolve to the intended 
     assert.equal(hash(source),saved,'unchanged slopes and masks');
     return result.first;
   };
+  assert.equal(hash(rock),'36f0c6930e550b19cb8e705fb9624ac57538c1d39097b21337ec9282fb0500a6');
   const faces=verify(rock,true,146171,11714);
   const seam=[0,0];
   for(let y=0;y<height;y++)for(let k=0;k<2;k++)
@@ -137,7 +214,7 @@ test('BH-018, BH-023 · all retained wall samples still resolve to the intended 
   assert(rock[a*8+3] && rock[b*8+3]);
   assert.deepEqual([faces[a],faces[b]],[106586,46283]);
   assert(!connected(mesh,true)(faces[a],faces[b]));
-  verify(estimate,false,41729,10583);
+  verify(estimate,false,35681,10141);
 });
 
 test('BH-023 · low weight and missing tones cannot produce a bright seam', () => {
@@ -199,13 +276,13 @@ test('BH-008 · a stale, corrupt, late or released texture cannot replace the sc
     assert.equal(signal.aborted,['timeout','released'].includes(mode));
     if(mode==='good'){
       const t=wallTiles.value,wash=layer.uniforms.wallWash.value;
-      assert.deepEqual([wash.image.w,wash.image.h,wash.image.data.length],[50,28,5600]);
+      assert.deepEqual([wash.image.w,wash.image.h,wash.image.data.length],[516,276,569664]);
       assert.deepEqual([wash.magFilter,wash.minFilter,wash.generateMipmaps,wash.flipY,wash.premultiplyAlpha],
         [101,101,false,false,false]);
-      assert.deepEqual([t.image.w,t.image.h,t.image.data.length],[1024,944,3866624]);
+      assert.deepEqual([t.image.w,t.image.h,t.image.data.length],[1024,920,3768320]);
       assert.deepEqual([t.magFilter,t.minFilter,t.generateMipmaps,t.flipY,t.premultiplyAlpha],
         [100,100,false,false,false]);
-      assert.deepEqual([wallStep.value.x,wallStep.value.y],[1/1024,1/944]);
+      assert.deepEqual([wallStep.value.x,wallStep.value.y],[1/1024,1/920]);
     }else assert.equal(wallTiles.value,null);
     layer.dispose();layer.dispose();
     assert.equal(wallTiles.value,null);
@@ -213,4 +290,52 @@ test('BH-008 · a stale, corrupt, late or released texture cannot replace the sc
     assert.equal(layer.uniforms.wallWash.value,null);
     assert.equal(api.freed(),mode==='good'?2:0);
   }
+});
+
+// The planner can reopen the same scene after graphics loss. Exercise the
+// real loading path through its first attempt to allocate a new canvas.
+test('BH-008, BH-014 · stale model reads cannot mount or evict a different revision',async()=>{
+  const requests=[],decoded=[],mounted=[];
+  const ctx={AbortController,setTimeout,clearTimeout,THREE:{OrbitControls:{}},
+    SpringGround:{},createSpringLandscape(){},buildBasin(){},
+    document:{createElement(type){mounted.push(type);throw Error('Reached mount');}},
+    fetch:url=>new Promise((resolve,reject)=>requests.push({url,resolve,reject}))};
+  runInNewContext(readFileSync(join(__dirname,'../explore/controller.js'),'utf8'),ctx);
+  function choose(id) {
+    ctx.BlueHole={size:1,digest:id.repeat(64),decode:b=>{
+      assert.equal(new Uint8Array(b)[0],id.charCodeAt(0));
+      decoded.push(id);
+      return {};
+    }};
+  }
+  function finish(i,id) {
+    assert(requests[i].url.endsWith('?revision='+id.repeat(12)));
+    requests[i].resolve(new Response(Uint8Array.of(id.charCodeAt(0))));
+  }
+  const open=reason=>assert.rejects(ctx.SpringScene.open(),reason);
+  choose('a');
+  const a=open(/model changed/);
+  choose('b');
+  const b=open(/Reached mount/);
+  finish(1,'b');await b;
+  finish(0,'a');await a;
+  assert.deepEqual(mounted,['canvas']);
+  assert.deepEqual(decoded,['b','a']);
+  await open(/Reached mount/);
+  assert.equal(requests.length,2);
+  choose('c');
+  const late=open(/offline/);
+  choose('d');
+  const good=open(/Reached mount/);
+  finish(3,'d');await good;
+  requests[2].reject(Error('offline'));await late;
+  await open(/Reached mount/);
+  assert.equal(requests.length,4);
+  choose('e');
+  const failed=open(/offline/);
+  requests[4].reject(Error('offline'));await failed;
+  const retry=open(/Reached mount/);
+  finish(5,'e');await retry;
+  assert.deepEqual(decoded,['b','a','d','e']);
+  assert.deepEqual(mounted,Array(5).fill('canvas'));
 });

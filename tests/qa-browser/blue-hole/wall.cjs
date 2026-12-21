@@ -40,12 +40,15 @@ function boundaries() {
     gl.attachShader(program,shader);
   };
   const source=w.rock.material.fragmentShader;
-  const wall=source.slice(source.indexOf('uniform sampler2D wallTiles;'),source.indexOf('vec3 metalFrame()'));
+  const wall=source.slice(source.indexOf('uniform sampler2D wallTiles;'),source.indexOf('vec3 metalFrame() {'));
   attach(gl.VERTEX_SHADER,'void main(){gl_Position=vec4(0.,0.,0.,1.);gl_PointSize=1.;}');
   attach(gl.FRAGMENT_SHADER,`precision highp float;
     #define texture2D texture
     const vec2 center=vec2(0.);
-    uniform vec3 vPoint;
+    uniform vec3 vPoint, vNormal;
+    uniform float radius,inkNoise;
+    vec3 metalFrame(){return vec3(radius,0.,0.);}
+    float mottled(vec2 p){return .5+inkNoise;}
     uniform float layer, side;
     out vec4 result;
     `+wall+`
@@ -57,7 +60,7 @@ function boundaries() {
   gl.viewport(0,0,1,1);
   gl.useProgram(program);
   const loc=s=>gl.getUniformLocation(program,s);
-  const data=new Uint8Array(3866624);
+  const data=new Uint8Array(3768320);
   function cell(u,v,layer,tx,ty,rgb,sx=0,sy=0) {
     const entry=4*(Math.floor(v/8)*512+Math.floor(u/8))+2*layer;
     data.set([tx+1,ty+1],entry);
@@ -66,22 +69,35 @@ function boundaries() {
   }
   cell(0,0,0,0,0,[224,128,128]);
   cell(4095,0,0,1,0,[128,128,224]);
-  cell(4095,1399,0,63,106,[128,224,128]);
-  cell(0,0,1,0,106,[0,255,0]);
+  cell(4095,1399,0,63,103,[128,224,128]);
+  cell(0,0,1,0,103,[0,255,0]);
   cell(2048,727,0,16,83,[224,128,128],80,-40);
   gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1024,944,0,gl.RGBA,gl.UNSIGNED_BYTE,data);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1024,920,0,gl.RGBA,gl.UNSIGNED_BYTE,data);
   gl.activeTexture(gl.TEXTURE1);
   gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-  const broad=new Uint8Array(5600);
-  for(const x of [0,49])broad.set([0,171,0,190],4*(50*12+x));
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,50,28,0,gl.RGBA,gl.UNSIGNED_BYTE,broad);
+  const broad=new Uint8Array(516*276*4);
+  for(const x of [0,49])broad.set([0,171,0,190],4*(516*128+162+x));
+  const red=[183,0,0,255],cyan=[0,200,200,255],blue=[0,0,227,255];
+  function swatch(xs,ys,value) {
+    for(const x of xs)for(const y of ys)broad.set(value,4*(516*y+x));
+  }
+  swatch([0,1,256,257],[35,36],blue);
+  swatch([258,259,514,515],[35,36],[37,37,37,255]);
+  swatch([84,85],[190,191],red); // 10.977, -22.040, -4.947 in display coordinates
+  swatch([64,65],[146,147],red);
+  swatch([0,161],[146,147],red); // strokes outside this panel must never bleed
+  swatch([1,160],[146,147],cyan);
+  swatch([64,65],[114,275],red);
+  swatch([64,65],[115,274],cyan);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,516,276,0,gl.RGBA,gl.UNSIGNED_BYTE,broad);
   gl.uniform1i(loc('wallWash'),1);
-  gl.uniform2f(loc('wallStep'),1/1024,1/944);
+  gl.uniform1f(loc('radius'),5);
+  gl.uniform2f(loc('wallStep'),1/1024,1/920);
   const pixel=(x,y,r=10,layer=0,side=1)=>{
     const a=Math.PI*2*((x+.5)/4096-.5),rgba=new Uint8Array(4);
     gl.uniform3f(loc('vPoint'),Math.sin(a)*r,-(y+.5)/50,-Math.cos(a)*r);
@@ -98,9 +114,35 @@ function boundaries() {
     pixel(2048.25,727,10),pixel(4095,1399,10,1),pixel(0,0,10.08),
     pixel(1,0),pixel(0,0,10,0,-1),pixel(0,-1),pixel(4095,1400)
   ];
+  const surface=(x,y,z,up=1,side=1,radius=6,layer=1,ink=0)=>{
+    const rgba=new Uint8Array(4);
+    gl.uniform3f(loc('vPoint'),x,y,z);
+    gl.uniform3f(loc('vNormal'),Math.sqrt(1-up*up),-up,0);
+    gl.uniform1f(loc('layer'),layer);
+    gl.uniform1f(loc('radius'),radius);
+    gl.uniform1f(loc('side'),side);
+    gl.uniform1f(loc('inkNoise'),ink);
+    gl.drawArrays(gl.POINTS,0,1);
+    gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,rgba);
+    return Array.from(rgba);
+  };
+  const flat=surface(0,-23,0);
+  const foot=surface(10.977,-22.040,-4.947);
+  const border=[
+    surface(0,-23,16),surface(0,-23,-24),surface(-8,-23,0),surface(32,-23,0)
+  ];
+  const ink=[surface(-.0001,-9,10,0),surface(.0001,-9,10,0),
+    surface(-.0001,-9,10,0,1,6,1,.5),surface(.0001,-9,10,0,1,6,1,.5)];
+  checks.push(
+    surface(0,-23,0,1,-1),surface(0,-23,0,0),surface(0,-23,0,1,1,3.4),
+    surface(0,-23,0,1,1,6,0),surface(0,-18.5,0),surface(0,-25.1,0),
+    surface(.0001,-9,10,0,-1),surface(.0001,-9,10,0,1,3.4),surface(.0001,-9,10,0,1,6,0),
+    surface(0,-23,16.01),surface(0,-23,-24.01),surface(-8.01,-23,0),surface(32.01,-23,0),
+    surface(9,-23,0,1,1,6,1,.5)
+  );
   if(gl.getError())throw Error('WebGL fragment probe failed');
   gl.getExtension('WEBGL_lose_context')?.loseContext();
-  return checks;
+  return {checks,flat,foot,border,ink};
 }
 
 async function inspectSlab(page,shot,run) {
@@ -132,12 +174,37 @@ async function inspectSlab(page,shot,run) {
   await page.click('#spots [data-place=line]');
   await click('next-stop');
   assert.equal(await page.textContent('#subject'),'Rock by the line');
-  for(const [width,height] of [[390,844],[320,568],[568,320],[844,390],[1280,760]]) {
+  for(const [width,height] of [[390,844],[320,568],[480,320],[568,320],[844,390],[1280,760]]) {
     await page.setViewportSize({width,height});
     await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
     let view=await exposed();
     await shot('slab-'+width);
+    if(width===320) {
+      for(const target of ['slab','wall']) {
+        await click('guide');await page.click('#spots [data-place='+target+']');
+        await click('dismiss');
+        const pose=(await state()).view;
+        for(const expected of ['Stripes mark estimates','Gaps show missing rock data']) {
+          const cue=page.locator('#gesture');
+          assert.equal(await cue.innerText(),expected);
+          assert(await cue.isVisible());
+          assert.equal((await state()).view,pose);
+          await shot('dismiss-'+target+'-'+expected.split(' ')[0]);
+          await click('fill');
+        }
+      }
+      await click('guide');await page.click('#spots [data-place=slab]');
+      assert.equal(await exposed(),view);
+    }
     if(width<650) {
+      assert(await page.evaluate(()=>{
+        const box=s=>document.querySelector(s).getBoundingClientRect();
+        const thumb=window.getComputedStyle(document.querySelector('#fill .hatch'),'::before');
+        const landscape=innerHeight<581&&innerWidth>innerHeight;
+        return box('#left').right<box('#key').left && box('#right').left>box('#key').right &&
+          parseFloat(thumb.marginLeft)>3 && box('#fill .hatch').width>=24 &&
+          (landscape?box('#right').right<box('#surface').left:box('#fill').bottom<box('.depth label').top);
+      }),'switch, turns and depth controls stay separate at '+width);
       assert.match(await page.getAttribute('#focus','aria-label'),/^View focus depth/);
       for(const pass of [0,1]) {
         const fits=await page.locator('label[for=focus]').evaluate(label=>{
@@ -157,7 +224,11 @@ async function inspectSlab(page,shot,run) {
       await page.click('#detail summary');
     }
     if(width===390) {
+      assert.equal(await page.textContent('#gesture'),'Stripes mark estimates');
+      assert((await run('bed')).changes>1000);
       await click('fill');assert.equal(await exposed(),view);
+      assert.equal(await page.textContent('#gesture'),'Gaps show missing rock data');
+      assert(await page.evaluate(()=>getComputedStyle(document.querySelector('#fill .hatch'),'::before').marginLeft==='0px'));
       assert((await run('bend')).cast>100);
       await shot('slab-rock');
       await canvas.press('ArrowLeft');await canvas.press('ArrowLeft');
@@ -182,6 +253,8 @@ async function inspectSlab(page,shot,run) {
   }
   await canvas.press('ArrowLeft');await click('cut');
   assert.match(await canvas.getAttribute('aria-label'),/Cutaway hides the marked rock/);
+  await click('cut');await click('dismiss');
+  assert.equal(await page.textContent('#gesture'),'Stripes mark estimates');
   await click('reset');assert(await pin.isHidden());
   console.log('PASS slab marker, visible bend, cut and fixed pose across layouts');
 }
@@ -199,8 +272,8 @@ async function followMarks(page,shot,fill) {
   });
   assert.deepEqual(poses.map(p=>p.face),[289453,289521]);
   const result=[];
-  for(const turn of ['start','left','right','right','left']) {
-    if(turn!=='start')await page.click('#'+turn);
+  for(const turn of ['start','left','right','right','left','in','cut','restore','out']) {
+    if(turn!=='start')await page.click('#'+(turn==='restore'?'cut':turn));
     const state=await page.evaluate(poses=>{
       const w=window.basin,step=w.rock.material.uniforms.wallStep.value,old=step.clone();
       const frame=document.createElement('canvas');
@@ -220,9 +293,17 @@ async function followMarks(page,shot,fill) {
       const on=read();
       step.set(0,0);const base=read();
       step.copy(old);w.draw();
-      return {probes,on,base,fill:w.hull.visible};
+      return {probes,on,base,fill:w.hull.visible,cut:w.cut};
     },poses);
     assert.equal(state.fill,fill);
+    assert.equal(state.cut,turn==='cut');
+    if(state.cut) {
+      assert.deepEqual(state.probes.map(p=>p.slice(0,2)),result[5].probes.map(p=>p.slice(0,2)));
+      for(const [i,p] of state.probes.entries())assert(p[2]!=='Blue Hole'||p[3]!==poses[i].face);
+      assert.deepEqual(state.on,state.base,'both details vanish when that side is cut away');
+      result.push(state);
+      continue;
+    }
     const diffs=state.probes.map(([x,y,name,face],i)=>{
       assert.equal(name,'Blue Hole');assert.equal(face,poses[i].face);
       const delta=[];
@@ -235,9 +316,11 @@ async function followMarks(page,shot,fill) {
       assert(Math.abs(diffs[0][0]-106.5)>4,'point moves on screen');
       await shot('marks-'+(fill?'fill-':'rock-')+turn);
     }
-    if(result.length===2||result.length===4) {
-      assert.deepEqual(state.on,result[0].on,'restored recorded detail');
-      assert.deepEqual(state.base,result[0].base,'restored original colors');
+    if(turn==='in')assert(diffs[0][0]<96,'zoom changes projected positions');
+    if([2,4,7,8].includes(result.length)) {
+      const reference=turn==='restore'?result[5]:result[0];
+      assert.deepEqual(state.on,reference.on,'restored recorded detail');
+      assert.deepEqual(state.base,reference.base,'restored original colors');
     }
     result.push(state);
   }
@@ -274,6 +357,20 @@ async function preview(w=390,h=844) {
      const start=pose(),size=unit.clone();
      const anchor=uniforms.lineRock.value,origin=anchor.clone();
      const on=image();
+     // Keep the original wash and all screened detail live. Remove only
+     // the three-scale tint and contrast, then restore the exact bytes.
+     const texture=uniforms.wallWash.value;
+     const data=texture.image.data,legacy=new Uint8Array(data.length);
+     for(let y=116;y<144;y++){
+       const at=(516*y+162)*4;
+       legacy.set(data.subarray(at,at+200),at);
+     }
+     let without;
+     try{
+       texture.image.data=legacy;texture.needsUpdate=true;
+       without=image();
+     }finally{texture.image.data=data;texture.needsUpdate=true;}
+     const tint=on.reduce((n,x,i)=>n+(x!==without[i]),0);
      anchor.set(1000,1000,1000);const plain=image();anchor.copy(origin);
      const cast=on.reduce((n,x,i)=>n+(Math.abs(x-plain[i])>1),0);
      unit.set(0,0);const before=image();unit.copy(size);
@@ -294,13 +391,15 @@ async function preview(w=390,h=844) {
        jump=Math.max(jump,delta);
      }
      const encode=data=>{c.putImageData(new ImageData(data,off.width,off.height),0,0);return off.toDataURL().split(',')[1]};
-     return {n,changes,jump,cast,mean:Math.round(total/Math.max(1,changes)*10)/10,
+     return {n,changes,jump,cast,tint,mean:Math.round(total/Math.max(1,changes)*10)/10,
       box:[x0,y0,x1,y1],restored,same:pose()===start,on:encode(on),before:encode(before)};
    });
    const {on,before,...stats}=res;
    console.log(tag,JSON.stringify(stats));
    for(let [suffix,data] of [['on',on],['base',before]])fs.writeFileSync(path.join(dest,tag+'-'+suffix+'.png'),Buffer.from(data,'base64'));
    assert(stats.same&&stats.restored);
+   if(['known','removed','grate','bend'].includes(tag))assert.equal(stats.tint,0,tag);
+   if(['cut','wall','bed'].includes(tag))assert(stats.tint>1000,tag);
    return stats;
  };
  try{
@@ -313,10 +412,16 @@ async function preview(w=390,h=844) {
       t.magFilter===w.T.NearestFilter,t.generateMipmaps,t.flipY,t.premultiplyAlpha,b.minFilter===w.T.LinearFilter,b.magFilter===w.T.LinearFilter,
       b.image.width,b.image.height,b.image.data.length,b.generateMipmaps,b.flipY,b.premultiplyAlpha];
    });
-   assert.deepEqual(info,[true,1024,944,3866624,true,false,false,false,true,true,50,28,5600,false,false,false]);
+   assert.deepEqual(info,[true,1024,920,3768320,true,false,false,false,true,true,516,276,569664,false,false,false]);
    assert.equal(requests.filter(p=>p.endsWith('/wall.bin')).length,1);
    assert.equal(requests.filter(p=>p.endsWith('/blue-hole.glb')).length,1);
-   const [first,last,end,fill,slope,rise,west,east,...plain]=await page.evaluate(boundaries);
+   const {checks,flat,foot,border,ink}=await page.evaluate(boundaries);
+   for(const p of [flat,foot])assert(p[0]>165&&p[1]<25&&p[2]<25,JSON.stringify(p));
+   for(const p of border)assert(p[0]<25&&p[1]>165&&p[2]>165,JSON.stringify(p));
+   assert.deepEqual(ink[0],ink[1]);
+   assert.deepEqual(ink[2],ink[3]);
+   assert(ink[0][2]>165&&ink[2][1]>ink[0][1]+5);
+   const [first,last,end,fill,slope,rise,west,east,...plain]=checks;
    assert(first[0]>95 && last[2]>95 && end[1]>95);
    assert(first[1]<70 && last[0]<70 && end[2]<70);
    assert(fill[1]>100 && fill[0]<60);
@@ -324,10 +429,13 @@ async function preview(w=390,h=844) {
    assert.deepEqual(rise,first);
    assert(west[1]>160 && Math.abs(west[1]-east[1])<=2,JSON.stringify({west,east}));
    for(const p of plain)assert(p.slice(0,3).every(v=>Math.abs(v-64)<=1)&&p[3]===255,JSON.stringify(p));
-   console.log('PASS seam, first and last slots, class, back, slope and radius rejection');
+   console.log('PASS seam, slot limits, slope, radius, both faces, bed axis, edges and grate exclusion');
    await shot('open');
    assert((await run('cut')).changes>10);
    await click('guide');await page.click('#spots [data-place=wall]');
+   assert.equal(await page.textContent('#gesture'),'Stripes mark estimates');
+   assert.equal(await page.getAttribute('#fill','aria-describedby'),'fill-note');
+   assert.match(await page.textContent('#fill-note'),/Stripes mark estimates.*gaps.*grate/);
    await shot('far');const all=await run('wall');
    await followMarks(page,shot,true);
    await click('fill');const known=await run('known');
@@ -336,7 +444,9 @@ async function preview(w=390,h=844) {
    assert(known.changes>500 && all.changes>known.changes+100);
    assert.equal(await page.locator('#fill').getAttribute('aria-pressed'),'false');
    await click('fill');await click('cut');assert.equal((await run('removed')).n,0);
-   await click('cut');await click('guide');await page.click('#spots [data-place=grate]');
+   await click('cut');await click('dismiss');
+   assert.equal(await page.textContent('#gesture'),'Stripes mark estimates');
+   await click('guide');await page.click('#spots [data-place=grate]');
    assert.equal((await run('grate')).n,0);
    assert.match(await page.textContent('#wall-status'),/extra color from both dives/);
    await inspectSlab(page,shot,run);
@@ -504,6 +614,7 @@ async function interrupted(which) {
  browser=await chromium.launch({executablePath:process.env.CHROME_PATH,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
  try{
    const group=process.env.WALL_CASES;
+   if(group && url.hostname!=='127.0.0.1')throw Error('Run the complete wall replay on the published site');
    if(!group)await preview();
    if(url.hostname==='127.0.0.1')for(const kind of (group||'script binary damaged oversize redirect deadline').split(' '))await interrupted(kind);
  }finally{await browser.close()}

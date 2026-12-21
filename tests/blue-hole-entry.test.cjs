@@ -267,13 +267,15 @@ test('BH-018 rock tracks constrain empty cells and preserve the marker sightline
     [11.27,-14.43,11.31],
     [11.49,-14.76,11.75]
   ];
-  // Move just the new points above the center to replay the earlier
-  // sketch from unchanged terrain. It must still follow all six picks.
-  const before=positions.slice();
+  // Suppress later wall groups to replay the same two historical fits.
+  // Keep the original sparse controls and the floor unchanged.
+  const earlier=positions.slice();
+  for(let i=model.slabEnd;i<model.morningEnd;i++) earlier.set([model.cx,5,model.cz],3*i);
+  const before=earlier.slice();
   for(let i=model.wallStart;i<model.wallEnd;i++) before.set([model.cx,5,model.cz],3*i);
   const previous=mesh(model.guide(before));
   assert(rock.every(q=>Math.abs(offset(q,previous))<.31));
-  const farOnly=positions.slice();
+  const farOnly=earlier.slice();
   for(let i=model.reverseStart;i<model.wallEnd;i++) farOnly.set([model.cx,5,model.cz],3*i);
   const firstTwo=mesh(model.guide(farOnly));
   assert(rock.slice(0,3).every(q=>Math.abs(offset(q,firstTwo))<.31));
@@ -290,7 +292,17 @@ test('BH-018 rock tracks constrain empty cells and preserve the marker sightline
     assert(Math.abs(eye.ray.distanceToPoint(q)-miss)<.002);
   }
   assert(gaps[2]>2.4 && gaps[2]<2.7);
-  assert(offset(bright)>.30 && offset(bright)<.55);
+  const oldFit=mesh(model.guide(earlier));
+  assert(offset(bright,oldFit)>.30 && offset(bright,oldFit)<.55);
+  // The new entry-side patch borders this gap. The drawing moves
+  // behind that rock while the sightline still misses the surface.
+  const ray=look(center,vector([bright[2],bright[1],-bright[0]]));
+  const morning=mesh({positions,indices:indices.subarray(333349*3,342706*3)});
+  assert.equal(ray.intersectObject(morning).length,0);
+  const neighbor=v(positions,210363);
+  assert(Math.abs(ray.ray.distanceToPoint(neighbor)-.46455)<.001);
+  assert(Math.abs(neighbor.distanceTo(center)-vector([6.600,-11.674,-8.155]).distanceTo(center)-1.66768)<.001);
+  assert(offset(bright)>1.25 && offset(bright)<1.35);
   // The three isolated estimates opposite the entry were once within
   // 31 cm of the drawing. Across two dives the filmed rock beside these
   // rays lies farther out. Keep the discrepancy, never pull it forward.
@@ -324,7 +336,7 @@ test('BH-018 rock tracks constrain empty cells and preserve the marker sightline
   // A bright marker supplies six empty sightlines, never a measured
   // distance to the rock beyond it. Keep the previous check and verify
   // both the rock and the new drawing at each of these rays.
-  const wall=mesh({positions,indices:indices.subarray(284645*3,315150*3)});
+  const wall=mesh({positions,indices:indices.subarray(284645*3,model.terrainFaces*3)});
   for(const q of water) {
     assert(offset(q,previous)>1.6);
     const [x,y,z]=q;
@@ -563,7 +575,7 @@ function checkSpans(positions) {
 
 test('BH-022 metal, cover and backing use the fitted exterior, distinct from rock and depth',async()=>{
   const data=await parsed, p=data.positions;
-  assert.equal(model.grateStart,201290);
+  assert.equal(model.grateStart,226972);
   checkSpans(p);
   const floor=vector(model.lowPoint(p)), mark=vector(model.gratePoint(p));
   assert(mark.distanceTo(display([-11.6623,-27.29406,3.56998]))<.00001);
@@ -581,7 +593,7 @@ test('BH-022 metal, cover and backing use the fitted exterior, distinct from roc
   for(const eye of [vector([4.04,-25.04,10.39]),vector([model.cx,-9,model.cz])]) {
     const hit=look(eye,mark).intersectObject(surface)[0];
     assert(hit.point.distanceTo(mark)<.0001);
-    assert(hit.faceIndex>=321021 && hit.faceIndex<321141);
+    assert(hit.faceIndex>=365364 && hit.faceIndex<365484);
   }
   const shifted=p.slice();
   for(let i=model.grateStart;i<model.vertices;i++) shifted[3*i]+=.257;

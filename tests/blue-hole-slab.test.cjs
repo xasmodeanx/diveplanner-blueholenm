@@ -9,17 +9,22 @@ const vertex=(p,i)=>new Vector3().fromArray(p,3*i);
 
 test('BH-021 · separate rock surfaces near the line leave both contacts unresolved',async()=>{
   const data=await parsed, {indices:f,positions:p}=data;
-  const points=Array.from({length:model.terrain-model.wallEnd},(_,i)=>vertex(p,model.wallEnd+i));
+  const points=Array.from({length:model.slabEnd-model.wallEnd},(_,i)=>vertex(p,model.wallEnd+i));
   const bounds=new Box3().setFromPoints(points).expandByScalar(.25);
   const {foot,tail}=model.descent();
   const probes=[foot,tail.at(-1)[1]].map(q=>new Vector3(...q));
-  const gaps=[Infinity,Infinity];
+  const gaps=[Infinity,Infinity],nearest=[-1,-1];
   const hit=new Vector3();
   let area=0, longest=0, previous=Infinity;
   for(let i=0;i<model.terrainFaces;i++) {
     const j=3*i;
     if(!model.underwater(f[j]))continue;
     const t=new Triangle(vertex(p,f[j]),vertex(p,f[j+1]),vertex(p,f[j+2]));
+    for(const [k,probe] of probes.entries()){
+      const gap=probe.distanceTo(t.closestPointToPoint(probe,hit));
+      if(gap<gaps[k]){gaps[k]=gap;nearest[k]=i;}
+    }
+    if(i>=319485)continue;
     if(i<315150) {
       if(!bounds.intersectsTriangle(t))continue;
       const b=new Box3().setFromPoints([t.a,t.b,t.c]).expandByScalar(.25);
@@ -31,8 +36,6 @@ test('BH-021 · separate rock surfaces near the line leave both contacts unresol
     }
     assert(Math.min(f[j],f[j+1],f[j+2])>=model.wallEnd);
     longest=Math.max(longest,t.a.distanceTo(t.b),t.b.distanceTo(t.c),t.c.distanceTo(t.a));
-    for(const [k,probe] of probes.entries())
-      gaps[k]=Math.min(gaps[k],probe.distanceTo(t.closestPointToPoint(probe,hit)));
     assert(t.getArea()>0);
     area+=t.getArea();
   }
@@ -40,22 +43,34 @@ test('BH-021 · separate rock surfaces near the line leave both contacts unresol
   assert(longest<.0492);
   assert(previous-longest>.111,'lower bound to prior rock');
   assert(Math.abs(previous-.16056)<.0001,previous);
+  assert(nearest.every(i=>i>=315150&&i<319485),'closest contact checks include all underwater rock');
   assert(gaps[0]>.20 && gaps[0]<.21 && gaps[1]>.15 && gaps[1]<.17,JSON.stringify(gaps));
   const slab={positions:p,indices:f.subarray(3*315150,3*319485)};
   assert.equal(model.section(slab).length,42*6);
 });
-// In a view down the shaft, inverse depth is affine over a projected
+// On each plane of a perspective view, inverse depth is affine over a projected
 // triangle. Check each corner of every overlap polygon, including edge
 // crossings where testing only the original vertices could miss a cut.
-function slabClearance(mesh,guide,eye){
-  const reach=22+eye[1];
+function clearance(mesh,guide,eye,first,end,wall=false,axis=1,direction=-1){
+  const reach=wall?12:22+eye[1];
+  const uAxis=(axis+1)%3,vAxis=(axis+2)%3;
+  // Assign each complete wall triangle to its nearest cube face. Keep its
+  // outer corners even when they project just outside that face.
+  function assigned(p,i,j,k){
+    const q=[0,1,2].map(a=>p[3*i+a]+p[3*j+a]+p[3*k+a]-3*eye[a]);
+    const d=q.map(Math.abs);
+    return d.indexOf(Math.max(...d))===axis && q[axis]*direction>0;
+  }
   function face(p,i,j,k) {
-    const poly=[i,j,k].map(id=>{
-      const a=3*id, d=1/(eye[1]-p[a+1]);
-      return [(p[a]-eye[0])*d*reach,(p[a+2]-eye[2])*d*reach,d];
-    });
+    const poly=[];
+    for(const id of [i,j,k]){
+      const a=3*id;
+      const depth=direction*(p[a+axis]-eye[axis]);
+      if(depth<=0)return;
+      const scale=reach/depth;
+      poly.push([(p[a+uAxis]-eye[uAxis])*scale,(p[a+vAxis]-eye[vAxis])*scale,1/depth]);
+    }
     const [a,b,c]=poly;
-    if(a[2]<=0 || b[2]<=0 || c[2]<=0)return;
     const u=b[0]-a[0],v=b[1]-a[1],x=c[0]-a[0],y=c[1]-a[1];
     const det=u*y-v*x;
     if(Math.abs(det)<1e-15)return;
@@ -88,23 +103,28 @@ function slabClearance(mesh,guide,eye){
   }
   const grid=new Map(),bin=x=>Math.floor(x*5);
   function boxes(f,visit) {
-    for(let y=bin(f.y0);y<=bin(f.y1);y++)
-      for(let x=bin(f.x0);x<=bin(f.x1);x++)visit(y*10000+x);
+    const edge=wall?bin(reach*1.1):bin(8);
+    for(let y=Math.max(-edge,bin(f.y0));y<=Math.min(edge,bin(f.y1));y++)
+      for(let x=Math.max(-edge,bin(f.x0));x<=Math.min(edge,bin(f.x1));x++)visit(y*10000+x);
   }
   for(let i=0;i<guide.indices.length;i+=3){
     const ids=guide.indices;
-    if(guide.positions[ids[i]*3+1]>-16)continue;
+    if(!wall && guide.positions[ids[i]*3+1]>-16)continue;
     const t=face(guide.positions,ids[i],ids[i+1],ids[i+2]);
     if(!t)continue;
+    if(wall && Math.max(t.x0,t.y0,-t.x1,-t.y1)>reach*1.1)continue;
     boxes(t,key=>{
       if(!grid.has(key))grid.set(key,[]);
       grid.get(key).push(t);
     });
   }
   let minimum=Infinity,missing=0,covered=0,largest=0,wrong=0;
-  for(let i=315150*3;i<3*model.terrainFaces;i+=3) {
-    const f=mesh.indices,t=face(mesh.positions,f[i],f[i+1],f[i+2]);
+  for(let i=first*3;i<3*end;i+=3) {
+    const f=mesh.indices;
+    if(wall&&!assigned(mesh.positions,f[i],f[i+1],f[i+2]))continue;
+    const t=face(mesh.positions,f[i],f[i+1],f[i+2]);
     if(!t)continue;
+    assert(Math.max(-t.x0,t.x1,-t.y0,t.y1)<(wall?reach*1.1:8));
     let area=0;
     const nearby=new Set();
     boxes(t,key=>{for(const f of grid.get(key)||[])nearby.add(f);});
@@ -126,14 +146,43 @@ function slabClearance(mesh,guide,eye){
   return {minimum,largest,missing,covered,wrong};
 }
 
-test('BH-018 · the striped floor stays behind all 4,335 new triangles',async()=>{
+test('BH-018 · the striped floor stays behind the slab and all the neighboring rubble',async()=>{
   const data=await parsed;
   const guide=model.guide(data.positions);
+  const original=[];
+  for(let i=0;i<model.terrainFaces*3;i+=3) {
+    const tri=data.indices.subarray(i,i+3);
+    if(tri.includes(78276))original.push(...tri);
+  }
+  assert.equal(original.length,21);
   for(const eye of [[model.cx,-9,model.cz],model.descent().top]) {
-    const q=slabClearance(data,guide,eye);
-    assert.equal(q.covered,4335);
+    const prior=clearance({positions:data.positions,indices:original},guide,eye,0,7);
+    assert.equal(prior.covered,7);
+    assert.equal(prior.missing,0);
+    assert.equal(prior.wrong,0);
+    assert(prior.minimum>.04,JSON.stringify(prior));
+    for(const [start,end] of [[315150,319485],[342706,363828]]) {
+      const q=clearance(data,guide,eye,start,end);
+      assert.equal(q.covered,end-start);
+      assert.equal(q.missing,0);
+      assert.equal(q.wrong,0);
+      assert(q.minimum>.04 && q.largest<.8,JSON.stringify(q));
+    }
+  }
+});
+
+test('BH-018 · wall patches on either side of the seam stay in front of the drawing from the basin center',async()=>{
+  const data=await parsed;
+  const guide=model.guide(data.positions);
+  const eye=[model.cx,-9,model.cz];
+  const first=319485,end=342706;
+  let count=0;
+  for(const axis of [0,1,2])for(const sign of [1,-1]) {
+    const q=clearance(data,guide,eye,first,end,true,axis,sign);
     assert.equal(q.missing,0);
     assert.equal(q.wrong,0);
-    assert(q.minimum>.04 && q.largest<.8,JSON.stringify(q));
+    assert(q.minimum>.04,JSON.stringify(q));
+    count+=q.covered;
   }
+  assert.equal(count,end-first);
 });

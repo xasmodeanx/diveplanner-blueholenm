@@ -8,6 +8,7 @@ header,dialog{--ink:#e8f6ff;--paper:#0a1b31;color-scheme:dark}
 header{color:var(--ink);background:var(--paper);gap:9px;padding:calc(5px + env(safe-area-inset-top)) var(--gap) 6px}
 h1,h2{font:700 clamp(1.2rem,3vw,1.75rem)/1.08 Georgia,serif;letter-spacing:-.04em}
 small{display:block;font-size:.68rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#b0c7db;margin-top:2px}
+.friends[aria-hidden=true]{visibility:hidden}
 .friends{margin-left:auto;align-self:flex-end;zoom:.82}
 i{width:48px;height:64px;background:url(../assets/divers.webp) -48px 0 /384px 354px no-repeat;image-rendering:pixelated}
 i+i{background-position:-96px -64.5px;margin-left:-5px}
@@ -100,7 +101,9 @@ details p{position:absolute;bottom:0;left:0;right:0;line-height:1.4;font-size:.9
 #fill[aria-pressed=true]{border-color:var(--foam);color:var(--foam)}
 #fill[aria-pressed=false] .hatch{background:transparent}
 .sample{display:inline-block;width:20px;height:13px;border-radius:3px;background:linear-gradient(145deg,#88d3dc,#236294);border:1px solid #aeeaf285}
-.sample.hatch{margin-left:6px;background:repeating-linear-gradient(45deg,#4496ac 0 2px,#11495e 2px 5px)}
+.sample.hatch{flex:none;width:26px;height:16px;padding:2px;border:1px solid currentColor;border-radius:16px;margin-left:3px;background:repeating-linear-gradient(45deg,#4496ac 0 2px,#11495e 2px 5px)}
+.hatch::before{content:"";display:block;width:10px;height:10px;background:currentColor;border-radius:50%}
+#fill[aria-pressed=true] .hatch::before{margin-left:auto}
 .depth{padding:4px 0;position:relative}
 .depth label{white-space:nowrap;position:absolute;left:50%;top:-1px;transform:translateX(-50%);font-size:.75rem;color:#ddf6f5;pointer-events:none}
 @media(min-height:581px){.depth{margin-top:6px}}
@@ -140,7 +143,7 @@ dialog p{margin-top:10px;line-height:1.5}
   header{padding-block:4px}
   .friends{zoom:.68}
   .bar{padding-top:6px}
-  .depth{padding:0;margin-top:4px}
+  .depth{padding:0;margin-top:7px}
 }
 @media(max-height:580px) and (orientation:landscape){
   body{min-height:300px}
@@ -174,6 +177,18 @@ dialog p{margin-top:10px;line-height:1.5}
   .sample.hatch{margin-left:2px}
   .depth{padding:0}
   #cut,#reset,.depth button{font-size:.83rem;padding:0 8px}
+}
+@media(max-height:580px) and (orientation:landscape) and (max-width:566px){
+  :root{--gap:9px}
+  .turn{width:259px;flex:none}
+  .turn>button{min-width:41px}
+  .depth{flex:1;min-width:0}
+  .depth button{padding:0 3px}
+  .depth label{left:calc(50% + 3px);font-size:.68rem}
+  .tools{gap:6px}
+}
+@media(max-height:580px) and (orientation:landscape) and (max-width:470px){
+  header div:first-of-type{gap:0;flex-direction:column}
 }
 @media(max-height:376px) and (orientation:landscape){
   .zoom{display:grid;grid-template-columns:44px 44px;gap:5px;right:10px}

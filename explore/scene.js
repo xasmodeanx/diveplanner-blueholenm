@@ -309,11 +309,13 @@
     const cut = {value:1};
     const lighting = display || {light:{value:0},haze:{value:0},contours:{value:1},immersive:{value:0},torch:{value:0}};
     const meadow = display && root.SpringAtlas && root.createSpringLandscape?.(T,model,scene,lighting);
+    const withoutWall=[];
     function shader(body, transparent) {
       const colors=body===rock || body===guide;
       const wall=colors && lighting.wall;
-      const paint=colors ? wall?.shader || 'vec3 wallColor(vec3 c,float layer,vec3 face){return c;}' : '';
-      return new T.ShaderMaterial({
+      const plain=colors ? 'vec3 wallColor(vec3 c,float layer,vec3 face){return c;}' : '';
+      const paint=wall?.shader || plain;
+      const material=new T.ShaderMaterial({
         uniforms:{lineRock:{value:new T.Vector3(...model.slabPoint(data.positions))},...wall?.uniforms,cut,drawn:{value:meadow?1:0},soil:{value:meadow?.paint || null},sunLevel:lighting.light,haze:lighting.haze,contours:lighting.contours,
           immersive:lighting.immersive,torch:lighting.torch,detailed:{value:display?1:0},
           pixelRatio:{value:pixelRatio},center:{value:new T.Vector2(cx,cz)},extent:{value:model.extent}},
@@ -365,6 +367,16 @@
           void clipSite(){if((vPoint.x-center.x)*cut > .0001) discard;}
         ` + paint + body
       });
+      if(wall)withoutWall.push(()=>{
+        // Release every reference to the failed program, including the
+        // material shared in source by the descent gear and solid rock.
+        // Keep clipping, color, shelf, polygon offsets and geometry.
+        material.dispose();
+        material.fragmentShader=material.fragmentShader.replace(paint,plain);
+        for(const name of Object.keys(wall.uniforms))delete material.uniforms[name];
+        material.needsUpdate=true;
+      });
+      return material;
     }
     function geometry({positions,indices}) {
       const geo = new T.BufferGeometry();
@@ -544,7 +556,7 @@
     scene.add(marks);
 
     let lastCut;
-    return function section(active,illustrate = true) {
+    function section(active,illustrate = true) {
       meadow?.show(!active && illustrate);
       for (const part of [sketch,fill,face,trace,deck,entry]) part.visible = illustrate;
       cut.value = active ? 1 : 0;
@@ -555,7 +567,9 @@
         line.material.needsUpdate = true;
       }
       marks.visible = active;
-    };
+    }
+    section.withoutWall=()=>{for(const fallback of withoutWall.splice(0))fallback();};
+    return section;
   }
   root.buildBasin = build;
 })(globalThis);

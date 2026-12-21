@@ -3,11 +3,11 @@
   'use strict';
   const get = id => document.getElementById(id);
   const message = get('message');
-  if (!message || document.documentElement.dataset.edition !== '12-map') {
+  if (!message || document.documentElement.dataset.edition !== '13-map') {
     if (message) {
       message.hidden = false;
       message.querySelector('p').textContent = 'Explore was updated. Reload for the new model.';
-      message.querySelector('a').href = './?edition=12-map';
+      message.querySelector('a').href = './?edition=13-map';
     }
     return;
   }
@@ -52,12 +52,13 @@
   }
   function checkArt() {
     const missing=!globalThis.CoveCels?.ready;
-    document.querySelector('.friends').hidden=missing;
+    document.querySelector('.friends').setAttribute('aria-hidden',String(missing));
     get('buddy-note').hidden=!missing;
   }
   const art=get('diver-cels');
-  if(art.complete) checkArt();
-  else for(const event of ['load','error']) art.addEventListener(event,checkArt,{once:true});
+  get('buddy-art').addEventListener('load',checkArt,{once:true});
+  checkArt();
+  if(!art.complete)for(const event of ['load','error']) art.addEventListener(event,checkArt,{once:true});
   const pins=[];
   function update(state) {
     if(!world || !state) return;
@@ -65,7 +66,9 @@
     const {width,height,cut,plan}=state;
     const narrow=matchMedia('(max-height:580px) and (orientation:landscape)').matches;
     above.setAttribute('aria-pressed',String(!cut && plan==='above'));
-    get('gesture').textContent=on(fill)?'Drag to rotate · Pinch to zoom':'Gaps show missing rock data';
+    const study=['wall','slab'].includes(SpringPlaces.names[selected] || state.subject) && !cut;
+    get('gesture').textContent=!on(fill) ? 'Gaps show missing rock data' :
+      study ? 'Stripes mark estimates' : 'Drag to rotate · Pinch to zoom';
     SpringPlaces.arrange(world,pins,state,{
       enabled:on(labels),fill:on(fill),metric:units.textContent==='m',active:selected,
       top:(here.hidden?4:narrow?44:60)+(get('section-note').hidden?0:31),bottom:narrow?7:64,margin:narrow?112:6

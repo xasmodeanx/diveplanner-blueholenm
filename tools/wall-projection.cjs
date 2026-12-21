@@ -29,13 +29,18 @@ function hit([a,b,c]) {
 // about the *decoded* plane. Allow extra room at the edges and around
 // the shader's 12 mm cutoff for highp rounding and the small-angle formula.
 function clips(poly,r,x,y) {
-  const gr=x/(1000*r*step), gd=y/(1000*dy);
-  const residual=p=>p[0]-r-gr*p[1]-gd*p[2];
-  for(const plane of [
-    p=>.018-residual(p), p=>.018+residual(p),
+  // Estimated colors are screened against the entire column of
+  // water. A sliver of mapped rock at any radius displaces the cell.
+  const planes=[
     p=>dy*.54-p[2], p=>dy*.54+p[2],
     p=>half*p[0]-p[1], p=>half*p[0]+p[1]
-  ]) {
+  ];
+  if(r!==undefined) {
+    const gr=x/(1000*r*step), gd=y/(1000*dy);
+    const residual=p=>p[0]-r-gr*p[1]-gd*p[2];
+    planes.unshift(p=>.018-residual(p),p=>.018+residual(p));
+  }
+  for(const plane of planes) {
     const next=[];
     let u=poly.at(-1), a=plane(u);
     for(const v of poly) {
@@ -197,7 +202,7 @@ function screen(mesh,rock,source,other) {
   if(other) {
     report.covered=0;
     projection(other,true,jumps(mask),(i,j,tri)=>{
-      if(mask[i]&&hit(tri)){mask[i]=0;report.covered++;}
+      if(mask[i]&&clips(tri)){mask[i]=0;report.covered++;}
     });
   }
   for(let i=0;i<n;i++) {

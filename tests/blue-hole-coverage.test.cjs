@@ -1,6 +1,6 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
-const {cx, cz} = require('../explore/model.js');
+const {cx, cz, section} = require('../explore/model.js');
 const {cols, trace, tally, read, compare} = require('../tools/wall-coverage.cjs');
 
 function plane(turn = 0) {
@@ -35,7 +35,7 @@ test('BH-005 · no wall credit for flat sheets, equipment or land', () => {
 test('BH-018 · only newly filmed rock increases the corrected baseline', async () => {
   const bands = compare(await read());
   assert.deepEqual(bands.map(row => row.first), [789,5727,2371,8835,8881,22]);
-  assert.deepEqual(bands.map(row => row.added), [600,4209,4514,2115,407,47]);
+  assert.deepEqual(bands.map(row => row.added), [608,4682,5935,2806,675,47]);
   for (const {first,current,added,total} of bands) {
     assert.equal(first + added,current);
     assert(current > first && current < total);
@@ -52,7 +52,7 @@ test('BH-022 only the exterior rock adds samples in the new deep band', async ()
   assert.equal(tally(apron,26,28),37);
   assert.equal(tally(now,26,28),69);
   assert.equal(tally(trace(data,284645),0,26)-tally(old,0,26),108);
-  assert.deepEqual(now,trace(data,321171));
+  assert.deepEqual(now,trace(data,365514));
 });
 
 test('BH-018 far wall is new rock, with no double count of the earlier projection', async () => {
@@ -86,7 +86,7 @@ test('BH-018 and BH-022 rubble narrows the gaps without joining or counting the 
 test('BH-018 · the slab adds 155 directions alongside 18 already occupied', async () => {
   const data=await read(), old=trace(data,315150);
   const slab=trace({...data,indices:data.indices.subarray(315150*3,319485*3)});
-  const current=trace(data);
+  const current=trace(data,319485);
   assert.equal(tally(slab,20,26),173);
   assert.equal(tally(slab,0,28),173);
   assert.equal(tally(current,0,26),38448);
@@ -97,4 +97,21 @@ test('BH-018 · the slab adds 155 directions alongside 18 already occupied', asy
     if(old[i]&&slab[i])repeated++;
   }
   assert.equal(repeated,18);
+});
+
+test('BH-018 · a direction counts only once across separate walls and earlier rubble',async()=>{
+  const data=await read();
+  let previous=trace(data,319485);
+  for(const [a,b,extra,repeated,segments] of [
+    [319485,333349,1622,0,29],[333349,342706,1075,0,0],[342706,363828,164,103,82]
+  ]) {
+    const part={positions:data.positions,indices:data.indices.subarray(3*a,3*b)};
+    const mask=trace(part),next=trace(data,b);
+    assert.equal(section(part).length,segments*6);
+    assert.equal(tally(mask,0,26),extra+repeated);
+    assert.equal(tally(next,0,26)-tally(previous,0,26),extra);
+    for(let i=0;i<next.length;i++)assert.equal(next[i],mask[i]|previous[i]);
+    previous=next;
+  }
+  assert.equal(tally(previous,0,26),41309);
 });

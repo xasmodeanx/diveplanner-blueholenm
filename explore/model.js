@@ -1,10 +1,11 @@
 // BH-005, BH-011. One right-handed frame. All positions and controls use metres.
 (function (root) {
   'use strict';
-  const digest = '2f7cf6b265722a6eebdeb948dd3ab95e01dfaecdd0e22aff328f5f4c60f27c49';
-  const size = 7077500, vertices = 201389, faces = 321171;
+  const digest = '7661ab5ab80c032119406929320b5e5d2163c56ec35e0307093f693a03b5fd4a';
+  const size = 8020532, vertices = 227071, faces = 365514;
   const wallStart = 179761, reverseStart = 194097, wallEnd = 197451;
-  const terrain = 200506, terrainFaces = 319485;
+  const slabEnd = 200506, sweepEnd = 208914, morningEnd = 214225;
+  const terrain = 226188, terrainFaces = 363828;
   const land = 97118, original = 100422;
   const underwater = i => i < 93665 || (i >= original && i < terrain);
   // A quarter turn about Y for the central cut. Preserve every length and handedness.
@@ -23,7 +24,7 @@
     const positions = new Float32Array(buffer, start + indices.byteLength, vertices * 3);
     const colors = new Uint8Array(buffer, start + indices.byteLength + positions.byteLength);
     if (view.getUint32(0,true) !== 0x46546c67 || view.getUint32(4,true) !== 2 ||
-        start !== 1224 || colors.length !== vertices * 4 ||
+        start !== 1228 || colors.length !== vertices * 4 ||
         indices.some(i => i >= vertices) || !positions.every(v => Number.isFinite(v) && Math.abs(v) < 40))
       throw Error('Invalid geometry');
     // Rotate a copy. Leave the checked GLB available for independent verification.
@@ -540,22 +541,48 @@
     }
     const controls=[foot,...tail.map(segment=>segment[1])].map(p=>project(...p));
     const rock=[];
-    for(let i=3*wallEnd;i<3*terrain;i+=3)
-      rock.push(project(positions[i],positions[i+1],positions[i+2]));
-    const slab=depthBounds(rock,.106,2.5);
+    let left=0,right=0,top=0,bottom=0;
+    for(const [start,end] of [[wallEnd,slabEnd],[morningEnd,terrain]]) {
+      for(let i=3*start;i<3*end;i+=3) {
+        const p=project(positions[i],positions[i+1],positions[i+2]);
+        rock.push(p);
+        left=Math.min(left,p[0]);right=Math.max(right,p[0]);
+        top=Math.min(top,p[1]);bottom=Math.max(bottom,p[1]);
+      }
+    }
+    // Use the outline of this cluster in the floor projection. A disc
+    // centered on the line would miss the rubble on the far side.
+    const outside=(x,z)=>Math.max(0,left-x,x-right,top-z,z-bottom);
+    // Refinement of the taper beside the new rubble can obscure
+    // the earlier ledge. Fit its local neighborhood as well. The
+    // anchor is on the existing floor, separate from the rope.
+    const older=[],anchor=3*78276;
+    for(let k=0;k<original*3;k+=3) {
+      const dx=positions[k]-positions[anchor];
+      if(Math.abs(dx)>.42)continue;
+      const dy=positions[k+1]-positions[anchor+1],dz=positions[k+2]-positions[anchor+2];
+      if(dx*dx+dy*dy+dz*dz<=.42**2 && underwater(k/3))
+        older.push(project(positions[k],positions[k+1],positions[k+2]));
+    }
+    const earlier=depthBounds(older);
+    const split=slabEnd-wallEnd;
+    const slab=depthBounds(rock.slice(0,split),.106,2.5);
+    const scree=depthBounds(rock.slice(split),.108,1.9);
     const chart=refine(points,faces,project,(r,a,b)=>{
-      if(r>3**2 || Math.min(a[2],b[2])<R-3) return 0;
-      const dx=Math.abs(a[0]+b[0])*.5, dz=Math.abs(a[1]+b[1])*.5;
-      return r<.38**2 ? .038 : .080+.44*Math.max(0,dx-1.08,dz-1.39);
+      if(Math.min(a[2],b[2])<R-3) return 0;
+      const d=outside((a[0]+b[0])/2,(a[1]+b[1])/2);
+      if(d>1.45) return 0;
+      return r<.38**2 ? .038 : .078+.44*Math.max(0,d-.17);
     });
     chart.forEach(([u,v,w],i)=>{
-      if(w<R-3 || u*u+v*v>3**2) return;
+      const d=outside(u,v);
+      if(w<R-3 || d>=1.1) return;
       const distance=Math.hypot(u,v);
       let depth=w;
       for(const [x,z,d] of controls) depth=Math.max(depth,d+.07-1.65*Math.hypot(u-x,v-z));
       depth=w+(depth-w)*fade((.72-distance)/.4);
-      const target=slab(u,v,depth);
-      const f=(target-w)*fade((3-distance)/.9)/w, k=3*i;
+      const target=earlier(u,v,scree(u,v,slab(u,v,depth)));
+      const f=(target-w)*fade((1.1-d)/.9)/w, k=3*i;
       points[k]+=(points[k]-cx)*f;
       points[k+1]+=(points[k+1]+9)*f;
       points[k+2]+=(points[k+2]-cz)*f;
@@ -710,6 +737,9 @@
     const landing = entry(positions,points,faces,n);
     backWall(positions,points,faces,wallStart,reverseStart,1);
     backWall(positions,points,faces,reverseStart,wallEnd,-1);
+    // Both newer ranges cross the site chart's last column or approach
+    // the opposite meridian. Keep the local chart seam at site +90°.
+    backWall(positions,points,faces,slabEnd,morningEnd,-1);
     backShelf(positions,points,faces);
     backGrate(positions,points,faces);
     backLine(positions,points,faces);
@@ -902,7 +932,7 @@
     return {buoy,top,foot,bars,cords,tail};
   }
 
-  const api = {slabPoint,wallPoint,wallStart,reverseStart,wallEnd,gratePoint,grateStart,descent,eastEntry,eastFocus,entryEdge, landingFocus, vPoint, lowPoint, surround, extent, guide, decode, digest, size, vertices, faces, underwater, land, original, terrain, terrainFaces, equipment, rim, cx, cz, section};
+  const api = {slabPoint,wallPoint,wallStart,reverseStart,wallEnd,slabEnd,sweepEnd,morningEnd,gratePoint,grateStart,descent,eastEntry,eastFocus,entryEdge, landingFocus, vPoint, lowPoint, surround, extent, guide, decode, digest, size, vertices, faces, underwater, land, original, terrain, terrainFaces, equipment, rim, cx, cz, section};
   if (typeof module !== 'undefined') module.exports = api;
   else root.BlueHole = api;
 })(globalThis);

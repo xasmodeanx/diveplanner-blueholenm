@@ -14,7 +14,7 @@
 | Experience clear water from the surface | Guest with Bubbles and Wink | [S1 · First look](CONOPS.md#scenarios) |
 | Relate the central cutaway to the intact site | Explorer | [S2 · Basin shape](CONOPS.md#scenarios) |
 | Locate the entries, the V, the training frames and the descent line | Local diver | [S5 · Spring guide](CONOPS.md#scenarios) and [site landmarks](../BLUE-HOLE-TERRAIN.md#entry-landmarks) |
-| Follow video detail on the wall and distinguish estimated shapes | Model reviewer | [S5 · Far wall](CONOPS.md#scenarios), [camera motion](../BLUE-HOLE-TERRAIN.md#the-far-wall), [wall colors](../BLUE-HOLE-TERRAIN.md#unrolling-the-wall) and [light](../BLUE-HOLE-TERRAIN.md#light-as-a-check) |
+| Follow video detail on the wall and distinguish estimated shapes | Model reviewer | [S5 · Far wall](CONOPS.md#scenarios), [camera motion](../BLUE-HOLE-TERRAIN.md#the-far-wall), [wall colors](../BLUE-HOLE-TERRAIN.md#unrolling-the-wall), [wall and floor estimates](../BLUE-HOLE-TERRAIN.md#colors-across-the-gaps) and [light](../BLUE-HOLE-TERRAIN.md#light-as-a-check) |
 | Question a dimension or geological detail | Local diver or reviewer | [S3 · Evidence](CONOPS.md#scenarios) |
 | Check independence from outside services | Visitor or maintainer | [S4 · Standalone use](CONOPS.md#scenarios) |
 

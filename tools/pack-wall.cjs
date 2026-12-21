@@ -7,6 +7,7 @@ const {gzipSync}=require('node:zlib');
 const {createHash}=require('node:crypto');
 const {screen,width,height,connected}=require('./wall-projection.cjs');
 const {read}=require('./wall-coverage.cjs');
+const {colors}=require('./wall-tones.cjs');
 const model=require('../explore/model.js');
 const stride=1024, chunk=8, directory=88, across=64, limit=2048;
 function pack(layers) {
@@ -121,7 +122,7 @@ async function bake(folder) {
   const fill=model.guide(mesh.positions);
   const sketch=screen(fill,false,estimated,mesh);
   const {raw:detail,tiles,height:h}=pack([tone(rock,true,mesh,clear.first),tone(estimated,false,fill,sketch.first)]);
-  const raw=Buffer.concat([detail,wash(folder)]);
+  const raw=Buffer.concat([detail,colors(folder,wash(folder))]);
   const compressed=gzipSync(raw,{level:9});
   console.log({rock:clear.report,estimate:sketch.report,tiles,height:h,decoded:raw.length,size:compressed.length,
     terrain:model.digest,rawHash:hash(raw),digest:hash(compressed)});
