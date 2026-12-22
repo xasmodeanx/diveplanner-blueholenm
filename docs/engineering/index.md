@@ -1,51 +1,55 @@
-# Juniper Breaks · Engineering guide
+# Blue Hole · Engineering guide
 
-- **Scope** Plan 4a · Static browser guide, local tools and release checks with Plan 4 as the comparison point.
+- **Scope** Santa Rosa, New Mexico · Edition 19 for phone review. Adventure, Explore and Plan share one reconstruction.
 - **Status** current
-- **Basis** [Owner decisions](ROADMAP.md) and [verification](VERIFICATION.md).
+- **Basis** [Blue Hole decisions](ROADMAP.md#decision-record) and [project constraints](CONSTRAINTS.md).
 - **Format** 1
 
 ## Start here
 
 | Task | Actor | First scenario |
 | --- | --- | --- |
-| Share the cove or an outing | Instructor or organizer | [S1 · Sharing](CONOPS.md#scenarios) |
-| Visit the site or return from a message | Guest | [S2 · First visit and return](CONOPS.md#scenarios) |
-| Follow Bubbles or swim independently | Guest | [S3 · Explore](CONOPS.md#scenarios) |
-| Check a plan or brief privately | Professional | [S4–S5 · Preparation and briefing](CONOPS.md#scenarios) |
-| Recover a lost visit | Recipient | [S6 · Interruption](CONOPS.md#scenarios) |
-| Question a number or check a build | Reviewer or maintainer | [S7–S8 · Evidence and delivery](CONOPS.md#scenarios) |
+| Recover a working checkout | Maintainer | [S4 · Standalone use](CONOPS.md#scenarios), [maintenance](../SUSTAINMENT.md#blue-hole-review) and [source and Pages history](../RELEASE.md#full-app-history) |
+| Inspect reconstructed terrain on a phone | Reviewer | [S5 · Explore preview](CONOPS.md#scenarios) and [replay](../../tests/qa-browser/blue-hole/QA_PLAN.md) |
+| Check a received plan or prepare a new invitation | Guest or organizer | [S7–S8](CONOPS.md#scenarios), [phone instructions](../BLUE-HOLE.md#guide-and-guest) and [planner review](VERIFICATION.md#planner-review) |
+| Compare the visitor and guide workflows with Juniper | Guest or guide | [S6–S8](CONOPS.md#scenarios) and [BH-012–BH-017](VERIFICATION.md#verification-cases) |
+| Experience clear water from the surface | Guest with Bubbles and Wink | [S1 · First look](CONOPS.md#scenarios) |
+| See the grounds from the southern lots to the cliff | Visitor or guide | [S5](CONOPS.md#scenarios) and [BH-025](VERIFICATION.md#verification-cases) |
+| Relate the central cutaway to the intact site | Explorer | [S2 · Basin shape](CONOPS.md#scenarios) |
+| Locate the entries, the V, the training frames and the descent line | Local diver | [S5 · Spring guide](CONOPS.md#scenarios) and [site landmarks](../BLUE-HOLE-TERRAIN.md#entry-landmarks) |
+| Follow video detail on the wall and distinguish estimated shapes | Model reviewer | [S5 · Far wall](CONOPS.md#scenarios), [camera motion](../BLUE-HOLE-TERRAIN.md#the-far-wall), [wall colors](../BLUE-HOLE-TERRAIN.md#unrolling-the-wall), [wall and floor estimates](../BLUE-HOLE-TERRAIN.md#colors-across-the-gaps) and [light](../BLUE-HOLE-TERRAIN.md#light-as-a-check) |
+| Question a dimension or geological detail | Local diver or reviewer | [S3 · Evidence](CONOPS.md#scenarios) |
+| Check independence from outside services | Visitor or maintainer | [S4 · Standalone use](CONOPS.md#scenarios) |
 
-### Before relying on a result
+### What ships
 
-Read the [assurance summary](VERIFICATION.md#assurance-by-obligation) and [open findings](VERIFICATION.md#findings-and-gaps) first. Plan 4a corrects diver attribution, limit presentation and copy coordination. Preserve [JB-C6](CONSTRAINTS.md#constraints). The owner's Plan 4 acceptance applies to that edition. See [the visitor guide](../GUIDE.md) and [decision history](../HISTORY.md).
+**Blue Hole.** Follow the [phone guide](../BLUE-HOLE.md). The [planner](../../blue-hole.html) at the Pages root and the [focused viewer](../../explore.html) use the [same model](../BLUE-HOLE-TERRAIN.md#one-model-in-metres). The cut keeps the camera and geometry. The [two training frames](../BLUE-HOLE-TERRAIN.md#training-frames), [entries](../BLUE-HOLE-TERRAIN.md#entry-landmarks), rock and [grounds](../BLUE-HOLE-TERRAIN.md#grounds-and-buildings) share one estimated placement. Check [accuracy and verification](VERIFICATION.md#assurance-by-obligation) separately.
+
+The [combined stage](../../README.md#run-blue-hole-locally) places Blue Hole at the root. The checkout’s own `index.html` exists for [shared-code checks](ARCHITECTURE.md#inheritance). Follow the [release record](../RELEASE.md#full-app-history) to identify the live build.
 
 ## Commands
 
 | Directory | Prerequisites | Action | Expected signal | Failure and recovery |
 | --- | --- | --- | --- | --- |
-| Repository root | Clean tracked source, Node.js 24 and Python 3 | Run `node --test tests/*.test.cjs`. See [observations](VERIFICATION.md#results-and-evidence). | Read counts and individual assertions. The intake ran 124 tests. | Preserve a failure with its inputs before retrying. Do not infer browser coverage. |
-| Repository root | POSIX shell and fresh directory outside the project | Use [the local recipe](../../AGENTS.md#try-a-change-locally), including comparison generation, byte comparison, stage and check. | Two identical manifest hashes, then a loopback site with three choices. | If the tracked comparison differs, stop and follow [release and rollback](../RELEASE.md). Never overwrite a human edit. |
-| Repository root | Playwright and Chrome, synthetic data | Run [browser checks](VERIFICATION.md#browser-replay) and the [phone sequence](../../tests/qa-browser/explore/QA_PLAN.md). | Read actual guest output and observe recovery. Inspect every failure. | A fallback confirms only its path. Isolate and repeat an interrupted case, retaining both results. |
-| Repository root | Any text editor | Find a JB ID under [requirements](REQUIREMENTS.md), then its [matrix row](VERIFICATION.md#verification-matrix), case, result and findings. | One stable ID points to its purpose, component, procedure and limits. | For an old ID read [History](REQUIREMENTS.md#history) and check each successor individually. |
-
-### Reading the records
-
-Start with a scenario. Compare the actor’s observable result with the obligation and its individual case. A suite name or a source annotation alone supplies no pass. Search for the case ID in Results and evidence. For a changed rule trace callers and check the original counterexample too. Record the build and outstanding gaps before relying on earlier results.
+| Repository root | Git | Run `git status --short --branch` | Identify the branch and every changed path before work. | Reconcile unexpected edits before continuing. |
+| Repository root | Text editor | Find BH-005 in [requirements](REQUIREMENTS.md), follow [its case](VERIFICATION.md#verification-matrix) and locate BH-F1. | A dated shape claim needs independent checks. Explore has its own preview checks. | If a trace is missing, leave the claim open and repair the link. |
+| Repository root | Node.js 24 and Python 3 for Blue Hole | Follow [local review](../BLUE-HOLE.md#local-review). | The [planner](../../blue-hole.html) and [focused viewer](../../explore.html) open in separate folders. Both identify Santa Rosa. The generated portable planner opens offline. | Restore an empty stage and check the asset revisions before retrying. |
+| Repository root | Node.js 24, Python 3, Playwright and Chrome | Run [shared regression checks](../../tests/qa-browser/README.md#shared-code) when changing shared code. | Both planners retain their own site identity and invitation behavior. | Compare the [pinned baseline](ARCHITECTURE.md#inheritance) and isolate the changed contract. |
 
 ## Map
 
 | Task | Authority | Implementation | Check |
 | --- | --- | --- | --- |
-| Choose the supported journey | [Scenarios](CONOPS.md) and [limits](CONSTRAINTS.md) | [Entry](../../index.html) and [controller](../../src/app.js) | [Participant tasks](VERIFICATION.md#validation-cases) |
-| Design a message or control | [Audience](AUDIENCE.md) and [voice](VOICE.md) | [Guest copy](../../src/guide.js) and [private prompts](../../src/presenter.js) | [Check the recipient](VERIFICATION.md#validation-cases) |
-| Change a promise or review a number | [Requirements](REQUIREMENTS.md) and [architecture](ARCHITECTURE.md) | [Clearance](../../src/clearance.js), [terrain evidence](../TERRAIN.md) and linked components | [Verification](VERIFICATION.md) |
-| Plan maintenance or release | [Roadmap](ROADMAP.md) and [sustainment](../SUSTAINMENT.md) | [Packager](../../tools/stage.py) and [release procedure](../RELEASE.md) | [Evidence](VERIFICATION.md#results-and-evidence) and [release notes](../../CHANGELOG.md) |
+| Understand the guest's first look | [Scenarios](CONOPS.md), [audience](AUDIENCE.md) and [voice](VOICE.md) | [Character and view boundaries](ARCHITECTURE.md#components-and-interfaces) | [Participant tasks](VERIFICATION.md#validation-cases) |
+| Assess the model and data | [Constraints and sources](CONSTRAINTS.md) | [Architecture decisions](ARCHITECTURE.md#decisions) | [Individual cases](VERIFICATION.md#verification-cases) |
+| Verify what ships | [Delivery and recovery](../RELEASE.md#blue-hole-review) | [Stage](../../tools/stage-explore.py) and [portable build](../../tools/pack-blue-hole.py) | [Browser plan](../../tests/qa-browser/blue-hole/QA_PLAN.md) |
+| Trace what is agreed | [Requirements](REQUIREMENTS.md) and [roadmap](ROADMAP.md) | [Reuse inventory](ARCHITECTURE.md#inheritance) | [Assurance](VERIFICATION.md#assurance-by-obligation) |
 
 ## Open work
 
 | Open item | Impact | Next check |
 | --- | --- | --- |
-| [Gas and unit labels](VERIFICATION.md#correction-replay) | A guide must match each diver to the right result. | Check row removal and recovery on a real phone with an assistive reader. |
-| [Copy interruption](VERIFICATION.md#correction-replay) | An external clipboard can change after a browser tab closes. | Check the pasted invitation in a fresh tab before sending. |
-| [Operating and field limits](ROADMAP.md#open-work) | A successful build cannot verify a location, equipment model or a person's comprehension. | Obtain separate qualified and field observations. |
+| Illustrated continuity and recognition | A convincing center view can hide seams or an ambiguous landmark. | Review [the poses](../BLUE-HOLE-TERRAIN.md#inspection-poses), [pending work](../BLUE-HOLE-TERRAIN.md#pending-underwater-work) and [phone tasks](VERIFICATION.md#validation-cases). |
+| Shape, geology, exterior grate and platform references | Historic scale cannot establish current placement. | [Check dates and independent evidence](CONSTRAINTS.md#what-remains-to-establish). |
+| Clear-water experience and standalone operation | A convincing image can still fail the visitor. | [Review open findings](VERIFICATION.md#findings-and-gaps) before design. |
+| Planner workflows | A stale notice and a briefing error are reproducible. Example limits and local procedures still need qualified review. | [Try a changed outing](../BLUE-HOLE.md#guide-and-guest) and check the [remaining holds](VERIFICATION.md#findings-and-gaps). |

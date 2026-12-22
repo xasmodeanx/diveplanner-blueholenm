@@ -156,7 +156,7 @@ function gasScenario(box, el, members, si, time, psi, volume) {
     }
   }
   grid.oninput = draw;
-  return (profile, points) => {
+  return (profile, points, turnIndex) => {
     const key = JSON.stringify(points);
     if (key !== stageKey) {
       const event = stages?.[start.selectedIndex]?.name;
@@ -170,7 +170,7 @@ function gasScenario(box, el, members, si, time, psi, volume) {
           : String(
               Math.max(
                 0,
-                points.findIndex((p) => p.name === 'Turn for home'),
+                turnIndex ?? points.findIndex((p) => p.name === 'Turn for home'),
               ),
             );
     }

@@ -1,54 +1,45 @@
-# Juniper Breaks · Lake Pueblo
+# Blue Hole · Santa Rosa, New Mexico
 
-[**Open Juniper Breaks**](https://xasmodeanx.github.io/diveplanner/) · [Start the adventure](https://xasmodeanx.github.io/diveplanner/#adventure) · [Read the guide](docs/GUIDE.md)
+[**Open Blue Hole · Edition 19**](https://xasmodeanx.github.io/diveplanner-blueholenm/?edition=19-plan) · [3D model only](https://xasmodeanx.github.io/diveplanner-blueholenm/terrain/?edition=19-map) · [Phone guide](docs/BLUE-HOLE.md) · [Run locally](#run-blue-hole-locally)
 
-Look for **Plan 4a** on the welcome screen. See the [release decisions](docs/engineering/ROADMAP.md) and [Plan 4 checks](docs/engineering/VERIFICATION.md#owner-acceptance).
+Look down between the divers’ fins and find the two training platforms. Then follow Bubbles and Wink to the floor and look back up. The tour, the map and the cutaway use one 3D reconstruction of the spring.
 
-Meet Bubbles and Wink at the pullout, follow those red and white fins into the cove, then take the controls and look around for yourself. Sharing the cove with an Open Water class? Send everyone the same site address. Plan shows an example. For a particular outing, open the link your guide sent to review the details they included.
+**For review and practice.** The guide treats the cave as closed. Parts of the rock, equipment and grounds are illustrated. The model and example plan cannot establish current conditions, clearance or a safe route. See [what the numbers mean](docs/BLUE-HOLE.md#what-the-numbers-mean).
 
-| Where to go | What to try |
-| --- | --- |
-| Adventure | Join as the third diver. Exit to the whole map and resume at the same moment. |
-| Explore | Start with the whole map. Open the Cove guide, measure a route or swim alongside Bubbles and Wink. In Free swim the computer follows you. |
-| Plan | Pack for the dive, check park entry and parking, then review the meeting and dive. Open MySSI QR codes on return and Emergency Information at the end. |
-| Settings → Enable Pro Mode | Create one complete dive in this tab, proofread the guest Plan and copy its link. Rehearse with Briefing and use Tools for calculations. |
+## Try it on a phone
 
-Use the public address above for classes and outings. Reserve the [beta site](https://xasmodeanx.github.io/diveplanner-beta/) for testing. The model illustrates the site and sample dives. See [operating constraints](docs/engineering/CONSTRAINTS.md) for the scope of the calculations and field observations.
+- **Adventure with Bubbles** follows the divers through clear water. At **The floor**, choose **Look up**. Can you find the same two squares against the light?
+- **Explore on my own** opens the map. Choose **Spring guide → Explore the grounds**. Try **Street and parking**, **Under the pavilion** and **From the cliff**. Use the menu when a label is hard to reach. Choose **Pool** to return with north up.
+- **Read the example plan** opens a practice outing. Choose **Settings → Enable Pro Mode** to try creating one with invented details. The [guide and guest instructions](docs/BLUE-HOLE.md#guide-and-guest) cover invitations, comparison, briefing and [MySSI codes](docs/BLUE-HOLE.md#after-the-visit).
 
-## Before you share
+An invitation is a snapshot. Keep the latest original message and check **Meet** with the sender. Send changes or cancellations directly. Two [open planner issues](docs/engineering/VERIFICATION.md#planner-review) affect the warning after a damaged invitation and resuming a briefing after changing units and rotating the screen.
 
-An invitation is a snapshot. Anyone who receives the link can read it, make a changed copy or forward it. Use invented names and contact details for tests. For changed arrangements, create a fresh link and send it directly. Tell the group about cancellations yourself. Opening an older message still shows its own copy. Keep the original message to reopen it. Reloading clears private work.
+**Going offline?** [Prepare the portable planner](docs/BLUE-HOLE.md#before-you-lose-service) and test it on your device before leaving. The review site has no download button. Use the hosted planner for invitations.
 
-[Guest and guide instructions](docs/GUIDE.md) · [Release notes](CHANGELOG.md) · [Release decisions](docs/engineering/ROADMAP.md)
+## Inspect the spring
 
-## Run a local copy
+Open the [focused viewer](https://xasmodeanx.github.io/diveplanner-blueholenm/terrain/?edition=19-map). Turn **Cutaway** off to see the intact basin from the same angle. Choose **Above** to see both platforms. **Reset** restores the opening section.
 
-Use a clean checkout with Node.js 24 and Python 3. The site has no package install or runtime server dependency. From the repository root on Linux or macOS, run
+In **Spring guide**, follow the three rails to **Stair landing**. Look for the standing area on both sides. The reported 12 ft depth refers to the upper ledge of **The V**. The pin marks its lower tip. At **Descent line**, look for one red buoy and three bars. The visible line ends at a bend. The reported concrete anchor [still awaits illustration](docs/BLUE-HOLE-TERRAIN.md#pending-underwater-work). **Round lid** marks a separate object.
+
+One model unit represents one metre. Turn off **Estimated fill** to inspect gaps in the reconstruction. Color can continue over an estimated shape. The [terrain record](docs/BLUE-HOLE-TERRAIN.md#one-model-in-metres) explains which surfaces came from observations and how the missing areas were drawn.
+
+## Run Blue Hole locally
+
+Use Python 3 from the repository root in a POSIX shell. The checkout’s `index.html` and `tools/stage.py` still open the inherited lake planner. The commands below build Blue Hole with local assets and serve only the staged files.
 
 ```sh
 set -eu
-node --test tests/*.test.cjs
 out=$(mktemp -d)
-python3 tools/stage.py "$out/build"
-python3 tools/stage.py "$out/build" --check
-python3 -m http.server 8000 --bind 127.0.0.1 --directory "$out/build/site"
+python3 tools/stage-explore.py "$out/site" --pages
+python3 tools/stage-explore.py "$out/site" --pages --check
+python3 -m http.server 8000 --bind 127.0.0.1 --directory "$out/site"
 ```
 
-Open [the staged site](http://127.0.0.1:8000/). Keep the server bound to loopback. Serve the staged folder so the browser can load the scene without exposing your checkout. For beta use the [preview procedure](docs/RELEASE.md). Browser tests additionally require Playwright and Chrome.
+Open [Adventure, Explore and Plan](http://127.0.0.1:8000/) or the [focused viewer](http://127.0.0.1:8000/terrain/). The older [review address](http://127.0.0.1:8000/review/) forwards to the planner. For separate builds, the portable file and tests with Node.js 24, follow [local review](docs/BLUE-HOLE.md#local-review).
 
-## Engineering guide
+## Project records
 
-[Start with the engineering index](docs/engineering/index.md) · [Follow the first scenario](docs/engineering/CONOPS.md#scenarios) · [Review open findings](docs/engineering/VERIFICATION.md#findings-and-gaps)
+[Engineering guide](docs/engineering/index.md) · [First visit and other scenarios](docs/engineering/CONOPS.md#scenarios) · [Browser checks](tests/qa-browser/blue-hole/QA_PLAN.md) · [Open findings](docs/engineering/VERIFICATION.md#findings-and-gaps) · [Change history](CHANGELOG.md) · [Delivery and recovery](docs/RELEASE.md#blue-hole-review) · [Contributing](AGENTS.md)
 
-**Guide checks.** Plan 4a keeps the diver number beside each result and distinguishes close limits. Open a pasted invitation before sending. [Qualified and field review](docs/engineering/CONSTRAINTS.md#constraints) remains outstanding.
-
-| Question | Start here |
-| --- | --- |
-| Who uses it, and where? | [Concept of operations](docs/engineering/CONOPS.md) · [Operating constraints](docs/engineering/CONSTRAINTS.md) · [Audience](docs/engineering/AUDIENCE.md) |
-| What must keep working? | [Current requirements](docs/engineering/REQUIREMENTS.md) · [Individual checks](docs/engineering/VERIFICATION.md#verification-matrix) |
-| Where does a change belong? | [Architecture and contracts](docs/engineering/ARCHITECTURE.md) · [Historical decisions](docs/DESIGN.md) · [Maintenance](docs/SUSTAINMENT.md) |
-| What shapes the experience? | [Adventure](docs/ADVENTURE.md) · [Voice](docs/engineering/VOICE.md) · [Terrain and data sources](docs/TERRAIN.md) |
-| What evidence is required? | [Verification](docs/engineering/VERIFICATION.md) · [Browser plans](tests/qa-browser/README.md) · [Field trial sequence](docs/engineering/VERIFICATION.md#participant-procedure) |
-| How do we ship or recover? | [Release and rollback](docs/RELEASE.md) · [Contribution guide](AGENTS.md) |
-
-The hosted page loads optional graphics with native JavaScript imports. A developer can open local project files using the classic scripts. Guests need a connection to open an invitation. The site provides no downloadable offline guide. See [survey attribution and model limits](docs/TERRAIN.md). The included Three.js r128 and matching OrbitControls are the same bytes as the checkpoint's integrity-pinned scripts. See [Three.js license](vendor/three-LICENSE.txt). Selected Lucide 1.8.0 paths are bundled with their [license](vendor/lucide-LICENSE.txt). The QR encoder is [qrcode-generator 1.4.4](vendor/qrcode-LICENSE.txt) with line endings and trailing whitespace normalized. The local QR reader uses [jsQR 1.4.0](vendor/jsQR-LICENSE.txt). The lake artwork is an original illustration. See [project license](LICENSE).
+The project uses the [GNU GPL v3](LICENSE). Bundled components have their own licenses for [Three.js and OrbitControls](vendor/three-LICENSE.txt), [Lucide](vendor/lucide-LICENSE.txt), [QR Code Generator](vendor/qrcode-LICENSE.txt) and [jsQR](vendor/jsQR-LICENSE.txt).

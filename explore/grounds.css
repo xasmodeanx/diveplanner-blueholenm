@@ -1,0 +1,88 @@
+/* BH-025. Ground views share their controls and compass frame across
+   the planner and the smaller terrain review. */
+#map.grounds:not(.cut){
+  background:
+    repeating-linear-gradient(0deg,#9ceeff0a 0 1px,transparent 1px 32px),
+    repeating-linear-gradient(90deg,#9ceeff0a 0 1px,transparent 1px 32px),
+    radial-gradient(ellipse at 50% 50%, #165361, #062637 74%,#031d32);
+}
+#grounds-tools{
+  pointer-events:auto;display:flex;align-items:center;
+  background:#071a2ef5;color:#f5fbff;border:1px solid #bfedff50;
+  border-radius:1.2rem;box-shadow:0 3px 15px #09223938;
+  gap:4px;padding:4px;
+  width:min(94vw,22rem);max-width:100%;min-width:0;
+}
+#grounds-tools :is(select,button){
+  font:inherit;font-weight:720;font-size:1rem;line-height:1.15;cursor:pointer;
+  padding:5px .8rem;border:0;border-radius:.97rem;min-height:44px;margin:0;
+}
+#grounds-tools select{
+  flex:1;min-width:0;width:0;color:#ebf9ff;background:#103549;color-scheme:dark;
+  text-overflow:ellipsis;
+}
+#grounds-tools button{color:#063742;background:#7aeadd}
+#grounds-tools :focus-visible{outline:3px solid #ffda78;outline-offset:1px}
+#grounds-labels{position:absolute;inset:0;pointer-events:none}
+#grounds-labels button{
+  font:700 .81rem/1.13 system-ui,sans-serif;cursor:pointer;
+  pointer-events:auto;touch-action:none;position:absolute;white-space:nowrap;
+  padding:6px 10px;min-height:32px;border:1px solid #1433406b;
+  border-radius:1.2rem;box-shadow:0 2px 6px #09223961;
+  color:#063742;background:#fffdf6f5;
+}
+#grounds-labels button:is(:hover,:focus-visible){background:#b1fff4;color:#071a2e}
+#grounds-labels button::before,#grounds-labels button::after{
+  content:"";position:absolute;pointer-events:none;
+}
+#grounds-labels button::before{
+  height:2px;top:calc(50% - 1px);background:white;width:var(--line);box-shadow:0 1px 3px #0009;
+  transform:rotate(var(--tilt));
+}
+#grounds-labels button::after{
+  width:11px;height:11px;top:calc(50% - 5.5px + var(--dot-y));box-sizing:border-box;
+  background:#ed653f;border:2px solid white;border-radius:50%;box-shadow:0 1px 4px #023343aa;
+}
+#grounds-labels button.east::before{right:100%;transform-origin:right center}
+#grounds-labels button.east::after{left:-22px}
+#grounds-labels button.west::before{left:100%;transform-origin:left center}
+#grounds-labels button.west::after{right:-22px}
+#places #grounds-guide:not([hidden]){
+  color:var(--ink);margin-bottom:5px;border-color:#4d938d;
+}
+#viewer:has(#grounds-tools:not([hidden])) :is(.orientation,.zoom){bottom:169px}
+#stops #grounds-guide{
+  flex-direction:column;align-items:flex-start;width:100%;gap:3px;margin-block:8px;
+  border-color:#7aeadd;padding:9px 12px;font-size:1rem;font-weight:700;
+}
+#stops #grounds-guide span{font-size:.86rem;font-weight:400;color:#c4e2ef}
+.tools #grounds-tools{margin:6px auto 0}
+@media(max-width:690px){
+  #grounds-labels button[data-view="hall"]{white-space:normal;width:5.5rem}
+}
+@media(max-width:500px){
+  #grounds-labels button{font-size:.73rem;padding:4px 7px;min-height:28px}
+}
+@media(max-height:580px) and (orientation:landscape){
+  .tools #grounds-tools{margin:0;max-width:42vw}
+  #grounds-tools :is(select,button){min-height:39px;padding-inline:.48rem;font-size:.85rem}
+}
+@media(max-height:560px){
+  #viewer #grounds-tools{width:min(38vw,17rem)}
+  #viewer:has(#grounds-tools:not([hidden])) .orientation{bottom:6px}
+  body.ready.unlocked[data-mode=explore] #ocean:has(#grounds-tools:not([hidden])){max-width:calc(100% - 112px)}
+}
+@media(max-height:560px) and (min-width:540px){
+  #viewer:has(#grounds-tools:not([hidden])) #scene-notes{max-width:148px}
+  #viewer:has(#grounds-tools:not([hidden])) .dock{gap:.16rem}
+}
+@media(max-height:560px) and (min-width:540px) and (max-width:750px){
+  body.ready.unlocked[data-mode=explore] #ocean:has(#grounds-tools:not([hidden])){
+    max-width:calc(100% - 70px);left:calc(50% + 22px)
+  }
+}
+@media(max-height:560px) and (max-width:539px){
+  body.ready.unlocked[data-mode=explore] #ocean:has(#grounds-tools:not([hidden])){display:grid;max-width:99%}
+  #viewer #grounds-tools{width:min(87vw,20rem)}
+  #viewer:has(#grounds-tools:not([hidden])) .orientation{bottom:111px}
+}

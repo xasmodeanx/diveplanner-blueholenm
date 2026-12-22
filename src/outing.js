@@ -1,5 +1,5 @@
 // Domain rules shared by the editor, invitation reader and tests. No browser state.
-const Outing = (() => {
+function makeOuting(site) {
   'use strict';
   const fields = {
     altitude: ['Elevation', 'length', true],
@@ -11,7 +11,7 @@ const Outing = (() => {
     reserve: ['Reserve', 'pressure'],
   };
   const units = { US: { length: 'ft', pressure: 'psi' }, SI: { length: 'm', pressure: 'bar' } };
-  const goals = ['To discuss', 'Truck & trailer', 'East wall', 'Wildlife', 'Shore orientation'];
+  const goals = site?.goals || ['To discuss', 'Truck & trailer', 'East wall', 'Wildlife', 'Shore orientation'];
   const pressureRatio = { psi: 6894757293168n, bar: 100000000000000n };
   const scale = {
     ft: 0.3048,
@@ -177,7 +177,7 @@ const Outing = (() => {
   // Validate in both directions. Reconstruct all captions, never accept HTML.
   function timeline(values, system) {
     if (!values) return [];
-    const route = typeof module !== 'undefined' ? require('./itinerary.js') : Itinerary;
+    const route = site?.itinerary || (typeof module !== 'undefined' ? require('./itinerary.js') : Itinerary);
     return route.timeline(values, system);
   }
   function edition(input) {
@@ -215,9 +215,9 @@ const Outing = (() => {
     )
       throw Error('Check the date, invitation details and proposed values.');
     if (input.swim !== undefined) {
-      if (goal !== 'Truck & trailer' || !['21', '32'].includes(profile.oxygen?.[0]))
+      if (goal !== goals[1] || !['21', '32'].includes(profile.oxygen?.[0]))
         throw Error('Check the swim objective and mix.');
-      const route = typeof module !== 'undefined' ? require('./itinerary.js') : Itinerary;
+      const route = site?.itinerary || (typeof module !== 'undefined' ? require('./itinerary.js') : Itinerary);
       if (typeof route.timeline !== 'function') throw Error('Timed swim unavailable.');
       const { minutes, maxM } = route.describe(input.swim);
       if (
@@ -299,16 +299,25 @@ const Outing = (() => {
       if (!time) data.push(null);
       data.push(swim);
     }
+    if (site) {
+      // Only complete guest copies enter a site-specific wire format.
+      site.check({date, meet, host, message, goal, system, profile, time, swim});
+      data.unshift(site.id);
+    }
     const body = pack(data);
-    const hash = (swim ? '#invite=3.' : time ? '#invite=2.' : '#invite=1.') + body + '.' + checksum(body);
+    const hash = (site ? '#invite=bh1.' : swim ? '#invite=3.' : time ? '#invite=2.' : '#invite=1.') + body + '.' + checksum(body);
     if (hash.length > 4800) throw Error('Shorten the message and try again.');
     return hash;
   }
   function decode(hash) {
     if (typeof hash !== 'string' || hash.length > 4800) throw Error('Unknown invitation');
-    const match = /^#invite=[123]\.([A-Za-z0-9_-]+)\.([a-z0-9]{1,7})$/.exec(hash);
+    const format = site ? /^#invite=bh1\.([A-Za-z0-9_-]+)\.([a-z0-9]{1,7})$/ :
+      /^#invite=[123]\.([A-Za-z0-9_-]+)\.([a-z0-9]{1,7})$/;
+    const match = format.exec(hash);
     if (!match || checksum(match[1]) !== match[2]) throw Error('Damaged invitation');
-    const [date, meet, host, message, goal, system, profile, buddy, time, swim] = unpack(match[1]);
+    const values = unpack(match[1]);
+    if (!Array.isArray(values) || (site && values.shift() !== site.id)) throw Error('Wrong invitation site');
+    const [date, meet, host, message, goal, system, profile, buddy, time, swim] = values;
     const e = { date, meet, host, message, goal, system, profile };
     if (swim !== undefined) e.swim = swim;
     if (time !== undefined && time !== null) e.time = time;
@@ -368,5 +377,6 @@ const Outing = (() => {
     describe,
     cancellation,
   };
-})();
+}
+const Outing = makeOuting();
 if (typeof module !== 'undefined') module.exports = Outing;

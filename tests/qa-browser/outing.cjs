@@ -1498,7 +1498,7 @@ test('V46 missing diver sheet keeps the plain pair and story', async (t) => {
 test('V51 guest and facilitator print on separate sheets', async (t) => {
   const p = await browser.newPage({ viewport: { width: 320, height: 710 }, offline: true });
   t.after(() => p.close());
-  await p.goto(pathToFileURL(join(root, 'docs/shore.html')).href);
+  await p.goto(pathToFileURL(join(root, 'tests/qa-browser/explore/shore.html')).href);
   assert.equal(await p.locator('section').count(), 2);
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   const pdf = await p.pdf({ preferCSSPageSize: true });

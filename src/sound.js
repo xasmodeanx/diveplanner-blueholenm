@@ -1,6 +1,6 @@
 // Original synthesized samples, mono at 24 kHz. No network or microphone.
 // Allocate only after opt-in. Each scene cancels the previous effects.
-function createCoveSound($) {
+function createCoveSound($, storageKey = 'juniper-sound-1') {
   const sr = 24000,
     tau = 2 * Math.PI,
     sin = Math.sin,
@@ -308,7 +308,7 @@ function createCoveSound($) {
   const cache = new Map();
   function restore() {
     try {
-      const [enabled, m, f] = JSON.parse(localStorage.getItem('juniper-sound-1'));
+      const [enabled, m, f] = JSON.parse(localStorage.getItem(storageKey));
       listen.checked = enabled === true;
       if ([m, f].every((n) => Number.isFinite(n) && n >= 0 && n <= 100)) {
         musicLevel.value = m;
@@ -325,7 +325,7 @@ function createCoveSound($) {
     sync();
     try {
       localStorage.setItem(
-        'juniper-sound-1',
+        storageKey,
         JSON.stringify([listen.checked, +musicLevel.value, +fxLevel.value]),
       );
     } catch {}

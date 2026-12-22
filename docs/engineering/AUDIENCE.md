@@ -1,24 +1,19 @@
-# Juniper Breaks · Audience
+# Blue Hole · Audience
 
-- **Scope** Plan 4a · People who see, hear or receive a copy.
+- **Scope** People looking into the spring, preparing an outing or checking the model.
 - **Status** current
-- **Basis** [prior audience](../HISTORY.md#docs-audience) and [scenarios](CONOPS.md#scenarios).
+- **Basis** [Blue Hole scenarios](CONOPS.md#scenarios) and [operating limits](CONSTRAINTS.md).
 - **Format** 1
 
 ## Audiences
 
 | Scenario ID | Person or role | What they know | What they can observe | What they can do |
 | --- | --- | --- | --- | --- |
-| S1 | Instructor and later recipient | The instructor knows which invitation applies. A forwarded copy carries no update signal. | The guest sees one snapshot and the organizer’s chosen fields. | Send a replacement directly and confirm which message to open. |
-| S1 | Buddy named in a forwarded link | May never see the invitation or know later recipients | A forwarded code exposes the included identity fields to others. | The buddy can grant or decline permission. The organizer asks before sharing. A forwarded snapshot cannot be recalled. |
-| S2 | First visitor, invited diver and driver | A class may have no scheduled trip. A driver may need equipment before entering the park. | The example or actual meeting, packing, passes, lake parking and codes | Choose an entry, skip the story, find the right place and check with the guide. |
-| S3 | Silent third diver or independent swimmer | Bubbles and Wink know the cove. The guest may never have dived here. | Buddy movement, story progress, lens position and a distinct personal gauge | Pause, resume, measure, inspect and leave the swim. |
-| S4 | Professional proofreading, then guest receiving the link | The professional knows the team and consent. A recipient knows only the copy. | The guide sees stable diver numbers with each result and beside a focused row error. Team data stays private. Selected meeting, limits and optional identity in guest view. | The organizer corrects, proofreads and copies on a private device. The guest opens the message separately. |
-| S5 | Guide, listening divers and evaluator | The guide owns safety decisions. The group hears the spoken parts. | Speaker sees scoring prompts and cues. Divers hear a plan before entry and discuss what happened afterwards. | Resume privately, brief and debrief. Keep special cases with the trained professional. |
-| S6 | Interrupted reader, keyboard or assistive technology user | The last loaded view may be the only available one. | Text, focus, live notices and reachable emergency information. A delayed result belongs to the sender. | Use the original message or manual copy. Reconnect for a new visit. |
-| S7 | Curious visitor, numerical reviewer and field observer | The illustrated location and a live measurement have different provenance. | About, survey basis, example parameters, original units and aggregate comparison | Question a claim, trace its source and request qualified evidence. |
-| S8 | Maintainer and returning visitor | The maintainer knows the target build. A returning visitor may have cached files. | Edition, route and visible content. Maintainers also inspect hashes. | Report a mismatch, verify both paths and use the authorized recovery process. |
-
-### Check the handoff
-
-Match each role to [communication](VOICE.md) and [validation](VERIFICATION.md#validation-cases). A guest opening a link on another device and a person holding the guide’s unlocked phone have different access. Never promise privacy by merely hiding a control.
+| S1 | Guest diving alongside the two buddies | May never have seen a cenote or know the term | Their own point of view, divers below, the platforms and bottom. A description can give the same spatial relationships. | Look down and form their own impression. The guest has no scripted memories. |
+| S2 | Visitor studying the site from outside | May struggle to relate a small surface opening to the space below | The original rim, central cut and intact site. At the deep end a cut face can resemble a real opening. The grate marks a closed boundary. | Compare recognizable landmarks and distinguish the illustrative cut from a restricted boundary. |
+| S3 | Local diver, technical reviewer and people captured on camera | The person who filmed the dive knows when and where they recorded it. Bystanders may know nothing of the project. | Reviewers need dated support and uncertainty. Visitors need context for the illustration. | Challenge a claim without publishing recordings, identities or share links. |
+| S4 | Visitor with limited connectivity | Has a hosted page or a file, possibly without working 3D | A hosted invitation, a portable summary or a missing resource can look similar at first. | Identify which copy is open, read the text, recover the view or return to the original invitation. |
+| S5 | Phone reviewer | May recognize the real site, open an old bookmark or expect a survey | An overview, seven closer views and a spring guide. A cut can hide a frame, part of the line or a wall. Hatching identifies estimates even where the color continues across a join. | Find both kinds of shelter and the separate buildings. Return to the pool. Distinguish two entries, the V, two frames, one descent line and the separate tether. Explain what the marks, depth labels and exterior barrier mean. |
+| S6 | Returning Juniper visitor | Knows the flag, welcome card and three destinations | The same buddies, settings and tool choices with a spring and rim in place of the lake | Recognize the welcome card, switch from the story to the same model and find the example plan. |
+| S7 | Invitation recipient, driver or buddy | May arrive from a forwarded or older message without the organizer | A dated invitation or an example. A cancellation must come from the organizer. The meeting can differ from the destination. A buddy code can expose personal details. | Check the latest original message, confirm the meeting and site, recognize shared fields and ask about any mismatch before acting. |
+| S8 | Organizer and briefing listener | The organizer works in a private editor. A listener may hear only part of a briefing. | One step in Guest view, a complete Guest preview, an outgoing summary and the chosen briefing. Previous clipboard work may still finish. | Check consent, units, active outing and which information leaves the device. Verify the pasted link and recover after interruption. |

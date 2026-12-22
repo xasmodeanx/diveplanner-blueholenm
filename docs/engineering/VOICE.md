@@ -1,31 +1,35 @@
-# Juniper Breaks · Voice and interaction
+# Blue Hole · Voice and visual direction
 
-- **Scope** Plan 4a · Story, controls, spoken cues, documentation and detached text.
+- **Scope** Clear water, first-person discovery, an explanatory cutaway and a practice plan.
 - **Status** current
-- **Basis** [prior voice](../HISTORY.md#docs-voice) and [audiences](AUDIENCE.md).
+- **Basis** [Owner's account](ROADMAP.md#decision-record), [audiences](AUDIENCE.md) and the [story and camera cues](../../explore/story.js).
 - **Format** 1
 
 ## Communication
 
 | Scenario ID | Speaker | Recipient | Situation | Intended meaning | Example | Check |
 | --- | --- | --- | --- | --- | --- | --- |
-| S1 | Organizer | A recipient reading one message | Plans change | Tell them which copy to use. Do not imply the site updates an old message. | Use the new link for Saturday’s meeting. | Read A, B, A independently. Ask which applies and why. |
-| S2 | Bubbles | New guest | Welcome | Invite them into a specific place in a familiar voice. | Hey, I’m Bubbles! | Read the approved greeting below and check all three actions without another choice screen. |
-| S3 | Bubbles in Adventure, site guide in Explore | Guest | An underwater discovery or a place lookup | Allow discovery in the story. Use factual descriptions, recognizable icons and a shared header in Explore. | Explore on my own | Exit to the whole map. Confirm the V, East wall, buddy position and My dive are distinguishable. |
-| S4 | Planner | Guide editing or checking the guest view | A required value is missing or the guide wants to send | Match diver numbers to the worksheet. Name the field, action and consequence. Distinguish proof, copy and actual sending. | Copy link | Check the red star, focused error and its accessible description. Distinguish selection from success and verify the pasted destination. Reopen as a separate guest. |
-| S5 | Guide and private card prompts | Listening divers and guide respectively | Pre-Dive, underwater reminder or Post-Dive | Separate spoken facts, private actions, points and critical criteria. Talk about actual events after return. | Say / Check | Read aloud with an interruption. Keep scoring and contact fields out of speech. |
-| S6 | Page status | Current reader or originating organizer | Failed invitation or delayed clipboard operation | Identify the fallback and available action. Keep prior copy notices away from a guest. | This link didn’t open. You’re viewing the example dive. | Check announcement, visible text and focus after role changes and denial. |
-| S7 | About and comparison | Visitor or reviewer | Someone asks how a reading was obtained | Use About for methods, credits and aggregate evidence. Keep technical assumptions and evidence gaps in engineering. Distinguish estimates from logged observations. | Example dive | Trace labels back to units, elapsed time, source and data population. |
-| S8 | Release guide | Tester | A delivery is in doubt | Use the precise edition and address. Avoid claiming acceptance from load success. | Plan 4a | Compare welcome, comparison, current link and bare address on cold and warm loads. |
+| S1 | Bubbles and Wink | Silent third diver | Looking down through exceptionally clear water | Let the guest discover how much open space lies beneath them. | Keep the buddies recognizable. Let divers below give the scene scale. | Ask what the guest noticed and how it felt before suggesting any comparison. |
+| S2 | Illustrated site guide | Explorer | Moving from full 3D to a central cutaway | Explain the basin in one legible natural-history illustration. | Carry the waterline across the cut, keep rock and water distinct and name the grate and put the closure beside it. Use words and a visible barrier. Keep both understandable in grayscale. | Can the visitor relate the same feature across views without mistaking the cut for a route? |
+| S3 | Evidence notes | Reviewer or curious guest | A detail looks exact | Use measured language for measured features and name uncertainty at the point of interpretation. | A historical diameter does not locate a particular ledge. | Ask what the evidence actually establishes. |
+| S4 | Site guide | Visitor with restricted connectivity | A view cannot load | Say which local content is missing and keep useful descriptions available. | Describe how the platforms sit between the surface and floor. | Check text independently of motion, color and sound. |
+| S5 | Site guide | Phone reviewer | Moving between the street, pool, section and individual places | Keep landmarks identifiable across viewpoint changes. Name stripes even where color continues. Distinguish the upper report from the V pin, one buoy from grouped floats, the bend from the lid and the exterior grate from an opening. | Choose Pool to return with north up. Turn off Cutaway to see both squares. Follow the steps to the concrete on either side, then look below the edge for the V. | Check menu, pins, focus depth, label collisions, movement, closure and recovery after a missing layer. |
+| S6 | Site and buddies | Returning Juniper visitor | Choosing a way in | Recognize the family and place | Keep Bubbles and Wink, the illustrated welcome, flag, typography, order and touch targets. Draw the spring and rim from the visit. | Can the visitor take the same actions without learning a second interface? |
+| S7 | Organizer through the guest copy | Recipient and driver | Opening the latest or an earlier message | Name the meeting separately from the dive destination. Identify an example, preview and invitation wherever each appears. Remind the sender to communicate cancellations directly. | We’ll meet at the shop. The directions to Blue Hole still lead to the spring. | Ask the recipient to explain the two places and which message they would reopen. Try an invalid link followed by a local preview. |
+| S8 | Guide | Team or private editor | Reviewing, sharing and resuming | Show which step or proposal the guide is reading and what will leave the tab. Explain waiting and manual copying. Keep the briefing source and units in view. | Read the complete guest preview before copying. Check the outing after pasting. | Verify the actual outgoing text, late feedback, another visitor and a partly read briefing after rotation and a change of units. |
 
-### Protected welcome and story
+### The feeling of flying
 
-Preserve “Hey, I’m Bubbles!” and “Coming diving with us? I’ve got a favorite spot to show you before we meet at the lake.” Get the owner’s wording decision before changing either line. Use “Adventure with Bubbles”, “Explore on my own” and “Read the plan”. Keep the artwork stable through loading. See [Adventure direction](../ADVENTURE.md) for point of view and timing. Do not give a guest memories that belong to a buddy.
+On a clear day the owner could see to the bottom from the surface. Seeing divers and training platforms below felt like hanging in midair. That feeling is the creative target. Keep enough evidence of water to make the suspension convincing. Break up the bank’s reflection as the gaze drops through the surface. Keep the two squares and bottom in sight. Let light fall across the shelf and darken the recess under it. Give the guest a turn in place to find those squares again from below. Leave the guest free to find their own words.
 
-### Everyday guide
+Keep the [pixel-art buddies](../../assets/divers.webp), their friendship, the guest's black glove and the rhythm of a discovery the guest can pause over. Use the spring’s light and the two squares as reference points on the way down and on the way back up. The Blue Hole script and camera moves are for review.
 
-Group packing by purpose, place the lake pin with the meeting and label links by destination. Keep directions distinct from organizer text. Mark an unfamiliar term with color and a dotted underline where an explanation helps. Avoid repeated definition panels. Keep the restroom easy to find and the wreck’s history uncertain. Show the seasonal difference directly. Keep model limitations in the engineering record and the original disclaimer in About. Preserve actionable alerts and source quantities. “Plan my visit” would incorrectly imply guest editing.
+### From the street to the water
 
-The guest is the silent third diver. A black glove belongs to the guest. If Bubbles reacts to a gesture, show him in that shot. An off-screen light needs no invented guest dialogue.
+Preserve the navy masthead, buddies, cream labels and clear teal water. At the overview show how the street, lots and roofs relate to the pool. Leave room for the diver and square below the cliff viewpoint. Use north up only for an aligned view. After a turn let the visitor choose a named view again. A label can yield space to the scene on a short screen. Keep every choice available in the menu. Check the words and the view together after **Pool**.
 
-Use color plus text for evaluation cues. Verify controls at small widths, with enlargement, without audio or motion and through keyboard focus. Wait for the action to finish before announcing success. Never address the next guest as the author of an earlier clipboard action. Check [the open cases](VERIFICATION.md#findings-and-gaps) before relying on confirmation text.
+Name the cut’s hidden frame and the stripes at Far wall and Rock by the line, including with the note closed. Keep the dot beside the bend on the rock and the fastening unknown. When a cut hides a selected feature, explain how to restore it. Show the exterior of the grate from open water without directions for approaching it. Ask on site which entries are open. Check [the same landmarks](CONOPS.md#reviewing-the-site-on-a-phone) by touch and keyboard and with spoken controls.
+
+### The cutaway
+
+Use the clarity of a National Geographic natural-history plate as an editorial reference. Compose an original section through the middle. Let an attentive reader follow the shape from the rim down both walls to the floor. Keep any off-plane features distinguishable from features intersected by the cut. Preserve uncertainty about unseen geology. Avoid decorative strata that imply a surveyed contact.

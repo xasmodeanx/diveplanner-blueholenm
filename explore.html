@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en" data-edition="15-map">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#06354b">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Explore Blue Hole · Santa Rosa, New Mexico</title>
+  <link rel="stylesheet" href="./explore/site.css?edition=15-map">
+  <link rel="stylesheet" href="./explore/grounds.css?edition=19-map">
+  <link rel="icon" href="./assets/flag.svg">
+  <script defer src="./vendor/three.min.js"></script>
+  <script defer src="./explore/model.js?edition=18-map"></script>
+  <script defer src="./explore/joins.js?edition=15-map"></script>
+  <script async src="./explore/wall.js?edition=15-map"></script>
+  <script async src="./explore/surface.js?edition=19-map"></script>
+  <script async src="./explore/rim.js?edition=19-map"></script>
+  <script async src="./explore/grounds.js?edition=19-map"></script>
+  <script defer src="./explore/scene.js?edition=19-map"></script>
+  <script defer src="./explore/atlas.js?edition=15-map"></script>
+  <script defer src="./explore/ground.js?edition=15-map"></script>
+  <script defer src="./explore/landscape.js?edition=19-map"></script>
+  <script defer src="./explore/places.js?edition=18-map"></script>
+  <script defer src="./explore/controller.js?edition=19-map"></script>
+  <script defer src="./explore/site.js?edition=19-map"></script>
+</head>
+<body>
+  <img id="diver-cels" hidden alt="" width="1024" height="944" src="assets/divers.webp">
+  <script async id="buddy-art" src="./src/pixels.js?edition=15-map"></script>
+  <span id="fill-note" hidden>Stripes mark estimates. Turn off Estimated fill to see gaps in the rock. The grate keeps its striped backing.</span>
+  <header>
+    <img src="./assets/flag.svg" width="30" height="25" alt="">
+    <div><h1>Blue Hole</h1><small>Santa Rosa, NM</small></div>
+    <div class="friends" aria-hidden="true" role="img" aria-label="Bubbles and Wink"><i></i><i></i></div>
+    <button id="units" aria-label="Switch depth units to metres" disabled>ft</button>
+    <button id="about" aria-label="About this model" aria-haspopup="dialog"><em>i</em></button>
+  </header>
+  <main>
+    <div class="bar">
+      <button id="cut" aria-pressed="true" disabled><span class="switch"></span>Cutaway</button>
+      <button id="above" aria-pressed="false" disabled>Above</button>
+      <button id="reset" disabled><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 1.4 6"/></svg>Reset</button>
+      <button id="labels" aria-label="Place labels" aria-pressed="true" disabled><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></button>
+    </div>
+    <div class="stage">
+      <div id="orbit"><div id="map"></div><div id="pins"></div><div id="grounds-labels" hidden></div></div>
+      <p id="section-note" hidden>Cut crosses red frame · White frame hidden</p>
+      <section id="here" hidden aria-label="Selected place">
+        <button id="previous-stop" aria-label="Previous place">‹</button>
+        <details id="detail">
+          <summary><span id="subject" aria-live="polite"></span></summary>
+          <p><strong id="speaker"></strong> <span id="line"></span></p>
+        </details>
+        <button id="next-stop" aria-label="Next place">›</button>
+        <button id="dismiss" aria-label="Close field note">×</button>
+      </section>
+      <div class="box" id="message" role="status">
+        <p>Loading Blue Hole…</p>
+        <noscript>Enable JavaScript for 3D.</noscript>
+        <details id="loading-note"><summary>About the model</summary>
+          <p>Blue Hole in Santa Rosa, New Mexico. Two 360° dives show portions of the walls and floor. Stripes show estimates. Rock, the training frames and the single buoy can be metres out of place. The grate marks the deep end. The cave is closed to entry. Use this model for illustration only.</p>
+        </details>
+        <a href="./?edition=15-map">Reload</a>
+      </div>
+      <div id="rail" hidden aria-hidden="true">
+        <span>0 ft</span><span>≈30 ft</span><span>≈60 ft</span>
+      </div>
+      <div class="zoom" hidden>
+        <div class="tilt">
+          <button id="up" aria-label="Look down from above"><svg viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></svg></button>
+          <button id="down" aria-label="Look up from below"><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button>
+        </div>
+        <button id="guide" aria-haspopup="dialog" disabled>Spring guide</button>
+        <button id="in" aria-label="Zoom in">+</button>
+        <button id="out" aria-label="Zoom out">−</button>
+      </div>
+    </div>
+    <section class="tools" aria-label="Explore the model" hidden>
+      <div class="turn">
+        <button id="left" aria-label="Turn left">↶</button>
+        <div><span id="gesture">Drag to rotate · Pinch to zoom</span>
+        <p id="key"><span class="sample"></span>Mapped rock <button id="fill" aria-pressed="true" aria-describedby="fill-note" aria-label="Estimated fill"><span class="sample hatch"></span>Estimated fill</button></p></div>
+        <button id="right" aria-label="Turn right">↷</button>
+      </div>
+      <div id="grounds-tools" role="group" aria-label="Illustrated grounds" hidden>
+        <select id="grounds-view" aria-label="View on the grounds">
+          <option value="free" disabled hidden>Free view</option>
+        </select>
+        <button id="grounds-pool" aria-label="Return to the pool">Pool</button>
+      </div>
+      <div class="depth" id="depth-tools">
+        <button id="surface">Surface</button>
+        <label for="focus">View focus<span id="level" aria-hidden="true"></span></label>
+        <input type="range" id="focus" aria-label="View focus depth from surface to floor" min="0" max="100" step="1" value="38">
+        <button id="floor">Floor</button>
+      </div>
+    </section>
+    <p id="limit">Approximate scale and depth · Cave closed to entry</p>
+  </main>
+  <dialog id="about-box" aria-labelledby="heading">
+    <div class="title"><small>Blue Hole &nbsp; / &nbsp; Santa Rosa</small><button id="close" aria-label="Close model notes">×</button></div>
+    <h2 id="heading">Inside the spring</h2>
+    <div id="stops" hidden>
+      <button id="grounds-guide" hidden>Explore the grounds<span>Street, shelters and cliff · Illustrated</span></button>
+      <p>Choose a place, then tap its name for a buddy’s note.</p>
+      <div id="spots"></div>
+    </div>
+    <div id="inside">
+    <p id="buddy-note" hidden>The pictures of Bubbles and Wink aren’t showing. You can still explore and read their field notes.</p>
+    <p>For visual exploration only. On a clear day you can see the bottom from the surface. Drag the slider to follow the rock down. The cut keeps the stair side.</p>
+    <h3>Getting in</h3>
+    <p>The stairs end at a waist-deep concrete landing along the wall. Divers stand there to finish gearing up and check each other. The V is a point of rock farther out, below the landing. The east entry is a separate slab above the water. The drawings of both concrete surfaces are estimates.</p>
+    <h3>Two training platforms</h3>
+    <p>In this model, <strong>Cutaway</strong> hides the deeper square under the white floats. Turn it off to see both. The cut crosses the shallower one under the red floats.</p>
+    <p>The training platforms hang at about 20 ft (6.1 m) and 25 ft (7.6 m) in fresh water. We used those reported depths and the order seen on video. The square outlines, positions and fine lines to the floats are approximate.</p>
+    <h3>One buoy on its own</h3>
+    <p>The single red buoy marks a separate line. Look for three short bars hanging in triangles of rope. The bars moved between passes. We drew the line taut from the buoy down to a bend. In the video the rope curves under a lip. Choose <strong>Rock by the line</strong> to look down at the slab and rubble beside the bend. There are gaps in the rock data. We couldn’t see how the rope was fastened. The cut hides the buoy, parts of the rope and bars, and the marker on the slab.</p>
+    <p>Look for <strong>Round lid</strong> about 14 ft (4 m) from the bend. A different line rises from its loop. The lid, the loop and that short length of line are estimates. We couldn’t tell where this line ends.</p>
+    <h3>Grate at the deep end</h3>
+    <p><strong>Cave closed to entry.</strong> The grate marks the reported deepest point in the basin. We traced four parallel strips, a bent end and short crosspieces in one recording. We can see a tilted piece over them. Its outline and surface are estimated. We can’t tell what it is or how it’s attached. The dark backing is an illustration. There’s no modeled passage.</p>
+    <p>The dashed leader on <strong>Show grate</strong> locates the metal behind nearby rock. Tap it or choose <strong>Grate</strong> in the Spring guide to see the bars from open water. <strong>The floor</strong> centers on nearby rock. Both lie behind the plane of the cut.</p>
+    <h3>Reading the model</h3>
+    <p><strong>View focus</strong> shows the depth at the center of your view. A marker can sit above or below that point. The slider cannot tell you the actual depth of the grate.</p>
+    <p>Choose <strong>Far wall</strong> in the Spring guide to face the rock across the water. The cut hides this entire face. Turn off <strong>Estimated fill</strong> to see where the rock data ends.</p>
+    <p>The solid rock patches come from two 360° dives in June 2026. Stripes mark places where we estimated the shape. We borrowed colors from nearby rock for the striped areas on the walls and floor.</p>
+    <p>One dive also shows the rock around the grate. We matched two breaks in the shelf and used rock details in a rescue exercise to shape the striped area at the V. Gold lines show where the cut meets reconstructed rock. The other patches sit behind the cut. All positions are approximate.</p>
+    <p id="wall-status" role="status" hidden></p>
+    <p id="join-status" role="status" hidden>Some illustrated rock edges couldn’t load. You may see gaps.</p>
+    <p id="grounds-status" role="status" hidden>The wider grounds couldn’t load. Buildings and paths are simplified.</p>
+    <p id="rim-status" role="status" hidden>The detailed shoreline couldn’t load. The map shows simpler cliffs and entries.</p>
+    <p>Turn off <strong>Estimated fill</strong> to see gaps in the rock data. The grate keeps its striped backing and the raised piece above it. The largest gaps are near the waterline and on the opposite wall. The dashed edge follows that estimated shape. The brown cut face is a drawing. Its straight edges frame the section. A gap in the footage can look like an opening. The cave is closed to entry. Its interior is omitted.</p>
+    <p>The land around the rim comes from a 2016 USGS survey. Stripes fill gaps in those old measurements too. The waterline is approximate. The entry, steps and opposite outcrop use video from 2026. A wall changed between those dates.</p>
+    <h3>How the opening formed</h3>
+    <p>Water dissolved carbonate rock below Santa Rosa. Collapse worked its way upward through the sandstone, leaving the opening you see today. The depths of those rock layers here are unknown.</p>
+    <p class="source">Geology · Stafford and colleagues, 2009, <cite>The Pecos River Hypogene Speleogenetic Province</cite>.</p>
+    <h3>How close is the fit?</h3>
+    <p>Each model unit represents one metre in every direction. From Surface to Floor the focus moves down about 27 metres in this model. We estimated distances from camera movement, dive depths and landmarks. Rock and equipment may be several metres out of place. The depth marks are approximate. Do not use this model to plan or navigate a dive.</p>
+    <p class="source">Drag with one finger to rotate. Use two to pinch or pan. With a keyboard, focus the model. Use arrows to rotate, Shift + arrows to pan and + or − to zoom. Home resets.</p>
+    </div>
+    <button id="back">Back to Blue Hole</button>
+  </dialog>
+</body>
+</html>

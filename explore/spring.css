@@ -1,0 +1,202 @@
+/* The shared Juniper shell supplies type, navigation, welcome, controls, Pro,
+   the card deck and responsive dialog patterns. Only the basin differs. */
+#orbit{position:absolute;inset:0;touch-action:none}
+#orbit #pins{isolation:isolate}
+#orbit #pins button{touch-action:none}
+#orbit #pins button.leader{isolation:isolate}
+#orbit #pins button.leader::before{top:calc(var(--py) - 6px);left:calc(var(--px) - 6px);margin:0;pointer-events:none}
+#orbit #pins button.leader::after{
+  left:var(--sx);top:var(--sy);height:1px;width:var(--length);pointer-events:none;
+  transform-origin:0 50%;transform:rotate(var(--angle));box-shadow:0 1px 2px #031d32aa;z-index:-1;opacity:.84
+}
+#orbit #pins button.leader.locator::after{background:repeating-linear-gradient(90deg,#fff 0 5px,transparent 5px 8px)}
+#orbit #pins button.leader.locator::before{background:transparent;border-style:dashed}
+#scene-notes {
+  position:absolute;top:calc(50px + var(--view-inset));left:var(--view-inset);
+  display:flex;flex-wrap:wrap;align-items:flex-start;gap:.3rem;
+  max-width:calc(100% - var(--view-inset) - 59px);pointer-events:none;
+}
+body:not(.ready) #scene-notes {display:none}
+#scene-notes span, #cave-note {
+  padding:4px 10px;color:#effffd;border-radius:1rem;background:#062137ed;
+  font-size:.76rem;line-height:1.3;font-weight:600;pointer-events:none;text-align:center;
+}
+#scene-notes #relief-key {display:none}
+#scene-notes #cave-limit, #cave-note {color:#ffecbc}
+#cave-note {
+  position:absolute;top:max(16px,env(safe-area-inset-top));right:var(--view-inset);
+}
+#cinema.swimming #cave-note {top:calc(var(--bar,0px) + 67px);right:50%;transform:translateX(50%);white-space:nowrap}
+@media(max-width:370px) {
+  #scene-notes span{font-size:.7rem;padding:4px 6px}
+}
+@media(max-height:560px) {
+  #scene-notes span {font-size:.7rem}
+  #viewer:has(.measuring) #gauge {display:block;position:absolute;bottom:calc(100% + .4rem);max-width:86vw;left:50%;transform:translateX(-50%);width:max-content;white-space:normal}
+}
+#map,#vista {
+  background: radial-gradient(ellipse at 50% 14%, #72dacf 0, #238b9e 36%, #074568 73%, #072843);
+}
+#map.cut {
+  background: radial-gradient(ellipse at 55% 0, #379fb2 0, #09516b 45%, #051e37 96%);
+}
+#map:not(.cut) {
+  background: radial-gradient(ellipse at 54% 44%, #66b6b5 0%, #938461 44%, #536040 83%, #3d523e);
+}
+#map canvas,#vista canvas{width:100%;height:100%;display:block;touch-action:none}
+body.moonlit #map,body.moonlit #vista{background:radial-gradient(ellipse at 52% 5%,#185478,#081c3b 56%,#020d27)}
+#map canvas:focus-visible {outline:3px solid var(--ember);outline-offset:-4px}
+#map canvas {cursor:grab}
+#map canvas:active {cursor:grabbing}
+#stage.measuring canvas{cursor:crosshair}
+body.unlocked #welcome #walk:not([hidden]),body.unlocked #explore #next {display:flex}
+#viewer #pins button {
+  transform:none;
+  font-size:.79rem;
+  padding:.3rem .62rem;
+  min-height:30px;
+  text-align:left;
+  transition:background .12s;
+  box-shadow:0 1px 9px #001d2f6e;
+}
+#viewer #pins button:before{left:calc(var(--anchor) - 6px)}
+#viewer #pins button:after{left:calc(var(--anchor) - 1px)}
+#viewer #pins button.below:before{bottom:calc(100% + 11px);top:auto}
+#viewer #pins button.below:after{top:auto;bottom:100%}
+#viewer .top-left {right:auto;gap:.38rem;pointer-events:none}
+#viewer .top-left button{pointer-events:auto}
+#viewer :is(#cut,#angle,#night) {
+  font-size:.9rem;
+  font-weight:750;
+  min-height:44px;
+  padding-inline:.85rem;
+  color:#f2fbff;
+  border-radius:.9rem;
+  background:#071e30f2;
+  box-shadow:0 3px 12px #001b3180;
+}
+#viewer #cut[aria-pressed=true],#viewer #night[aria-pressed=true] {color:#062235;background:#4be4e2}
+#viewer #night {padding:0}
+#viewer #options {max-height:min(68vh,calc(100cqh - 1.8rem));overscroll-behavior:contain}
+#options .season {align-items:center;justify-content:space-between;gap:.6rem}
+#options select {width:9.2rem}
+#viewer #options .check {display:flex;align-items:center;padding:.7rem .1rem}
+#options #legend {margin-bottom:.2rem}
+#viewer .depth-control {
+  display:grid;
+  grid-template-columns:auto minmax(90px,1fr) auto;
+  align-items:center;
+  position:relative;
+  width:min(345px,calc(100vw - 20px));
+  pointer-events:auto;
+  border-radius:1rem;
+  color:white;
+  background:#071a2ee8;
+  border:1px solid #bfedff54;
+  box-shadow:0 3px 12px #001b3180;
+}
+.depth-control button {color:#e5fbfc;font-size:.92rem;background:transparent;padding:.5rem .8rem}
+.depth-control input {width:100%;height:40px;accent-color:#4be4e2;background:none;padding:9px 0 0;margin:0;cursor:pointer}
+.depth-control label {
+  position:absolute;
+  left:50%;top:1px;
+  transform:translateX(-50%);
+  font-size:.7rem;
+  white-space:nowrap;
+  margin:0;
+  color:#b6f5ff;
+  pointer-events:none;
+}
+#rail {position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+#rail span {position:absolute;left:0;top:0;color:white;font-weight:bold;font-size:.75rem;
+  padding:3px 5px;background:#081e29c9;border-radius:6px;text-shadow:0 1px 5px #092237;white-space:nowrap}
+ #rail span:after{content:'';width:9px;display:inline-block;vertical-align:middle;margin-left:.28rem;background:white;height:1px}
+body.unlocked #viewer:has(#focus-tools:not([hidden])) :is(.orientation,.zoom){bottom:162px}
+#viewer:has(.measuring) .depth-control {display:none}
+#viewer:has(#options:not([hidden])) :is(.top-left,.orientation,.zoom){visibility:hidden}
+#viewer #gauge{min-height:1.8rem}
+#viewer .dock {max-width:100%}
+#dossier .atlas {overflow:hidden}
+#dossier .atlas canvas {width:100%;height:auto;border-radius:1rem}
+#extras #scout{margin:0}
+#explore #drawer {align-items:center;gap:.4rem}
+#explore #drawer h2{flex:1}
+#explore #extras {display:block}
+#guide-face {image-rendering:pixelated}
+/* The text chapters remain useful while the canvas is unavailable.
+   Only undo the inherited map lock on the two lists in the guide. */
+body.interactive:not(.unlocked)[data-mode='explore'] #explore[data-page='home'] :is(#places,#extras):not([hidden]) {
+  display:block !important;
+}
+#fallback {background:var(--paper);grid-template-rows:minmax(0,1fr) auto;overflow:auto}
+#fallback img{height:100%;min-height:0;object-fit:cover}
+#fallback p{margin:.25rem 0 .6rem}
+#fallback > div {padding:.7rem}
+#cinema #vista {touch-action:none}
+#cinema.swimming #vista {cursor:crosshair}
+#cinema #swim-nav #exit-swim {position:absolute;top:var(--view-inset);left:var(--view-inset)}
+#cinema #swim-nav{background:transparent}
+#cinema #swim-nav #pocket {color:white}
+#cinema #instruments {pointer-events:none}
+#pocket-chart {width:100%;display:block;height:auto;border-radius:.8rem}
+#cinema #foreground {image-rendering:pixelated}
+#cinema #lines p {text-wrap:pretty}
+#swim-hud {pointer-events:none}
+#swim-hud .term {pointer-events:auto}
+#cinema.swimming #deck {pointer-events:none}
+#retry-graphics {margin:.5rem auto}
+body:not(.ready) #viewer #rail,body:not(.ready) #viewer #tape,body:not(.ready) #viewer #measure-cursor{display:none}
+@media(max-width:440px) {
+  #viewer #pins button{font-size:.76rem;min-height:29px}
+  #viewer :is(#cut,#angle){padding:0 .75rem}
+  #viewer .dock button {padding-inline:.69rem}
+  #viewer:has(.measuring) .dock button{padding-inline:.65rem}
+}
+@media(max-width:359px) {
+  #viewer #pins button{font-size:.7rem}
+  #viewer :is(#cut,#angle){font-size:.83rem;padding-inline:.54rem}
+  #viewer .dock button{font-size:.86rem;padding-inline:.48rem}
+  #viewer #gauge{font-size:.7rem}
+  #viewer .depth-control button {font-size:.82rem}
+}
+@media(max-height:560px) {
+  #viewer #gauge {display:none}
+  #scene-notes #relief-key {display:block}
+  body.ready.unlocked[data-mode='explore'] #ocean{display:flex;bottom:6px;align-items:center;gap:5px}
+  #viewer .depth-control {width:min(265px,44vw);grid-template-columns:auto minmax(50px,1fr) auto}
+  #viewer .depth-control button,#viewer .dock button {font-size:.78rem;padding-inline:.45rem}
+  body.unlocked #viewer :is(.orientation,.zoom),body.unlocked #viewer:has(#focus-tools:not([hidden])) :is(.orientation,.zoom){bottom:6px}
+  #viewer:not(:has(#focus-tools[hidden])) .orientation {bottom:67px!important}
+  #viewer .zoom{display:none}
+  #viewer .dock {padding:1px}
+}
+@media(max-width:539px) and (max-height:560px) {
+  body.ready.unlocked[data-mode='explore'] #ocean{display:grid}
+  #viewer .depth-control {width:75vw}
+}
+
+#focus-point {
+  position:absolute; pointer-events:none; height:15px;width:15px;
+  border:2px solid #fffbd9; border-radius:50%; box-shadow:0 0 0 1px #042e45,0 1px 7px #052335;
+  transform:translate(-50%,-50%);background:radial-gradient(white 1px,#02436933 3px);
+}
+#stage.measuring #focus-point {display:none}
+#cinema.roaming #instruments {
+  display:flex;align-items:center;justify-content:center;
+  gap:.35rem;width:min(380px,calc(100% - 132px));padding:.12rem .2rem;
+  background:#041c34ab;border:1px solid #e8fbff38; border-radius:1.15rem;
+}
+#cinema #instruments #depth-pair {position:static;width:auto;min-width:56px}
+#cinema #instruments #depth-pair strong{font-size:.95rem}
+#cinema #instruments #depth-pair b{font-size:.68rem;letter-spacing:.09em;display:block}
+#cinema #bearings {width:min(155px,55%);height:auto}
+#cinema #vista{background:radial-gradient(ellipse at 50% -10%,#c0f6ff 0,#2499bf 26%,#06466f 61%,#021634 95%);}
+#cinema.shore #vista{background:linear-gradient(#76bae5,#cff1fb 40%,#218196 62%)}
+body.moonlit #cinema.shore #vista{background:linear-gradient(#06132b,#1d4164 40%,#185469 62%)}
+#cinema.swimming #swim-warning:not(:empty){font-size:.83rem}
+.replay-map .fine{margin:0;padding:.4rem .6rem .48rem;color:#e0f4ff;font-size:.82rem}
+.replay-scale{display:flex;align-items:center;justify-content:space-between;gap:.4rem;margin-top:.68rem;
+  color:#b9e6ea;font:600 .78rem/1.3 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.replay-board .replay-line:has(+.replay-map){margin-top:.6rem;font-size:.9rem}
+.replay-board .replay-map{margin-top:.77rem}
+#itinerary dd .source-limit{margin-inline-start:.3em;color:#c4dbe9}
