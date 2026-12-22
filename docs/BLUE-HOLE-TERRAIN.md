@@ -2,6 +2,8 @@
 
 [Open Explore](https://xasmodeanx.github.io/diveplanner-blueholenm/terrain/?edition=19-map). The [complete site for review](https://xasmodeanx.github.io/diveplanner-blueholenm/?edition=19-plan) uses the same model. Turn off Cutaway to restore the other half of the site. The same rock stays in place. Earlier individual studies are retained as [local fixtures](../tests/qa-browser/blue-hole/QA_PLAN.md).
 
+**Edition 19** adds [the grounds and buildings](#grounds-and-buildings) to the Edition 18 bank. Start with the [inspection poses](#inspection-poses) to reproduce a gap. The [pending underwater work](#pending-underwater-work) is separate. For a new build, compare the [GLB](#rebuild-the-published-glb), [wall colors](#rebuild-the-wall-colors), [joins](#rebuild-the-illustrated-joins), [cliffs](#rebuild-the-illustrated-cliffs) and [grounds](#rebuild-the-illustrated-grounds) independently.
+
 ## One model in metres
 
 The [model](../explore/blue-hole.glb) contains one glTF primitive with **238,977 vertices and 384,562 triangles**. One unit represents one metre horizontally and vertically. The first 238,094 vertices and 382,876 faces describe terrain, including the steps. See the [shelf correction](#reconciling-the-shelf), [stair landing](#the-landing-and-the-v) and [illustrated joins](#closing-the-visible-gaps). Source coordinates are physically scaled estimates. Position can be wrong by several metres. No current survey establishes 1:1 accuracy, a maximum dive depth or safe navigation.
@@ -367,7 +369,9 @@ The hatched basin carries a continuous profile. Small pieces of mapped rock coul
 
 A different line rises from a pale circular object near the floor. Its top in display coordinates is near (14.944, −22.016, −3.644) m. The fitted radius is about 0.26 m and exposed height about 0.31 m. The short loop bows away from the straighter upper segment. Compare the positions in views withheld from the fit. The two median discrepancies fell from roughly 8–9 cm to 1–2 cm. Trace only the visible part above the loop. Its upper attachment and the purpose of this object are unknown. The bend beside the [separate rock](#rock-by-the-line) is over 4 m away.
 
-The [second review of the two strokes](https://github.com/xasmodeanx/diveplanner-blueholenm/blob/5af12524d9c252457a1f130e162e9a4b482f8da2/illustrated-terminal-v1.json) distinguishes them in ten accepted simultaneous pairs. The 18 views of the bar planes favor the slab. The visible bend is about 4.29 m horizontally from the round lid. One recording resolves the dark end. Two fits to it differ by about 20 cm. A diver describes a bucket-shaped concrete anchor. Place its illustration under the lip at the end of the short bend. Leave the actual fastening unknown and the second object independent.
+The [second review of the two strokes](https://github.com/xasmodeanx/diveplanner-blueholenm/blob/5af12524d9c252457a1f130e162e9a4b482f8da2/illustrated-terminal-v1.json) distinguishes them in ten accepted simultaneous pairs. The 18 views of the bar planes favor the slab. The visible bend is about 4.29 m horizontally from the round lid. One recording resolves the dark end. Two fits to it differ by about 20 cm. A diver describes a bucket-shaped concrete anchor. Edition 19 shows the short bend and the separate lid. The [proposed illustration](#pending-underwater-work) places a partly buried end under the lip. The fastening remains unknown.
+
+For a renderer check, rotate the site coordinates above into **display metres** (Z, Y, −X). The red buoy at (11.530, 0, −5.750) and the three horizontal bars share a taut line to (10.977, −22.040, −4.947). The short bend ends at (10.852, −22.273, −4.918). Measure the 4.29 m separation from this last point to the lid in the horizontal plane. Preserve the bend and the lid’s separate strand in the [slab](../tests/blue-hole-slab.test.cjs) and [fixture](../tests/blue-hole-fixture.test.cjs) checks.
 
 The [visibility check](../tests/blue-hole-fixture.test.cjs) preserves the original triangles in the source file. Exclude 84 faces in the fitted cylinder with a 7 cm allowance above the rim and 47 foreground triangles contradicted by repeated sightings of the lid, loop or background. Some obstructed the observed object by more than 0.39 m. These 131 faces covered about 0.57 m². Together with the shelf and ground screens this removes 822 faces and leaves 534 unused vertices. Exclude those vertices from fits as well.
 
@@ -375,7 +379,7 @@ The [visibility check](../tests/blue-hole-fixture.test.cjs) preserves the origin
 
 #### Grounds and buildings
 
-The [grounds builder](../tools/build-grounds.cjs) pins the screened site plan and exclusions from `0bc18f6`, land from `7c25540`, picnic structures from `5c90acb`, bathrooms and west outbuilding from `af26ece` and Convention Center from `4bd63d4` on `terrain-exchange`. Run `node tools/build-grounds.cjs INPUT_DIR NEW_FILE` with those campus descriptors and GLBs together. Compare the result to `explore/grounds.bin`. Each site position becomes display (Z, Y, −X) once. The [three shades](../tools/shades.cjs) are built in that final frame. The 891,402-byte drawing contains 36,342 vertices after material splits, 50,507 triangles and 342 planting positions. It meets all 192 outer bank edges exactly.
+The [grounds builder](../tools/build-grounds.cjs) pins the screened site plan and exclusions from `0bc18f6`, land from `7c25540`, picnic structures from `5c90acb`, bathrooms and west outbuilding from `af26ece` and Convention Center from `4bd63d4` on `terrain-exchange`. Use the [pinned rebuild](#rebuild-the-illustrated-grounds) to verify these inputs together. Each site position becomes display (Z, Y, −X) once. The [three shades](../tools/shades.cjs) are built in that final frame. The 891,402-byte drawing contains 36,342 vertices after material splits, 50,507 triangles and 342 planting positions. It meets all 192 outer bank edges exactly.
 
 The [ground layer](../explore/grounds.js) replaces the simple surroundings while visible. It combines the 199.2 by 163.6 m illustrated site, contact shadows and three light directions. It uses the same camera, reflection and north as the pool. No change to the source mesh, wall imagery, measured coverage or ruler. Cutaway, measurement or hiding estimates removes this layer. A failed transfer keeps the simpler drawing. The structures, road markings, planting, materials and shadows are estimates. No current access or position follows from them.
 
@@ -383,9 +387,9 @@ The [ground layer](../explore/grounds.js) replaces the simple surroundings while
 
 The [illustrated bluff](../explore/rim.js) continues across the western cutout, the recorded nose and the shoulders of the east wall. The yellow rail follows the rise. The short flight above the rock belongs to the upper wall. It is separate from the broad entry stair on the other side of the pool. Compare views across the water and up from the base of the projection. The recesses, exact beds, rail height, planting, joint spacing and upper stair count are artistic estimates. Do not infer a place to jump, swim or stand from them.
 
-The [builder](../tools/build-rim.cjs) validates the east, west and access pieces and rotates each into display metres. A former temporary slope left a deep notch at column 48. The [crest correction](https://github.com/xasmodeanx/diveplanner-blueholenm/commit/1005aa304043aeaae9d033c03dc43a56a500cc89) adjusts 371 east and 406 west positions, including the 14 common interior rows. It keeps both ends of the seam and the recorded ledge fixed. Both sides are checked before splitting vertices for different finishes.
+The first wet tread meets the next riser and both jambs. Four dry rises and three rails lead to the broad landing. The [builder](../tools/build-rim.cjs) validates the east, west and access pieces from the exchange through `bb234c0` and rotates each into display metres. A former temporary slope left a deep notch at column 48. The [crest correction](https://github.com/xasmodeanx/diveplanner-blueholenm/commit/1005aa304043aeaae9d033c03dc43a56a500cc89) adjusts 371 east and 406 west positions, including the 14 common interior rows. It keeps both ends of the seam and the recorded ledge fixed. Both sides are checked before splitting vertices for different finishes.
 
-In the detailed illustration, 51,961 new faces take the place of all 5,760 simple surround triangles together with GLB faces [150082, 155909). They meet 444 positions and 446 edges on the recorded masonry and 624 positions and 631 edges on the nose. Welding exact positions across materials gives 29,068 points and 57,788 triangles. The [ring check](../tests/blue-hole-rim.test.cjs) leaves only the 192 waterline edges and 192 outer edges open. The underwater drawing originally cut across 34 corners. The widest gap was 0.211 m. The new 130 wet edges, including the three concrete returns at the entry, follow the same boundary as the 192 dry edges within 0.01 mm in the model. That tolerance describes numerical agreement only.
+The detailed illustration replaces the 5,760 simple surround triangles with 51,961 faces. It joins the retained masonry and ledge in the GLB at zero-based face indices 150,082 through 155,908 inclusive. They meet 444 positions and 446 edges on the recorded masonry and 624 positions and 631 edges on the nose. Welding exact positions across materials gives 29,068 points and 57,788 triangles. The [ring check](../tests/blue-hole-rim.test.cjs) leaves only the 192 waterline edges and 192 outer edges open. The underwater drawing originally cut across 34 corners. The widest gap was 0.211 m. The new 130 wet edges, including the three concrete returns at the entry, follow the same boundary as the 192 dry edges within 0.01 mm in the model. That tolerance describes numerical agreement only.
 
 Suppressing just the 435 historical faces in direct contact still left the old hillside above the path. For the detailed display the [rim reader](../explore/rim.js) suppresses all 2,105 competing historical ground faces inside or crossing the crop. They are separate from the 822 earlier exclusions. Restore the historical index, light samples and original surround together on fallback or when estimates are hidden. The reflected bank follows the displayed ground. Only one east entry is visible at a time. The earlier version remains the fallback. Check the bank revision as well as the GLB digest. A cached pre-stair model has the same GLB but no index for the entry jambs.
 
@@ -394,6 +398,51 @@ The drawn wall faces outward. Keep its inner face to the silhouette even where t
 The east concrete top measures 1.16 × 1.28 m in the drawing. Its height is 0.765 m and the leading edge is 0.15 m thick. About 0.90 m of the top projects over open air before the wall. The rear connection and structural thickness are estimated. No dimensions here establish field clearance or access.
 
 The [skylight calculation](../tools/rim-light.cjs) samples 80 directions over the dry rock on a 1,280-square depth grid with 55 mm of shading tolerance. This produces one byte of light per display vertex and per original ledge and masonry vertex. The brow and the underside of a shelf can be the same material with different exposure. A grain field crosses the shared edge. Leaf sprays, the water reflection and all lighting are local illustration. They contribute no depth or texture evidence.
+
+### Inspection poses
+
+Use display metres. Each row specifies the eye and target. Field of view is vertical. Revisit the same angle with an intact model, a cut and estimates hidden. Check the live turn between poses at grazing angles, including the end of the stair landing, the underside of the V and texture changes along the bed. Compare both faces. Look for detached sheets, missing recesses and surfaces that cover the line or grate.
+
+#### Across the pool
+
+| View | Eye → target | Canvas and field | Inspect |
+| --- | --- | --- | --- |
+| From the entry | (2.34, 1.94, −2.8) → (21.7, 0.92, −2.4) | 830 × 518 · 49° | Yellow rail, stair notch, hanging shrubs and reflection |
+| From water level | (15.2, 0.78, 0.56) → (18.7, 1.67, 4.15) | 830 × 518 · 69° | Undersides, shadow, shallows and the waterline |
+| From the stairwell | (1.75, 1.46, 2.27) → (−1.69, 0.31, −1.61) | 820 × 512 · 64° | Wet concrete must cover pixel (433.5, 482.5) |
+| Beneath the raised east entry | (6.02, 0.15, 3.04) → (5.7, 0.67, 6.25) | 820 × 512 · 54° | Follow the wet wall around the bend |
+| Pale blade | (13.8, 10.2, −4.45) → (20, 2, −3.7) | 820 × 512 · 64° | Inspect the transition at the lip from above |
+
+In the focused phone map, choose **East entry**, focus the canvas and press Down three times. Check for a detached mint-colored strip above the pin. An additional diagnostic eye at (4.1, −6.35, −2.5) looking at (3.1, −4.01, −1.04) lies behind the illustration. Check separately whether the visitor can reach that pose through the controls.
+
+#### Under the ledge
+
+Use a 390 × 742 canvas at 39°. Edge pairs refer to the original vertex IDs. Run [depth.cjs](../tests/qa-browser/blue-hole/depth.cjs) for the 13 rendered views. Retain the separate [edge checks](../tests/blue-hole-joins.test.cjs). These eight edges are a subset of the automated checks. The left lip follows three consecutive edges. A single bridge over the two intermediate vertices would leave the wrong profile.
+
+| View | Eye → target | Edge pairs |
+| --- | --- | --- |
+| Above the V | (8.5, −0.12, −3.7) → (3, −3.9, −2) | 120862–120845, 105532–105534 |
+| Side of the V | (6.2, −3.9, 1.4) → (4, −4, −2.7) | 120853–120854, 105477–105463 |
+| Below the V | (8, −6.6, −3.3) → (2.9, −3.7, −1.9) | 105265–105275 |
+| Left lip | (7, −6, 2.9) → (2.5, −3, 2.9) | 236249–236250, 236250–236251, 236251–236252 |
+
+See [BH-T024](engineering/VERIFICATION.md#verification-cases) and the [browser plan](../tests/qa-browser/blue-hole/QA_PLAN.md#exercise-the-shared-scene). Full strips at the inspected edges leave other approaches unresolved. Keep truthful openings and the visibility of hardware when smoothing a transition.
+
+### Pending underwater work
+
+**Outside Edition 19.** The [Windows handoff at df5d762](https://github.com/xasmodeanx/diveplanner-blueholenm/blob/df5d762d3c12dccb2d411f30e38653870fcc3e58/windows-handoff-bh024.md) describes optional drawings and visibility experiments on `terrain-exchange`. Check for newer work before integrating. The numerical reference is Edition 18 source `c8e7605` with [joins](#rebuild-the-illustrated-joins) starting `ee7577c1a006`. The model and those joins are unchanged in Edition 19.
+
+| Exchange revision | Candidate | Check before integration |
+| --- | --- | --- |
+| `c615e29` | `wet-crown-v1` | 475 exact position triples. Adjust display Z on the backing only. Look along the upper crown. |
+| `bb23a3f` | `wet-landing-v1` | 2,458 triples. Adjust display X beneath the landing wing. Keep the toe and concrete edges fixed. |
+| `eec64ec` | `wet-v-visibility-v1` | Preserve all six partial recesses. Test the local stencil on the approach, reverse and underneath. |
+| `5f13903` | `illustrated-bucket-v1` | Keep the [short bend and separate lid](#round-lid-and-loop). Test the low interior view, the other tether and the view with estimates hidden. |
+| `df5d762` | `wet-reverse-v1` | 218 triples. Adjust display Z behind the reverse wall. At row 555 check columns 99–108 with returns and 124 without. Inspect the foreground material change. |
+
+Windows reports 3,151 disjoint position changes after refinement. Check the final guide in display coordinates using XYZ as little-endian 32-bit floats. The exchange reports SHA-256 `2ea5db0b617f222a15eba3c2bc77ff19a7fa093f50242f81039df41d9710a417` before and `6bd7d6d6f079d80d6126dcd8b73ba5f0b014a025da434a8fda063ed29aec6a69` after all three adjustments. Recheck local face digests if numbering changes. Skip any fit whose keys fail. These are exchange results. They give no acceptance credit for the application.
+
+Keep the GLB, recorded coverage, masks, joins, equipment, colors and measurement inputs unchanged. Confirm that disabling estimates and losing an optional resource restore the earlier result. Inspect the moving view in both viewers and the portable file. Use additional source analysis only for an observation that could materially change the drawing.
 
 ### Section and drawing conventions
 
@@ -502,6 +551,31 @@ node --test tests/blue-hole-rim.test.cjs
 ```
 
 The [numeric reader](../tools/site-packet.cjs) and compiler verify descriptor and input digests, pinned edges and both adjusted position arrays. Expect 933,393 bytes with SHA-256 `155bca15496488522d5b93a4213caf4f842ce547d728350f0a141211ed301bc8`. BHR2 contains a header, historical face IDs, positions, RGB and class bytes, triangle indices and light samples. Staging also checks the model and overlay together. Run [cliffs.cjs](../tests/qa-browser/blue-hole/cliffs.cjs) against the combined local stage for arrival order, recovery and reflection.
+
+### Rebuild the illustrated grounds
+
+Use Node.js 24, Git and the screened `terrain-exchange` history. The following single revision contains the four matching GLBs and all six descriptors. From the repository root in a POSIX shell, run
+
+```sh
+set -eu
+out=$(mktemp -d)
+rev=4bd63d4ae6031b26612f3d11ac005aa9b2edf4d3
+for part in plan keepclear ground center northwest picnic
+do
+    name="campus-$part-v1.json"
+    git show "$rev:$name" > "$out/$name"
+done
+for part in ground center northwest picnic
+do
+    name="campus-$part-v1.glb"
+    git show "$rev:$name" > "$out/$name"
+done
+node tools/build-grounds.cjs "$out" "$out/grounds.bin"
+cmp "$out/grounds.bin" explore/grounds.bin
+node --test tests/blue-hole-grounds.test.cjs tests/blue-hole-shades.test.cjs
+```
+
+Expect SHA-256 `30ae38c3aefb2895c49199f6b0f3ddd8e2f0fef6ddd2659c85923aad40798386`. The [reader](../explore/grounds.js) pins the data and its matching rim. Verify the [site joins](#grounds-and-buildings) and [both local maps](../tests/qa-browser/blue-hole/QA_PLAN.md#stage-and-run). A good file digest cannot establish recognition, building placement or current access.
 
 ## Historical local studies
 

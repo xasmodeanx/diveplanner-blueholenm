@@ -1,4 +1,4 @@
-// BH-004, BH-009, BH-010, BH-011, BH-018, BH-019, BH-020, BH-021, BH-022 · Run against the staged Pages subpath or its public URL.
+// BH-004, BH-009, BH-010, BH-011, BH-018, BH-019, BH-020, BH-021, BH-022, BH-025 · Run against the staged Pages subpath or its public URL.
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -212,7 +212,10 @@ async function run() {
       await page.goto(base.href+suffix);
       await canvas.waitFor();
       await page.waitForFunction(()=>window.audit?.renders>0);
-      assert.equal(await page.locator('select,#next').count(),0);
+      // Grounds change the camera on this model. The retired study picker changed models.
+      assert.equal(await page.locator('select').count(),1,'only the grounds menu belongs in the viewer');
+      assert.equal(await page.locator('#grounds-tools select#grounds-view').count(),1);
+      assert.equal(await page.locator('#views,#next').count(),0,'no study picker or study navigation');
       assert.equal((await state()).count,1);
       assert.deepEqual((await state()).geometry,[238977,1153686]);
       assert.deepEqual((await state()).landmarks,[48,16]);

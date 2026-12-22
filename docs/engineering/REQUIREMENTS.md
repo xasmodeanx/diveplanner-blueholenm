@@ -41,6 +41,8 @@ The clear day is a particular illustrated visit. The feeling of flying is a [hum
 
 Standalone use starts with the site's files available. A remote data provider cannot be a prerequisite. Opening an external link deliberately and launching a hosted site for the first time without service are separate questions. See [individual checks](VERIFICATION.md#verification-matrix).
 
+The 25 current obligations describe the intended experience. In particular, BH-021 includes the reported concrete anchor, BH-024 covers the appearance of the moving view and BH-025 requires recognition. Check [actual results](VERIFICATION.md#results-and-evidence) and [pending transfers](../BLUE-HOLE-TERRAIN.md#pending-underwater-work) before treating a feature as delivered.
+
 ## History
 
 | Revision | Affected ID | Previous wording | Change and reason | Source |
@@ -56,9 +58,9 @@ Standalone use starts with the site's files available. A remote data provider ca
 | Descent line · 2026-12-20 | BH-021 | Clarified verification | The owner identified an artificial bend. Check a single coherent pose, preserving the underlying observations. | [Site observations](ROADMAP.md#decision-record) |
 | Grate · 2026-12-20 | BH-022 | Owner identified the grate as the deepest landmark | Model and mark the visible exterior. Preserve the separate closure and accuracy checks. | [Site observations](ROADMAP.md#decision-record) |
 | Wrapped wall · 2026-12-20 | BH-023 | Owner proposed unrolling the two passes and wrapping their colors back onto the basin | Add the positive appearance requirement alongside BH-018. Keep estimates identifiable wherever they carry color. | [Decision](ROADMAP.md#decision-record) |
-| Stair profile and wall gaps · 2026-12-21 | BH-019, BH-024 | Owner corrected the standing area and reported floating fragments | Expand BH-019 to both sides and the full profile. Add BH-024 for the appearance of the joins. BH-018 still distinguishes estimates. | [Decision](ROADMAP.md#decision-record) |
-| Completing the site · 2026-12-21 | BH-001, BH-021, BH-024, BH-025 | Owner clarified the anchor, the grounds and the priority of artistic continuity | Preserve supported shapes, finish the illustrated surfaces and keep field verification separate. | [Decision](ROADMAP.md#decision-record) |
+| Stair profile and wall gaps · 2026-12-21 | BH-019, BH-024 | BH-019 at `39e809c` · A visitor shall be able to trace the stairs to the shallow concrete landing along the wall and distinguish the lower V of natural rock out in front. | The owner corrected the standing area and reported floating fragments. Expand BH-019 to both sides and the full profile. Add BH-024 for the appearance of the joins. BH-018 still distinguishes estimates. | [Decision](ROADMAP.md#decision-record) |
+| Completing the site · 2026-12-21 | BH-001, BH-021, BH-024, BH-025 | BH-021 at `4cc77dc` · A visitor shall be able to distinguish the single red buoy and its suspended bars from both training platforms. | The owner identified the reported anchor and extended the illustration to the street. Expand BH-021 and add BH-025. Prioritize artistic continuity under BH-001 and BH-024. Preserve supported shapes and keep field verification separate. | [Decision](ROADMAP.md#decision-record) |
 
-### Inherited obligations
+### Shared capabilities
 
-The [Plan 4a register](../juniper-4a/REQUIREMENTS.md) retains all 200 current Juniper obligations and 29 retired records with their original wording and history. Their [checks and results](../juniper-4a/VERIFICATION.md) belong to Juniper. All inherited capabilities remain under review for Blue Hole. No retirement or automatic acceptance follows from starting this register. Keep the prior faults and recovery tests when adapting a capability.
+The [reuse inventory](ARCHITECTURE.md#inheritance) identifies the behavior being carried forward. Check it against BH-012 through BH-017 and the [Blue Hole validation cases](VERIFICATION.md#validation-cases). Prior results from another site do not establish acceptance here. Keep regression tests for earlier faults when adapting a capability.

@@ -1,4 +1,5 @@
-# Production Pages builds from main at the repository root. Ship the app only.
+# Blue Hole Pages uses the staged gh-pages root. See docs/RELEASE.md.
+# The settings below apply only to a build of this source checkout.
 # Prevent the default Pages theme from adding an unused assets/css/style.css.
 theme: null
 include: [vendor]

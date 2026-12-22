@@ -1,40 +1,28 @@
-# Maintaining Juniper Breaks
+# Maintaining Blue Hole
 
-**Plan 4a.** Start with the [accepted baseline](juniper-4a/VERIFICATION.md#owner-acceptance). Record actual device, code recognition and guide observations separately as they arrive. Keep [production and beta](RELEASE.md) distinct. Recheck JB-196–204 when the writer, equipment, parameters, training edition or credits change. Preserve separate tests for the current writer and the more permissive reader. Recount the documented aggregate inputs before changing comparison claims. Run the standalone synthetic comparison without publishing personal traces.
+## Blue Hole review
 
-The maintainer owns build integrity, privacy, regression tests and rollback. A local guide owns field observations, access and the spoken briefing. A qualified reviewer owns acceptance of operational claims. The repository owner decides whether a tested candidate reaches production.
+Start with the [engineering guide](engineering/index.md), [current priorities](engineering/ROADMAP.md#open-work) and [release record](RELEASE.md#full-app-history). Treat `main` as the source baseline and `gh-pages` as the published review. The [quick start](../README.md#run-blue-hole-locally) stages the Blue Hole planner and focused viewer.
 
-## Current findings
+### Resume on another computer
 
-Read [the findings and retests](juniper-4a/VERIFICATION.md#findings-and-gaps) before relying on a historical pass. Review changes to the form, speaker, unit display and guest copy together. Match every retained diver after removal and every threshold in its original units. Inspect the final clipboard destination across tabs.
+1. Inspect the branch, working tree and staging area. Fetch current references and compare the source with the [initial integration](https://github.com/xasmodeanx/diveplanner-blueholenm/pull/1), terrain exchange and actual Pages build. Start new work on a branch from the reviewed source. Preserve independent edits. A branch tip alone cannot identify the served files.
+2. Follow [local review](BLUE-HOLE.md#local-review) to build both pages and the portable planner. A clean checkout includes all runtime assets. For a served-file comparison use [the combined inventory](RELEASE.md#check-the-pages-tree). Rebuilding a model layer from its inputs is a separate check.
+3. Check the [open findings](engineering/VERIFICATION.md#findings-and-gaps) and their original failure sequences. Use invented outings, isolated browser profiles and fresh output directories outside the repository. Keep captures, URLs with invitations, personal media and logs private.
+4. For a terrain change, compare `origin/terrain-exchange` with the [last reviewed transfers](BLUE-HOLE-TERRAIN.md#pending-underwater-work). Windows prepares screened derivatives. Linux checks the numerical inputs, integrates the drawing, runs both viewers and verifies delivery. Keep the transfer history separate from the application tree.
 
-## Change impact
+**Keep the existing About links working.** The [Edition 19 settings](../explore/preferences.js) open project notes and the license on `feature/blue-hole-explore`. Keep that branch until the hosted and portable builds point at stable destinations. Verify both links under **About Blue Hole → About the guide** before retiring the branch. Account for downloaded copies.
 
-| Trigger | Review together | Evidence before closing |
+**Where to resume.** Check [the mobile tasks](engineering/VERIFICATION.md#validation-cases), [the planner failures](engineering/VERIFICATION.md#planner-review) and [the underwater work](BLUE-HOLE-TERRAIN.md#pending-underwater-work). Favor continuous, identifiable illustration for missing rock. Revisit footage only when it could materially improve a shape or resolve a specific question. Keep the visible three-bar line, the proposed anchor and the separate lid distinct.
+
+### What to repeat
+
+| Change or report | Exercise | What to record |
 | --- | --- | --- |
-| New invitation field or sender flow | Outing validation, preview, copy, Plan, cards, unit selection and Pro access | Current writer variants, malformed and mixed links, copied bytes, delayed writes, reload and fresh phone |
-| Change to a label, voice or camera | Speaker, audience, visible gesture, reduced motion, text fallback and direct entry | First interpretation and next tap on a narrow phone. Include missing imagery and a guest using enlarged text. |
-| New map crop, level or landmark | Registration, imagery alignment, north correction, bed selection, terrain patch, compass and atlas | Recreate the grids, compare shared vertices and repeated control points, inspect all default views and test transfer exclusions. |
-| New environmental observations | Observation date, computer clock, salinity setting, pressure reference, depth and seasonal assumptions | Retain provenance privately. Publish reviewed aggregates only. A temperature profile cannot establish visibility or wreck coordinates. |
-| Gas, pressure, units or exposure changes | Shared numerical core, private tools, Free swim, comparison generator and every formatter | Independent reference, edge cases, caps, SI/US round trip, uncertainty and qualified domain review. Preserve contrary results. |
-| Contact, road, access or pass change | Site data, guest directions, emergency panel, speaking cues and external links | Compare with the provider, record check date and ask a local guide to confirm physical access. Never place test emergency calls. |
-| Browser or dependency update | Shader support, classic and dynamic imports, sprite rendering, QR generation, sound and clipboard | Record provenance and license, compare bytes and test a warm reload, keyboard, real devices, no WebGL and failure recovery. |
+| A floating face, incorrect pin or surface seam | Use the [inspection poses](BLUE-HOLE-TERRAIN.md#inspection-poses) and [local replay](../tests/qa-browser/blue-hole/QA_PLAN.md#stage-and-run). Check intact, cut and estimates hidden in motion. | Edition, viewer, device, orientation, place, direction of turn and first bad frame. Separate missing observations from drawing defects. |
+| New buildings, labels or water | Compare the [grounds](BLUE-HOLE-TERRAIN.md#grounds-and-buildings) and reflections in both viewers. Return to the pool and lose the optional layer. | Label visibility, heading, framing, fallback and response during a story turn on the target phone. |
+| Sharing, equipment or a briefing | Run the [planner cases](../tests/qa-browser/blue-hole/QA_PLAN.md#review-the-full-planner) and [correction checks](../tests/qa-browser/blue-hole/QA_PLAN.md#planner-regressions). | Separate recipients, meeting and site, changed link, visible copy result, actual shared fields, briefing position and comparison result. |
+| Site, procedure or calculation changes | Revisit [BH-C6](engineering/CONSTRAINTS.md#planner-assumptions) and [the shared contracts](engineering/ARCHITECTURE.md#inheritance). Check the inherited application too. | Dated source, units, independent review, previous example and the limits of reuse. |
+| Packaging or recovery | Exercise the [portable file](BLUE-HOLE.md#local-review) in a disconnected profile and the two web entries with a cold cache. | Manifest and build revision, external requests, retained controls and each failed or unrun check. |
 
-## Before each candidate and after changes in the field
-
-Check the [park](https://cpw.state.co.us/state-parks/lake-pueblo-state-park), [water activity rules](https://cpw.state.co.us/activities/water-activities), [shop](https://www.diventures.com/locations/colorado-springs/), [DAN](https://dan.org/health-medicine/medical-services/emergency-assistance/) and [hospital](https://www.uchealth.org/locations/uchealth-emergency-care-parkview-medical-center/). Record source, date, reviewer and unresolved conflicts. Inspect the site and professional MySSI codes in the receiving app with permission. Keep actual people’s identifiers out of issues, screenshots and sample fixtures.
-
-For JB-193, [jsQR 1.4.0](https://www.npmjs.com/package/jsqr/v/1.4.0) supplies local QR decoding on browsers without a built-in reader. The npm release archive was checked against its registry SHA-512 integrity value. The unmodified dist/jsQR.js has SHA-256 `bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859`. Keep its [Apache 2.0 license](../vendor/jsQR-LICENSE.txt) with it. Check ordinary and dotted codes, malformed inputs, changed consent and manual fallback after upgrades. Keep real test images and identity details private.
-
-Inspect the staged manifest against [stage.py](../tools/stage.py). Runtime libraries are bundled under [vendor](../vendor) with notices. Record the upstream release, file hash, license, changes and reason for any upgrade. The test harness uses an external installation of Playwright and Chrome. The extract and research tools are separate from site serving. Never add a raw log, database, attachment, token, location history or private rendering to a public package.
-
-## Receiving a defect
-
-1. Record the visible build label, device, browser, text size, network, entry type and smallest reproduction. Replace the real invitation with synthetic data. Distinguish what happened from a possible cause.
-2. For a privacy failure, wrong outing, misleading operational value or inaccessible emergency information, pause promotion. Give the owner the affected versions, exposure, recovery options and a recommendation. Restrict evidence containing personal data.
-3. Reproduce in an isolated checkout. Add a case that fails at the original boundary. Recheck callers and previously sent links. Repeat after the fix, retaining both results.
-4. Use [release and rollback](RELEASE.md). Record the tested source, package digest, browser results, remaining limits and the delivered revision. A user report closes only after the intended experience has been checked.
-
-## Recover on a new machine
-
-Clone the source repository, inspect the PR and its exact head, then follow the [local setup](../README.md). A clean checkout is sufficient to rebuild the public candidate. Private evidence is unnecessary for the shipped examples. For a fresh terrain extraction, follow the [data procedure](TERRAIN.md). Reconstruct no personal history from URLs or old browser tabs. Use [the backlog](juniper-4a/ROADMAP.md) to resume work.
+When a defect can disclose a private plan, misdirect a guest or mix builds, stop distribution and follow [Blue Hole recovery](RELEASE.md#blue-hole-review). Preserve the failing sequence using synthetic data. Keep observations from real devices, participants and qualified site reviewers separate from software results.
