@@ -14,6 +14,8 @@ require('../explore/controller.js');
 const bytes=Uint8Array.from(readFileSync(require.resolve('../explore/rim.bin')));
 const hash=x=>createHash('sha256').update(x).digest('hex');
 const terrain=read(), image=terrain.then(data=>api.decode(bytes,model,data));
+const basin=terrain.then(data=>require('../explore/joins.js').decode(
+  Uint8Array.from(readFileSync(require.resolve('../explore/joins.bin'))),model,data));
 
 test('BH-014 BH-025 · a ray outside the visible land cannot measure old ground or hide a label',async()=>{
   const data=await terrain, scene=new T.Scene(), section=buildBasin(T,model,data,scene,1);
@@ -42,7 +44,7 @@ test('BH-008 · detect an incompatible bank, ground mask or lighting sample',asy
   assert.equal(hash(bytes),'155bca15496488522d5b93a4213caf4f842ce547d728350f0a141211ed301bc8');
   const source=readFileSync(require.resolve('../explore/model.js'),'utf8').replaceAll('\r\n','\n');
   assert.equal(hash(Buffer.concat([Buffer.from(source),bytes])),
-    'd989ade1ea4b92642f4ab7bca172b70a3abfb2cb8d00d6fe2eee5db2350ccd13');
+    '5b7c2fbc21729b6755f040d4f5ad27c6443e6a494fdcc576dd69079e5f1c5441');
   await assert.rejects(api.decode(bytes,{...model,digest:'stale'},data),/model/);
   await assert.rejects(api.decode(bytes,{...model,bankRevision:undefined},data),/model/);
   const legacy={...model,guide(values){
@@ -216,7 +218,7 @@ test('BH-011 BH-019 BH-025 · the wet wall reaches the dry bends beneath both ba
   const eye=new T.Vector3(.946,-4.174,-4.793);
   const dir=new T.Vector3(.377672,.584001,.718545).normalize();
   const crossing=new T.Raycaster(eye,dir);
-  assert.equal(crossing.intersectObject(shell,false).length,3);
+  assert.equal(crossing.intersectObject(shell,false).length,0);
   assert.equal(SpringScene.visibleHit(T,crossing,[shell],Infinity,shell),undefined);
   assert.equal(SpringScene.obscured(T,scene.getObjectByName('Blue Hole'),shell,
     eye.clone().addScaledVector(dir,2.1))(eye,Infinity),false);
@@ -248,16 +250,20 @@ test('BH-014 BH-019 · an oblique view cannot see or tap through the wet jamb',a
   assert.equal(deck.material.depthWrite,true);
 });
 
-test('BH-011 BH-020 · the two true bank profiles close the section and retain the open concrete lip',async()=>{
+for(const ready of [false,true])test('BH-011 BH-020 BH-026 · both banks meet the '+
+  (ready?'fitted':'fallback')+' basin and retain the open concrete lip',async()=>{
   const data=await terrain, scene=new T.Scene(), section=buildBasin(T,model,data,scene,1);
   const drawing=await image;
+  const profile=ready?(await basin).profile:model.guide(data.positions,true).profile;
   section.installRim(api,drawing);
+  if(ready)section.connect(await basin);
   section(true,true);
   const mesh=scene.getObjectByName('Rim section');
   assert(mesh.parent.visible && mesh.visible);
   const {attributes:{position:p},index:f}=mesh.geometry;
-  assert.equal(p.count,406);
-  assert.equal(f.count/3,404);
+  assert.deepEqual(p.array,new Float32Array(api.sectionBorder(model,drawing,profile).flat()));
+  assert.equal(p.count,profile.length+125+2);
+  assert.equal(f.count/3,p.count-2);
   const pt=j=>new T.Vector3().fromBufferAttribute(p,j);
   let area=0,outline=0;
   for(let i=0;i<f.count;i+=3){
@@ -269,12 +275,17 @@ test('BH-011 BH-020 · the two true bank profiles close the section and retain t
     assert(Math.abs(a.x-model.cx)<.000001);
     outline+=a.y*b.z-a.z*b.y;
   }
-  assert(Math.abs(area-568.2039)<.0003,area);
+  assert(Math.abs(area-(ready?574.1593:572.4302))<.0003,area);
   assert(Math.abs(area-Math.abs(outline/2))<.0001);
   const gold=scene.getObjectByName('Terrain at the rim section');
   const original=scene.getObjectByName('Blue Hole').geometry.index.array;
-  assert.deepEqual(gold.geometry.attributes.position.array,
-    new Float32Array(model.section({positions:data.positions,indices:original},model.extent)));
+  const dry=original.subarray(3*model.dryStart,3*model.dryEnd);
+  const expected=model.section({positions:data.positions,indices:dry},model.extent);
+  if(ready){
+    const wet=section.joins.geometry;
+    expected.push(...model.section({positions:wet.attributes.position.array,indices:wet.index.array}));
+  }
+  assert.deepEqual(gold.geometry.attributes.position.array,new Float32Array(expected));
   const {position:q}=section.rim.geometry.attributes;
   const corners=[[6.569,.765,5.748],[5.471,.765,5.374],[5.058,.765,6.585],[6.156,.765,6.959]];
   const vertices=new Set(Array.from({length:q.count},(_,i)=>
@@ -291,24 +302,37 @@ test('BH-011 BH-020 · the two true bank profiles close the section and retain t
   assert(!mesh.parent && !gold.parent && scene.getObjectByName('East entry').visible);
 });
 
-test('BH-024 BH-025 · both installation orders protect the submerged handrails',async()=>{
-  const joins=require('../explore/joins.js'),data=await terrain;
-  const mesh=await joins.decode(Uint8Array.from(readFileSync(require.resolve('../explore/joins.bin'))),model,data);
+test('BH-024 BH-025 BH-026 · neither installation order needs a stencil or changes the rail cut',async()=>{
+  const data=await terrain,mesh=await basin;
   const scene=new T.Scene(),section=buildBasin(T,model,data,scene,1);
   section(false,true);
+  const rock=scene.getObjectByName('Blue Hole');
+  const index=rock.geometry.index.array;
   for(const first of [true,false]){
     if(first)section.connect(mesh);
     section.installRim(api,await image);
-    assert.equal(section.rim.material.stencilWrite,first);
+    const masked=rock.geometry.index.array;
+    assert.notEqual(masked,index);
     if(!first)section.connect(mesh);
-    assert.equal(section.rim.material.stencilWrite,true);
-    assert.equal(section.rim.material.stencilRef,1);
-    assert.equal(section.rim.material.stencilZPass,T.ReplaceStencilOp);
+    const plate=scene.getObjectByName('Rim section');
+    assert.equal(plate.geometry.attributes.position.count,mesh.profile.length+127);
+    assert.equal(rock.geometry.index.array,masked);
+    for(const part of [section.rim,section.joins,section.gear]){
+      assert(!part.material.stencilWrite && part.material.depthWrite);
+      assert.equal(part.material.uniforms.cut,rock.material.uniforms.cut);
+    }
+    section(true,false);
+    assert(!section.rim.visible && !section.joins.visible && !section.gear.visible);
+    assert.equal(rock.geometry.index.array,index);
+    section(false,true);
+    assert.equal(rock.geometry.index.array,masked);
     if(first)section.dropRim();
     section.disconnect();
     if(!first){
-      assert(!section.rim.material.stencilWrite);
+      assert.equal(plate.geometry.attributes.position.count,237);
+      assert.equal(rock.geometry.index.array,masked);
       section.dropRim();
     }
+    assert.equal(rock.geometry.index.array,index);
   }
 });

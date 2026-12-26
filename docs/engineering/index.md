@@ -1,6 +1,6 @@
 # Blue Hole · Engineering guide
 
-- **Scope** Santa Rosa, New Mexico · Edition 19 for phone review. Adventure, Explore and Plan share one reconstruction.
+- **Scope** Santa Rosa, New Mexico · Edition 19 for phone review and an [interior repair in source](../BLUE-HOLE.md#check-the-interior-repair). Adventure, Explore and Plan share one reconstruction.
 - **Status** current
 - **Basis** [Blue Hole decisions](ROADMAP.md#decision-record) and [project constraints](CONSTRAINTS.md).
 - **Format** 1
@@ -11,6 +11,7 @@
 | --- | --- | --- |
 | Recover a working checkout | Maintainer | [S4 · Standalone use](CONOPS.md#scenarios), [maintenance](../SUSTAINMENT.md#blue-hole-review) and [source and Pages history](../RELEASE.md#full-app-history) |
 | Inspect reconstructed terrain on a phone | Reviewer | [S5 · Explore preview](CONOPS.md#scenarios) and [replay](../../tests/qa-browser/blue-hole/QA_PLAN.md) |
+| Check a floating face or delayed turn | Visitor or maintainer | [Connected interior](../BLUE-HOLE-TERRAIN.md#connected-interior), [motion replay](../../tests/qa-browser/blue-hole/QA_PLAN.md#turn-response) and [BH-024, BH-026 and BH-027](VERIFICATION.md#connected-interior-review) |
 | Check a received plan or prepare a new invitation | Guest or organizer | [S7–S8](CONOPS.md#scenarios), [phone instructions](../BLUE-HOLE.md#guide-and-guest) and [planner review](VERIFICATION.md#planner-review) |
 | Compare the visitor and guide workflows with Juniper | Guest or guide | [S6–S8](CONOPS.md#scenarios) and [BH-012–BH-017](VERIFICATION.md#verification-cases) |
 | Experience clear water from the surface | Guest with Bubbles and Wink | [S1 · First look](CONOPS.md#scenarios) |

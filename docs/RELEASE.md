@@ -14,6 +14,18 @@ The [full review](https://xasmodeanx.github.io/diveplanner-blueholenm/?edition=1
 3. Publish the verified preview tree in a single commit based on the previous `gh-pages` head. Check for intervening work. Stop on divergence. Wait for the exact revision to deploy. Fetch both inventories from Pages and compare their digests with staging. Reopen the welcome, section, `review/` link and old viewer bookmark on the served site. Invitations point to the root. A cached viewer offers a fresh request that carries the invitation fragment. Check an old link and an interrupted transfer before accepting a replacement.
 4. To recover from stale content, lost control, disclosure or incorrect site identity, stop distribution and restore the previous verified tree with a new commit. Recheck the served files. For a regression introduced by Edition 19, the previous combined review is [Edition 18](#full-app-history). Keep the same planner and focused routes. The last focused-only version was Edition 14, source `39e809c`, Pages `93e6ad5`. Reverting to it withdraws the planner and its hosted invitations. Tell affected reviewers. For suspected disclosure, alert the owner privately and check what remains accessible through history, caches and forwarded links. Restoring the tree leaves earlier commits and shared copies in place.
 
+### Local interior review
+
+**25 December 2026 · Unreleased.** The [connected interior](BLUE-HOLE-TERRAIN.md#connected-interior) was checked against the previous source at `42f1c4a`. This source change leaves the public review at Edition 19. Changed script and style requests use `20-plan` or `20-map` for cache separation. The invitation writer, current HTML identifiers, GLB, wall atlas, rim and grounds are unchanged. Deliver the new model reader, interior decoder, drawing, scene, controller and interaction changes together. A prior model script cannot interpret this drawing.
+
+| Local artifact | SHA-256 |
+| --- | --- |
+| Combined inventory, 101 files | `dbe9eb88e235ff900c0a84c3288499fd17df7ade52f69e8c837a93d2d7fa7139` |
+| Portable planner, 19,463,891 bytes | `08043a5863fde78a8d37169c9cbb883f758338fa68070d49e5dc66f25d19e33f` |
+| BHJ2 drawing, 1,580,454 bytes | `203e2139de8dc312961413338a93771fba49586322840b0201c9de3198313ed3` |
+
+See the [motion and geometry results](engineering/VERIFICATION.md#connected-interior-review). Keep offline builder inputs outside both distributions. Compare the complete tree again after any change to a staged file. Record handset review and publication separately. The last published recovery tree is Edition 19.
+
 ### Check the Pages tree
 
 From the repository root with Python 3, use a new output directory. Keep both manifests outside the served folder. This checks the current checkout. Use the source revision for the edition you intend to reproduce.

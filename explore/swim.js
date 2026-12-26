@@ -2,12 +2,28 @@
 // steps less than its radius. The conservative envelope and the backfill both
 // stop travel through a missing patch. Neither is evidence of true clearance.
 function springBoundary(world) {
+  // The first visible frame can reject a material that loaded while
+  // estimates were hidden. Always test the surface that survived.
+  let geometry, permits;
+  return point=>{
+    if(geometry!==world.hull.geometry) {
+      geometry=world.hull.geometry;
+      permits=swimSpace(world);
+    }
+    return permits(point);
+  };
+}
+function swimSpace(world) {
   const {T, model:m} = world;
   const key = (i,j,k) => (i+50)*10000+(j+50)*100+k+50;
   const buckets = new Map(), size=.32, tri = new T.Triangle(), nearest=new T.Vector3();
   for (const obj of [world.rock,world.hull,world.joins,world.landing,world.east,world.line,world.fixture].filter(Boolean)) {
     const xyz=obj.geometry.getAttribute('position').array, idx=obj.geometry.index.array;
+    // Entering from evidence mode restores fill. Collide against that
+    // same interior, the dry range and the original equipment.
     for(let f=0;f<idx.length;f+=3) {
+      if (obj===world.rock && world.clip?.gear && f<3*m.terrainFaces &&
+          (f<3*m.dryStart || f>=3*m.dryEnd)) continue;
       const a=idx[f]*3, b=idx[f+1]*3, c=idx[f+2]*3;
       if (a===b) continue;
       const x=Math.min(xyz[a],xyz[b],xyz[c]), X=Math.max(xyz[a],xyz[b],xyz[c]);
@@ -45,7 +61,7 @@ function createSpringSwim(world, ui, finish) {
   const eye = new T.Vector3(), heading = new T.Vector3(), aim = new T.Vector3();
   const allowed=springBoundary(world);
   const gauge=BuddyInstrument.freeSwim(Spring.ascentMPerMinute);
-  let pitch, yaw, moving=false, touch, lastSecond=-1, dirty=true, atSurface=false;
+  let pitch, yaw, moving=false, touch, lastSecond=-1, dirty=true, atSurface=false, wasMoving=false;
   let wet=$('water').selectedIndex===1, lamp=world.night, view=0;
   const keys=new Set();
   const places=[[m.cx-5,-1.2,m.cz+1,.04,-.47],[m.cx,-4,m.cz-1,.95,-.62],
@@ -108,19 +124,28 @@ function createSpringSwim(world, ui, finish) {
     c.fillStyle='#ffb259';c.fillRect(158,40,4,26);
   }
   function step(dt,force=false) {
-    if(paused()&&!force) { halt();return; }
+    if(paused()&&!force) {
+      halt();
+      if(!wasMoving)return;
+      dt=0;
+    }
     const steer=(keys.has('ArrowRight')?1:0)-(keys.has('ArrowLeft')?1:0);
     const tilt=(keys.has('ArrowUp')?1:0)-(keys.has('ArrowDown')?1:0);
     if(steer||tilt){yaw+=steer*dt*1.4;pitch+=tilt*dt;dirty=true;}
     pitch=T.MathUtils.clamp(pitch,-1.54,1.54);
     heading.set(Math.cos(yaw)*Math.cos(pitch),Math.sin(pitch),Math.sin(yaw)*Math.cos(pitch));
-    if (moving||keys.has('w')||keys.has('W')) move(Math.min(.25,dt));
+    const forward=moving||keys.has('w')||keys.has('W');
+    if(forward)move(Math.min(.25,dt));
     const state=gauge.step(-eye.y,dt);
     if(state.end){finish();report('Your simulated swim ended at low gas. You’re back over the spring.');return;}
-    if (force||dirty||Math.floor(state.seconds)!==lastSecond) {
+    // Paint the first stationary frame at full resolution. A held key
+    // at the boundary and an idle view need no further scene draws.
+    if (force||dirty||Math.floor(state.seconds)!==lastSecond)
       instruments(state);
-      if (dirty||force) world.firstPerson(eye,aim.copy(eye).add(heading),
-        {haze:wet?1.6/+$('swim-range').value:0,torch:lamp,fov:78});
+    if (dirty||force||wasMoving) {
+      wasMoving=dirty && !!(steer||tilt||forward);
+      world.firstPerson(eye,aim.copy(eye).add(heading),
+        {haze:wet?1.6/+$('swim-range').value:0,torch:lamp,fov:78,moving:wasMoving});
       dirty=false;
     }
   }
@@ -164,11 +189,13 @@ function createSpringSwim(world, ui, finish) {
     chart.hidden=!SpringAtlas.draw(chart,{guest:eye});
     const where=eye.y===0?'At the surface':'≈'+value(-eye.y)+' below the surface';
     $('pocket-reading').textContent=where+(chart.hidden?' · map unavailable':' · approximate north');
-    dirty=true;
     glass.showModal();
     glass.scrollTop=0;
   }
   listen($('pocket'),'click',openPocket);
+  // The stationary frame may already have drawn while the dialog was
+  // open. Apply the chosen visibility and light on either way out.
+  listen(glass,'close',()=>{dirty=true;});
   listen($('resume-swim'),'click',resume);
   listen($('wet'),'click',()=>{wet=!wet;pocket();});
   listen($('lamp'),'click',()=>{lamp=!lamp;pocket();});

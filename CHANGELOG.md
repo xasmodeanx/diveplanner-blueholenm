@@ -2,6 +2,10 @@
 
 [Open the full review](https://xasmodeanx.github.io/diveplanner-blueholenm/?edition=19-plan) · [Focused 3D view](https://xasmodeanx.github.io/diveplanner-blueholenm/terrain/?edition=19-map) · [Build history](docs/RELEASE.md#full-app-history) · [Open checks](docs/engineering/VERIFICATION.md#findings-and-gaps)
 
+## Unreleased · 25 December 2026
+
+The illustrated walls and floor now meet along shared edges. Turning the spring draws the latest pose once per frame during a drag. The full detail returns when movement stops. Turn off **Estimated fill** to compare the separate mapped patches at the same view. In the planner, **Measure** highlights selectable underwater rock in gold when the detailed illustration is on. See the [local review](docs/BLUE-HOLE.md#check-the-interior-repair).
+
 ## Edition 19 · 21 December 2026
 
 Both maps now include the [illustrated grounds](docs/BLUE-HOLE.md#explore-the-grounds). Open **Spring guide → Explore the grounds**. From the street, follow the two parking areas toward the pool. Look for the bathrooms to the northwest, the Blue Hole Convention Center to the southwest and three small blue shades. Step under the long open roof immediately south of them to see the picnic tables on dirt. Look back from the cliff and choose **Pool** to return.

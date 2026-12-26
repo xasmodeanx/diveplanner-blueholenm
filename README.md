@@ -26,6 +26,8 @@ One model unit represents one metre. Turn off **Estimated fill** to inspect gaps
 
 ## Run Blue Hole locally
 
+**In this checkout** the [interior repair](docs/BLUE-HOLE-TERRAIN.md#connected-interior) joins the walls and floor into one surface. Turn quickly below the V, reverse and stop. Check the same spot with **Estimated fill** off to see the original patches. The hosted links above still point to Edition 19.
+
 Use Python 3 from the repository root in a POSIX shell. The checkout’s `index.html` and `tools/stage.py` still open the inherited lake planner. The commands below build Blue Hole with local assets and serve only the staged files.
 
 ```sh

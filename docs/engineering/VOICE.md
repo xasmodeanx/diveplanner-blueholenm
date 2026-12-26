@@ -30,6 +30,12 @@ Preserve the navy masthead, buddies, cream labels and clear teal water. At the o
 
 Name the cut’s hidden frame and the stripes at Far wall and Rock by the line, including with the note closed. Keep the dot beside the bend on the rock and the fastening unknown. When a cut hides a selected feature, explain how to restore it. Show the exterior of the grate from open water without directions for approaching it. Ask on site which entries are open. Check [the same landmarks](CONOPS.md#reviewing-the-site-on-a-phone) by touch and keyboard and with spoken controls.
 
+### Turning and measuring
+
+A visitor turning below the V should see the underside stay attached to the wall. Keep the stripes, contours, solid pins and cut legible through a reversal. Show a solid rock pin only while its target is visible. Say when the detailed wall failed and explain how to inspect the underlying patches.
+
+In Measure, distinguish selectable underwater rock from striped estimates. With either fill setting, use gold for eligible underwater patches, a ring for a chosen point and separate keyboard feedback. Name the action and confirm the first hit with depth. A missed tap should help the visitor try again without losing the first point or a completed span. Keep the bearing direction, loss of measurements on a layer change and uncertainty clear.
+
 ### The cutaway
 
 Use the clarity of a National Geographic natural-history plate as an editorial reference. Compose an original section through the middle. Let an attentive reader follow the shape from the rim down both walls to the floor. Keep any off-plane features distinguishable from features intersected by the cut. Preserve uncertainty about unseen geology. Avoid decorative strata that imply a surveyed contact.

@@ -28,6 +28,16 @@ The wider scene is an illustration. Opening it clears a measurement, restores **
 
 **If 3D fails**, the planner offers **Read the adventure**, **Open the spring guide** and a readable plan. Use **Try 3D again** in Explore. In the focused model, read **About** and use **Reload**. Keep the original invitation before reloading.
 
+### Check the interior repair
+
+Use the [local build](#local-review) or a portable file made from this checkout. The links above open the earlier public review.
+
+1. Choose **The V** and close the note. Turn along the wall, reverse direction and let go. Look up under the ledge. The rock should stay together and the view should stop with your finger. Fine texture sharpens again when the view stops.
+2. Turn off **Estimated fill** at the same angle. The original patches can overlap, float apart or leave gaps. Stripes on the connected view show where the shape was estimated. Neither view establishes clearance.
+3. In the planner, restore **Estimated fill** and choose **Measure**. Zoom in on a gold patch of rock, tap it and look for a ring and a depth. Choose a second patch. **Legs** lists the straight span and the bearing from the first point to the second. Tapping a stripe keeps the points you chose. **Done**, **Start over** and changes to **Cutaway**, **Water** or **Estimated fill** clear the measurements.
+
+If the detailed walls are unavailable, a simpler illustration keeps the basin together. To inspect underwater rock, turn off **Estimated fill** under **View options → Water** and reopen **Measure**.
+
 ## Guide and guest
 
 ### If someone sent you a link

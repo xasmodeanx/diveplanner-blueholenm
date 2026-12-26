@@ -72,11 +72,12 @@ function snapshot(pixels) {
 async function run(browser,kind) {
   const art=kind==='pixels.js'||kind==='divers.webp';
   const lose=kind.startsWith('lost');
+  const compare=kind==='plain'||kind==='color';
   const delayed=art?kind:lose?'wall.bin':kind==='plain'?'wall.js':'';
   const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
   const page=await context.newPage(),errors=[],requests=[];
   page.setDefaultTimeout(210000);
-  let release,waiting=false;
+  let release,waiting=false,waitingForDrawing=false;
   const hold=new Promise(r=>{release=r;});
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{
@@ -88,6 +89,12 @@ async function run(browser,kind) {
     if(address.origin!==target.origin){errors.push(address.origin);return route.abort();}
     const name=address.pathname.split('/').pop();
     requests.push(name);
+    // BH-023, BH-026. The simpler wall can already be turned while the
+    // detailed one is on its way. Compare like geometry in both runs.
+    if(compare && name==='joins.bin'){
+      waitingForDrawing=true;
+      await hold;
+    }
     if(delayed&&name===delayed) {
       waiting=true;
       await hold;
@@ -119,11 +126,13 @@ async function run(browser,kind) {
     }
     await page.tap('#guide');await page.tap('#spots [data-place=wall]');
     await canvas.press('ArrowLeft');
-    if(kind==='color'||kind==='plain') {
+    if(compare) {
       assert.match(await page.textContent('#wall-status'),/unavailable/);
       assert.equal(await page.evaluate(()=>audit.invalid>0),kind==='color');
+      await page.waitForFunction(()=>audit.world.clip.rim && audit.world.clip.grounds && audit.world.clip.water);
+      assert(waitingForDrawing && await page.evaluate(()=>!audit.world.joins && audit.world.hull.visible));
     }
-    const before=await page.evaluate(snapshot,!art&&!lose);
+    const before=await page.evaluate(snapshot,compare);
     assert(before.same);
     assert.equal(before.location,'Far wall');
     assert.deepEqual(before.buddies,[!art,!art]);
@@ -150,21 +159,23 @@ async function run(browser,kind) {
     release();
     await page.waitForLoadState('load');
     if(art)await page.waitForFunction(()=>window.CoveCels?.ready);
-    const after=await page.evaluate(snapshot,false);
+    if(compare)await page.waitForFunction(()=>audit.world.joins?.visible);
+    const after=await page.evaluate(snapshot,compare);
     assert(after.same);
     assert.deepEqual(after.buddies,[true,true]);
     assert.deepEqual(after.pose,before.pose);
     assert.equal(after.location,before.location);
     assert(await page.isVisible('.friends'));
-    if(!art){
+    if(compare){
       assert.deepEqual(before.tone,[false,false,false]);
       assert.deepEqual(before.tone,after.tone);
-      assert(before.view.length>8000);
+      assert(before.view.length>8000 && after.view.length>8000 && before.view!==after.view,
+        'installing the detailed wall changes the view');
       await page.tap('#fill');await page.tap('#cut');
       assert(await page.evaluate(()=>!audit.world.hull.visible && audit.world.cut));
     }
     assert.deepEqual(errors,[]);
-    return before.view;
+    if(compare)return {loading:before.view,detailed:after.view};
   }catch(e){
     console.log('Interrupted',kind,errors.slice(0,3),requests.slice(-4),await page.locator('#message p').allTextContents());
     throw e;
@@ -177,15 +188,17 @@ async function run(browser,kind) {
   const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,
     args:[...require('./graphics.cjs')]});
   try{
-    const cases=process.env.RECOVERY_CASES||'plain color base pixels.js divers.webp lost lost-error';
+    const cases=(process.env.RECOVERY_CASES||'plain color base pixels.js divers.webp lost lost-error').split(' ');
     const result={};
-    for(const kind of cases.split(' ')){
+    for(const kind of cases){
       result[kind]=await run(browser,kind);
       console.log('PASS',kind);
     }
-    if(result.plain&&result.color){
-      assert(result.color===result.plain,'base colors on exactly the same pixels');
-      console.log('PASS identical canvas after optional shader failure');
+    if(cases.includes('plain') && cases.includes('color')){
+      for(const phase of ['loading','detailed']){
+        assert(result.color[phase]===result.plain[phase],phase+' base colors on exactly the same pixels');
+        console.log('PASS identical canvas after optional shader failure',phase);
+      }
     }
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

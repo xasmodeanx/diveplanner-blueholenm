@@ -32,7 +32,11 @@ For S5 begin at the street without naming the buildings for the reviewer. Observ
 
 Follow the last tread to both standing areas and over the concrete face to the natural ledge. Distinguish the reported upper depth from the lower V point and the dry east slab. Follow each group of four floats to its square. Find the separate buoy and three bars, then the bend at the slab. Distinguish the reported anchor from the separate round lid. The anchor illustration is [pending](../BLUE-HOLE-TERRAIN.md#pending-underwater-work).
 
+Drag along the wall, reverse direction under the V and stop over the bed. The view should follow the gesture without lagging behind. Look for broken silhouettes or floating rock during the turn and when it stops. Repeat in free swim and in the cut. With estimates hidden, expect separate patches where observations end.
+
 Turn and zoom along the far wall. Track the same patch as the hatching disappears. Check the [oblique views](../BLUE-HOLE-TERRAIN.md#inspection-poses), the hidden frame, the floor and the exterior grate. Ask what a depth label or stripe can establish. Check that the visitor can recover the starting view and explain the boundary. Keep [open findings](VERIFICATION.md#findings-and-gaps) separate from intended behavior.
+
+In the planner, start a measurement near the V. Try a striped surface after the first point, then zoom in and finish on mapped rock. The miss should leave the first point in place. Check the straight span and bearing in Legs. Let the visitor identify which point came first. Repeat with only the simpler drawing available. Choose the layer before measuring, since changing water clarity or estimated fill clears the ruler.
 
 ### Following the visit
 

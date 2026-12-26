@@ -58,7 +58,7 @@ def check_assets(folder):
     geometry = (folder / "blue-hole.glb").read_bytes()
     rim_hash = hashlib.sha256(rim).hexdigest()
     overlay = hashlib.sha256(model.encode("utf-8") + rim).hexdigest()
-    if (overlay != "d989ade1ea4b92642f4ab7bca172b70a3abfb2cb8d00d6fe2eee5db2350ccd13" or
+    if (overlay != "5b7c2fbc21729b6755f040d4f5ad27c6443e6a494fdcc576dd69079e5f1c5441" or
             f"size:{len(rim)},digest:'{rim_hash}'" not in reader or
             f"const base='{hashlib.sha256(geometry).hexdigest()}'" not in reader):
         raise ValueError("Incorrect cliff transfer")
@@ -73,7 +73,7 @@ def check_assets(folder):
     join_digest = hashlib.sha256(joins).hexdigest()
     # A new stair profile can move the backing even with an identical GLB.
     pair = hashlib.sha256(model.encode("utf-8") + joins).hexdigest()
-    if (pair != "897705d1b4f00dcbd5f3666e34af8956cb6797099483c8d5e944cf51e3b25bff" or
+    if (pair != "b0f30b10bf739079e6653b503b3795b196adeac9117a80c8b3e52a0fc7ad2fb1" or
             "const joins = {size:" + str(len(joins)) + ",digest:'" + join_digest + "'};" not in model):
         raise ValueError("Return mesh does not match the guide and reader")
     expected = hashlib.sha256(colors).hexdigest()
