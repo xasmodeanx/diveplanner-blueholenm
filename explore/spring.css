@@ -48,6 +48,8 @@ body.moonlit #map,body.moonlit #vista{background:radial-gradient(ellipse at 52% 
 #map canvas:focus-visible {outline:3px solid var(--ember);outline-offset:-4px}
 #map canvas {cursor:grab}
 #map canvas:active {cursor:grabbing}
+/* A gap in the source can reveal the tan backdrop beside a gold target. */
+#stage.measuring #map {background:radial-gradient(ellipse at 50% 20%,#12506b,#061b32)}
 #stage.measuring canvas{cursor:crosshair}
 body.unlocked #welcome #walk:not([hidden]),body.unlocked #explore #next {display:flex}
 #viewer #pins button {

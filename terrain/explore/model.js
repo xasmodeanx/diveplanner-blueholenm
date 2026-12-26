@@ -2,8 +2,8 @@
 (function (root) {
   'use strict';
   const digest = '3b0ea9aa3b4a59b165db343690f7c40f4544a03eb2a85362bdebb6e647c0c118';
-  // BH-024. The optional returns are paired with this guide and terrain.
-  const joins = {size:1485132,digest:'ee7577c1a006515dd69b43ba3c727fb3c14d754c4bf2e32cdcc50661b03c3ab0'};
+  // BH-024. The connected drawing is paired with this guide and terrain.
+  const joins = {size:1580454,digest:'203e2139de8dc312961413338a93771fba49586322840b0201c9de3198313ed3'};
   const size = 8439604, vertices = 238977, faces = 384562;
   const wallStart = 179761, reverseStart = 194097, wallEnd = 197451;
   const slabEnd = 200506, sweepEnd = 208914, morningEnd = 214225;
@@ -12,6 +12,8 @@
   const strataEnd = 232122, crownTurn = 232379;
   const crownEnd = 232564, entryTurn = 236555;
   const terrain = 238094, terrainFaces = 382876;
+  // The GLB puts the steps, dry rock and land between the two wet surveys.
+  const dryStart = 150082, dryEnd = 162175;
   const land = 97118, original = 100422;
   const underwater = i => i < 93665 || (i >= original && i < terrain);
   // BH-005. Keep the raw survey intact and its triangle numbers stable.
@@ -372,7 +374,7 @@
 
   // BH-019. Anchor the two ends of the final stair independently. Run the
   // top out to the front face and close the wall at its visible rock seam.
-  function entry(p, points, faces, n) {
+  function entry(p, points, faces, n, coarse) {
     const at = i => Array.from(p.slice(3*i,3*i+3));
     const stair = [at(97096),at(97097)];
     const [a,b] = stair.map(([x,y,z])=>[x-.00318,y-.17750,z+.00513]);
@@ -482,14 +484,14 @@
       triangle(post(4),left[j-1],left[j]);
       triangle(post(7),right[j],right[j-1]);
     }
-    terrace(points,faces,n,wall,toe,rails);
+    terrace(points,faces,n,wall,toe,rails,coarse);
     return {positions:concrete,indices,jambStart};
   }
 
   // Continue the contact down over the natural rock. The bands and
   // irregular breaks between them are drawn. The reported top near 12 ft
   // is above the point that the two recordings tie to the lower shelf.
-  function terrace(points,faces,n,wall,toe,rails) {
+  function terrace(points,faces,n,wall,toe,rails,coarse) {
     const add=p=>{points.push(...p);return points.length/3-1;};
     // Guide cross-sections in displayed metres. The first row picks up the
     // reported shallow shoulder. The following rows carry the V past its
@@ -536,7 +538,10 @@
         const flake=.037*Math.sin(4*z+drop)+.025*Math.sin(9*z+drop*3)+.01*Math.sin(25*z);
         const depth=y+(h-y)*drop+weather*(.032*Math.sin(3*z)+.4*flake);
         const push=weather*(.074*Math.cos(2.6*z+.3)+flake);
-        return add([x+distance*(u-x)+push,depth,z+(v-z)*drop]);
+        // The coarse wall itself is visible while loading. Ease out the
+        // last return below the stair to avoid a backwards-facing fold.
+        const reach=coarse ? drop*(1.5-.5*drop) : distance;
+        return add([x+reach*(u-x)+push,depth,z+(v-z)*drop]);
       });
       for(let i=1;i<row.length;i++)
         faces.push(previous[i-1],previous[i],row[i-1],row[i-1],previous[i],row[i]);
@@ -552,7 +557,9 @@
       faces.push(k,previous[mid],k+1);
     }
     left.push(37+n);right.push(49+n);
-    const shoulder=add([1.54,-1.65,4.39]), end=add([1.32,-2.22,-4.53]);
+    // Leave the last fan inside the return at the stair wing on the
+    // loading mesh. The full construction guide has its own local fits.
+    const shoulder=add([1.54,-1.65,4.39]), end=add([1.32,-2.22,coarse?-4.28:-4.53]);
     for(let i=0;i<left.length;i++) faces.push(left[i],left[(i+1)%left.length],shoulder);
     for(let i=0;i<right.length;i++) faces.push(right[(i+1)%right.length],right[i],end);
   }
@@ -697,7 +704,7 @@
   // Only adjust the illustrated surface near the grate. Work in a chart
   // tangent to the sightline from the same origin as the angular bins.
   // A radial displacement preserves the ordering of neighbouring rays.
-  function backGrate(positions, points, faces) {
+  function backGrate(positions, points, faces, coarse) {
     const lx=3.446-cx, ly=-27.324+9, lz=11.713-cz;
     const H=Math.hypot(lx,lz), R=Math.hypot(H,ly);
     function project(x,y,z) {
@@ -725,6 +732,7 @@
     const depthAt=depthBounds(controls);
     const chart=refine(points,faces,project,(r,u,v)=>{
       if (r>4.35**2 || u[2]+v[2]<2*(R-6)) return 0;
+      if(coarse)return r<1.55**2?.165:.40;
       return r<1.55**2?.105:r<2.65**2?.20:.37;
     });
     chart.forEach(([u,v,w],i)=>{
@@ -738,6 +746,44 @@
       points[k+1]+=(points[k+1]+9)*f;
       points[k+2]+=(points[k+2]-cz)*f;
     });
+  }
+
+  // The closure and round lid have opaque sides. Both the loading mesh
+  // and the detailed interior meet those sides below their upper edges.
+  // These are drawing controls in display metres, never measurements.
+  const bedding = {
+    grate:[3.45914,-27.37828,12.17081],
+    across:[.169,.15277,-.97370],along:[-.96737,-.16349,-.19355],
+    normal:[-.18880,.97461,.12040],half:[.968,.64],back:.076,lidDepth:.235
+  };
+  function seatFallback(points,faces) {
+    const {top,up}=fixture();
+    refine(points,faces,(x,y,z)=>[x-top[0],z-top[2],y],
+      (r,a,b)=>r<.8**2 && a[2]+b[2]<-38 ? .08 : 0);
+    const {grate,across,along,normal,half,back,lidDepth}=bedding;
+    const dot=(axis,x,y,z)=>axis[0]*x+axis[1]*y+axis[2]*z;
+    // Change only the range along an existing ray, keeping the original
+    // shared edges and keeping the near side of the metal unobstructed.
+    function sit(i,center,axis,depth,plate) {
+      const x=points[i]-cx,y=points[i+1]+9,z=points[i+2]-cz;
+      const scale=(dot(axis,center[0]-cx,center[1]+9,center[2]-cz)-depth)/dot(axis,x,y,z);
+      const u=cx+x*scale-center[0],v=y*scale-9-center[1],w=cz+z*scale-center[2];
+      const distance=plate ? Math.hypot(Math.max(0,Math.abs(dot(across,u,v,w))-half[0]),
+        Math.max(0,Math.abs(dot(along,u,v,w))-half[1])) :
+        Math.hypot(u+depth*axis[0],v+depth*axis[1],w+depth*axis[2]);
+      const t=plate ? fade((.74-distance)/.53) : fade((.68-distance)/.36);
+      const change=t*(scale-1);
+      points[i]+=change*x;
+      points[i+1]+=change*y;
+      points[i+2]+=change*z;
+    }
+    for(let i=0;i<points.length;i+=3) {
+      const x=points[i],y=points[i+1],z=points[i+2];
+      if(y< -24 && Math.abs(z-grate[2])<3 && Math.abs(x-grate[0])<3)
+        sit(i,grate,normal,back,true);
+      if(y< -19 && Math.abs(z-top[2])<2 && Math.abs(x-top[0])<2)
+        sit(i,top,up,lidDepth,false);
+    }
   }
 
   // All 97 rescue controls used the earlier shelf registration. Apply
@@ -929,7 +975,7 @@
 
   // BH-021. Fit the drawing behind the separate slab and rubble patches.
   // Keep the line clear of the drawing without joining it to measured rock.
-  function backLine(positions,points,faces) {
+  function backLine(positions,points,faces,coarse) {
     const {foot,tail}=descent();
     const R=-foot[1]-9;
     function project(x,y,z) {
@@ -992,6 +1038,7 @@
       // Keep the finer spacing at the line and slab. The lower bed
       // slope needs fewer subdivisions around the outlying patches.
       const extra=Math.min(.11,.44*Math.max(0,apron(x,z)-.17));
+      if(coarse)return r<.38**2?.08:.29+Math.max(extra,.44*Math.max(0,d-.17));
       return r<.38**2 ? .038 : .078+Math.max(extra,.44*Math.max(0,d-.17));
     });
     chart.forEach(([u,v,w],i)=>{
@@ -1052,7 +1099,7 @@
   // Construction lines for orientation only. Each column starts on the approximate
   // opening. Angular samples from inside the pool accommodate overhangs. Keep the
   // original surface buffer entirely separate from this smooth, hatched estimate.
-  function guide(positions) {
+  function guide(positions,coarse=false) {
     const n = 96, rows = 36, level = 9, tau = 2 * Math.PI;
     const start = [], angles = [], bins = Array.from({length:n * (rows + 1)}, () => []);
     for (let i = 0; i < n; i++) {
@@ -1197,24 +1244,29 @@
       }
     }
     edgeAt.forEach(([x,z],i)=>points.splice(3*(1+i),3,x,0,z));
-    const landing = entry(positions,points,faces,n);
-    backWall(positions,points,faces,wallStart,reverseStart,1);
-    backWall(positions,points,faces,reverseStart,wallEnd,-1);
-    // Both newer ranges cross the site chart's last column or approach
-    // the opposite meridian. Keep the local chart seam at site +90°.
-    backWall(positions,points,faces,slabEnd,morningEnd,-1);
-    // The motion panels straddle ±180° on the site chart.
-    // Keep their local seam on the quarter turn away from them.
-    backWall(positions,points,faces,bedEnd,strataTurn,1);
-    // Four shorter panels cross the other chart's seam near site -90°.
-    backWall(positions,points,faces,strataTurn,strataEnd,-1);
-    // Three small upper ledges lie on each side of the cut.
-    backWall(positions,points,faces,strataEnd,crownTurn,1);
-    backWall(positions,points,faces,crownTurn,crownEnd,-1);
-    backShelf(positions,points,faces);
-    backEntry(positions,points,faces);
-    backGrate(positions,points,faces);
-    backLine(positions,points,faces);
+    const landing = entry(positions,points,faces,n,coarse);
+    // The offline builder needs all the local fits. The viewer only
+    // needs a light fallback and the shared entry while the drawing loads.
+    if (!coarse) {
+      backWall(positions,points,faces,wallStart,reverseStart,1);
+      backWall(positions,points,faces,reverseStart,wallEnd,-1);
+      // Both newer ranges cross the site chart's last column or approach
+      // the opposite meridian. Keep the local chart seam at site +90°.
+      backWall(positions,points,faces,slabEnd,morningEnd,-1);
+      // The motion panels straddle ±180° on the site chart.
+      // Keep their local seam on the quarter turn away from them.
+      backWall(positions,points,faces,bedEnd,strataTurn,1);
+      // Four shorter panels cross the other chart's seam near site -90°.
+      backWall(positions,points,faces,strataTurn,strataEnd,-1);
+      // Three small upper ledges lie on each side of the cut.
+      backWall(positions,points,faces,strataEnd,crownTurn,1);
+      backWall(positions,points,faces,crownTurn,crownEnd,-1);
+      backShelf(positions,points,faces);
+      backEntry(positions,points,faces);
+    }
+    backGrate(positions,points,faces,coarse);
+    backLine(positions,points,faces,coarse);
+    if(coarse)seatFallback(points,faces);
     meetShore(points,faces,n);
     // The two meridians on the cut now include the shared midpoints of
     // refined edges. The section plate and its outline must follow them.
@@ -1440,7 +1492,7 @@
     return {buoy,top,foot,bars,cords,tail};
   }
 
-  const api = {bankRevision:2,joins,slabPoint,wallPoint,wallStart,reverseStart,wallEnd,slabEnd,sweepEnd,morningEnd,screeEnd,bedEnd,motionEnd,strataTurn,strataEnd,crownTurn,gratePoint,grateStart,descent,eastEntry,eastFocus,entryEdge, landingFocus, vPoint, contactPoint, lowPoint, surround, extent, guide, source, decode, observed, fixture, digest, size, vertices, faces, underwater, land, original, terrain, terrainFaces, equipment, rim, waterline, lipPoint, cx, cz, section};
+  const api = {bankRevision:2,dryStart,dryEnd,joins,bedding,slabPoint,wallPoint,wallStart,reverseStart,wallEnd,slabEnd,sweepEnd,morningEnd,screeEnd,bedEnd,motionEnd,strataTurn,strataEnd,crownTurn,gratePoint,grateStart,descent,eastEntry,eastFocus,entryEdge, landingFocus, vPoint, contactPoint, lowPoint, surround, extent, guide, source, decode, observed, fixture, digest, size, vertices, faces, underwater, land, original, terrain, terrainFaces, equipment, rim, waterline, lipPoint, cx, cz, section};
   if (typeof module !== 'undefined') module.exports = api;
   else root.BlueHole = api;
 })(globalThis);

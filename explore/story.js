@@ -103,7 +103,7 @@ function createSpringStory(world, ui, reduce, sound) {
       };
       world.firstPerson(current.eye,current.aim,{orientation:current.orientation,
         fov:current.fov,offset:current.shift,time:reduce.matches?0:t/1000,
-        torch:world.night && index>=3});
+        torch:world.night && index>=3,moving:from!==to && u<1});
       lastRender=t;tick=u;
     }
     if (force || t-lastPaint>53) {

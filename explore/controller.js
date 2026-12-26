@@ -86,15 +86,16 @@ globalThis.SpringScene = (() => {
   }
 
   // BH-014. The estimates can cover real terrain but cannot be measured.
-  // Match the shell shader. First keep only the basin side of each
-  // triangle. When looking inward through the near bank, also reject
-  // local folds whose surrounding surface faces away.
+  // The fitted mesh and fallback expose only the basin side of each
+  // triangle. Retain the smooth-normal check only for comparisons with
+  // the older, double-sided construction guide.
   function opaqueWall(T,wall,point,corners,direction) {
     const {position,normal}=wall.geometry.attributes;
     const v=i=>new T.Vector3().fromBufferAttribute(position,i);
     const triangle=corners.map(v);
     const n=T.Triangle.getNormal(...triangle,new T.Vector3());
     if(n.dot(direction)<=0)return false;
+    if(wall.material.side===T.BackSide)return true;
     const center=wall.material.uniforms?.center?.value;
     if(!center || (point.x-center.x)*direction.x+(point.z-center.y)*direction.z>=0)return true;
     const weights=T.Triangle.getBarycoord(point,...triangle,new T.Vector3()).toArray();
@@ -130,8 +131,10 @@ globalThis.SpringScene = (() => {
     function blocks(obj) {
       const {attributes,index}=obj.geometry, pos=attributes.position;
       const result=[];
-      for(let i=0;i<index.count;i+=3*64) {
-        const end=Math.min(index.count,i+3*64), box=new T.Box3();
+      const {start,count}=obj.geometry.drawRange;
+      const stop=Math.min(index.count,start+count);
+      for(let i=start;i<stop;i+=3*64) {
+        const end=Math.min(stop,i+3*64), box=new T.Box3();
         for(let j=i;j<end;j++) box.expandByPoint(a.fromBufferAttribute(pos,index.array[j]));
         result.push({box,start:i,end});
       }
@@ -151,7 +154,7 @@ globalThis.SpringScene = (() => {
             if(ia===ib)continue;
             a.fromBufferAttribute(pos,ia); b.fromBufferAttribute(pos,ib); c.fromBufferAttribute(pos,ic);
             if(!ray.intersectTriangle(a,b,c,false,hit) || hit.x>limit || cropped(obj,hit) || hit.distanceTo(eye)>=stop) continue;
-            if(obj!==hull || opaqueWall(T,hull,hit,[ia,ib,ic],direction)) return true;
+            if((obj!==hull && obj.material?.side!==T.BackSide) || opaqueWall(T,obj,hit,[ia,ib,ic],direction)) return true;
           }
         }
       }
@@ -163,6 +166,7 @@ globalThis.SpringScene = (() => {
     // Never draw the paths and buildings on invented level ground.
     if(!globalThis.SpringGround || !globalThis.createSpringLandscape)
       throw Error('Surrounding land unavailable');
+    if(!model.bedding)throw Error('Incompatible basin model');
     const canvas = document.createElement('canvas');
     canvas.tabIndex = 0;
     canvas.setAttribute('role','img');
@@ -177,7 +181,7 @@ globalThis.SpringScene = (() => {
     let groundsKey, groundsGuide;
     let lastW = 0, lastH = 0, onSize;
     const north = SpringAtlas.north, pair = [];
-    const renderer = new T.WebGLRenderer({canvas,antialias:true,alpha:true,stencil:true,powerPreference:'low-power'});
+    const renderer = new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'low-power'});
     const ratio = Math.min(2, devicePixelRatio || 1);
     renderer.setPixelRatio(ratio);
     renderer.localClippingEnabled = true;
@@ -201,7 +205,8 @@ globalThis.SpringScene = (() => {
       if(tap && (e.touches.length!==1 ||
         Math.hypot(e.touches[0].clientX-tap.x,e.touches[0].clientY-tap.y)>8)) tap=null;
     });
-    listen(surface,'touchcancel',()=>{tap=null;});
+    listen(surface,'touchcancel',()=>{tap=null;dragging=false;});
+    listen(surface,'pointercancel',()=>{mouse=null;dragging=false;});
     listen(surface,'touchend',e=>{
       const selected=tap;
       tap=null;
@@ -227,6 +232,14 @@ globalThis.SpringScene = (() => {
     const sky = {light:{value:0}, haze:{value:0}, contours:{value:1}, immersive:{value:0}, torch:{value:0}};
     sky.wall=globalThis.SpringWall?.create(T,renderer,model);
     const clip = window.buildBasin(T,model,data,scene,ratio,sky);
+    if(!clip.density || !clip.gear) {
+      // A tab opened during an update can still have the old renderer.
+      abort.abort();
+      orbit.dispose();
+      sky.wall?.dispose();
+      renderer.dispose();
+      throw Error('Incompatible basin renderer');
+    }
     const rock = scene.getObjectByName('Blue Hole');
     const landing = scene.getObjectByName('Entry platform');
     const east = scene.getObjectByName('East entry');
@@ -245,10 +258,11 @@ globalThis.SpringScene = (() => {
     // A guide label indicates the visible face, never the rear of the barrier.
     // A late cliff layer replaces the scene's private display index.
     // Rebuild occlusion blocks after attach, hide and rollback.
-    let blocker, pickVersion=-1;
+    let blocker, pickVersion=-1, pickFill;
     function blocked(...args) {
-      if(pickVersion!==rock.geometry.index.version || !blocker){
-        blocker=obscured(T,rock,hull,marker,line,landing,east,fixture,clip.rim);
+      if(pickVersion!==rock.geometry.index.version || pickFill!==hull.visible || !blocker){
+        blocker=obscured(T,rock,hull,marker,line,landing,east,fixture,clip.rim,clip.joins,clip.gear);
+        pickFill=hull.visible;
         pickVersion=rock.geometry.index.version;
       }
       return blocker(...args);
@@ -256,8 +270,10 @@ globalThis.SpringScene = (() => {
     const grateBehind=()=>camera.position.clone().sub(marker).dot(exterior)<.02 ||
       blocked(camera.position,cut ? cx+.0001 : Infinity);
     const floor=new T.Vector3(...end);
-    const floorBehind=()=>blocked(camera.position,cut?cx+.0001:Infinity,floor);
-    const wallBehind=key=>cut || (key==='lid' && camera.position.clone().sub(lid).dot(normal)<.02) ||
+    const simplified=()=>hull.visible && !clip.joins;
+    const floorBehind=()=>simplified() || blocked(camera.position,cut?cx+.0001:Infinity,floor);
+    const wallBehind=key=>cut || (key!=='lid' && simplified()) ||
+      (key==='lid' && camera.position.clone().sub(lid).dot(normal)<.02) ||
       blocked(camera.position,Infinity,key==='slab'?slab:key==='lid'?lid:wall);
     let homeDistance, frame = 0;
     const cancel = () => { cancelAnimationFrame(frame); frame = 0; };
@@ -292,17 +308,19 @@ globalThis.SpringScene = (() => {
                                forward.x*north[0]+forward.z*north[1]);
       return (360 + angle*180/Math.PI) % 360;
     }
-    // BH-024. The estimated return mesh can arrive after the first frame.
+    // BH-024. The connected interior can arrive after the first frame.
     // Keep a running swim's collision buckets and visible solids in sync.
     const joinRequest = new AbortController();
-    let waiting, swimming = false;
+    let waiting, joinTimer, swimming = false;
     const joinStatus = get('join-status');
     if (joinStatus) joinStatus.hidden = true;
     function stopJoins() {
+      clearTimeout(joinTimer);
       waiting = null;
       joinRequest.abort();
     }
     function unavailable() {
+      stopJoins();
       clip.finishLight?.();
       if (!stopped && joinStatus) joinStatus.hidden = false;
     }
@@ -403,29 +421,29 @@ globalThis.SpringScene = (() => {
         if(!stopped && !groundRequest.signal.aborted)noGrounds();
       }
     }
-    function installJoins(data) {
-      if (stopped) return;
-      if (swimming) { waiting = data; return; }
-      clip.connect(data);
-      repaint();
+    function attachJoins() {
+      if(!waiting || stopped || swimming || measuring?.active)return;
+      const incoming=waiting;
+      waiting=null;
+      try {
+        clip.connect(incoming);
+        blocker=null;
+      } catch { unavailable(); }
     }
     async function loadJoins() {
-      if (stopped) return;
-      const gl = renderer.getContext();
-      if (!gl.getContextAttributes()?.stencil || !gl.getParameter(gl.STENCIL_BITS) ||
-          !model.joins || !globalThis.SpringJoins || !clip.connect) return unavailable();
-      const timeout = setTimeout(()=>{
-        stopJoins();
-        unavailable();
-      },20000);
+      if (stopped || joinRequest.signal.aborted) return;
+      if (!model.joins || !globalThis.SpringJoins || !clip.connect) return unavailable();
       try {
         const bytes = await asset('joins.bin',model.joins,joinRequest.signal);
         const surface = await SpringJoins.decode(bytes,model,data);
-        if (!joinRequest.signal.aborted) installJoins(surface);
+        if (!stopped && !joinRequest.signal.aborted) {
+          waiting=surface;
+          repaint();
+        }
       } catch {
-        unavailable();
+        if(!joinRequest.signal.aborted)unavailable();
       } finally {
-        clearTimeout(timeout);
+        clearTimeout(joinTimer);
       }
     }
     const status=get('wall-status');
@@ -442,6 +460,7 @@ globalThis.SpringScene = (() => {
       const lost=()=>renderer.getContext().isContextLost();
       const runnable=()=>!renderer.info.programs.some(p=>p.diagnostics?.runnable===false);
       // Picnic shades and trees cannot supply a ruler point.
+      attachJoins();
       attachRim();
       attachGrounds();
       clip.measureGrounds?.(!!measuring?.active);
@@ -471,6 +490,7 @@ globalThis.SpringScene = (() => {
       }
       if (clip.joins && renderer.properties.get(clip.joins.material).currentProgram?.diagnostics?.runnable === false) {
         clip.disconnect();
+        blocker=null;
         unavailable();
         renderer.render(scene,camera);
         if (stopped || lost()) return false;
@@ -493,6 +513,58 @@ globalThis.SpringScene = (() => {
       sky.wall?.dispose();
       failed('Unable to draw the full model.');
       return false;
+    }
+    // BH-027. OrbitControls updates the camera on every input event. Draw
+    // just the latest one per display frame, even on a fast reversal.
+    // CSS coordinates, the ruler, the depth lines and all geometry stay
+    // fixed. Limit fragment shading during motion on large or dense screens.
+    let dragging=false, queued=0, settle=0, lastTurn=-Infinity;
+    function resolution(value) {
+      if(renderer.getPixelRatio()===value)return;
+      clip.density.value=value;
+      renderer.setDrawingBufferSize(lastW,lastH,value);
+    }
+    function stopMotion() {
+      clearTimeout(settle);
+      cancelAnimationFrame(queued);
+      queued=0;
+      dragging=false;
+      lastTurn=-Infinity;
+    }
+    function motionDensity() {
+      return Math.min(ratio,Math.sqrt(420000/(lastW*lastH)));
+    }
+    function motion(fromDrag=false) {
+      if(stopped || !lastW || !lastH)return;
+      const now=performance.now();
+      const active=fromDrag || now-lastTurn<150;
+      lastTurn=now;
+      if(!active)return;
+      const density=motionDensity();
+      if(density>=ratio)return;
+      resolution(density);
+      clearTimeout(settle);
+      settle=setTimeout(()=>{
+        if(stopped || queued || renderer.getPixelRatio()===ratio)return;
+        resolution(ratio);
+        repaint();
+      },160);
+    }
+    function changed() {
+      // Changing drawing-buffer size clears it. A blocked zoom or a
+      // second trip to Surface may produce no actual camera change.
+      if(!dragging){
+        motion();
+        return draw();
+      }
+      if(!queued)queued=requestAnimationFrame(()=>{
+        queued=0;
+        if(stopped || cinema)return;
+        // A slow last frame can run after both release and the previous
+        // idle timer. Always schedule its own full-resolution repaint.
+        motion(true);
+        draw();
+      });
     }
     function draw() {
       if (stopped || !lastW || !lastH || cinema) return;
@@ -584,15 +656,17 @@ globalThis.SpringScene = (() => {
       camera.aspect = w/h;
       homeDistance = fit(32,34);
       if(!groundsKey)orbit.maxDistance = Math.max(120,2.4*homeDistance);
-      renderer.setSize(w,h,false);
+      stopMotion();
+      clip.density.value=ratio;
+      renderer.setDrawingBufferSize(w,h,ratio);
       camera.updateProjectionMatrix();
       if (cinema) { onSize?.(w,h); return; }
       if (!old) return home();
       if (groundsKey && plan==='grounds' && groundsGuide) return grounds(groundsKey);
       if (groundsKey && groundsGuide) {
         groundsGuide.align(groundsKey,w,h);
-        orbit.update();
-        return draw();
+        if(!orbit.update())draw();
+        return;
       }
       if (plan === 'above') return above(false);
       if (plan === 'side') return side();
@@ -607,8 +681,7 @@ globalThis.SpringScene = (() => {
       if (plan === 'landmark' && subject === 'entry') return center(model.landingFocus,subject);
       if (plan === 'landmark' && subject === 'ledge') return center(model.vPoint(data.positions),subject);
       camera.position.sub(orbit.target).multiplyScalar(homeDistance/old).add(orbit.target);
-      orbit.update();
-      draw();
+      if(!orbit.update())draw();
     }
     function fit(width,height) {
       return Math.max(width/camera.aspect,height)/(2*Math.tan(39*Math.PI/360));
@@ -665,12 +738,13 @@ globalThis.SpringScene = (() => {
         groundsKey=null;
         poolLens();
       }
+      stopMotion();
+      resolution(ratio);
       plan = mode;
       if(mode!=='landmark') subject=null;
       orbit.target.copy(target);
       camera.position.copy(offset).setLength(distance).add(orbit.target);
-      orbit.update();
-      draw();
+      if(!orbit.update())draw();
     }
     function above(align = false) {
       const angle = Math.atan2(north[1],north[0]) - (align ? 0 : .31);
@@ -878,7 +952,7 @@ globalThis.SpringScene = (() => {
       layers();
       resize();
     }
-    function firstPerson(eye,aim,{haze=0,torch=false,fov=72,offset=0,time=0,orientation}={}) {
+    function firstPerson(eye,aim,{haze=0,torch=false,fov=72,offset=0,time=0,orientation,moving=false}={}) {
       if (!cinema || stopped) return;
       camera.position.copy(eye);
       if (orientation) camera.quaternion.copy(orientation);
@@ -890,6 +964,9 @@ globalThis.SpringScene = (() => {
       waterTime=time;
       sky.haze.value = haze;
       sky.torch.value = torch ? 1 : 0;
+      // Story and swim know when their next frame is stationary. Even
+      // at low frame rates, stay at motion density until that frame.
+      resolution(moving ? motionDensity() : ratio);
       render();
     }
     function exit() {
@@ -897,10 +974,6 @@ globalThis.SpringScene = (() => {
       cinema = false;
       swimming = false;
       waterTime=0;
-      if (waiting && !stopped) {
-        clip.connect(waiting);
-        waiting = null;
-      }
       onSize = null;
       sky.immersive.value = 0;
       camera.clearViewOffset();
@@ -919,6 +992,7 @@ globalThis.SpringScene = (() => {
     function release() {
       if (released) return;
       stopped = released = true;
+      stopMotion();
       if (joinStatus) joinStatus.hidden = true;
       if (rimStatus) rimStatus.hidden = true;
       if (groundStatus) groundStatus.hidden = true;
@@ -934,6 +1008,7 @@ globalThis.SpringScene = (() => {
       cutNote.hidden=true;
       resizeObserver?.disconnect();
       orbit.dispose();
+      clip.releaseInterior?.();
       scene.traverse(o => {
         o.geometry?.dispose();
         o.material?.map?.dispose();
@@ -953,6 +1028,7 @@ globalThis.SpringScene = (() => {
       e.preventDefault();
       if (stopped) return;
       stopped = true;
+      stopMotion();
       stopRim();
       stopGrounds();
       stopJoins();
@@ -960,8 +1036,9 @@ globalThis.SpringScene = (() => {
       sky.wall?.dispose();
       failed('3D graphics stopped.');
     });
-    orbit.addEventListener('start',()=>{cancel(); plan='manual';});
-    orbit.addEventListener('change',draw);
+    orbit.addEventListener('start',()=>{cancel(); dragging=true; plan='manual';});
+    orbit.addEventListener('end',()=>{dragging=false;});
+    orbit.addEventListener('change',changed);
     const picker=get('grounds-view'),pool=get('grounds-pool');
     if(picker)listen(picker,'change',()=>grounds(picker.value));
     if(pool)listen(pool,'click',()=>{above(true);canvas.focus({preventScroll:true});});
@@ -986,7 +1063,9 @@ globalThis.SpringScene = (() => {
         if(active())colors(layer.uniforms.wallTiles.value ? 'The walls and floor include extra color from both dives. It adds no depth measurements.' : base);
       });
     }else colors(base);
-    loadJoins();
+    joinTimer=setTimeout(unavailable,20000);
+    if(globalThis.SpringJoins)loadJoins();
+    else listen(window,'spring-joins-ready',loadJoins,{once:true});
     rimTimer=setTimeout(noRim,25000);
     if(globalThis.SpringRim)loadRim();
     else listen(window,'spring-rim-ready',loadRim,{once:true});
