@@ -1,4 +1,4 @@
-// BH-024. Revisit the V, including a reverse approach from open water.
+// BH-024, BH-026. Revisit the V, including a reverse approach from open water.
 // Keep ordinary renders separate from the diagnostic surface-ID pass.
 'use strict';
 const {chromium}=require('playwright');
@@ -31,7 +31,8 @@ function watch() {
   }});
   window.turnTo=([name,eye,aim],mode)=>{
     const w=window.basin;
-    w.clip(mode==='cut',mode!=='off');
+    const fill=!mode.includes('off');
+    w.clip(mode.startsWith('cut'),fill);
     w.camera.position.fromArray(eye);
     w.orbit.target.fromArray(aim);
     w.camera.lookAt(w.orbit.target);
@@ -39,14 +40,14 @@ function watch() {
     w.camera.updateProjectionMatrix();
     w.draw();
     if(w.stopped || w.camera.position.distanceTo(new w.T.Vector3(...eye))>1e-6 ||
-        w.camera.fov!==39 || w.joins.visible!==(mode!=='off'))throw Error('Pose changed at '+name);
+        w.camera.fov!==39 || w.joins.visible!==fill || w.hull.visible!==fill || w.clip.gear.visible!==fill)throw Error('Pose changed at '+name);
   };
 }
 async function images(page) {
   if(!output)return;
   for(const sample of samples) {
     const positions=new Map();
-    for(const mode of ['on','off','cut','on']){
+    for(const mode of ['on','off','cut-off','cut','off','on']){
       const png=await page.evaluate(({sample,mode})=>{
         turnTo(sample,mode);
         return basin.canvas.toDataURL('image/png').split(',')[1];
@@ -62,27 +63,21 @@ async function images(page) {
 
 function coverage(poses) {
   const w=window.basin,scene=w.rock.parent,gl=w.canvas.getContext('webgl2');
-  const targets=[w.rock,w.hull,w.joins,w.landing,w.east,w.line,w.fixture,w.clip.rim];
-  // Color only the final surviving fragments. Keep clipping, discards,
-  // ordering, depth and the stencil settings of the displayed materials.
+  const targets=[w.joins,w.hull,w.rock,w.clip.gear,w.landing,w.east,w.line,w.fixture,w.clip.rim];
+  // Preserve the real depth tests, clipping and facing. Red and blue are
+  // the two halves of the wet mesh. Fittings and dry objects are green.
+  // Antialiasing can mix edges but never makes an open pixel opaque.
   scene.background=new w.T.Color(0);
   scene.traverse(o=>{
     if(!o.material)return;
     if(!targets.includes(o)){o.material.colorWrite=false;return;}
-    const original=o.material, m=o.material=original.clone();
+    const original=o.material,m=o.material=original.clone();
     m.uniforms=original.uniforms;
-    const id=targets.indexOf(o)+1;
-    // A single numeric ID would alias other surfaces on antialiased
-    // edges. Red counts all protected samples, green the joins and
-    // blue distinguishes the shell and fittings from recorded rock.
-    const rgb=id===1?'1.,0.,0.':id===2?'0.,0.,1.':id===3?'0.,1.,0.':'1.,0.,1.';
+    const rgb=o===w.joins?'1.,0.,0.':o===w.hull?'0.,0.,1.':'0.,1.,0.';
     m.fragmentShader=m.fragmentShader.replace(/}\s*$/,
       'gl_FragColor=vec4('+rgb+',1.);\n}');
   });
-  function read(show,legacy=false) {
-    w.joins.visible=show;
-    w.joins.renderOrder=legacy ? .6 : 1.1;
-    w.hull.material.stencilWrite=!legacy;
+  function read() {
     w.draw();
     const values=new Uint8Array(gl.drawingBufferWidth*gl.drawingBufferHeight*4);
     gl.readPixels(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.RGBA,gl.UNSIGNED_BYTE,values);
@@ -92,27 +87,50 @@ function coverage(poses) {
   const rows=[];
   for(const sample of poses) {
     turnTo(sample,'on');
-    const none=read(false), before=read(true,true), after=read(true);
-    let sampleCount=0, joins=0, hardware=0, replaced=0, restored=0;
-    for(let i=0;i<none.length;i+=4){
-      if(none[i]===255 && !none[i+2])sampleCount++;
-      if(none[i]===255 && none[i+2]===255)hardware++;
-      if(none[i]!==after[i])replaced++;
-      if(after[i+1]!==255)continue;
-      joins++;
-      if(none[i+2]===255 && !none[i] && !before[i+1])restored++;
+    const view=read();
+    // Swap the two wet batches without changing how the frame, grate
+    // or line is drawn at its point of contact with the ground.
+    const order=w.joins.renderOrder;
+    w.joins.renderOrder=w.hull.renderOrder+.1;
+    const reversed=read();
+    w.joins.renderOrder=order;
+    let observed=0,fill=0,hardware=0,changed=0;
+    for(let i=0;i<view.length;i+=4){
+      if(view[i]===255)observed++;
+      if(view[i+1]===255)hardware++;
+      if(view[i+2]===255)fill++;
+      if(view[i]!==reversed[i] || view[i+1]!==reversed[i+1])changed++;
     }
-    // The near bend must fill the center. Looking through it formerly
-    // returned the plinth, which has a different diagnostic color.
     if(sample[0]==='bend'){
       const x=gl.drawingBufferWidth>>1,y=gl.drawingBufferHeight>>1;
       const at=4*(y*gl.drawingBufferWidth+x);
-      if(after[at]!==0 || after[at+1]!==0 || after[at+2]!==255)
-        throw Error('Expected submerged wall at the bend, got '+after.slice(at,at+3));
+      if(view[at+2]!==255)throw Error('Expected submerged wall at bend, got '+view.slice(at,at+3));
     }
-    rows.push({pose:sample[0],sampleCount,hardware,joins,replaced,restored});
+    rows.push({pose:sample[0],observed,fill,hardware,changed});
   }
-  return rows;
+
+  // From the middle, look all the way around and down. Every ray in
+  // this sweep ends below the surface, so a clear pixel is a real hole.
+  const {cx,cz}=w.model;
+  let gaps=0,omitted=0;
+  for(let i=0;i<25;i++){
+    const angle=Math.PI*i/12;
+    const aim=i===24?[cx,-22,cz-.2]:[cx+8*Math.cos(angle),-10,cz+8*Math.sin(angle)];
+    turnTo(['sweep',[cx,-9,cz],aim],'on');
+    const count=image=>{
+      let n=0;
+      for(let k=0;k<image.length;k+=4)
+        if(image[k]+image[k+1]+image[k+2]<252)n++;
+      return n;
+    };
+    gaps+=count(read());
+    if(i===0) {
+      w.hull.visible=false;
+      omitted=count(read());
+      w.hull.visible=true;
+    }
+  }
+  return {rows,gaps,omitted};
 }
 
 (async()=>{
@@ -135,13 +153,15 @@ function coverage(poses) {
     });
     await p.waitForFunction(()=>basin.canvas.height===742 && basin.canvas.width===390);
     await images(p);
-    const rows=await p.evaluate(coverage,samples);
+    const {rows,gaps,omitted}=await p.evaluate(coverage,samples);
+    console.log({gaps,omitted});
     console.table(rows);
     assert.deepEqual(errors,[]);
-    assert(rows.every(r=>r.replaced===0),'The joins must preserve the visible foreground');
-    assert(rows.slice(0,4).every(r=>r.sampleCount>100 && r.joins>100),'Recorded and estimated surfaces must both draw');
-    assert(rows.find(r=>r.pose==='below').restored>100,'Recover near returns over an occluded far wall');
-    assert(rows.some(r=>r.hardware>100),'Check a real equipment silhouette');
-    console.log('PASS BH-024 · same pose, protected pixels and recovered returns');
+    assert.equal(gaps,0,'Full turn and floor must have no open pixels');
+    assert(omitted>100,'The sweep must detect missing infill');
+    assert(rows.every(r=>r.changed===0),'Visible rock and fittings are independent of infill order');
+    assert(rows.slice(0,3).every(r=>r.observed>100 && r.fill>100),'See both surfaces at the V');
+    assert(rows.find(r=>r.pose==='cord').hardware>100,'Inspect the actual line');
+    console.log('PASS BH-024 BH-026 · restored poses, hardware, complete turn and floor');
   } finally {await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

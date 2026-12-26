@@ -8,6 +8,7 @@ function createSpringRuler(world, ui) {
   let active=false, first, start, serial=0, message='', x=.5,y=.5, cycle=.75;
   const metric = () => CoveSettings.metric();
   const length = m => '≈'+(m/(metric()?1:.3048)).toFixed(1)+(metric()?' m':' ft');
+  const moreRock='For underwater rock, turn off Estimated fill in View options, then reopen Measure.';
   function point(p) {
     return (p.y<0 ? 'Below water ' : 'Above water ')+length(Math.abs(p.y));
   }
@@ -36,7 +37,7 @@ function createSpringRuler(world, ui) {
     const leg=shots.at(-1);
     const result=message || (first ? point(first)+' · Pick the other end' :
       leg ? 'Leg '+leg.num+' · '+length(leg.from.distanceTo(leg.to))+' · '+bearing(leg.from,leg.to) :
-      'Tap solid rock to start · Visual estimates only');
+      world.hull.visible && !world.joins ? moreRock : 'Measure from gold rock · Estimates only');
     if(gauge.textContent!==result) gauge.textContent=result;
     show('spans',!!shots.length);
     show('restart-measure',!!shots.length||!!first);
@@ -45,7 +46,11 @@ function createSpringRuler(world, ui) {
     const {width,height} = canvas.getBoundingClientRect();
     const hit = world.pick(x*width,y*height);
     if (!hit || hit.object!==rock || hit.faceIndex>=model.terrainFaces) {
-      message='Pick solid terrain. Gaps, stripes and gear are excluded.';
+      // Switching fill ends Measure. Keep a visitor who has a point or
+      // a leg on the current layer, even during a delayed detail load.
+      message=!world.hull.visible ? 'Pick gold rock. Gaps and gear are excluded.' :
+        world.joins ? 'Zoom in and pick unstriped gold rock.' :
+        first || shots.length ? 'Zoom in and pick solid terrain above water.' : moreRock;
     } else {
       message='';
       if (!first) first=hit.point.clone();
@@ -60,6 +65,7 @@ function createSpringRuler(world, ui) {
   }
   function key(e) {
     if (!active || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return false;
+    if(e.key==='Enter'||e.key===' '||e.key.startsWith('Arrow'))show('measure-cursor',true);
     if (e.key==='Enter'||e.key===' ') mark();
     else if(e.key.startsWith('Arrow')) {
       const {clamp}=T.MathUtils;
@@ -75,12 +81,13 @@ function createSpringRuler(world, ui) {
     tape.replaceChildren();
     draw();
   }
-  function toggle(state) {
+  function toggle(state,keyboard=false) {
     active=state;
     $('stage').classList.toggle('measuring',active);
     $('measure').setAttribute('aria-pressed',String(active));
     $('measure').textContent=active?'Done':'Measure';
-    show('measure-cursor',active);
+    // A fixed reticle on a touch screen can look like a selected point.
+    show('measure-cursor',active && keyboard);
     gauge.setAttribute('aria-live',active?'polite':'off');
     if (!active) { clear(); show('spans',false);show('restart-measure',false); }
     world.layers();
@@ -89,7 +96,9 @@ function createSpringRuler(world, ui) {
   function reset(){ if(active) toggle(false); }
   // A drag, a pinch or a canceled gesture is never a mark.
   canvas.addEventListener('pointerdown',e=>{
-    if(active) start=e.isPrimary && e.button===0 ? [e.pointerId,e.clientX,e.clientY] : null;
+    if(!active)return;
+    show('measure-cursor',false);
+    start=e.isPrimary && e.button===0 ? [e.pointerId,e.clientX,e.clientY] : null;
   },true);
   canvas.addEventListener('pointercancel',()=>{start=null;},true);
   canvas.addEventListener('pointermove',e=>{
@@ -101,11 +110,11 @@ function createSpringRuler(world, ui) {
     const rect=canvas.getBoundingClientRect();
     x=(e.clientX-rect.left)/rect.width; y=(e.clientY-rect.top)/rect.height; mark();
   },true);
-  $('measure').onclick=()=>toggle(!active);
+  $('measure').onclick=e=>toggle(!active,e.detail===0);
   $('restart-measure').onclick=()=>{clear();canvas.focus({preventScroll:true});};
   $('spans').onclick=()=>{
     const box=modal('Measured legs');
-    el('p','Straight spans between model points include slope. Bearings use estimated north. Neither a span through rock nor a gap indicates a route. The last 24 spans stay here until you finish or switch the cut.',box,'fine');
+    el('p','Straight spans between model points include slope. Bearings run from the first point to the second and use estimated north. Neither a span through rock nor a gap indicates a route. Measure keeps the last 24 spans. Done, Start over and changes to Cutaway, Water or Estimated fill clear them.',box,'fine');
     const unit=metric()?1:.3048;
     const field=el('label','Distance per kick cycle ('+(metric()?'m':'ft')+')',box);
     const input=el('input','',field);

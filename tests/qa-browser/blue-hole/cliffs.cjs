@@ -39,7 +39,8 @@ function watch(mode){
     const scene=rock.parent;
     if(w.east.visible!==(w.hull.visible && !on) ||
         rock.material.uniforms.rimLight.value!==(on?1:0) ||
-        (on && !clip.rim.material.stencilWrite) ||
+        (on && (!clip.rim.material.depthWrite || !clip.gear.visible ||
+          rock.geometry.drawRange.start!==3*w.model.dryStart)) ||
         !!clip.rim?.visible!==on || !!scene.getObjectByName('Vegetation on the cliff')?.visible!==on ||
         ground.geometry.drawRange.start!==(on?mesh.replace*3:0))return false;
     const f=rock.geometry.index.array,p=data.positions;

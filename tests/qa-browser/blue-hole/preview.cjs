@@ -65,6 +65,7 @@ function observe() {
           const firstFill=drawn.visible && laser.intersectObject(drawn,false).find(retained);
           return {error:Math.hypot(dx,dy),hit:onRock?.faceIndex,
             blocked:firstFill && firstFill.distance<onRock.distance,
+            obstruction:firstFill && firstFill.point.distanceTo(mark),
             point:onRock?.point.distanceTo(mark),front:eye.position.clone().sub(mark).dot(new T.Vector3(-.1888,.9746,.1204))};
         };
         window.visibleGrate=()=>visibleMark('grate',mark);
@@ -361,7 +362,9 @@ async function run() {
         assert(await pin.evaluate(b=>b.classList.contains('locator')));
         // The shelf obscures the precise hardware in the starting section.
         const front=await page.evaluate(()=>window.visibleGrate());
-        assert(front.point>8 && front.hit<382876,JSON.stringify(front));
+        // The shelf may be a fitted triangle. The same sightline must
+        // still meet the near shelf well before it reaches the grate.
+        assert(front.blocked ? front.obstruction>8 : front.point>8 && front.hit<382876,JSON.stringify(front));
         await pin.tap(); await verify();
         assert(!await pin.evaluate(b=>b.classList.contains('locator')));
         await tap('reset');

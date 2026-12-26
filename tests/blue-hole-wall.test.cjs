@@ -361,7 +361,7 @@ test('BH-008, BH-014 · stale model reads cannot mount or evict a different revi
     fetch:url=>new Promise((resolve,reject)=>requests.push({url,resolve,reject}))};
   runInNewContext(readFileSync(join(__dirname,'../explore/controller.js'),'utf8'),ctx);
   function choose(id) {
-    ctx.BlueHole={size:1,digest:id.repeat(64),decode:b=>{
+    ctx.BlueHole={...model,size:1,digest:id.repeat(64),decode:b=>{
       assert.equal(new Uint8Array(b)[0],id.charCodeAt(0));
       decoded.push(id);
       return {};
@@ -397,4 +397,10 @@ test('BH-008, BH-014 · stale model reads cannot mount or evict a different revi
   finish(5,'e');await retry;
   assert.deepEqual(decoded,['b','a','d','e']);
   assert.deepEqual(mounted,Array(5).fill('canvas'));
+  // An older script can present the right GLB with the wrong drawing
+  // contract. It must not clear the canvas and try a NaN draw range.
+  delete ctx.BlueHole.bedding;
+  await open(/Incompatible basin model/);
+  assert.equal(mounted.length,5);
+  assert.equal(requests.length,6);
 });

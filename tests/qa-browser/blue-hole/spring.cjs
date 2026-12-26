@@ -1041,13 +1041,13 @@ function watchScene(mode) {
       return scene;
     };
   }});
-  if (mode==='none') for (const name of ['WebGLRenderingContext','WebGL2RenderingContext']) {
+  if (mode==='no-stencil') for (const name of ['WebGLRenderingContext','WebGL2RenderingContext']) {
     const proto=window[name]?.prototype;
     if(!proto)continue;
     const get=proto.getParameter;
     proto.getParameter=function(p){return p===this.STENCIL_BITS ? 0 : get.call(this,p);};
   }
-  if (mode==='shader') Object.defineProperty(window,'buildBasin',{
+  if (['shader','swim-shader'].includes(mode)) Object.defineProperty(window,'buildBasin',{
     configurable:true,get:()=>builder,set(value) {
       builder=(...args)=>{
         const clip=value(...args), connect=clip.connect;
@@ -1059,7 +1059,7 @@ function watchScene(mode) {
       };
     }
   });
-  if (['late','lost','story','moving','deadline'].includes(mode)) {
+  if (['late','lost','story','moving','deadline','places','swim-shader'].includes(mode)) {
     const wait=new Promise(resolve=>window.continueDrawing=resolve);
     Object.defineProperty(window,'SpringJoins',{configurable:true,get:()=>reader,set(value) {
       reader=value;
@@ -1095,7 +1095,7 @@ function watchScene(mode) {
       else fn(t);
     });
   }
-  if(mode==='timeout') {
+  if(mode==='timeout' || mode==='missing') {
     const timer=window.setTimeout;
     window.setTimeout=(fn,delay,...args)=>timer(fn,delay===20000?350:delay,...args);
   }
@@ -1111,7 +1111,68 @@ async function pendingJoin(which) {
     const p=await open(ctx);
     await mapReady(p);
     await p.waitForFunction(()=>window.decodedDrawing);
-    if(which==='deadline') {
+    if(which==='places') {
+      await click(p,'enter');
+      const pin=key=>p.locator('#pins [data-place='+key+']');
+      const pose=()=>p.evaluate(()=>testSpring.camera.position.toArray().concat(testSpring.orbit.target.toArray()));
+      for(const [key,name] of [['wall','Far wall'],['slab','Rock by the line']]){
+        await click(p,'overview');
+        await click(p,'book');
+        await p.locator('#stops button').filter({hasText:name}).click();
+        await click(p,'reveal-layer');
+        assert(!await pin(key).isVisible(),'No rock pin on a simplified wall');
+        await click(p,'layers');
+        await frame(p,'fill').uncheck();
+        await click(p,'close-options');
+        await pin(key).waitFor({state:'visible'});
+        await click(p,'layers');
+        await frame(p,'fill').check();
+        await click(p,'close-options');
+        assert(!await pin(key).isVisible());
+      }
+      const before=await pose();
+      await click(p,'measure');
+      assert.match(await read(p,'gauge'),/turn off Estimated fill in View options, then reopen Measure/);
+      await grab(p,'measure-simple');
+      await click(p,'layers');
+      await frame(p,'fill').uncheck();
+      await click(p,'close-options');
+      assert.equal(await attr(p,'measure','aria-pressed'),'false');
+      await click(p,'measure');
+      assert.match(await read(p,'gauge'),/Measure from gold rock/);
+      await grab(p,'measure-raw');
+      // Raw gaps can reveal a tan background. Pick an actual highlighted
+      // source face through the same controls that worked with fill on.
+      const target=await p.evaluate(()=>{
+        const w=testSpring,gl=w.canvas.getContext('webgl2');
+        const {left,top,width,height}=w.canvas.getBoundingClientRect();
+        w.draw();
+        const rgb=new Uint8Array(4*gl.drawingBufferWidth*gl.drawingBufferHeight);
+        gl.readPixels(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.RGBA,gl.UNSIGNED_BYTE,rgb);
+        for(let y=height*.25|0;y<height*.75;y+=4)for(let x=40;x<width-40;x+=4){
+          const i=4*((gl.drawingBufferHeight-1-y)*gl.drawingBufferWidth+x);
+          if(rgb[i]<155 || rgb[i+1]<120 || rgb[i+2]>=.8*rgb[i+1] || rgb[i]<=rgb[i+1])continue;
+          if(document.elementFromPoint(left+x,top+y)!==w.canvas)continue;
+          const hit=w.pick(x,y);
+          if(hit?.object===w.rock && w.model.observed(hit.face.a))return [left+x,top+y];
+        }
+      });
+      assert(target,'visible gold rock during recovery');
+      await p.touchscreen.tap(...target);
+      assert.match(await read(p,'gauge'),/Below water .* · Pick the other end/);
+      await grab(p,'measure-raw-hit');
+      await click(p,'layers');
+      await frame(p,'fill').check();
+      await click(p,'close-options');
+      await click(p,'measure');
+      await p.evaluate(()=>window.continueDrawing());
+      await p.waitForFunction(()=>window.settledDrawing);
+      assert(await p.evaluate(()=>!testSpring.joins));
+      await click(p,'measure');
+      await pin('slab').waitFor({state:'visible'});
+      assert(await p.evaluate(()=>testSpring.joins.visible));
+      assert.deepEqual(await pose(),before);
+    } else if(which==='deadline') {
       await p.evaluate(()=>window.expireJoin());
       assert.equal(await frame(p,'join-status').evaluate(n=>n.hidden),false,
         'Tell the visitor when decode times out, even while the decoder is suspended');
@@ -1185,6 +1246,10 @@ async function joinRecovery(which) {
   try {
     await ctx.addInitScript(watchScene,which);
     const p=await open(ctx,{intercept:async(url,r)=>{
+      if(which==='missing' && url.pathname.endsWith('/joins.js')){
+        await r.abort();
+        return true;
+      }
       if(!url.pathname.endsWith('/joins.bin'))return false;
       reads++;
       if(which==='damaged'){
@@ -1204,7 +1269,7 @@ async function joinRecovery(which) {
     await click(p,'enter');
     await p.waitForFunction(()=>!!window.testSpring);
     const canvas=await p.locator('#map canvas').elementHandle();
-    if(which==='late' || which==='lost'){
+    if(['late','lost','swim-shader'].includes(which)){
       await p.waitForFunction(()=>window.decodedDrawing);
       await click(p,'layers');
       await frame(p,'fill').uncheck();
@@ -1228,28 +1293,49 @@ async function joinRecovery(which) {
         console.log('PASS BH-024 · obsolete fill retired across context loss');
         return;
       }
-      await click(p,'dive');
-      await see(p,'view-depth');
-      await p.evaluate(()=>window.continueDrawing());
-      await p.waitForFunction(()=>window.settledDrawing);
-      assert(await p.evaluate(()=>testSpring.cinema && testSpring.hull.visible && !testSpring.joins));
-      await click(p,'exit-swim');
-      assert(await p.evaluate(()=>!testSpring.cinema && !testSpring.hull.visible && !testSpring.joins.visible));
+      if(which==='swim-shader'){
+        // Install the detailed interior while hidden. Compile it for
+        // the first time after the swim has already built collisions.
+        await p.evaluate(()=>window.continueDrawing());
+        await p.waitForFunction(()=>testSpring.joins && !testSpring.joins.visible);
+        await click(p,'dive');
+        await p.waitForFunction(()=>testSpring.cinema && !testSpring.joins &&
+          testSpring.hull.visible && !document.querySelector('#join-status').hidden);
+        await p.keyboard.down('ArrowRight');
+        await p.waitForTimeout(280);
+        await p.keyboard.up('ArrowRight');
+        assert(await p.evaluate(()=>!testSpring.stopped && testSpring.cinema));
+        await click(p,'exit-swim');
+        assert(await p.evaluate(()=>!testSpring.hull.visible));
+      }else{
+        await click(p,'dive');
+        await see(p,'view-depth');
+        await p.evaluate(()=>window.continueDrawing());
+        await p.waitForFunction(()=>window.settledDrawing);
+        assert(await p.evaluate(()=>testSpring.cinema && testSpring.hull.visible && !testSpring.joins));
+        await click(p,'exit-swim');
+        assert(await p.evaluate(()=>!testSpring.cinema && !testSpring.hull.visible && !testSpring.joins.visible));
+      }
       await click(p,'layers');
       await frame(p,'fill').check();
       await click(p,'close-options');
-      assert(await p.evaluate(()=>testSpring.hull.visible && testSpring.joins.visible));
+      assert(await p.evaluate(failed=>testSpring.hull.visible &&
+        (failed?!testSpring.joins:testSpring.joins.visible),which==='swim-shader'));
+    }else if(which==='no-stencil'){
+      await p.waitForFunction(()=>window.testSpring?.joins?.visible);
+      assert(await p.evaluate(()=>document.querySelector('#join-status').hidden &&
+        !testSpring.rock.material.stencilWrite && !testSpring.joins.material.stencilWrite));
     }else{
       await p.waitForFunction(()=>!document.querySelector('#join-status').hidden);
       assert(await p.evaluate(()=>!testSpring.joins && testSpring.hull.visible && !testSpring.rock.material.stencilWrite));
     }
     await p.waitForFunction(()=>window.testSpring.rock.material.uniforms.wallTiles?.value);
-    assert.equal(reads,which==='none'?0:1);
+    assert.equal(reads,which==='missing'?0:1);
     await click(p,'cut');
     assert(await p.evaluate(c=>testSpring.cut && testSpring.rock.visible &&
       !testSpring.stopped && document.querySelector('#map canvas')===c,canvas));
     await grab(p,'join-'+which);
-    if (which==='shader') {
+    if (which==='shader'||which==='swim-shader') {
       const events=errors.splice(marker);
       assert(events.length && events.every(e=>/BH024_TEST/.test(e)),JSON.stringify(events));
     }
@@ -1283,6 +1369,7 @@ async function fieldMeasure(){
     };
     await select('Stair landing');
     await grab(p,'tape-entry');
+    assert(!await visible(p,'measure-cursor'),'A touch screen starts with no apparent point');
     const blank=await p.evaluate(()=>{
       const w=testSpring, {left,top,width,height}=w.canvas.getBoundingClientRect();
       const q=w.project(new w.T.Vector3(...w.model.landingFocus));
@@ -1292,11 +1379,28 @@ async function fieldMeasure(){
     });
     assert(blank[2],JSON.stringify(blank));
     await p.touchscreen.tap(blank[0],blank[1]);
-    assert.match(await read(p,'gauge'),/Pick solid terrain/);
+    assert.match(await read(p,'gauge'),/Zoom in and pick unstriped gold rock/);
     assert.equal(await p.locator('#tape circle').count(),0);
     await click(p,'measure');
     await select('The V');
+    assert.match(await read(p,'gauge'),/Measure from gold rock/);
     await grab(p,'tape-v');
+    const miss=await p.evaluate(()=>{
+      const w=testSpring,{width,height,left,top}=w.canvas.getBoundingClientRect();
+      for(const dx of [.5,.4,.6])for(const dy of [.5,.6,.4,.3]){
+        const x=Math.round(width*dx),y=Math.round(height*dy);
+        if(document.elementFromPoint(left+x,top+y)===w.canvas && w.pick(x,y)?.object===w.hull)
+          return [left+x,top+y];
+      }
+    });
+    assert(miss,'visible estimated triangle near the V');
+    const missWith=async dots=>{
+      await p.touchscreen.tap(...miss);
+      assert.match(await read(p,'gauge'),/Zoom in and pick unstriped gold rock/);
+      assert.equal(await p.locator('#tape circle').count(),dots);
+      assert.equal(await attr(p,'measure','aria-pressed'),'true');
+      await grab(p,'tape-miss-'+dots);
+    };
     // Get two pixels over different camera-derived faces and compare
     // the user's readout to their Euclidean distance in metres.
     const pair=await p.evaluate(()=>{
@@ -1318,16 +1422,24 @@ async function fieldMeasure(){
     assert(pair,'two visible recorded surfaces at the V');
     await p.touchscreen.tap(...pair.a);
     assert.match(await read(p,'gauge'),/Below water .* ft · Pick the other end/);
+    assert.equal(await p.locator('#tape circle').count(),1);
+    assert(!await visible(p,'measure-cursor'));
+    await grab(p,'tape-first');
     await canvas.focus();await p.keyboard.press('Enter');
+    assert(await visible(p,'measure-cursor'));
     assert.match(await read(p,'gauge'),/different point/);
+    await missWith(1);
     await p.touchscreen.tap(...pair.b);
+    assert(!await visible(p,'measure-cursor'));
     assert((await read(p,'gauge')).includes('Leg 1 · ≈'+(pair.d/.3048).toFixed(1)+' ft · '));
     assert.equal(await p.locator('#tape circle').count(),2);
     await grab(p,'tape-checked');
     await settings(p);await click(p,'display-units');
     await p.keyboard.press('Escape');
     assert((await read(p,'gauge')).includes('Leg 1 · ≈'+pair.d.toFixed(1)+' m · '));
+    await missWith(2);
     await click(p,'spans');
+    assert.match(await read(p,'modal'),/Water or Estimated fill clear them/);
     assert.match(await read(p,'modal'),/kick cycles/);
     await p.locator('#modal input').first().fill('0');
     assert.match(await read(p,'modal'),/Enter a positive distance/);
@@ -1336,6 +1448,8 @@ async function fieldMeasure(){
     await p.getByRole('button',{name:'Remove leg 1'}).click();
     await p.waitForSelector('#modal',{state:'hidden'});
     assert(!await visible(p,'spans'));
+    await p.touchscreen.tap(...pair.b);
+    await click(p,'restart-measure');
     await canvas.focus();await p.keyboard.press('Space');
     assert.match(await read(p,'gauge'),/Below water .* m · Pick the other end/);
     await p.keyboard.press('ArrowLeft');
@@ -1396,10 +1510,10 @@ async function run(name) {
         }
         break;
       case 'pending':
-        for(const mode of ['story','moving','deadline']) await pendingJoin(mode);
+        for(const mode of ['places','story','moving','deadline']) await pendingJoin(mode);
         break;
       case 'recovery':
-        for(const mode of ['none','damaged','timeout','late','lost','shader']) await joinRecovery(mode);
+        for(const mode of ['no-stencil','missing','damaged','timeout','late','lost','shader','swim-shader']) await joinRecovery(mode);
         break;
     }
     assert.deepEqual(escapes,[]);

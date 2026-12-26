@@ -390,7 +390,10 @@ test('BH-014 visible estimates occlude ruler hits and transparent outer walls do
   assert(visible(vector([0,0,0])).object===near);
 });
 
-test('BH-018 the low view reaches the rubble while the higher ledge still hides part of the far wall',async()=>{
+// Keep the source and original construction-guide controls for rebuilding.
+// The active filled lip blocks the low ray. blue-hole-joins.test.cjs checks
+// that obstruction and the restored sightline from a higher eye.
+test('BH-018 · the source and offline guide preserve the original rubble and ledge rays',async()=>{
   const ctx={};
   require('node:vm').runInNewContext(readFileSync(join(__dirname,'../explore/controller.js'),'utf8'),ctx);
   const data=await parsed, {positions:p,indices:ids}=data;

@@ -1,250 +1,687 @@
-"""BH-024 · Draw returns from open rock edges to the estimated wall.
+"""BH-024, BH-026. Fit one continuous illustrated basin to the displayed rock.
 
-Optional offline tool. Nothing it produces is an observation. Run this with a
-new output path after changing the terrain, display exclusions or guide.
+Offline only. Supply a new output path. Reproduce with the versions named
+in BLUE-HOLE-TERRAIN.md. The browser loads the result without these tools.
 """
+
 import argparse
 import hashlib
 import json
 from pathlib import Path
-import struct
 import subprocess
 import tempfile
 
 import numpy as np
-from scipy.spatial import ConvexHull
+from scipy.ndimage import gaussian_filter, map_coordinates
+from scipy.spatial import cKDTree, Delaunay
+
+
+# Face numbers belong to exactly this survey and display mask. Preserve
+# entire triangles around named points, color checks and former loose edges.
+CONTACTS = [
+    # Wall and slab, strata on both sides, contrasting patches and bed.
+    368452, 366205, 371989, 372047, 372186, 372371, 372603, 372654, 372735,
+    372990, 108377, 108380, 289453, 289521, 315927,
+    # Both faces of the V, the far wall, the tip, rock contact and low point.
+    177430, 178084, 364682, 298992, 195363, 195395, 195426, 195685,
+    187392, 188732, 268646,
+    # The two lower wall patches and the ledge obscuring them from above.
+    164836, 369023, 369060,
+    # Immediate neighbors of the signed color pair.
+    108378, 108708, 108206, 108578, 109662,
+    # The original 29 edges in blue-hole-joins.test.cjs.
+    195447, 169779, 195442, 177478, 176117, 380015, 380016, 380017, 176115,
+    372896, 298033, 265531, 125062, 349271, 372002, 216467, 375088, 375741,
+    380227, 380825, 381873, 382875, *range(380139, 380146)
+]
+
+
+def check(condition, reason):
+    if not condition:
+        raise ValueError(reason)
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def fit_guide(points):
+    """Apply only the three coordinate fits from terrain-exchange df5d762."""
+    check(sha(points.astype('<f4')) == '2ea5db0b617f222a15eba3c2bc77ff19a7fa093f50242f81039df41d9710a417',
+          'Unexpected construction guide')
+    tree = cKDTree(points)
+    matched = set()
+    for name, axis, count in [('crown', 2, 475), ('landing', 0, 2458), ('reverse', 2, 218)]:
+        file = Path(__file__).with_name('terrain') / f'wet-{name}-v1.bin'
+        rows = np.fromfile(file, '<f4').reshape(count, 4)
+        distance, ids = tree.query(rows[:, :3], k=2)
+        check(np.all(distance[:, 0] == 0) and np.all(distance[:, 1] > 0),
+              f'Unmatched or ambiguous {name} control')
+        matched.update(ids[:, 0])
+        points[ids[:, 0], axis] = rows[:, 3]
+    check(len(matched) == 3151 and
+          sha(points.astype('<f4')) == '6bd7d6d6f079d80d6126dcd8b73ba5f0b014a025da434a8fda063ed29aec6a69',
+          'Changed or conflicting guide controls')
 
 
 def length(v):
-    return np.sqrt((v * v).sum(axis=-1))
+    return np.linalg.norm(v, axis=-1)
+
+
+def unit(v):
+    return v / length(v)[..., None]
+
+
+def normals(triangles):
+    a, b, c = triangles.transpose(1, 0, 2)
+    return np.cross(b - a, c - a)
 
 
 def edges(faces):
     return faces[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2)
 
 
-def key(pairs, n):
-    return pairs.min(1) * n + pairs.max(1)
+def keys(pairs, n):
+    return pairs.min(1) * np.int64(n) + pairs.max(1)
 
 
-def close_gaps(faces, p, unit, depth, front, safe):
-    """Connect *short* adjacent sides of gaps in the view from open water."""
-    sample = np.flatnonzero(front)
-    triangles = sample[ConvexHull(unit[sample]).simplices]
-    keys, first, count = np.unique(key(edges(faces), len(p)),
-                                   return_index=True, return_counts=True)
-    pairs = edges(triangles)
-    ids = key(pairs, len(p))
-    find = np.minimum(len(keys)-1, np.searchsorted(keys, ids))
-    present = keys[find] == ids
-    boundary = present & (count[find] == 1)
-    reject = present & ~boundary
-
-    # Work on the sphere to avoid a seam at zero azimuth. At a shared
-    # edge the new face must be on the opposite side to the old one.
-    a, b = pairs[boundary].T
-    old = faces[first[find[boundary]] // 3].sum(1) - a - b
-    new = np.repeat(triangles.sum(1), 3)[boundary] - a - b
-    plane = np.cross(unit[a], unit[b])
-    reject[boundary] = ((unit[old] * plane).sum(1) *
-                        (unit[new] * plane).sum(1)) >= 0
-    links = boundary.reshape(-1, 3).sum(1)
-    keep = (links >= 1) & ~reject.reshape(-1, 3).any(1)
-
-    # Short chords only. Require two open sides above 27 cm. Avoid
-    # spanning the face of a step, the underside of a ledge or equipment.
-    points = p[triangles]
-    rays = unit[triangles]
-    r = depth[triangles]
-    span = length(points - np.roll(points, 1, 1)).max(1)
-    lateral = length(rays - np.roll(rays, 1, 1)) * r
-    change = np.abs(r - np.roll(r, 1, 1))
-    keep &= (span < .5) & (change.max(1) < .32)
-    keep &= (change - 1.16 * lateral).max(1) < .067
-    keep &= (span < .27) | (links >= 2)
-    bridges = triangles[keep]
-    bridges = bridges[safe(p[bridges])]
-
-    # Normalize winding and ordering for the distributed numeric asset.
-    a, b, c = p[bridges].transpose(1, 0, 2)
-    reverse = (unit[bridges[:, 0]] * np.cross(b - a, c - a)).sum(1) >= 0
-    bridges[reverse] = bridges[reverse, ::-1]
-    k = (bridges.argmin(1)[:, None] + np.arange(3)) % 3
-    bridges = np.take_along_axis(bridges, k, axis=1)
-    return bridges[np.lexsort(bridges.T[::-1])]
-
-
-def open_edges(faces, n):
+def boundary(faces):
     pairs = edges(faces)
-    _, first, count = np.unique(key(pairs, n), return_index=True, return_counts=True)
-    index = first[count == 1]
-    return pairs[index], index // 3
+    _, first, count = np.unique(keys(pairs, faces.max()+1), return_index=True, return_counts=True)
+    return pairs[first[count == 1]]
 
 
-def tangent(edge, owner, faces, unit, p, depth):
-    # The direction away from the observed surface in its tangent plane.
-    a, b = edge.T
-    third = faces[owner].sum(1) - a - b
-    side = np.cross(unit[a], unit[b])
-    side[(side * unit[third]).sum(1) > 0] *= -1
-    side /= np.maximum(length(side), 1e-6)[:, None]
-    side[length(unit[a]-unit[b])*depth[a] < .21*length(p[a]-p[b])] *= .3
-    outward = np.zeros_like(p)
-    for i in (a, b):
-        np.add.at(outward, i, side * .5)
-
-    # Soften abrupt changes along a rim. Taper at branches.
-    junction = np.bincount(edge.ravel(), minlength=len(p)) > 2
-    outward[junction] = 0
-    for _ in range(2):
-        neighbours = np.zeros_like(outward)
-        np.add.at(neighbours, a, outward[b])
-        np.add.at(neighbours, b, outward[a])
-        outward = .64*outward + .18*neighbours
-        outward[junction] *= .1
-    return outward / np.maximum(.42, length(outward))[:, None]
+def perimeter(faces):
+    """Keep the oriented wet boundary, including the two sides of the stair."""
+    side = dict(boundary(faces))
+    order = [0]
+    while side:
+        order.append(side.pop(order[-1]))
+    check(len(order) == 209 and order[-1] == 0, 'Changed wet boundary')
+    return np.array(order[:-1])
 
 
-def clear(points, meta):
-    """Broad exclusions around hardware, including rounding allowance."""
-    mid = points.mean(1)
-    radius = length(points - mid[:, None]).max(1)
-    keep = np.ones(len(mid), bool)
-    # Grate, backing and raised overlap, in the same frame as the drawing.
-    frame = np.array([[.169, .15277, -.97370], [-.96737, -.16349, -.19355],
-                      [-.1888, .97461, .12040]])
-    origin = [3.45914, -27.37828, 12.17081]
-    near = np.flatnonzero(length(mid-origin) < 2.2+radius)
-    corners = (points[near] - origin) @ frame.T
-    lo, hi = corners.min(1), corners.max(1)
-    for left, right in [([-1, -.66, -.112], [1, .66, .026]),
-                        ([-.4, -.31, -.1], [.27, .48, .85])]:
-        keep[near] &= ((hi < left) | (lo > right)).any(1)
-
-    # The main line and its tail. No bridges across the cord or the bars.
-    line = meta['line']
-    def avoid(a, b, clearance):
-        delta = np.asarray(b) - a
-        t = np.clip(((mid - a) @ delta) / (delta @ delta), 0, 1)
-        return length(mid - a - t[:, None]*delta) > radius + clearance
-    keep &= avoid(line['top'], line['foot'], .045)
-    for bar in line['bars']:
-        keep &= length(mid-bar['center']) > radius+.84
-    for a, b in line['tail']:
-        keep &= avoid(a, b, .025)
-
-    lid = meta['fixture']
-    normal = np.array(lid['up'])
-    v = mid - lid['top']
-    height = v @ normal
-    keep &= ((length(v - height[:, None]*normal) > lid['radius']+.004+radius) |
-             (height > radius+.02) | (height < -radius-lid['height']-.002))
-    keep &= length(mid-[14.993, -21.76, -3.69]) > .351+radius
-    for a, b in zip(lid['strand'][2:], lid['strand'][3:]):
-        keep &= avoid(a, b, .05)
-    return keep
+def cross(a, b, c):
+    v, w = b - a, c - a
+    return v[..., 0]*w[..., 1] - v[..., 1]*w[..., 0]
 
 
-def returns(p, edge, direction, unit, guide_ray, next_rock, nearest, active, side):
-    delta = nearest - p
-    gap = length(delta)
-    use = active & (guide_ray > .002) & (gap < 2.25) & (gap > .001)
-    # Stop early if a second mapped layer lies behind this one.
-    behind = next_rock < .92*gap
-    distance = np.where(behind, next_rock, gap)
-    axis = np.where(behind[:, None], unit, delta / np.maximum(1e-6, gap)[:, None])
-    # At overhangs the centre ray can stop in front of the photographed
-    # rim. Nearby open-water views may see the rim and its support on
-    # one ray. End at the first visible support, including another rock.
-    local = ~use & (side[:, 0] > 0) & active
-    use |= local
-    distance[local] = side[local, 0]
-    axis[local] = side[local, 1:4]
-    behind[local] = side[local, 4] > 0
-    d = np.where(use, distance, 0)[:, None]
-    width = .35 * (1 - np.exp(-d / (.35*.83)))
-    width[behind] *= .36
-    width[local] *= .38
-    # Bend the near side outward. Terminate the far side just inside its
-    # backing to absorb round-off and local slope. Quantize before screening.
-    near = axis*(.18*d) + direction*width
-    far = axis*(d + np.where(d > 0, np.where(local[:, None], .010, .026), 0))
-    offsets = np.rint(np.hstack([near, far])*4000).astype('<i2')
-    return edge[use[edge].any(1)], offsets, use
+def area(triangles):
+    return cross(*triangles.transpose(1, 0, 2))
 
 
-def strips(p, edge, offsets, use, safe):
-    """Encode pairs of short sloping strips. Suppress a wide far fan."""
-    n = len(p)
-    v = np.vstack([p, p+offsets[:, :3]/4000, p+offsets[:, 3:]/4000])
-    a, b = edge.T
-    mask = np.zeros(len(edge), dtype=int)
-    for level in (0, 1):
-        i, j = a+n*level*use[a], b+n*level*use[b]
-        u, w = i+n*use[a], j+n*use[b]
-        for k, tri in enumerate((np.stack([j, i, u], 1), np.stack([j, u, w], 1))):
-            q = v[tri]
-            area = .5*length(np.cross(q[:, 1]-q[:, 0], q[:, 2]-q[:, 0]))
-            valid = (area > 1e-9) & (area <= .25) & safe(q)
-            if level and k:
-                # Two close vertices can project to opposite sides of a
-                # recess. Avoid a sheet across it, even on a long return.
-                span = length(p[a]-p[b])
-                valid &= ~use[a] | (length(v[u]-v[w]) < np.maximum(.42, .18+2*span))
-            mask |= valid.astype(int) << (level*2+k)
-
-    # A far triangle is allowed only with an edge-connected path to an
-    # original side. When one endpoint is fixed the two fans are triangles.
-    inner = use[a].astype(int) + 2*use[b]
-    mask[(mask & inner) != inner] = 0
-    mask[use[a] & ((mask & 4) == 0)] &= 3
-    paired = mask > 0
-    return edge[paired], mask[paired]
+def within(points, polygon):
+    x, y = points.T
+    inside = np.zeros(len(points), bool)
+    for a, b in zip(polygon, np.roll(polygon, -1, 0)):
+        i = np.flatnonzero((a[1] > y) != (b[1] > y))
+        inside[i] ^= x[i] < (b[0]-a[0]) * (y[i]-a[1]) / (b[1]-a[1]) + a[0]
+    return inside
 
 
-def build(folder):
-    meta = json.loads((folder / 'meta.json').read_text())
-    p = np.fromfile(folder / 'rock.f32', '<f4').reshape(-1, 3).astype(float)
-    f = np.fromfile(folder / 'tri.u32', '<u4').reshape(-1, 3).astype(np.int64)
-    active = np.fromfile(folder / 'observed.u8', 'u1').astype(bool)
-    rays = np.fromfile(folder / 'ranges.f32', '<f4').reshape(-1, 7)
-    side = np.fromfile(folder / 'side.f32', '<f4').reshape(-1, 5)
-    guide, rock, _, behind = rays[:, :4].T
-    obs = f[active[f].all(1) & (f[:, 0] != f[:, 1])]
-    front = active & (rock >= -.02) & (guide >= -.04) & (guide <= 4.3)
-    delta = p - meta['center']
-    depth = length(delta)
-    unit = delta / depth[:, None]
+def fade(x, a, b):
+    t = np.clip((x-a)/(b-a), 0, 1)
+    return t*t*(3-2*t)
 
-    def safe(points):
-        return clear(points, meta)
-    bridges = close_gaps(obs, p, unit, depth, front, safe)
-    combined = np.vstack([obs, bridges])
-    edge, owner = open_edges(combined, len(p))
-    direction = tangent(edge, owner, combined, unit, p, depth)
-    exposed, offsets, use = returns(p, edge, direction, unit, guide, behind,
-                                    rays[:, 4:].astype(float), active, side)
-    pairs, mask = strips(p, exposed, offsets, use, safe)
-    anchors = np.unique(pairs[use[pairs]])
-    count = len(bridges) + sum(int(x).bit_count() for x in mask)
-    # Fixed records. Each displacement in signed quarter millimetres is
-    # relative to a displayed sample, never to a previously rounded vertex.
-    packed = np.zeros((len(anchors), 4), dtype='<u4')
-    packed[:, 0] = anchors
-    packed.view('<i2')[:, 2:] = offsets[anchors]
-    coded = np.column_stack((pairs[:, 0], 16*pairs[:, 1] + mask))
-    header = struct.pack('<4s4I', b'BHJ1', len(anchors), len(bridges), len(pairs), count)
-    data = (header + packed.tobytes() + bridges.astype('<u4').tobytes() +
-            coded.astype('<u4').tobytes())
-    print('Model', meta['digest'])
-    print('Bridges', len(bridges), 'returns', len(pairs), 'faces', count)
 
-    initial, _ = open_edges(obs, len(p))
-    reachable = (guide[initial].max(1) > .004) & (rock[initial].max(1) > -.04)
-    sample = initial[reachable]
-    covered = np.isin(key(sample, len(p)), key(np.vstack([pairs, edges(bridges)]), len(p)))
-    print('Candidate edges connected from center', covered.sum(), 'of', len(sample))
-    return data
+class Basin:
+    """Use one disk so there is no seam at the last compass bearing.
+
+    Above the -9 m reference, map height and azimuth to concentric rings.
+    This gives the lip of the V and its underside separate locations. Below
+    that level continue by inclination down to one floor point. A scalar
+    range along each ray gives the third coordinate. Distances on this disk
+    are sampling parameters, never site measurements.
+    """
+
+    def __init__(self, folder):
+        def triples(name, dtype):
+            return np.fromfile(folder / name, dtype).reshape(-1, 3)
+
+        self.controls = {k: np.array(v) for k, v in
+                         json.loads((folder / 'controls.json').read_text()).items()}
+        self.origin = self.controls['center']
+        self.rock = triples('positions', '<f4').astype(float)
+        self.source = triples('faces', '<u4').astype(np.int64)
+        mask = np.fromfile(folder / 'observed', 'u1').astype(bool)
+        guide_faces = triples('triangles', '<u4').astype(np.int64)
+        check(sha(self.source.astype('<u4')) == '9895681fadf691d788ac5c62db8deed1e7c2b8183b9f8cb0419104db1d5b87a8'
+              and sha(guide_faces.astype('<u4')) == 'ca862fc87a85be25c3bc1a70dc2c94f90deeaaf29c00f3596aaa28b7d62aadf2',
+              'Recheck the survey, contacts and construction guide indices')
+        rows = self.source
+        self.visible = np.flatnonzero(mask[rows].all(1) & (rows[:, 0] != rows[:, 1]))
+        self.faces = rows[self.visible]
+        self.active = np.unique(self.faces)
+        self.uv = self.chart(self.rock)
+        self.fixed = self.ledge_patches()
+        self.pins = np.unique(rows[self.fixed])
+        self.ranges = self.radius(self.rock)
+        self.tree = cKDTree(self.uv[self.active])
+
+        guide = triples('guide', '<f4').astype(float)
+        fit_guide(guide)
+        self.guide = guide[np.unique(guide_faces)]
+        self.rim = guide[perimeter(guide_faces)]
+        self.loop = self.chart(self.rim)
+        self.contacts = self.uv[rows[self.fixed]]
+        check(np.isin(self.fixed, self.visible).all() and (area(self.contacts) < 0).all(),
+              'Changed observation mask or contact orientation')
+
+    def ledge_patches(self):
+        """Retain two continuous patches on the V for inspection and the
+        ruler. The scan overlaps here. Grow across shared original edges
+        on each side of the lip, stopping at gaps and turned-back faces.
+        """
+        centers = self.rock[self.source].mean(1)
+        fixed = set(CONTACTS)
+        for seed in (179294, 173654):
+            near = np.flatnonzero(length(centers-centers[seed]) < .30)
+            near = near[area(self.uv[self.source[near]]) < -.00025]
+            tags = keys(edges(self.source[near]), len(self.rock)).reshape(-1, 3)
+            patch = near == seed
+            while True:
+                joined = np.isin(tags, tags[patch]).any(1)
+                if np.array_equal(joined, patch):
+                    break
+                patch = joined
+            fixed.update(near[patch])
+        return CONTACTS + sorted(fixed.difference(CONTACTS))
+
+    def chart(self, points):
+        d = points - self.origin
+        r = np.hypot(d[..., 0], d[..., 2])
+        y = d[..., 1]
+        reach = 14*(np.pi/2 + np.arctan2(np.minimum(y, 0), r)) + np.maximum(y, 0)
+        return d[..., [0, 2]] * (reach/np.maximum(r, 1e-8))[..., None]
+
+    def radius(self, xyz):
+        d = xyz - self.origin
+        return np.sqrt((d[:, [0, 2]]**2).sum(1) + np.minimum(d[:, 1], 0)**2)
+
+    def locate(self, uv, r):
+        reach = length(uv)
+        angle = np.minimum(reach/14, np.pi/2)
+        direction = uv / np.maximum(reach[:, None], 1e-12)
+        return self.origin + np.column_stack([
+            direction[:, 0]*np.sin(angle)*r,
+            np.maximum(0, reach-7*np.pi) - r*np.cos(angle),
+            direction[:, 1]*np.sin(angle)*r
+        ])
+
+    def equipment(self, uv):
+        def distance(name):
+            return length(uv - self.chart(self.controls[name]))
+
+        return np.maximum.reduce([fade(distance('lid'), .55, .27),
+                                  fade(distance('foot'), .41, .22),
+                                  fade(distance('marker'), 1.24, .72)])
+
+    def field(self):
+        """Interpolate from broad to fine, correcting for sampling density."""
+        step = .059
+        size = int(64/step) + 2
+
+        def blur(values, scale):
+            return gaussian_filter(values, scale/step, mode='nearest', truncate=3)
+
+        def lookup(grid, uv):
+            return map_coordinates(grid, (uv.T+32)/step, order=1)
+
+        def accumulate(uv, r, scale, floor):
+            cell = np.rint((uv+32)/step).astype(int)
+            ids = cell[:, 0]*size + cell[:, 1]
+
+            def deposit(values):
+                return np.bincount(ids, values, minlength=size*size).reshape(size, size)
+
+            counts = blur(deposit(np.ones(len(ids))), scale)
+            weights = 1/np.maximum(floor, counts.ravel()[ids])
+
+            def samples(confidence=1):
+                return deposit(r*(weights*confidence)), deposit(weights*confidence)
+            return samples
+
+        def fit(data, scale, start, stop):
+            total, weight = data
+            density = blur(weight, scale)
+            return blur(total, scale)/np.maximum(density, 1e-8), fade(density, start, stop)
+
+        guide = accumulate(self.chart(self.guide), self.radius(self.guide), .32, .07)()
+        base, _ = fit(guide, 1.26, 0, .1)
+        for scale in (.54, .256, .115):
+            value, support = fit(guide, scale, .055, .8)
+            base += support*(value-base)
+
+        uv, r = self.uv[self.active], self.ranges[self.active]
+        samples = accumulate(uv, r, .153, .14)
+        data = samples()
+        drawing = base.copy()
+        for scale in (.55, .29, .137, .13):
+            if scale == .13:
+                # Different survey sheets sometimes project onto one cell.
+                # Downweight the outlying ranges in the final local fit.
+                delta = r - lookup(drawing, uv)
+                data = samples(1/(1+(delta/.235)**2))
+                value, support = fit(data, scale, .08, .61)
+            else:
+                value, support = fit(data, scale, .033, .63)
+            drawing += np.minimum(1, support*1.28)*(value-drawing)
+
+        def sample(uv):
+            r = lookup(drawing, uv)
+            return r + (lookup(base, uv)-r)*self.equipment(uv)
+        return sample
+
+    def clear_contacts(self, uv, extent, clearance):
+        """Do not insert a new vertex in a protected source triangle."""
+        tree = cKDTree(uv)
+        keep = np.ones(len(uv), bool)
+        for tri in self.contacts:
+            center = tri.mean(0)
+            nearby = np.array(tree.query_ball_point(center, max(length(tri-center))+extent), int)
+            distance = np.max([cross(a, b, uv[nearby])/length(a-b)
+                               for a, b in zip(tri, np.roll(tri, -1, 0))], 0)
+            keep[nearby[distance < clearance]] = False
+        return keep
+
+    def select(self, sample):
+        """Favor broad coherent patches and retain finer detail at the V."""
+        pts = self.uv[self.active]
+        use = np.zeros(len(self.rock), bool)
+        use[self.active] = ((abs(sample(pts)-self.ranges[self.active]) < .112) &
+                            (self.equipment(pts) < .1))
+        size = length(normals(self.rock[self.faces]))*.5
+        x, y, z = self.rock[self.faces].mean(1).T
+        ledge = (x < 5.8) & (y > -6.7) & (abs(z+1) < 3)
+        good = ((size > .00325) | (ledge & (size > .00038)))
+        # The later wall and rubble strips have much smaller, closely
+        # spaced samples. Keep their contiguous patches at native spacing.
+        fine = (self.faces[:, 0] >= 197451) & (size > .00009)
+        good |= fine
+        good &= (area(self.uv[self.faces]) < np.where(fine, -.00011, -.00065)) & use[self.faces].all(1)
+        ids = np.unique(np.r_[self.faces[good].ravel(), self.pins])
+        fixed = np.isin(ids, self.pins)
+        keep = self.clear_contacts(self.uv[ids], .033, .018)
+        a, b = cKDTree(self.uv[ids]).query_pairs(.097, output_type='ndarray').T
+        span = length(self.uv[ids[a]] - self.uv[ids[b]])
+        spacing = np.where(ids[a] >= 197451, .009, .019)
+        clash = (span < spacing) | (abs(self.ranges[ids[a]]-self.ranges[ids[b]]) > 1.62*span+.025)
+        keep[np.where(fixed[b[clash]], a[clash], b[clash])] = False
+        return ids[keep | fixed]
+
+    def sample(self, lookup, ids):
+        """Staggered samples in gaps. Place the closest-spaced ones first."""
+        blocks = [np.vstack([self.loop, self.uv[ids]])]
+
+        def patch(step, x0=-31, x1=31, y0=-31, y1=31, reach=None):
+            x, y = np.mgrid[x0:x1:step, y0:y1:step*.8660254]
+            x[:, ::2] += step*.5
+            points = np.column_stack((x.ravel(), y.ravel()))
+            points = points[length(points) < 30.89]
+            if reach is not None:
+                points = points[self.tree.query(points)[0] < reach]
+            d = cKDTree(np.vstack(blocks)).query(points)[0]
+            blocks.append(points[d > step*.68])
+
+        patch(.045, -5.75, -4.98, 8.18, 8.84)  # rock by the grate
+        patch(.092, -26.3, -25, -10.51, -9.3)  # short opposite shelf
+        patch(.04, -23.6, -23.15, 16.35, 16.9)  # below the landing
+        patch(.017, -4.43, -4.28, 9.52, 9.69)  # end of the bent strip
+        patch(.065, -1.5, 1.3, -3.4, .3)      # lower bend
+        patch(.049, -5.32, -4.02, 8.84, 10.33)  # grate
+        patch(.092, -6.2, -3.55, 8.15, 10.87)
+        patch(.072, 3.1, 5.3, -1.2, 1.4)      # round lid
+        patch(.078, -26.7, -24.2, 3, 8.4)     # V, landing, stair shoulders
+        patch(.11, -28, -22.5, 2, 9)
+        patch(.188, -28, -20, -2, 15)
+        patch(.255, reach=.11)
+        patch(.35, reach=.84)
+        patch(.566)
+
+        q = np.vstack(blocks[1:])
+        # No extra knots on the straight reveal either side of the treads.
+        q = q[within(q, self.loop) & ~within(q, self.loop[57:65]) & ~within(q, self.loop[137:145])]
+        q = q[self.clear_contacts(q, .024, .012)]
+        r = lookup(q)
+        d, i = cKDTree(self.loop).query(q, k=3)
+        weights = 1/np.maximum(.001, d)**2
+        rim = self.radius(self.rim)
+        border = (rim[i]*weights).sum(1)/weights.sum(1)
+        r += fade(d[:, 0], .86, 0)*(border-r)
+        return np.vstack([blocks[0], q]), np.r_[rim, self.ranges[ids], r]
+
+    def triangulate(self, uv, ids):
+        """Constrain the concave rim, stair and protected survey triangles.
+
+        Start with the planar Delaunay mesh. A directed edge identifies
+        its incident triangle. Flip only internal diagonals of convex quads.
+        """
+        faces = Delaunay(uv).simplices.copy()
+        side = [{} for _ in uv]
+
+        def register(i, a, b, c):
+            side[a][b] = side[b][c] = side[c][a] = i
+
+        for i, (a, b, c) in enumerate(faces.tolist()):
+            register(i, a, b, c)
+
+        def opposite(a, b):
+            return int(faces[side[a][b]].sum()) - a - b
+
+        def flip(a, b):
+            i, j = side[a][b], side[b][a]
+            c, d = opposite(a, b), opposite(b, a)
+            if cross(uv[c], uv[d], uv[b]) < 1e-10 or cross(uv[d], uv[c], uv[a]) < 1e-10:
+                return False
+            del side[a][b], side[b][a]
+            faces[i], faces[j] = (c, d, b), (d, c, a)
+            register(i, c, d, b)
+            register(j, d, c, a)
+            return True
+
+        def crossings(a, b):
+            start, end = uv[[a, b]]
+            for x in side[a]:
+                y = opposite(a, x)
+                if (cross(start, end, uv[x]) < 0 < cross(start, end, uv[y])
+                        and cross(uv[x], uv[y], end) < 0):
+                    break
+            else:
+                raise ValueError(f'Cannot trace constraint {a}–{b}')
+            path = []
+            while True:
+                path.append((x, y))
+                v = opposite(y, x)
+                if v == b:
+                    return path
+                check(len(path) < len(faces), 'Constraint did not terminate')
+                if cross(start, end, uv[v]) < 0:
+                    x = v
+                else:
+                    y = v
+
+        def enforce(a, b):
+            # Prefer a flip that reduces the number of crossings. Recompute
+            # the path after each edit because the adjacent faces changed.
+            for _ in range(1000):
+                if b in side[a] or a in side[b]:
+                    return
+                path = crossings(a, b)
+                for x, y in path:
+                    u = cross(uv[a], uv[b], uv[opposite(x, y)])
+                    v = cross(uv[a], uv[b], uv[opposite(y, x)])
+                    if u*v >= 0 and flip(x, y):
+                        break
+                else:
+                    check(any(flip(x, y) for x, y in path), 'Cannot recover edge')
+            raise ValueError(f'Could not fit edge {a}–{b}')
+
+        rim = len(self.loop)
+        for i in range(rim):
+            enforce(i, (i+1) % rim)
+        local = np.full(len(self.rock), -1)
+        local[ids] = rim + np.arange(len(ids))
+        for a, b in edges(local[self.source[self.fixed]]).tolist():
+            enforce(a, b)
+
+        # Prefer an original diagonal where it recovers a recorded triangle
+        # and cannot break an existing one.
+        lookup = local[self.faces]
+        wanted = {tuple(sorted(row)) for row in lookup[(lookup >= 0).all(1)].tolist()}
+        for i, (a, b, c) in enumerate(faces.tolist()):
+            if min(a, b, c) < rim or tuple(sorted((a, b, c))) in wanted:
+                continue
+            if not np.array_equal(faces[i], [a, b, c]):
+                continue
+            for _ in range(3):
+                a, b, c = b, c, a
+                if a not in side[b]:
+                    continue
+                d = opposite(b, a)
+                if d < rim or tuple(sorted((a, b, d))) in wanted:
+                    continue
+                if tuple(sorted((a, c, d))) in wanted or tuple(sorted((b, c, d))) in wanted:
+                    if flip(a, b):
+                        break
+
+        faces = faces[within(uv[faces].mean(1), self.loop)].astype(np.int64)
+        check((area(uv[faces]) > 0).all(), 'Reversed projection')
+        check(set(map(tuple, boundary(faces))) == {(i, (i+1) % rim) for i in range(rim)},
+              'Unexpected hole or changed shoreline')
+        return faces
+
+    def refine(self, lookup, ids):
+        """Smooth interpolated ranges. Release conflicting samples at folds.
+
+        Keep every contact and every rim vertex fixed. A released sample
+        becomes ordinary fill and can no longer supply a measurement.
+        """
+        uv, target = self.sample(lookup, ids)
+        faces = self.triangulate(uv, ids)
+        rim = len(self.rim)
+        n = rim + len(ids)
+        a, b = edges(faces).T
+        distance = length(uv[a] - uv[b])
+        d, i = self.tree.query(uv[n:])
+        offset = abs(target[n:] - self.ranges[self.active[i]])
+        support = fade(d, .85, .08)*fade(offset, .75, .18)
+        r = target.copy()
+        weights = 1/np.maximum(.03, distance)**1.5
+        total = np.bincount(a, weights)
+        fit = .41*support + .052
+        for _ in range(12):
+            mean = np.bincount(a, weights*r[b])/total
+            r[n:] = .33*r[n:] + (.67-fit)*mean[n:] + fit*target[n:]
+
+        x = self.locate(uv, r)
+        x[:rim], x[rim:n] = self.rim, self.rock[ids]
+        first, second, _ = adjacent(faces, len(x))
+        fold = alignment(x, faces, first, second) < .40
+        free = np.arange(len(x)) >= n
+        free[faces[first[fold]]] = True
+        free[faces[second[fold]]] = True
+        free[:rim] = False
+        free[rim:n] &= ~np.isin(ids, self.pins)
+
+        weights = 1/np.maximum(.041, distance)**1.8
+        total = np.bincount(a, weights)
+        fit = np.full(len(uv), .022)
+        fit[n:] = .085 + .24*support
+        for _ in range(12):
+            mean = np.bincount(a, weights*r[b])/total
+            r += free*((.68-fit)*(mean-r) + fit*(target-r))
+
+        # Order the points as rim, unchanged source, then drawn samples.
+        order = np.r_[np.flatnonzero(~free), np.flatnonzero(free)]
+        local = np.empty(len(x), int)
+        local[order] = np.arange(len(x))
+        x[free] = self.locate(uv[free], r[free])
+        return x[order], local[faces], uv[order], ids[~free[rim:n]]
+
+    def seat(self, x, n):
+        """Meet the opaque backing and the lid flank. Leave the short bend
+        just above the illustrated bed. Do not infer an attachment or route.
+        """
+        v = unit(x-self.origin)
+        r = length(x-self.origin)
+        result = r.copy()
+
+        def plane(point, normal):
+            scale = ((point-self.origin) @ normal)/np.minimum(-.001, v @ normal)
+            return scale, self.origin + v*scale[:, None] - point
+
+        def blend(scale, amount):
+            amount[:n] = 0
+            result[:] += amount*(scale-result)
+
+        # Local axes and half extents match the existing grate drawing.
+        center, normal = self.controls['grate'], self.controls['normal']
+        floor, _ = plane(center-self.controls['back']*normal, normal)
+        distance = self.outside_plate(self.origin + v*floor[:, None] - center)
+        blend(floor, fade(distance, .74, .155))
+
+        # Hold the illustrated return behind the filmed apron. Keep
+        # the original contacts on the bent strip side of the drawing.
+        apron = np.arange(166577, 166999)
+        window = length(self.chart(x)-[-5.46, 8.48]) < .8
+        near, support = cKDTree(self.uv[apron]).query(self.chart(x[window]), k=8)
+        back = self.ranges[apron[support]] + .105
+        shift = np.max((back-result[window, None])*fade(near, .26, .106), axis=1)
+        result[window] += np.maximum(0, shift)*(np.arange(len(x))[window] >= n)
+
+        axis = self.controls['axis']
+        cover, offset = plane(self.controls['lid']-self.controls['lidDepth']*axis, axis)
+        blend(cover, fade(length(offset), .68, .265))
+        tip = self.controls['tip']
+        bed, _ = plane(tip-[0, .009, 0], np.array([0, 1, 0]))
+        blend(bed, fade(length(self.origin + v*bed[:, None] - tip), .26, .064))
+        adjusted = result != r
+        x[adjusted] = self.origin + v[adjusted]*result[adjusted, None]
+
+    def outside_plate(self, offset):
+        frame = np.array([self.controls['across'], self.controls['along']])
+        return length(np.maximum(0, abs(offset @ frame.T)-self.controls['half']))
+
+    def finish_contacts(self, points):
+        """Only the inferred positions may change after smoothing."""
+        # Ease the bank out around the end of the landing. The toe and
+        # the rest of the concrete boundary remain exactly in place.
+        dz = points[:, 2]-4.09
+        side = fade(points[:, 1], -2.08, -1.84)*fade(points[:, 0], 2.38, 1.88)*fade(dz, -.44, -.16)
+        points[:, 2] += np.maximum(0, .043-dz)*side
+
+        # At the bend in the metalwork, keep the backing seated even
+        # where smoothing lowered the bed. Let the apron rise beside it.
+        normal = self.controls['normal']
+        offset = points-self.controls['grate']
+        depth = -(offset @ normal)
+        support = fade(self.outside_plate(offset), .33, .133)*fade(abs(depth), .35, .15)
+        lift = np.maximum(0, depth-self.controls['back']-.005)*support
+        points += lift[:, None]*normal
+
+    def fair(self, x, faces, uv, n):
+        """At sharp reversals, ease adjacent radii toward one plane in
+        the local chart. The signed areas are its four affine coefficients.
+        """
+        first, second, shared = adjacent(faces, len(x))
+        r = self.radius(x)
+        for _ in range(24):
+            sharp = alignment(x, faces, first, second) < .21
+            if not sharp.any():
+                break
+            a, b = shared[sharp].T
+            c = faces[first[sharp]].sum(1) - a - b
+            d = faces[second[sharp]].sum(1) - a - b
+            corners = np.column_stack([a, b, c, d])
+            q = uv[corners]
+            coeff = np.column_stack([area(q[:, [1, 2, 3]]), -area(q[:, [0, 2, 3]]),
+                                     area(q[:, [0, 1, 3]]), -area(q[:, [0, 1, 2]])])
+            error = (coeff*r[corners]).sum(1)
+            coeff[corners < n] = 0
+            denom = (coeff*coeff).sum(1)
+            change = np.clip(-error[:, None]*coeff/np.maximum(denom[:, None], 1e-12), -.16, .16)
+            total = np.bincount(corners.ravel(), change.ravel(), minlength=len(x))
+            count = np.bincount(corners.ravel(), minlength=len(x))
+            r += .58*total/np.maximum(count, 1)
+            x[n:] = self.locate(uv[n:], r[n:])
+
+    def build(self):
+        lookup = self.field()
+        # After the first fit, resample across the rejected patches. This
+        # removes redundant vertices from noisy areas before the final fit.
+        ids = self.select(lookup)
+        for _ in range(2):
+            x, faces, uv, ids = self.refine(lookup, ids)
+        n = len(self.rim)+len(ids)
+        self.seat(x, n)
+        self.fair(x, faces, uv, n)
+        self.finish_contacts(x[n:])
+        x = x.astype('<f4').astype(float)
+        profile = section(x, faces, self.origin[0])
+        return self.encode(x, faces, ids, profile)
+
+    def encode(self, x, faces, ids, profile):
+        """BHJ2 little endian. The reader fetches exact coordinates, color
+        and original triangle identity straight from the unchanged GLB.
+        """
+        rim = len(self.rim)
+        source_id = np.full(len(x), -1)
+        source_id[rim:rim+len(ids)] = ids
+        table = {tuple(sorted(self.source[i])): i for i in self.visible}
+        source = np.array([table.get(tuple(sorted(row)), -1) for row in source_id[faces].tolist()])
+        measured = source[source >= 0]
+        check(np.isin(self.fixed, measured).all(), 'Lost measured contact')
+        old = normals(self.rock[self.source[measured]])
+        new = normals(x[faces[source >= 0]])
+        check(((new*old).sum(1) < 0).all(), 'Wrong orientation for retained rock')
+        check(np.isfinite(x).all(), 'Invalid vertex table')
+        check(len(np.unique(faces)) == len(x) and len(faces) == 2*len(x)-rim-2,
+              'Unexpected surface topology')
+        check((length(normals(x[faces])) > 1e-9).all(), 'Collapsed triangle')
+
+        # The disk can exceed 65k vertices. Put the estimated vertices,
+        # then the recorded edges, before the interiors of solid patches.
+        # Every fill index still fits in two bytes.
+        roots = np.arange(rim, rim+len(ids))
+        used = np.isin(roots, faces[source < 0])
+        anchors = np.r_[roots[used], roots[~used]]
+        order = np.r_[np.arange(rim), np.arange(rim+len(ids), len(x)), anchors]
+        local = np.empty(len(x), int)
+        local[order] = np.arange(len(x))
+        fill = local[faces[source < 0]]
+        check(fill.max() < 65535, 'Too many vertices in the infill')
+        header = np.array([0x324a4842, len(x), len(ids), len(measured), len(fill), len(profile)])
+        print(len(x), 'vertices,', len(measured), 'recorded faces,', len(fill), 'estimated faces')
+        parts = [(header, '<u4'), (source_id[anchors], '<u4'), (x[order[:-len(ids)]], '<f4'),
+                 (measured, '<u4'), (profile, '<f4'), (fill, '<u2')]
+        return b''.join(part.astype(fmt).tobytes() for part, fmt in parts)
+
+
+def adjacent(faces, n):
+    pairs = edges(faces)
+    key = keys(pairs, n)
+    order = np.argsort(key)
+    left = np.flatnonzero(key[order][1:] == key[order][:-1])
+    return order[left]//3, order[left+1]//3, pairs[order[left]]
+
+
+def alignment(x, faces, first, second):
+    directions = unit(normals(x[faces]))
+    return np.sum(directions[first]*directions[second], 1)
+
+
+def section(x, faces, cx):
+    """Follow shared edges across the actual cut, including undercuts."""
+    delta = x[:, 0]-cx
+    delta[abs(delta) < 1e-6] = 0  # waterline after float32 rounding
+    band = faces[(delta[faces].min(1) <= 0) & (delta[faces].max(1) >= 0)]
+    graph, points = {}, {}
+    for row in band:
+        ends = []
+        for i, j in zip(row, np.roll(row, -1)):
+            if delta[i] == 0:
+                key = (i, i)
+                points[key] = x[i, 1:]
+            elif delta[i]*delta[j] < 0:
+                key = tuple(sorted((i, j)))
+                points[key] = x[i, 1:] + (x[j, 1:]-x[i, 1:])*delta[i]/(delta[i]-delta[j])
+            else:
+                continue
+            ends.append(key)
+        if len(ends) == 2:
+            a, b = ends
+            graph.setdefault(a, set()).add(b)
+            graph.setdefault(b, set()).add(a)
+    tips = [k for k, links in graph.items() if len(links) == 1]
+    check(len(tips) == 2 and all(len(links) <= 2 for links in graph.values()), 'Broken cut')
+    previous = None
+    current = max(tips, key=lambda k: points[k][1])
+    path = []
+    while current is not None:
+        path.append(points[current])
+        previous, current = current, next(iter(graph[current]-{previous}), None)
+    check(len(graph) == len(path) and path[0][0] == path[-1][0] == 0, 'Incomplete section')
+    return np.array(path)
 
 
 def main():
@@ -254,10 +691,10 @@ def main():
     with tempfile.TemporaryDirectory() as temporary:
         script = Path(__file__).with_name('joins-ranges.cjs')
         subprocess.run(['node', str(script), temporary], check=True)
-        data = build(Path(temporary))
+        data = Basin(Path(temporary)).build()
     with args.output.open('xb') as out:
         out.write(data)
-    print(len(data), 'bytes', hashlib.sha256(data).hexdigest())
+    print(len(data), 'bytes', sha(data))
 
 
 if __name__ == '__main__':

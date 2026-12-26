@@ -34,6 +34,8 @@
 | BH-023 | An explorer shall be able to recognize wall detail from the recordings in the same place as the view moves around the basin. | Follow the appearance of a patch through a turn, zoom or cut. Nearby colors can tint the stripes between patches, including the floor. | The whole sphere records the wall behind the camera as well as the part the diver faced. Leaving each pass as a separate image loses that continuity. |
 | BH-024 | With estimates visible, a visitor shall see a continuous inner wall across gaps between recorded rock faces when turning in the basin. | The pieces of rock look like part of the same wall from above, below and the side. | Open edges can make solid rock look suspended in the water. |
 | BH-025 | A visitor shall be able to recognize the grounds from the parking lots by the southern street to the top of the jumping cliff in the same scene as the spring. | With north up, identify the northwest bathrooms, southwest Blue Hole Convention Center, three blue picnic shades and the separate large open roof immediately south of them, with tables on dirt. Return to the water without losing orientation. | A familiar shore provides scale and context for the underwater model. |
+| BH-026 | With estimates visible, the triangles depicting the inner walls and floor shall form one surface connected along shared edges. | Follow the rock all the way around the spring and down to the bed. | A fragment can look joined from one angle and hang in open water from another. |
+| BH-027 | During a turn, the view shall follow the visitor’s current movement. | Reverse a drag and see the spring turn back while the gesture is still in progress. | Delayed camera motion makes a ledge hard to follow and a close inspection hard to control. |
 
 ### Reading the register
 
@@ -41,7 +43,7 @@ The clear day is a particular illustrated visit. The feeling of flying is a [hum
 
 Standalone use starts with the site's files available. A remote data provider cannot be a prerequisite. Opening an external link deliberately and launching a hosted site for the first time without service are separate questions. See [individual checks](VERIFICATION.md#verification-matrix).
 
-The 25 current obligations describe the intended experience. In particular, BH-021 includes the reported concrete anchor, BH-024 covers the appearance of the moving view and BH-025 requires recognition. Check [actual results](VERIFICATION.md#results-and-evidence) and [pending transfers](../BLUE-HOLE-TERRAIN.md#pending-underwater-work) before treating a feature as delivered.
+The 27 current obligations describe the intended experience. In particular, BH-021 includes the reported concrete anchor, BH-024 covers the appearance of the moving view and BH-025 requires recognition. BH-026 covers shared edges throughout the illustrated basin and BH-027 covers the response to a moving hand. Check [actual results](VERIFICATION.md#results-and-evidence) and [pending transfers](../BLUE-HOLE-TERRAIN.md#pending-underwater-work) before treating a feature as delivered.
 
 ## History
 
@@ -60,6 +62,7 @@ The 25 current obligations describe the intended experience. In particular, BH-0
 | Wrapped wall · 2026-12-20 | BH-023 | Owner proposed unrolling the two passes and wrapping their colors back onto the basin | Add the positive appearance requirement alongside BH-018. Keep estimates identifiable wherever they carry color. | [Decision](ROADMAP.md#decision-record) |
 | Stair profile and wall gaps · 2026-12-21 | BH-019, BH-024 | BH-019 at `39e809c` · A visitor shall be able to trace the stairs to the shallow concrete landing along the wall and distinguish the lower V of natural rock out in front. | The owner corrected the standing area and reported floating fragments. Expand BH-019 to both sides and the full profile. Add BH-024 for the appearance of the joins. BH-018 still distinguishes estimates. | [Decision](ROADMAP.md#decision-record) |
 | Completing the site · 2026-12-21 | BH-001, BH-021, BH-024, BH-025 | BH-021 at `4cc77dc` · A visitor shall be able to distinguish the single red buoy and its suspended bars from both training platforms. | The owner identified the reported anchor and extended the illustration to the street. Expand BH-021 and add BH-025. Prioritize artistic continuity under BH-001 and BH-024. Preserve supported shapes and keep field verification separate. | [Decision](ROADMAP.md#decision-record) |
+| Interior repair · 2026-12-25 | BH-026, BH-027 | BH-024 covers the appearance of the joins. BH-010 covers phone inspection. | Add edge connectivity and motion response after a report of suspended triangles and lag. Keep the visual and evidence checks. | [Decision](ROADMAP.md#decision-record) |
 
 ### Shared capabilities
 
